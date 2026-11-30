@@ -301,6 +301,7 @@ export function Plan({ onOuvrirProfil, semaineInitiale }: { onOuvrirProfil?: () 
           cycle={donnees.cycle}
           phases={donnees.phases}
           seances={donnees.seances}
+          realisees={moteur?.realisees}
           aujourdhui={jourLocal()}
           numero={borner(numeroSemaine, donnees.cycle.nbSemaines)}
           selecteurVue={selecteurVue}

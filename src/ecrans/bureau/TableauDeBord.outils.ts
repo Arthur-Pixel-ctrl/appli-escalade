@@ -98,3 +98,20 @@ export function objectifsDeLaPhase(phases: PhaseCycle[], objectifs: ObjectifSpec
 export const ETIQUETTES_STATUT: Record<StatutSeance, string> = {
   faite: 'Faite', sautee: 'Sautée', manquee: 'Manquée', aujourdhui: 'Aujourd’hui', a_venir: 'Prévue',
 }
+
+// Vue Semaine de l'ordinateur (O-05, audit de fin de phase 4, M-1) : mêmes mots que le tableau de bord et le téléphone.
+export type StatutMarque = 'faite' | 'sautee' | 'manquee'
+
+/** Le statut à marquer sur une fiche ; `null` pour une séance du jour ou à venir, et tant que les séances faites ne sont pas lues. */
+export function statutAMarquer(s: SeancePlanifiee, realisees: SeanceRealisee[] | undefined, aujourdhui: DateISO): StatutMarque | null {
+  // Sans les séances faites, « Manquée » s'afficherait un instant sur une séance faite.
+  if (realisees === undefined) return null
+  const statut = statutSeance(s, realisees, aujourdhui)
+  return statut === 'faite' || statut === 'sautee' || statut === 'manquee' ? statut : null
+}
+
+export const PHRASES_STATUT_SEMAINE: Record<StatutMarque, string> = {
+  faite: 'La modifier ne change pas la séance enregistrée.',
+  sautee: 'Elle ne compte plus dans les avertissements de la semaine.',
+  manquee: 'Elle n’est pas rattrapée : on continue le plan.',
+}

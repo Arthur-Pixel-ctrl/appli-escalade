@@ -3,7 +3,8 @@ import { EXEMPLE_CYCLE, EXEMPLE_PHASES, EXEMPLE_SEANCE_PLANIFIEE } from '../../d
 import type { SeanceRealisee } from '../../donnees/modele.ts'
 import { fichesDeLaBibliotheque } from '../../regles/index.ts'
 import {
-  casesDeLaBande, contenuDeLaSeance, etatTableau, prochaineSeance, semaineAffichee, seancesDeLaSemaine,
+  ETIQUETTES_STATUT, PHRASES_STATUT_SEMAINE, casesDeLaBande, contenuDeLaSeance, etatTableau, prochaineSeance, semaineAffichee,
+  seancesDeLaSemaine, statutAMarquer,
 } from './TableauDeBord.outils.ts'
 
 // Le cycle d'exemple commence le lundi 16/11/2026 et finit le dimanche 07/02/2027.
@@ -67,5 +68,33 @@ describe('contenuDeLaSeance (niveau affiché, R-9)', () => {
     expect(c.niveau).toBe('simple')
     expect(c.niveau === 'simple' && c.recommandation.length).toBeGreaterThan(0)
     expect(seance.solo.etapes.length).toBeGreaterThan(0)
+  })
+})
+
+describe('statutAMarquer (vue Semaine, O-05)', () => {
+  it('rien tant que les séances faites ne sont pas lues', () => {
+    for (const jour of ['2026-11-16', '2026-11-17', '2026-11-18', '2026-11-25']) {
+      expect(statutAMarquer(seance, undefined, jour)).toBeNull()
+    }
+  })
+  it('faite : même sautée, même plus tard ; supprimée, elle ne compte plus', () => {
+    expect(statutAMarquer(seance, [faite], '2026-11-20')).toBe('faite')
+    expect(statutAMarquer({ ...seance, sauteeLe: '2026-11-17T10:00:00.000Z' }, [faite], '2026-11-20')).toBe('faite')
+    const supprimee = { ...faite, supprimeLe: '2026-11-18T10:00:00.000Z' } as SeanceRealisee
+    expect(statutAMarquer(seance, [supprimee], '2026-11-20')).not.toBe('faite')
+  })
+  it('sautée, manquée, et rien pour aujourd’hui ou à venir', () => {
+    expect(statutAMarquer({ ...seance, sauteeLe: '2026-11-17T10:00:00.000Z' }, [], '2026-11-17')).toBe('sautee')
+    expect(statutAMarquer(seance, [], '2026-11-18')).toBe('manquee')
+    expect(statutAMarquer(seance, [], '2026-11-17')).toBeNull()
+    expect(statutAMarquer(seance, [], '2026-11-16')).toBeNull()
+  })
+  it('les mots et les phrases', () => {
+    expect([ETIQUETTES_STATUT.faite, ETIQUETTES_STATUT.sautee, ETIQUETTES_STATUT.manquee]).toEqual(['Faite', 'Sautée', 'Manquée'])
+    expect(PHRASES_STATUT_SEMAINE).toEqual({
+      faite: 'La modifier ne change pas la séance enregistrée.',
+      sautee: 'Elle ne compte plus dans les avertissements de la semaine.',
+      manquee: 'Elle n’est pas rattrapée : on continue le plan.',
+    })
   })
 })

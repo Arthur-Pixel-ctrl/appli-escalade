@@ -16,6 +16,7 @@ import type { CouleurSalle } from '../donnees/salles.ts'
 import type { EtapeSeance, ObjectifGroupe } from '../moteur/types.ts'
 import type { FicheVerif } from '../regles/index.ts'
 import { formatDuree } from '../ecrans/bureau/VuePhase.outils.ts'
+import { ETIQUETTES_STATUT, PHRASES_STATUT_SEMAINE, type StatutMarque } from '../ecrans/bureau/TableauDeBord.outils.ts'
 import { nombreDuRepere, phraseCompte, compter, scinderMessage, type EntreeAvertissement } from '../ecrans/bureau/avertissementsPlan.ts'
 import {
   NB_OBJECTIFS_GROUPE_MAX, TEXTE_ECHAUFFEMENT_COMMUN, copierSoloVersGroupe, duretePropose, effortParDefaut, groupePasRempli, groupeVide,
@@ -74,6 +75,8 @@ interface Props {
   /** Position de l'étape que le rail va remplacer, si un remplacement est en cours sur cette séance. */
   remplacement: number | null
   glisse?: GlisseFiche | null
+  /** Faite, sautée ou manquée : marque en tête de la fiche (O-05) ; rien n'est bloqué. */
+  statut?: StatutMarque | null
   avertissements?: AvertissementsFiche
   /** Exercices personnels : sans eux, « Ajouter une étape » ne propose que la bibliothèque. */
   persos?: ExercicePerso[]
@@ -279,7 +282,7 @@ function NomEditable({ nom, onChanger }: { nom: string; onChanger: (nom: string)
 
 // La fiche d'une séance (O-05) : en-tête, réglages choisis, puis la version solo ou la version groupe.
 // Le niveau choisi décide de l'éditeur de la version solo ; changer de niveau n'efface rien (R-9).
-export function FicheSeance({ seance, cycle, fiches, entrees, contexte, couleurs, remplacement, glisse, avertissements, persos, onGlisserEtape, onAnnoncer, onChanger, onSupprimer, onVoirFiche, onRemplacer, onAnnulerRemplacement }: Props) {
+export function FicheSeance({ seance, cycle, fiches, entrees, contexte, couleurs, remplacement, glisse, statut, avertissements, persos, onGlisserEtape, onAnnoncer, onChanger, onSupprimer, onVoirFiche, onRemplacer, onAnnulerRemplacement }: Props) {
   const [version, setVersion] = useState<'solo' | 'groupe'>('solo')
   // « Voir les étapes » ouvre l'éditeur détaillé sans changer le niveau choisi (rien n'est écrit).
   const [etapesOuvertes, setEtapesOuvertes] = useState(false)
@@ -337,8 +340,14 @@ export function FicheSeance({ seance, cycle, fiches, entrees, contexte, couleurs
 
   return (
     <article className={`fiche fiche-seance${nbRepere > 0 ? ' avertie' : ''}${glisse?.texteSeance != null ? ' zone-valable' : ''}${glisse?.zoneActive === idZone('seance', seance.id) ? ' zone-survolee' : ''}`}
-      data-zone={idZone('seance', seance.id)} data-seance={seance.id} tabIndex={-1} aria-label={`Séance : ${seance.solo.nom}`}>
+      data-zone={idZone('seance', seance.id)} data-seance={seance.id} tabIndex={-1} aria-label={`Séance : ${seance.solo.nom}${statut ? `, ${ETIQUETTES_STATUT[statut].toLowerCase()}` : ''}`}>
       {glisse?.texteSeance != null && <p className="zone-texte">{glisse.texteSeance}</p>}
+      {statut && (
+        <div className="pile">
+          <p className="mention">{ETIQUETTES_STATUT[statut]}</p>
+          <p className="texte-3">{PHRASES_STATUT_SEMAINE[statut]}</p>
+        </div>
+      )}
       <header className="fiche-seance-tete">
         <span className={actuelle.durete === 'dure' ? 'etiquette' : 'etiquette contour'}>{actuelle.durete === 'dure' ? 'Dure' : 'Légère'}</span>
         <NomEditable key={`${version}-${nomEnregistre}`} nom={nomEnregistre} onChanger={(nom) => changerVersion({ nom })} />
