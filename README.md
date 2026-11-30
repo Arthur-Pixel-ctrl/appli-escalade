@@ -100,6 +100,9 @@ Phase 2 (fondations) : la base de données est passée à la version 3, avec éc
 | D-28 | Téléphone : mini-bloc des séances de groupe joué avant ou après le groupe (chrono, « Stop, ça fait mal »), ses étapes enregistrées et montrées au débrief avec les blocs | Fait |
 | G2-01 | Décision G2 : la question du profil disparaît (téléphone et ordinateur) ; au premier écran, les zones cochées deviennent des douleurs datées du jour ; les zones déjà notées sont reprises une seule fois, avec une date prudente | Fait |
 | G2-02 | Décision G2 : l'ancien champ des douleurs du profil est retiré du moteur et de l'assistant ; les règles lisent seulement les douleurs déclarées (aucune douleur perdue, S-04 à S-06 et J-05 testés) | Fait |
+| AUDIT-4 | Audit de fin de phase 4 (Opus, effort élevé) : prêt pour la semaine réelle, avec réserves ; 0 bloquant, 1 important, 3 mineurs (`docs/audits/audit-phase-4.md`) | Fait |
+| SPEC-AUDIT4 | Conception des corrections de l'audit de phase 4 et vague 4.4 (Opus, effort extra-élevé) | Fait |
+| AUD4-03 | Catalogue : chaque variante a sa recommandation et un nom lisible ; ST-DOI-02 devient « Suspensions max + bloc limite » | Fait |
 
 ## Ouvrir l'app
 

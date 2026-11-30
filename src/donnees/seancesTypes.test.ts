@@ -5,7 +5,7 @@ import { LONGUEUR_MAX_RECOMMANDATION } from './niveaux.ts'
 import { OBJECTIFS_GROUPE, marqueursObjectif, objectifGroupeParId } from './objectifsGroupe.ts'
 import {
   SEANCES_TYPES, contreIndicationsSeanceType, dureeSeanceType, marqueursSeanceType,
-  prerequisSeanceType, recommandationSeanceType, seanceTypeParId,
+  libelleSeanceType, prerequisSeanceType, recommandationSeanceType, seanceTypeParId,
   type EtapeType, type SeanceType,
 } from './seancesTypes.ts'
 
@@ -219,9 +219,38 @@ describe('recommandations du niveau Simple', () => {
     }
   })
 
-  it('la variante entretien de ST-DOI-02 a la sienne ; les autres gardent celle de la séance', () => {
-    const st = seance('ST-DOI-02')
-    expect(recommandationSeanceType(st, 'entretien')).toContain('bloc limite court (20 min)')
-    expect(recommandationSeanceType(st, 'lestee')).toBe(st.recommandation)
+  it('chaque variante a sa recommandation, différente de celle de sa séance', () => {
+    for (const st of SEANCES_TYPES) {
+      for (const nom of Object.keys(st.variantes)) {
+        expect(recommandationSeanceType(st, nom), `${st.id} ${nom}`).not.toBe(st.recommandation)
+      }
+    }
+    const lestee = recommandationSeanceType(seance('ST-DOI-02'), 'lestee')
+    expect(lestee).toBe('Suspensions max lestées sur 18 à 20 mm, 3 s de marge, puis bloc à ta limite : 4 essais max par bloc.')
+    expect(lestee).toContain('lestées')
+    expect(lestee).not.toContain('réglette minimale')
+    expect(recommandationSeanceType(seance('ST-DOI-02'), 'entretien')).toContain('bloc limite court (20 min)')
+    const poutre = recommandationSeanceType(seance('ST-PUI-02'), 'poutre_entretien')
+    expect(poutre).toBe('Suspensions max sur réglette minimale, puis bloc limite sur planche : 4 essais max par bloc, 4 min de repos.')
+    expect(poutre).toContain('réglette minimale')
+    expect(poutre).toContain('planche')
+  })
+})
+
+describe('noms lisibles des variantes', () => {
+  it('chaque variante a un libellé non vide, sans « _ »', () => {
+    for (const st of SEANCES_TYPES) {
+      for (const [nom, v] of Object.entries(st.variantes)) {
+        expect(v.libelle.trim().length, `${st.id} ${nom}`).toBeGreaterThan(0)
+        expect(v.libelle.includes('_'), `${st.id} ${nom}`).toBe(false)
+      }
+    }
+  })
+
+  it('libelleSeanceType donne le nom de la séance, puis celui de la variante', () => {
+    expect(libelleSeanceType(seance('ST-DOI-02'))).toBe('Suspensions max + bloc limite')
+    expect(libelleSeanceType(seance('ST-DOI-02'), 'lestee')).toBe('Suspensions max + bloc limite · lestée')
+    expect(libelleSeanceType(seance('ST-PUI-02'), 'poutre_entretien')).toBe('Planche · avec poutre d\'entretien')
+    expect(() => libelleSeanceType(seance('ST-DOI-02'), 'inconnue')).toThrow()
   })
 })
