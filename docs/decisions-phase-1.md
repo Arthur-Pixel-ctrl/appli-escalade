@@ -81,3 +81,11 @@ Une consolidation (concepteur Opus, effort élevé) fusionne les 56 tâches (F2-
 | G1 | Fin de phase 3 | Essai réel sur ordinateur réussi (« tout semble bien marcher ») : phase 3 validée, passage à la phase 4 |
 | G2 | Douleurs (question posée par le cadrage de la phase 4, sous C-04) | **Remplacer par les douleurs datées** : la question du profil « Une douleur en ce moment ? » (zones sans date) est remplacée par les douleurs déclarées et datées de C-04, une seule source pour les règles (S-04 à S-06, J-03, J-05). Mise en œuvre à spécifier (premier écran, profil téléphone et ordinateur, reprise des zones déjà notées, moteur) |
 | G3 | Modèle des tâches mécaniques et des tests | **Sonnet au lieu de Haiku** : à trois reprises (23/11, 25/11, 26/11), un agent Haiku a créé un rappel automatique malgré une interdiction écrite. Sonnet et Opus ne l'ont jamais fait. Reporté dans `CLAUDE.md` |
+
+## H. Décisions du 30/11/2026 (pivot « par usage »)
+
+| # | Sujet | Décision d'Arthur |
+|---|---|---|
+| H1 | Organisation de l'app | **Tout faire sur tous les appareils** (téléphone, ordinateur, iPad). La séparation se fait **par intention, plus par appareil** : trois espaces, **Faire** (suivre sa séance : chrono, repos, étapes), **Suivre** (renseigner ses séances pendant, après ou chez soi, voir sa progression) et **Préparer** (plan avec l'entraîneur virtuel, ou plan sur mesure : banque, exercices perso, phases ; plus tard, import d'un plan en fichier). Un écran d'accueil carrefour (« Suivre ma séance », « Mon plan », « Ma progression »), avec la séance du jour à un toucher. La largeur de l'écran ne décide plus que de la mise en page. Remplace la décision du 17/11 « Ordinateur pour organiser, téléphone pour exécuter » (et la règle R-6) |
+| H2 | Lisibilité sur téléphone | Attention forte à l'UX et à la quantité d'information sur petit écran : **moins d'informations à la fois sur téléphone, le reste replié ou à dérouler** (divulgation progressive), en respectant les règles d'UX d'une app moderne, avec cohérence UX/UI entre les tailles d'écran |
+| H3 | Ordre de travail | 1. tri des fichiers ; 2. cadrage du pivot (Opus, effort extra-élevé) ; 3. carrefour et version étroite du plan ; 4. semaine réelle d'Arthur directement sur le téléphone ; 5. phase 5, l'entraîneur virtuel, avec l'import d'un plan en fichier |
