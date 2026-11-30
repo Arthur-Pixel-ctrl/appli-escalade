@@ -138,7 +138,7 @@ Limite connue : la comparaison utilise l'horloge de l'appareil. Une horloge trè
 
 ## 3. Modèle de données v2
 
-Ce chapitre complète `docs/modele-donnees.md` (sa section 7 reste valable). Il deviendra la section 8 de ce fichier (tâche F2-02). Vocabulaire (consolidation 17/11, décision B9) : la période de 4 semaines s'appelle **« Phase »** à l'écran et `PhaseCycle` dans le code (table `phases`, champ `phaseId`) ; `Phase` seul est déjà le nom d'une phase du chrono (`src/chrono/sequence.ts`). « Bloc » ne désigne plus qu'un bloc d'escalade (`BlocGrimpe`). Le moteur de vérification garde ses noms internes (`mesocycleOrdre`, semaine `decharge`) : la conversion se fait dans une seule tâche (C-01, `docs/backlog-v2.md`).
+Ce chapitre complète `docs/archives/modele-donnees.md` (sa section 7 reste valable). Il deviendra la section 8 de ce fichier (tâche F2-02). Vocabulaire (consolidation 17/11, décision B9) : la période de 4 semaines s'appelle **« Phase »** à l'écran et `PhaseCycle` dans le code (table `phases`, champ `phaseId`) ; `Phase` seul est déjà le nom d'une phase du chrono (`src/chrono/sequence.ts`). « Bloc » ne désigne plus qu'un bloc d'escalade (`BlocGrimpe`). Le moteur de vérification garde ses noms internes (`mesocycleOrdre`, semaine `decharge`) : la conversion se fait dans une seule tâche (C-01, `docs/backlog-v2.md`).
 
 ### 3.1 Ce qui vit où
 
@@ -630,7 +630,7 @@ this.version(3).stores({
 | Marqueurs d'une version de séance (consolidation 17/11) | Union des marqueurs des fiches citées par `origine.refId` (bibliothèque ou exercices personnels) et des fiches de référence des objectifs de groupe (`marqueursVersion`, E-02 ; conversion C-01) |
 | Origine d'un plan pour les règles (consolidation 17/11) | Paramètre du moteur : `'assistant'` pendant le tri d'un brouillon de l'assistant, `'utilisateur'` partout ailleurs |
 | Objectifs spécifiques d'une phase | Documents `objectifsSpecifiques` dont `phaseId` est celui de la phase |
-| Charge, charge de la semaine, monotonie, 48 h, quotas, cumul de risques | Formules de `docs/modele-donnees.md` § 4 et moteur de vérification de l'entraînement (`docs/specs/entrainement/moteur-verification.md`) |
+| Charge, charge de la semaine, monotonie, 48 h, quotas, cumul de risques | Formules de `docs/archives/modele-donnees.md` § 4 et moteur de vérification de l'entraînement (`docs/specs/entrainement/moteur-verification.md`) |
 | Prérequis remplis pour un protocole | `manquesPrerequis` (E-03) sur le profil converti (C-01) ; `null` compte comme non rempli |
 | Avertissements de sécurité d'un plan | Recalculés à chaque affichage par le moteur de vérification ; seules les clés des avertissements **gardés** (« Je garde ce choix ») sont enregistrées, dans `Cycle.avertissementsGardes` |
 | État d'envoi d'une séance réalisée (consolidation 17/11) | `aEnvoyer` local : 1 = « envoi au retour du réseau », 0 = « envoyée » |
@@ -1025,7 +1025,7 @@ Ouvrir l'app, Profil → Compte, saisir son e-mail, recevoir le code, le saisir.
 
 ## 11. Découpage de la phase 2
 
-Détail dans `docs/specs/architecture/taches-phase-2.md` : 16 tâches autonomes. (consolidation 17/11) L'ordre réel, mêlé aux tâches du design et amendé, est dans `docs/backlog-v2.md` (12 vagues pour la phase 2) ; F2-14 y est fusionnée avec D-10.
+Détail dans `docs/archives/taches-phase-2.md` : 16 tâches autonomes. (consolidation 17/11) L'ordre réel, mêlé aux tâches du design et amendé, est dans `docs/backlog-v2.md` (12 vagues pour la phase 2) ; F2-14 y est fusionnée avec D-10.
 
 | Id | Titre | Modèle |
 |---|---|---|

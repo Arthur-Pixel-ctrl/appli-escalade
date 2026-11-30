@@ -8,7 +8,7 @@ fichiers que la tâche cite.**
 
 > **(consolidation 17/11)** L'ordre réel, les dépendances avec les vrais identifiants et les amendements de chaque tâche sont dans `docs/backlog-v2.md`, qui prime sur ce fichier. Points 1 à 3 ci-dessous : faits (les documents sont dans `docs/specs/design/`, et non `docs/design/` : lire ces chemins ainsi ; `CLAUDE.md` est aligné ; les dépendances sont reliées dans le tableau). Décisions appliquées : nom de l'app « Get me to 9a » (titre, manifeste, en-tête ordinateur, icône, accueil) ; « Phase » pour la période de 4 semaines (B9) ; connexion par code (B1), réalisée en phase 2 par F2-07 et F2-09, D-21 étant réduite ; D-10 fusionnée avec F2-14 ; aucune séance lancée sur ordinateur (B12) ; « Forme du jour » revient en phase 4 (B10, C-03).
 
-1. Copier dans le dépôt, dossier `docs/design/` : `DESIGN.md`, `parcours-et-ecrans.md`, `audit-redesign.md`,
+1. Copier dans le dépôt, dossier `docs/design/` : `DESIGN.md`, `parcours-et-ecrans.md`, `docs/archives/audit-redesign.md`,
    les trois `demo-*.html` et leurs `demo-*.png`. Les tâches citent ces chemins.
 2. Mettre à jour la ligne « Design » de `CLAUDE.md` : la règle « un seul accent » devient « un rôle par couleur ;
    `--accent` (résine) seulement pour l'action principale, l'en-cours et le focus ; sélection en encre ;
@@ -182,7 +182,7 @@ Adapter l'adresse ou les clics pour atteindre l'écran de la tâche. Pour une ca
 - **Objectif** : donner aux classes existantes l'apparence Topo et ajouter les classes nouvelles, sans changer le JSX.
 - **Dépend de** : D-01. **Modèle** : Sonnet.
 - **Fichiers** : `src/index.css` (tout sauf la section « Écran de chrono », reprise en D-05). Lire `docs/design/DESIGN.md`
-  §4 et §5, et regarder `docs/design/demo-aujourdhui.html` (son CSS est la référence visuelle).
+  §4 et §5, et regarder `docs/archives/maquettes/demo-aujourdhui.html` (son CSS est la référence visuelle).
 - **Étapes** (valeurs exactes dans `DESIGN.md`, en-tête `components`) :
   1. **Titres** : `.titre` en `--police-titre` 800, 44 px, interligne 0,95 ; `.titre.moyen` 28 px ; `.sous-titre` en
      `--police-titre` 800, 22 px, capitales, espacement 0,03 em. `.surtitre` devient une **mention** : `--police-fixe`,
@@ -296,7 +296,7 @@ Adapter l'adresse ou les clics pour atteindre l'écran de la tâche. Pour une ca
 - **Objectif** : rendre le chrono lisible à deux mètres, avec trois fonds distincts.
 - **Dépend de** : D-02, D-03. **Modèle** : Sonnet.
 - **Fichiers** : `src/ecrans/Chrono.tsx`, section « Écran de chrono » de `src/index.css`. Lire `docs/design/DESIGN.md`
-  §2 (« Chrono plein écran ») et §3 (règle des chiffres), et ouvrir `docs/design/demo-chrono.html` (référence visuelle exacte).
+  §2 (« Chrono plein écran ») et §3 (règle des chiffres), et ouvrir `docs/archives/maquettes/demo-chrono.html` (référence visuelle exacte).
 - **Étapes** :
   1. Classe de l'écran selon la phase : `chrono preparation`, `chrono effort`, `chrono repos` ; en pause, la classe de la
      phase est gardée **et** `en-pause` s'ajoute. Fonds et textes avec les variables `--chrono-*`.
@@ -321,7 +321,7 @@ Adapter l'adresse ou les clics pour atteindre l'écran de la tâche. Pour une ca
   9. Écrans « prêt » et « terminé » : fond `--fond`, titre, réglages en `.donnee`, « Démarrer » / « Continuer » en
      `.bouton.principal` de 72 px.
 - **Critères d'acceptation** :
-  - Capture des trois phases à 390 × 844 conforme à `demo-chrono.png` (fonds encre, craie, résine).
+  - Capture des trois phases à 390 × 844 conforme à `docs/archives/maquettes/demo-chrono.png` (fonds encre, craie, résine).
   - « 10:00 » tient dans la largeur à 360 px de large (pas de retour à la ligne, pas de débordement).
   - Pendant 10 s de chrono, la largeur du nombre ne change pas (mesure `getBoundingClientRect().width` stable).
   - Contrastes : craie sur encre ≥ 15:1, papier sur résine ≥ 7,5:1 ; anneau de focus visible sur fond encre.
@@ -334,7 +334,7 @@ Adapter l'adresse ou les clics pour atteindre l'écran de la tâche. Pour une ca
 - **Objectif** : appliquer Topo à la navigation et à Aujourd'hui, retirer les boutons morts, préparer le branchement au plan.
 - **Dépend de** : D-03. **Modèle** : Sonnet.
 - **Fichiers** : `src/App.tsx` (barre d'onglets, passage du profil à Aujourd'hui), `src/ecrans/Aujourdhui.tsx`, `src/index.css`.
-  Lire `docs/design/parcours-et-ecrans.md` T-06 et ouvrir `docs/design/demo-aujourdhui.html` (référence visuelle).
+  Lire `docs/design/parcours-et-ecrans.md` T-06 et ouvrir `docs/archives/maquettes/demo-aujourdhui.html` (référence visuelle).
 - **Étapes** :
   1. Onglets : icône 24 px au-dessus du nom (`Icone` : aujourdhui, programme, bilans, profil), libellé 14 px.
   2. Aujourd'hui : en-tête `.mention` avec la **date du jour** (`Intl.DateTimeFormat('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' })`),
@@ -350,7 +350,7 @@ Adapter l'adresse ou les clics pour atteindre l'écran de la tâche. Pour une ca
      contour encre), repos (bord pointillé, fond creux, tiret). Chaque case a un `aria-label` complet (« Jeudi, technique »).
      Dessous : « Prochaine : jeudi, technique (facile) ». Données d'exemple dans une constante en haut du fichier, avec le
      commentaire « remplacé par le plan réel en D-22 ».
-- **Critères d'acceptation** : capture à 390 × 844 proche de `demo-aujourdhui.png` (colonne de gauche) ; une seule
+- **Critères d'acceptation** : capture à 390 × 844 proche de `docs/archives/maquettes/demo-aujourdhui.png` (colonne de gauche) ; une seule
   action en résine ; aucun bouton sans action ; la date affichée est celle du jour ; outil de taille : rien sous 48 px.
 - **Pièges** : ne pas casser `onSeanceSolo` / `onSeanceGroupe` ; garder les noms de jours lisibles par un lecteur d'écran.
 
@@ -358,7 +358,7 @@ Adapter l'adresse ou les clics pour atteindre l'écran de la tâche. Pour une ca
 - **Objectif** : appliquer Topo aux deux écrans de séance.
 - **Dépend de** : D-03, D-04. **Modèle** : Sonnet.
 - **Fichiers** : `src/ecrans/SeanceSolo.tsx`, `src/ecrans/SeanceGroupe.tsx`, `src/ecrans/Debrief.tsx` (pastilles du tableau
-  seulement), `src/index.css`. Lire `docs/design/parcours-et-ecrans.md` T-08 et T-09 ; ouvrir `docs/design/demo-aujourdhui.html` (colonne de droite).
+  seulement), `src/index.css`. Lire `docs/design/parcours-et-ecrans.md` T-08 et T-09 ; ouvrir `docs/archives/maquettes/demo-aujourdhui.html` (colonne de droite).
 - **Étapes** :
   1. Solo : étape en cours = `.fiche` avec bord `--accent` 2 px (au lieu de l'encre), `.repere` résine pour son numéro,
      titre `.titre.moyen` ; étapes suivantes en lignes avec `.repere` encre et durée `.donnee` ; jauge d'étapes
@@ -417,7 +417,7 @@ Adapter l'adresse ou les clics pour atteindre l'écran de la tâche. Pour une ca
 - **Dépend de** : D-06 ; la tâche de **navigation de l'architecte** [archi] (routes ou état de navigation) — si elle existe,
   utiliser ses noms d'écrans ; sinon garder l'état actuel de `App.tsx`. **Modèle** : Sonnet.
 - **Fichiers** : `src/App.tsx`, créer `src/composants/BarreBureau.tsx`, `src/index.css`. Lire `docs/design/parcours-et-ecrans.md`
-  §0 (navigation) et §3 (mise en page commune) ; ouvrir `docs/design/demo-constructeur.html` (barre du haut).
+  §0 (navigation) et §3 (mise en page commune) ; ouvrir `docs/archives/maquettes/demo-constructeur.html` (barre du haut).
 - **Étapes** :
   1. Détecter la largeur avec `matchMedia('(min-width: 1024px)')` (écouter les changements).
   0. (consolidation 17/11) Tâche fusionnée avec F2-14 (fichiers `src/miseEnPage/`) : voir `docs/backlog-v2.md`. Rubrique
@@ -441,7 +441,7 @@ Adapter l'adresse ou les clics pour atteindre l'écran de la tâche. Pour une ca
 ## Phase 3 : les écrans de l'ordinateur
 
 Pour toutes ces tâches : écran décrit dans `docs/design/parcours-et-ecrans.md` (section citée), style dans
-`docs/design/DESIGN.md`, référence visuelle `docs/design/demo-constructeur.html`. Données : utiliser les fonctions
+`docs/design/DESIGN.md`, référence visuelle `docs/archives/maquettes/demo-constructeur.html`. Données : utiliser les fonctions
 fournies par les tâches [archi] et [entraînement] citées ; **ne pas** inventer de règle d'entraînement.
 
 ### D-11 · Bibliothèque filtrable

@@ -446,7 +446,7 @@ Règles :
 - **Ombres** : seulement des ombres dures verticales en encre (voir l'en-tête). Pas de flou, pas de rotation, pas d'ombre diagonale.
 - **Texture** : grain de magnésie, une petite tuile SVG de bruit (`feTurbulence`, fréquence 0,9, opacité 0,06) répétée en
   `background-image` du `body`, **sans** `background-attachment: fixed` (coûteux sur téléphone). Jamais sur les cartes,
-  jamais sur le chrono. Valeur exacte : variable `--grain` de `demo-aujourdhui.html`.
+  jamais sur le chrono. Valeur exacte : variable `--grain` de `docs/archives/maquettes/demo-aujourdhui.html`.
 - **Échelle de profondeur** (`z-index`) : contenu 0, barre d'onglets 10, panneau latéral 20, menu 30, fenêtre de confirmation 40, bandeau de mise à jour 50.
 
 ## 5. Composants

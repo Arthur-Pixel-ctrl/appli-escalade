@@ -19,7 +19,7 @@ Les contenus d'entraînement, de nutrition et de mobilité sont des repères gé
 | 3.4 | Séance en groupe, saisie des blocs par couleur | Fait |
 | 3.5 | Trois questions, débrief, enregistrement des séances, historique | Fait |
 | 3.6 | Profil, premier lancement, sauvegarde des données | Fait |
-| 4.1 | Bibliothèque de 60 protocoles, vérifiée à la source et auditée (`docs/verifications.md`, `docs/audit-bibliotheque.md`) | Fait |
+| 4.1 | Bibliothèque de 60 protocoles, vérifiée à la source et auditée (`docs/verifications.md`, `docs/archives/audit-bibliotheque.md`) | Fait |
 
 ### Plan v2 (`docs/plan-v2.md`, liste des tâches : `docs/backlog-v2.md`)
 
@@ -54,7 +54,7 @@ Phase 2 (fondations) : la base de données est passée à la version 3, avec éc
 | D-21 | Bienvenue avec compte ou sans compte, « J'ai une sauvegarde » avant de créer le profil, bandeau hors ligne | Fait |
 | F2-16 | Recette de fin de phase 2 et README (`docs/recette-phase-2.md`) | Fait |
 | Audit 2 | Audit de fin de phase 2 (`docs/audits/audit-phase-2.md`) : 0 bloquant, 2 importants et 11 mineurs, tous corrigés | Fait |
-| B21 | Recherche sur les trous de la bibliothèque, auditée (`docs/recherche-b21/`) ; 27 fiches ajoutées à la banque d'exercices (9 proposables, 18 hors génération jusqu'à validation), zones de douleur « hanche » et « cheville » | Fait |
+| B21 | Recherche sur les trous de la bibliothèque, auditée (`docs/archives/recherche-b21/`) ; 27 fiches ajoutées à la banque d'exercices (9 proposables, 18 hors génération jusqu'à validation), zones de douleur « hanche » et « cheville » | Fait |
 | N-01 | Niveaux de détail : types et fonction `niveauPropose` (proposition selon les accents des phases) | Fait |
 | E-01 | Moteur de vérification : types et réglages par défaut (`src/regles/`) | Fait |
 | C-02 | Catalogue des objectifs spécifiques (10, dont 4 à ajouter à la main seulement) | Fait |
@@ -155,7 +155,7 @@ Pour tester les comptes, copier `.env.exemple` en `.env.local` et y mettre les v
 | `src/index.css` | Thème : couleurs, police, composants de base |
 | `vite.config.ts` | Configuration de la construction et de l'installation sur téléphone |
 | `supabase/` | Script SQL de la base serveur et sa vérification |
-| `docs/modele-donnees.md` | Modèle de données de l'app (version 1, remplacée) |
+| `docs/archives/modele-donnees.md` | Modèle de données de l'app (version 1, remplacée) |
 | `docs/architecture-v2.md` | Architecture de la phase 2 |
 | `docs/supabase.md` | Guide pas à pas du serveur Supabase |
 | `docs/format-seance.md` | Format de séance documenté pour une future montre |

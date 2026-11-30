@@ -566,7 +566,7 @@ Expert entraînement, 17 novembre 2026. Tâches autonomes pour des développeurs
 
 # Besoins de données
 
-Liste des données dont les règles ont besoin, pour le gérant et l'architecte. « Nouveau » = absent de `docs/modele-donnees.md` et de `src/donnees/profil.ts`.
+Liste des données dont les règles ont besoin, pour le gérant et l'architecte. « Nouveau » = absent de `docs/archives/modele-donnees.md` et de `src/donnees/profil.ts`.
 
 ## Profil
 
