@@ -18,6 +18,8 @@ de l'expert entraînement ; le modèle de données et la navigation technique vi
 
 > **Consolidation du 26/11, décision G2** (`docs/decisions-phase-1.md`) : la question « Une douleur en ce moment ? » quitte le profil. Elle ne reste qu'au premier lancement, où chaque zone cochée devient une douleur déclarée du jour. Profil, sur téléphone et sur ordinateur, montre à la place les douleurs déclarées (déclarer, voir, marquer résolue). Les zones déjà cochées sont reprises une fois en douleurs déclarées (`docs/architecture-v2.md` § 4.4). T-05, T-06, T-14, O-12, § 5. Mention « (consolidation 26/11, décision G2) ». Tâches : G2-01, et C-04 pour la place de la section.
 
+> **Consolidation du 30/11, audit de fin de phase 4** (`docs/audits/audit-phase-4.md`, points M-1 et M-3) : sur l'ordinateur, la vue Semaine marque une séance faite, sautée ou manquée, avec les mots du tableau de bord et du téléphone (O-05). Le menu « Ajouter une séance type » montre la recommandation de la variante et son nom lisible (M-3). Mention « (consolidation 30/11, audit phase 4) ». Tâche : AUD4-04.
+
 Conventions : identifiant d'écran `T-xx` (téléphone) et `O-xx` (ordinateur). Pour chaque écran : **But**, **Contenu**,
 **Action principale** (une seule, en résine), **Autres actions**, **États**, **Adaptation**, **Accessibilité**.
 Tous les textes sont au tutoiement, en phrases courtes, sans point d'exclamation ni emoji.
@@ -442,7 +444,32 @@ au lieu de le pousser.
     optionnelle en pastille de prise, essais maximum), « Ajouter un objectif » ; un objectif peut être « tiré d'un
     protocole » (bouton) pour reprendre ses consignes ;
   - pied : « La version groupe n'est pas encore remplie » si c'est le cas (information, pas un blocage), et
-    « Copier depuis la version solo ».
+    « Copier depuis la version solo » ;
+  - (consolidation 30/11, audit phase 4, M-1) **statut de la séance**. Constat : après le rechargement de la sauvegarde
+    du téléphone, le tableau de bord disait « Faite » et « Sautée », mais la vue Semaine montrait les mêmes séances
+    comme des séances à venir ; Arthur pouvait retoucher une séance passée en la croyant à venir. Règle :
+    - le statut se calcule (`statutSeance`, F2-12 ; R-8), avec les séances réalisées déjà lues par `Plan` pour le moteur ;
+      tant qu'elles ne sont pas lues, aucune marque (sinon « Manquée » s'afficherait un instant sur une séance faite) ;
+    - **faite**, **sautée** ou **manquée** : en première ligne de la fiche de séance, au-dessus de l'en-tête, une
+      `mention` avec le mot du tableau de bord et du téléphone (`ETIQUETTES_STATUT`, une seule source) : « Faite »,
+      « Sautée » ou « Manquée » ; dessous, une phrase en `texte-3` :
+      - faite : « La modifier ne change pas la séance enregistrée. »
+      - sautée : « Elle ne compte plus dans les avertissements de la semaine. » (c'est pourquoi W-13 peut dire
+        « Cette semaine ne contient rien pour : endurance » quand la séance d'endurance est sautée)
+      - manquée : « Elle n’est pas rattrapée : on continue le plan. » (phrase du téléphone, A3-6)
+    - **aujourd'hui** et **à venir** : aucune marque (la ligne du jour porte déjà `aujourdhui` ; « Prévue » sur chaque
+      séance serait du bruit dans un écran qui sert à construire) ;
+    - lecteur d'écran : le nom accessible de la fiche devient « Séance : {nom}, faite » (« , sautée », « , manquée »),
+      et la mention se lit en premier dans la fiche ;
+    - **tout reste modifiable** (avertir sans bloquer ; l'ordinateur édite le plan, R-6) : contenu, dureté, niveau,
+      « Retirer la séance » (sa confirmation dit déjà « Les séances déjà faites ne bougent pas. »). Pas d'« Annuler le
+      saut » sur l'ordinateur : sauter et annuler restent des ajustements du téléphone (B11, T-07) ;
+    - la vue Phase (O-04) ne change pas : elle sert à répartir les séances, et la semaine en cours s'ouvre en vue
+      Semaine depuis le tableau de bord.
+  - (consolidation 30/11, audit phase 4, M-3) **« Ajouter une séance type »** : chaque ligne d'une variante montre la
+    recommandation de la variante (`recommandationSeanceType`), et son nom s'écrit « {nom de la séance} · {nom lisible
+    de la variante} » (`libelleSeanceType`, par exemple « Suspensions max + bloc limite · lestée »), jamais
+    l'identifiant brut (`lestee`, `poutre_entretien`). Même nom dans le message « Séance type ajoutée : … ».
 - **Glisser-déposer** : la fiche saisie monte (ombre flottante, contour résine) ; les zones de dépôt valables prennent
   un fond résine doux et un bord pointillé ; le texte de la zone dit ce qui va se passer (« Dépose ici pour ajouter
   Échelles 3-6-9 à samedi »). Déposer sur un jour vide crée une séance. Échap annule.

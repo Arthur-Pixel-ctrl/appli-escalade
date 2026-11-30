@@ -288,6 +288,16 @@ Contrôle (tests de G-03) : avec le profil de référence du moteur (B.11), chaq
 
 Une variante garde la recommandation de sa séance, sauf `entretien` de ST-DOI-02 : « Suspensions max sur réglette minimale, puis bloc limite court (20 min) : 4 essais max par bloc. » Les séances ajoutées après la recherche B21 reçoivent leur recommandation dans la même tâche que leur saisie.
 
+(consolidation 30/11, audit de fin de phase 4, M-3 ; remplace la première phrase ci-dessus) **Chaque variante a sa propre recommandation**, obligatoire : une variante change le déroulé, et le niveau simple n'affiche que la recommandation. Le repli sur celle de la séance avait fait dire « réglette minimale » à la variante lestée.
+
+| Variante | Recommandation |
+|---|---|
+| ST-DOI-02 `lestee` | Suspensions max lestées sur 18 à 20 mm, 3 s de marge, puis bloc à ta limite : 4 essais max par bloc. |
+| ST-DOI-02 `entretien` | Suspensions max sur réglette minimale, puis bloc limite court (20 min) : 4 essais max par bloc. (inchangée) |
+| ST-PUI-02 `poutre_entretien` | Suspensions max sur réglette minimale, puis bloc limite sur planche : 4 essais max par bloc, 4 min de repos. |
+
+ST-DOI-02 s'appelle désormais « Suspensions max + bloc limite » (`seances-types.md`, C.2) ; l'exemple du tableau du niveau simple ci-dessus reste juste pour la version de base.
+
 ---
 
 ## 3. Moteur de vérification
