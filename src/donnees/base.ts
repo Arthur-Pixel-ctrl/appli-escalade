@@ -1,6 +1,6 @@
 import Dexie, { type Table } from 'dexie'
 import type {
-  Cycle, DateISO, DouleurDeclaree, ExercicePerso, FormeDuJour, ObjectifSpecifique, PhaseCycle, ProfilEnregistre,
+  Cycle, DateISO, DouleurDeclaree, ExercicePerso, FormeDuJour, Horodatage, ObjectifSpecifique, PhaseCycle, ProfilEnregistre,
   Reglages, ResultatTest, SallePerso, SeancePlanifiee, SeanceRealisee,
 } from './modele.ts'
 import { completerProfil, ZONES, type Profil, type ZoneDouleur } from './profil.ts'
@@ -126,6 +126,7 @@ if (typeof document !== 'undefined') {
 }
 
 // ——— Reprise des zones de l'ancien profil (décision G2) ———
+// (consolidation 30/11, audit de fin de phase 4, I-1) horodatage fixe de la reprise : voir `horodatagesDeReprise`.
 
 export const PREFIXE_DOULEUR_REPRISE = 'reprise-profil-'
 // Calculé depuis l'identifiant : rien de plus n'est stocké (R-8).
@@ -158,6 +159,16 @@ export function dateDeReprise(profil: { creeLe?: unknown; modifieLe?: unknown },
   return jour > aujourdhui ? aujourdhui : jour
 }
 
+/**
+ * Les dates de la reprise, tirées de la date de modification de l'ancien profil.
+ * Les documents de la reprise portent la date de l'ancien profil, pas l'heure de l'ouverture : la reprise d'un même profil donne les mêmes documents sur tous les appareils, toujours plus anciens qu'une vraie modification (résolution, profil changé). Le profil réécrit a 1 ms de plus pour battre l'ancien profil resté sur le serveur ou dans un fichier (audit de fin de phase 4, I-1).
+ */
+export function horodatagesDeReprise(profil: { modifieLe?: unknown }): { douleur: Horodatage; profil: Horodatage } {
+  let t = typeof profil.modifieLe === 'string' ? Date.parse(profil.modifieLe) : NaN
+  if (Number.isNaN(t)) t = 0 // le 1er janvier 1970 : seulement plus ancien
+  return { douleur: new Date(t).toISOString(), profil: new Date(t + 1).toISOString() }
+}
+
 /** Transforme les zones de l'ancien champ `douleursEnCours` en douleurs déclarées, une seule fois par zone. */
 async function reprendreZonesDuProfil(): Promise<void> {
   const brut = (await avecReprise(() => base.reglages.get('profil'))) as (Record<string, unknown> & { supprimeLe?: string }) | undefined
@@ -172,19 +183,19 @@ async function reprendreZonesDuProfil(): Promise<void> {
     if (!profil || profil.supprimeLe || !Array.isArray(profil.douleursEnCours)) return
     const connues = ZONES.map((z) => z.valeur)
     const zones = [...new Set(profil.douleursEnCours.filter((z): z is ZoneDouleur => connues.includes(z as ZoneDouleur)))]
-    const maintenant = new Date().toISOString()
+    const horodatages = horodatagesDeReprise(profil as { modifieLe?: unknown })
     const date = dateDeReprise(profil as { creeLe?: unknown; modifieLe?: unknown }, jourLocal())
     for (const zone of zones) {
       const id = PREFIXE_DOULEUR_REPRISE + zone
       // `get` voit aussi les documents supprimés : une douleur résolue ou supprimée ne revient jamais.
       if (await base.douleurs.get(id)) continue
       await base.douleurs.put({
-        id, date, zone, niveau: 'reduction', signes: [], versionFormat: 1, creeLe: maintenant, modifieLe: maintenant, aEnvoyer: 1,
+        id, date, zone, niveau: 'reduction', signes: [], versionFormat: 1, creeLe: horodatages.douleur, modifieLe: horodatages.douleur, aEnvoyer: 1,
       })
     }
     // Le champ part du profil dans la même transaction : déplacé, jamais perdu.
     const { douleursEnCours: _ancien, ...reste } = profil
-    await base.reglages.put({ ...reste, modifieLe: maintenant, aEnvoyer: 1 } as unknown as Local<ProfilEnregistre>)
+    await base.reglages.put({ ...reste, modifieLe: horodatages.profil, aEnvoyer: 1 } as unknown as Local<ProfilEnregistre>)
     ecrit = true
   }))
   if (ecrit) { signalerEcriture(); signalerDonneesChangees() }
