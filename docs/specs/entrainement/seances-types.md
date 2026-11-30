@@ -10,6 +10,13 @@ Expert entraînement, 17 novembre 2026. Catalogue de séances prêtes à glisser
 - Rôles : N (nerveuse), C (capacité), L (légère), H (hors grimpe) — voir `regles-planification.md`, A.3.3.
 - Sources : celles des fiches. Les assemblages sont des choix de conception [CDC] construits sur le gabarit de séance de la synthèse [SYN] (échauffement, technique, bloc nerveux, capacité, antagonistes, retour au calme).
 
+> **(consolidation 30/11, audit de fin de phase 4, M-3)** La variante `lestee` de ST-DOI-02 gardait le nom (« réglette minimale ») et la recommandation de la version de base : au niveau simple, le téléphone disait « Suspensions max sur réglette minimale » alors que le plan prévoyait des suspensions lestées. Décisions :
+> - **Toute variante a sa propre recommandation** (champ obligatoire de `VarianteType`) : une variante change toujours le déroulé, et la recommandation de la séance ne peut pas le dire. Pourquoi : c'est le repli sur la recommandation de la séance qui a laissé passer M-3. Nouvelles : `lestee` de ST-DOI-02 et `poutre_entretien` de ST-PUI-02 (ci-dessous) ; `entretien` de ST-DOI-02 garde la sienne.
+> - **Le nom de la séance ne suit pas la variante** : un seul nom par séance type, vrai pour toutes ses variantes. ST-DOI-02 devient « Suspensions max + bloc limite ». Pourquoi : les étapes et la recommandation disent déjà quel protocole est prévu ; un nom par variante demanderait un champ de plus et du code dans la passerelle pour un gain nul.
+> - **Toute variante a un nom lisible** (`libelle`, champ obligatoire), affiché après le nom de la séance dans le menu « Ajouter une séance type » de l'ordinateur (O-05), au lieu de l'identifiant : `lestee` « lestée », `entretien` « entretien », `poutre_entretien` « avec poutre d'entretien ».
+> - Les plans déjà créés gardent le nom et la recommandation recopiés à leur création (champs de la séance planifiée, modifiables) : aucune reprise automatique, qui pourrait écraser un texte retouché par l'utilisateur.
+> Tâches de code : AUD4-03 (catalogue), AUD4-04 (menu).
+
 **Convention pour la version groupe** : l'échauffement se fait en commun, en grimpant (20 à 30 min, du plus facile au plus dur), avant le mini-bloc et les objectifs. Il n'est pas compté dans le mini-bloc. Le mini-bloc `avant` se fait après cet échauffement, doigts frais ; le mini-bloc `après` à la fin.
 
 ---
@@ -64,7 +71,7 @@ Les marqueurs ne sont pas saisis : ils viennent de la fiche de référence (A6-2
 Marqueurs : poutre, maximale, bloc_limite. Prérequis : 1 an. Contre-indications : doigts, poignet, coude, épaule, genou.
 Groupe : mini-bloc `avant` [`doigts-echelles-3-6-9`] (7 min) ; objectifs OG-01.
 
-**ST-DOI-02 · Suspensions max (réglette minimale) + bloc limite** — `doigts`, N, dure.
+**ST-DOI-02 · Suspensions max + bloc limite** — `doigts`, N, dure. (consolidation 30/11, audit phase 4, M-3 : ancien nom « Suspensions max (réglette minimale) + bloc limite », faux pour la variante `lestee`.)
 
 | # | Fiche | min |
 |---|---|---|
@@ -76,8 +83,8 @@ Groupe : mini-bloc `avant` [`doigts-echelles-3-6-9`] (7 min) ; objectifs OG-01.
 | | **Total** | **110** |
 
 Marqueurs : poutre, maximale, poutre_intensive, bloc_limite. Prérequis : 2 ans, poutre occasionnelle, 15 s sur 25 mm, adulte. Contre-indications : doigts, poignet, coude, épaule, genou.
-Variante `lestee` (poutre régulière) : `doigts-suspensions-max-lestees` à la place de l'étape 3 ; en groupe, même remplacement dans le mini-bloc.
-Variante `entretien` (semaine d'accent résistance ou endurance) : étape 4 réglée à 20 min (`reglages.dureeMin: 20`, « bloc limite court » [SYN]) → total 90.
+Variante `lestee` (poutre régulière) : `doigts-suspensions-max-lestees` à la place de l'étape 3 ; en groupe, même remplacement dans le mini-bloc. (consolidation 30/11, audit phase 4, M-3) Nom lisible « lestée » ; recommandation : « Suspensions max lestées sur 18 à 20 mm, 3 s de marge, puis bloc à ta limite : 4 essais max par bloc. » (la réglette et la marge de 3 s viennent de la fiche López : la marge est la borne de sécurité d'une suspension lestée).
+Variante `entretien` (semaine d'accent résistance ou endurance) : étape 4 réglée à 20 min (`reglages.dureeMin: 20`, « bloc limite court » [SYN]) → total 90. (consolidation 30/11) Nom lisible « entretien » ; recommandation inchangée (`niveaux-de-detail.md` § 2.5).
 Groupe : mini-bloc `avant` [`echauffement-doigts-poutre`, `doigts-reglette-minimale-lopez`] (15 min) ; objectifs OG-01.
 
 **ST-DOI-03 · Réglette minimale (Hörst) + gainage** — `doigts`, N, dure.
@@ -189,7 +196,7 @@ Groupe : objectifs OG-01 ; mini-bloc `après` [`puissance-tractions-explosives`]
 | | **Total** | **100** |
 
 Marqueurs : maximale, bloc_limite. Prérequis : 2 ans, 6B en bloc. Contre-indications : doigts, poignet, coude, épaule, genou.
-Variante `poutre_entretien` (S1 d'un bloc puissance [SYN]) : insérer `echauffement-doigts-poutre` et `doigts-reglette-minimale-lopez` avant l'étape 2 → 115 min, bloc nerveux 52 min, prérequis de ST-DOI-02. En groupe, la variante ajoute le mini-bloc `avant` [`echauffement-doigts-poutre`, `doigts-reglette-minimale-lopez`] (15 min).
+Variante `poutre_entretien` (S1 d'un bloc puissance [SYN]) : insérer `echauffement-doigts-poutre` et `doigts-reglette-minimale-lopez` avant l'étape 2 → 115 min, bloc nerveux 52 min, prérequis de ST-DOI-02. En groupe, la variante ajoute le mini-bloc `avant` [`echauffement-doigts-poutre`, `doigts-reglette-minimale-lopez`] (15 min). (consolidation 30/11, audit phase 4, M-3) Nom lisible « avec poutre d'entretien » ; recommandation : « Suspensions max sur réglette minimale, puis bloc limite sur planche : 4 essais max par bloc, 4 min de repos. » (celle de la séance ne parlait pas de la poutre : au niveau simple, elle aurait disparu).
 Groupe : objectifs OG-13.
 
 **ST-PUI-03 · Pan Güllich (initiation) + bloc limite** — `puissance`, N, dure. Adultes expérimentés seulement.
