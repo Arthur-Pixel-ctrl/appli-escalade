@@ -9,6 +9,7 @@ import { objectifGroupeParId } from './objectifsGroupe.ts'
 // groupe (1 à 3 objectifs de groupe, plus un mini-bloc solo si besoin).
 // Rien de calculable n'est stocké : durée, marqueurs, prérequis et contre-indications se déduisent des fiches.
 // Source : docs/specs/entrainement/seances-types.md, C.2 ; recommandations : niveaux-de-detail.md, § 2.5.
+// (consolidation 30/11) Chaque variante a son nom lisible et sa recommandation (audit de fin de phase 4, M-3).
 
 export type RoleSeance = 'N' | 'C' | 'L' | 'H' // nerveuse, capacité, légère, hors grimpe
 
@@ -30,9 +31,12 @@ export interface GroupeType {
 
 /** Une variante donne le déroulé solo complet de remplacement et, si besoin, le mini-bloc de groupe de remplacement. */
 export interface VarianteType {
+  /** Nom lisible, affiché après celui de la séance (« lestée ») : jamais l'identifiant. */
+  libelle: string
   solo: EtapeType[]
   miniBloc?: MiniBlocType
-  recommandation?: string // seulement si elle diffère de celle de la séance
+  /** Une variante change le déroulé : sa recommandation le dit (audit de fin de phase 4, M-3). */
+  recommandation: string
 }
 
 export interface SeanceType {
@@ -68,7 +72,7 @@ export const SEANCES_TYPES: SeanceType[] = [
     variantes: {},
   },
   {
-    id: 'ST-DOI-02', nom: 'Suspensions max (réglette minimale) + bloc limite', qualite: 'doigts', role: 'N', durete: 'dure',
+    id: 'ST-DOI-02', nom: 'Suspensions max + bloc limite', qualite: 'doigts', role: 'N', durete: 'dure',
     recommandation: 'Suspensions max sur réglette minimale, puis bloc à ta limite : 4 essais max par bloc.',
     solo: [
       ECHAUFFEMENT, e('echauffement-doigts-poutre'), e('doigts-reglette-minimale-lopez'),
@@ -76,16 +80,19 @@ export const SEANCES_TYPES: SeanceType[] = [
     ],
     groupe: { objectifIds: ['OG-01'], miniBloc: MINI_BLOC_POUTRE_LOPEZ },
     variantes: {
-      // Poutre régulière : la suspension lestée remplace la réglette minimale, aussi dans le mini-bloc.
+      // Poutre régulière : la suspension lestée remplace la réglette minimale, aussi dans le mini-bloc ; sa recommandation le dit.
       lestee: {
+        libelle: 'lestée',
         solo: [
           ECHAUFFEMENT, e('echauffement-doigts-poutre'), e('doigts-suspensions-max-lestees'),
           e('puissance-bloc-limite'), ANTAGONISTES_LATTICE,
         ],
         miniBloc: { moment: 'avant', etapes: [e('echauffement-doigts-poutre'), e('doigts-suspensions-max-lestees')] },
+        recommandation: 'Suspensions max lestées sur 18 à 20 mm, 3 s de marge, puis bloc à ta limite : 4 essais max par bloc.',
       },
       // Semaine d'accent résistance ou endurance : bloc limite court (20 min), solo seulement.
       entretien: {
+        libelle: 'entretien',
         solo: [
           ECHAUFFEMENT, e('echauffement-doigts-poutre'), e('doigts-reglette-minimale-lopez'),
           { ficheId: 'puissance-bloc-limite', reglages: { dureeMin: 20 } }, ANTAGONISTES_LATTICE,
@@ -173,11 +180,13 @@ export const SEANCES_TYPES: SeanceType[] = [
     variantes: {
       // S1 d'un bloc puissance : la poutre d'entretien se glisse avant la planche (prérequis de ST-DOI-02).
       poutre_entretien: {
+        libelle: 'avec poutre d\'entretien',
         solo: [
           ECHAUFFEMENT, e('echauffement-doigts-poutre'), e('doigts-reglette-minimale-lopez'),
           e('puissance-planche'), ANTAGONISTES_LATTICE,
         ],
         miniBloc: MINI_BLOC_POUTRE_LOPEZ,
+        recommandation: 'Suspensions max sur réglette minimale, puis bloc limite sur planche : 4 essais max par bloc, 4 min de repos.',
       },
     },
   },
@@ -342,10 +351,14 @@ export function dureeSeanceType(st: SeanceType, variante?: string): number {
   return etapes.reduce((total, etape) => total + dureeEtapeType(etape), 0)
 }
 
-/** Recommandation d'une ligne : celle de la variante si elle en a une, sinon celle de la séance. */
+/** Recommandation d'une ligne. Celle de la variante, toujours (M-3). */
 export function recommandationSeanceType(st: SeanceType, variante?: string): string {
-  if (variante === undefined) return st.recommandation
-  return varianteOuErreur(st, variante).recommandation ?? st.recommandation
+  return variante === undefined ? st.recommandation : varianteOuErreur(st, variante).recommandation
+}
+
+/** Nom d'une séance type dans un menu : jamais l'identifiant brut de la variante. */
+export function libelleSeanceType(st: SeanceType, variante?: string): string {
+  return variante === undefined ? st.nom : `${st.nom} · ${varianteOuErreur(st, variante).libelle}`
 }
 
 /**
