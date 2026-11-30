@@ -5,7 +5,7 @@
 - Le propriétaire est peu technique et lit le code pour progresser : noms clairs, commentaires courts qui expliquent le pourquoi, pas de sur-ingénierie.
 - Travailler une tâche à la fois ; chaque tâche se termine par un commit poussé et une mise à jour du tableau « État » du README.
 - Design : identité « Topo », décrite dans `docs/specs/design/DESIGN.md` (une couleur par rôle : action, annotation, avertissement, arrêt ; les couleurs de prises ne servent qu'à désigner les blocs). Variables de `src/index.css` uniquement, boutons d'au moins 48 px de haut, focus visible, un écran = une action principale.
-- Données : suivre `docs/architecture-v2.md` section 3 (le modèle v1 de `docs/modele-donnees.md` est remplacé). Rien de calculable n'est stocké.
+- Données : suivre `docs/architecture-v2.md` section 3 (le modèle v1 de `docs/archives/modele-donnees.md` est remplacé). Rien de calculable n'est stocké.
 - Décisions en vigueur : `docs/plan-v2.md` et `docs/decisions-phase-1.md`.
 - Sécurité de l'entraînement : avertir sans bloquer ; afficher les signaux d'arrêt ; valeurs par défaut prudentes.
 - Avant de livrer : `npm run build` et `npm run test` doivent passer.

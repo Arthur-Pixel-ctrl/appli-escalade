@@ -1,7 +1,7 @@
 # Parcours et écrans, version 2
 
 Ce document décrit ce que chaque écran doit faire et montrer. Le style vient de `DESIGN.md` (système « Topo »).
-Les démonstrations `demo-aujourdhui.html`, `demo-chrono.html` et `demo-constructeur.html` illustrent trois écrans.
+Les démonstrations `docs/archives/maquettes/demo-aujourdhui.html`, `docs/archives/maquettes/demo-chrono.html` et `docs/archives/maquettes/demo-constructeur.html` illustrent trois écrans.
 Les règles de planification (quotas, 48 h, prérequis), les textes de l'assistant et les objectifs proposés viennent
 de l'expert entraînement ; le modèle de données et la navigation technique viennent de l'architecte. Ce document dit
 **où et comment** ces éléments s'affichent ; la section 6 liste les données dont chaque écran a besoin.
@@ -178,7 +178,7 @@ Rien n'est jamais effacé du téléphone pendant la reprise.
 
 ### T-06 Aujourd'hui (adapté, branché sur le plan)
 - **But** : savoir quoi faire aujourd'hui et le commencer en un geste.
-- **Contenu** (voir `demo-aujourdhui.png`) :
+- **Contenu** (voir `docs/archives/maquettes/demo-aujourdhui.png`) :
   - en-tête en chasse fixe : date, état de synchronisation ;
   - mention « Phase 1 · doigts · semaine 2 sur 4 » (consolidation 17/11, B9) (et « SEMAINE ALLÉGÉE » si c'est le cas) ;
   - titre `affiche` : nom de la séance ;
@@ -252,7 +252,7 @@ Rien n'est jamais effacé du téléphone pendant la reprise.
   séance guidée (T-08) avant le groupe (« Passer au groupe ») ou après ; ses étapes apparaissent dans le débrief. On peut
   le passer. (D-27) Avant une séance de bloc limite, le rappel de sécurité du bloc s'affiche en tête, comme en solo.
 
-### T-10 Chrono (adapté, voir `demo-chrono.png`)
+### T-10 Chrono (adapté, voir `docs/archives/maquettes/demo-chrono.png`)
 - **But** : suivre l'effort sans lire, à deux mètres.
 - **Changements** : trois fonds (préparation encre, effort craie, repos résine) ; `theme-color` de la barre du
   téléphone à la couleur de la phase ; chiffres posés dans des cases de largeur fixe ; jauge des séries en haut ;
@@ -407,7 +407,7 @@ au lieu de le pousser.
 - **Alternative clavier** : chaque étiquette a un bouton « Déplacer » qui ouvre un choix de semaine et de jour.
 - **États** : bloc vide → chaque case vide affiche « + » au survol, annotation « Commence par la semaine 1 ».
 
-### O-05 Plan, vue semaine (le constructeur, voir `demo-constructeur.png`)
+### O-05 Plan, vue semaine (le constructeur, voir `docs/archives/maquettes/demo-constructeur.png`)
 - **But** : composer les séances de la semaine, en solo et en groupe.
 - **Disposition** : colonne gauche « Bibliothèque » (312 px), colonne centrale « Semaine », panneau d'assistant à
   droite s'il est ouvert.

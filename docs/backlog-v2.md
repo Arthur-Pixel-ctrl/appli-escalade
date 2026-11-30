@@ -4,7 +4,7 @@
 
 **Comment lire et distribuer**
 1. Les tâches sont rangées par phase, puis par **vague** : les tâches d'une même vague touchent des fichiers distincts et peuvent tourner en parallèle (3 au plus). Une vague ne démarre que quand la précédente est finie et poussée.
-2. Donner à chaque développeur : `CLAUDE.md` (lu automatiquement), les **règles communes** de son fichier d'origine (bloc « Règles communes » de `taches-phase-2.md`, section 0 de `taches-design.md`, « Règles communes » de `taches-entrainement.md`), les **règles de consolidation R-1 à R-8** ci-dessous, le texte complet de la tâche (lien) et son **encadré d'amendements**. Les amendements priment sur le texte d'origine.
+2. Donner à chaque développeur : `CLAUDE.md` (lu automatiquement), les **règles communes** de son fichier d'origine (bloc « Règles communes » de `docs/archives/taches-phase-2.md`, section 0 de `taches-design.md`, « Règles communes » de `taches-entrainement.md`), les **règles de consolidation R-1 à R-8** ci-dessous, le texte complet de la tâche (lien) et son **encadré d'amendements**. Les amendements priment sur le texte d'origine.
 3. Les décisions de `docs/decisions-phase-1.md` sont appliquées partout ; leurs numéros (B1, B9…) sont cités entre parenthèses.
 4. Le modèle de données qui fait foi est `docs/architecture-v2.md` § 3 dans sa version consolidée (ajouts marqués « consolidation 17/11 »).
 5. Points où Arthur agit : repérés par **[ARTHUR]**. Tâches qui attendent la recherche sur la bibliothèque : section « Tâches bloquées par les trous de la bibliothèque ».
@@ -20,7 +20,7 @@
 
 ## Règles de consolidation (à joindre à chaque tâche)
 
-- **R-1 Chemins.** Les documents du design sont dans `docs/specs/design/` (et non `docs/design/`) ; ceux de l'entraînement dans `docs/specs/entrainement/`. `docs/specs/architecture/architecture.md` n'est plus qu'un renvoi : lire `docs/architecture-v2.md`.
+- **R-1 Chemins.** Les documents du design sont dans `docs/specs/design/` (et non `docs/design/`) ; ceux de l'entraînement dans `docs/specs/entrainement/`. L'ancien renvoi `architecture.md` a été supprimé : lire `docs/architecture-v2.md`.
 - **R-2 Vocabulaire (B9).** La période de 4 semaines s'appelle **« Phase »** à l'écran (« Phase 1 · doigts · semaine 2 sur 4 », « Vue phase », « Objectifs de la phase »). Dans le code : type `PhaseCycle`, table `phases`, champ `phaseId`, fonctions `debutPhase`, `lirePhases`… (`Phase` seul est déjà pris par le chrono, `src/chrono/sequence.ts`). « Bloc » ne désigne plus qu'un bloc d'escalade. Exception : les vues internes du moteur de vérification (`mesocycleOrdre`, `PlanVerif.mesocycles`, type de semaine `decharge`) et les clés du JSON de l'assistant (`blocs`) gardent leur nom ; la conversion se fait dans C-01 et C-07 uniquement.
 - **R-3 Nom de l'app.** L'app s'appelle **« Get me to 9a »** (décision du propriétaire, 18/11) : titre de page, manifeste, en-tête ordinateur, textes d'accueil, e-mails de code. Ne **jamais** renommer le dépôt, l'adresse `…/appli-escalade/`, la base Dexie `appli-escalade`, ni le projet Supabase `appli-escalade` : les données des téléphones en dépendent.
 - **R-4 Confirmations.** Dès que D-04 est livrée, toute demande de confirmation passe par `src/composants/Confirmation.tsx` ; jamais `window.confirm` ni `window.alert`.
@@ -54,7 +54,7 @@ Ordre : chaque vague contient au plus une tâche qui touche `src/index.css` (tou
 ## Vague 2.1
 
 #### F2-01 · Moteur de séance indépendant de l'affichage
-- **Modèle** : Sonnet · **Dépend de** : — · **Texte** : [taches-phase-2.md, F2-01](specs/architecture/taches-phase-2.md#f2-01--moteur-de-séance-indépendant-de-laffichage)
+- **Modèle** : Sonnet · **Dépend de** : — · **Texte** : [taches-phase-2.md, F2-01](archives/taches-phase-2.md#f2-01--moteur-de-séance-indépendant-de-laffichage)
 - **Fichiers** : créer `src/moteur/types.ts`, `seanceSolo.ts`, `seanceGroupe.ts`, `horloge.ts`, `moteur.test.ts`, `independance.test.ts` ; modifier `src/donnees/seanceExemple.ts`, `src/donnees/seanceGroupeExemple.ts`, `src/ecrans/SeanceSolo.tsx`, `src/ecrans/SeanceGroupe.tsx`, `src/chrono/useChrono.ts`, `src/donnees/base.ts` (un import), `src/App.tsx` (imports).
 
 > **Amendements de consolidation**
@@ -63,7 +63,7 @@ Ordre : chaque vague contient au plus une tâche qui touche `src/index.css` (tou
 > 3. Vague parallèle avec D-01 et F2-03 : aucun fichier commun.
 
 #### F2-03 · Base serveur Supabase : script SQL et guide
-- **Modèle** : Sonnet · **Dépend de** : — · **Texte** : [taches-phase-2.md, F2-03](specs/architecture/taches-phase-2.md#f2-03--base-serveur-supabase--script-sql-et-guide)
+- **Modèle** : Sonnet · **Dépend de** : — · **Texte** : [taches-phase-2.md, F2-03](archives/taches-phase-2.md#f2-03--base-serveur-supabase--script-sql-et-guide)
 - **Fichiers** : créer `supabase/migrations/0001_documents.sql`, `supabase/verification.sql`, `docs/supabase.md`.
 
 > **Amendements de consolidation**
@@ -85,18 +85,18 @@ Ordre : chaque vague contient au plus une tâche qui touche `src/index.css` (tou
 ## Vague 2.2
 
 #### F2-02 · Modèle de données v2 : types et documentation
-- **Modèle** : Sonnet · **Dépend de** : F2-01 · **Texte** : [taches-phase-2.md, F2-02](specs/architecture/taches-phase-2.md#f2-02--modèle-de-données-v2--types-et-documentation)
-- **Fichiers** : créer `src/donnees/modele.ts`, `src/donnees/exemplesV2.ts`, `src/donnees/modele.test.ts` ; modifier `src/donnees/profil.ts`, `src/donnees/base.ts`, `src/donnees/debrief.test.ts`, `docs/modele-donnees.md`.
+- **Modèle** : Sonnet · **Dépend de** : F2-01 · **Texte** : [taches-phase-2.md, F2-02](archives/taches-phase-2.md#f2-02--modèle-de-données-v2--types-et-documentation)
+- **Fichiers** : créer `src/donnees/modele.ts`, `src/donnees/exemplesV2.ts`, `src/donnees/modele.test.ts` ; modifier `src/donnees/profil.ts`, `src/donnees/base.ts`, `src/donnees/debrief.test.ts`, `docs/archives/modele-donnees.md`.
 
 > **Amendements de consolidation**
 > 1. Recopier les types de la **version consolidée** de `docs/architecture-v2.md` § 3.2 (lire les commentaires « consolidation 17/11 »). Principaux écarts avec le texte d'origine : `Mesocycle` devient `PhaseCycle` (et `mesocycleId` → `phaseId`) ; `AccentPhase = QualitePhysique | 'technique'` (B13) et `accent: AccentPhase | null` ; `SemainePlan.type` : `'charge' | 'allegee' | 'affutage' | 'transition'` ; `Cycle.nbSemaines: number` et `Cycle.avertissementsGardes: string[]` ; `VersionSolo` et `VersionGroupe` perdent `marqueurs` (calculés, R-8) et gagnent `effortPrevu?` (et `dureeMin?` annoncée pour le groupe) ; `SeancePlanifiee` perd `avertissementsVus` et gagne `seanceTypeId?`, `variante?`, `sauteeLe?` ; `ExercicePerso.marqueurs: Marqueur[] | null` plus `prerequis?`, `contexte?`, `reposEntreEffortsS?` ; `Reglages.reglesSecurite: Record<string, number | boolean>` ; trois documents de suivi `FormeDuJour`, `DouleurDeclaree`, `ResultatTest` (tables créées dès maintenant, remplies en phases 4 et 6).
 > 2. `src/donnees/profil.ts` : en plus des quatre prérequis, ajouter `export type JourSemaine = 'lundi' | 'mardi' | 'mercredi' | 'jeudi' | 'vendredi' | 'samedi' | 'dimanche'`, les champs `joursDisponibles: JourSemaine[]` (vide = pas renseigné) et `repereTraction: 'aucun' | 'hommes' | 'femmes'` (B14, `'aucun'` par défaut), la zone `'autre'` dans `ZoneDouleur` et `{ valeur: 'autre', nom: 'Autre' }` à la fin de `ZONES`. `PROFIL_VIDE` : `joursDisponibles: []`, `repereTraction: 'aucun'`. `completerProfil` les complète aussi. Seul changement visible accepté : un choix « Autre » dans les douleurs du profil. Les écrans de saisie des jours et du repère viendront avec D-20.
 > 3. `exemplesV2.ts` : `EXEMPLE_PHASES` (au lieu de `EXEMPLE_MESOCYCLES`), semaine 4 de type `'allegee'` avec `reductionPct: 50` ; `EXEMPLE_CYCLE` avec `nbSemaines: 12` et `avertissementsGardes: []` ; `EXEMPLE_SEANCE_PLANIFIEE` sans `marqueurs` ni `avertissementsVus`, avec `phaseId`.
 > 4. `modele.test.ts`, test supplémentaire : `completerProfil({})` donne `joursDisponibles: []` et `repereTraction: 'aucun'`.
-> 5. `docs/modele-donnees.md` § 8 : mentionner aussi le renommage « phase » (R-2) et les trois tables de suivi.
+> 5. `docs/archives/modele-donnees.md` § 8 : mentionner aussi le renommage « phase » (R-2) et les trois tables de suivi.
 
 #### F2-06 · Client Supabase et configuration
-- **Modèle** : Haiku · **Dépend de** : F2-03 · **Texte** : [taches-phase-2.md, F2-06](specs/architecture/taches-phase-2.md#f2-06--client-supabase-et-configuration)
+- **Modèle** : Haiku · **Dépend de** : F2-03 · **Texte** : [taches-phase-2.md, F2-06](archives/taches-phase-2.md#f2-06--client-supabase-et-configuration)
 - **Fichiers** : `package.json`, `package-lock.json`, `.github/workflows/mise-en-ligne.yml`, `README.md` (section « Lancer l'app sur son ordinateur »), créer `src/compte/client.ts`, `src/compte/client.test.ts`, `src/env.d.ts`, `.env.exemple`.
 
 > **Amendements de consolidation** : aucun.
@@ -106,12 +106,12 @@ Ordre : chaque vague contient au plus une tâche qui touche `src/index.css` (tou
 - **Fichiers** : `src/index.css` (sauf la section chrono).
 
 > **Amendements de consolidation**
-> 1. R-1 : lire `docs/specs/design/DESIGN.md` §4 et §5 et `docs/specs/design/demo-aujourdhui.html`.
+> 1. R-1 : lire `docs/specs/design/DESIGN.md` §4 et §5 et `docs/archives/maquettes/demo-aujourdhui.html`.
 
 ## Vague 2.3
 
 #### F2-13 · Format de séance documenté (préparation de la montre)
-- **Modèle** : Sonnet · **Dépend de** : F2-01, F2-02 · **Texte** : [taches-phase-2.md, F2-13](specs/architecture/taches-phase-2.md#f2-13--format-de-séance-documenté-préparation-de-la-montre)
+- **Modèle** : Sonnet · **Dépend de** : F2-01, F2-02 · **Texte** : [taches-phase-2.md, F2-13](archives/taches-phase-2.md#f2-13--format-de-séance-documenté-préparation-de-la-montre)
 - **Fichiers** : créer `docs/format-seance.md`, `docs/format-seance/seance-planifiee.json`, `docs/format-seance/seance-realisee.json`, `docs/format-seance/chrono-vecteurs.json`, `src/moteur/format.test.ts`.
 
 > **Amendements de consolidation**
@@ -119,7 +119,7 @@ Ordre : chaque vague contient au plus une tâche qui touche `src/index.css` (tou
 > 2. Une séance « sautée » (`sauteeLe`) ne doit pas être proposée par la montre.
 
 #### F2-15 · Garder le projet Supabase éveillé
-- **Modèle** : Haiku · **Dépend de** : F2-06 (et F2-03) · **Texte** : [taches-phase-2.md, F2-15](specs/architecture/taches-phase-2.md#f2-15--garder-le-projet-supabase-éveillé)
+- **Modèle** : Haiku · **Dépend de** : F2-06 (et F2-03) · **Texte** : [taches-phase-2.md, F2-15](archives/taches-phase-2.md#f2-15--garder-le-projet-supabase-éveillé)
 - **Fichiers** : créer `.github/workflows/reveil-supabase.yml` ; modifier `docs/supabase.md` (une section).
 
 > **Amendements de consolidation** : aucun (le travail ne fait rien tant qu'Arthur n'a pas ajouté les variables).
@@ -135,7 +135,7 @@ Ordre : chaque vague contient au plus une tâche qui touche `src/index.css` (tou
 ## Vague 2.4
 
 #### F2-04 · Base locale version 3 et écriture unique
-- **Modèle** : Sonnet · **Dépend de** : F2-02 · **Texte** : [taches-phase-2.md, F2-04](specs/architecture/taches-phase-2.md#f2-04--base-locale-version-3-et-écriture-unique)
+- **Modèle** : Sonnet · **Dépend de** : F2-02 · **Texte** : [taches-phase-2.md, F2-04](archives/taches-phase-2.md#f2-04--base-locale-version-3-et-écriture-unique)
 - **Fichiers** : créer `src/donnees/stockage.ts`, `stockage.test.ts`, `migration.test.ts` ; modifier `src/donnees/base.ts`, `package.json`, `package-lock.json`.
 
 > **Amendements de consolidation**
@@ -156,7 +156,7 @@ Ordre : chaque vague contient au plus une tâche qui touche `src/index.css` (tou
 ## Vague 2.5
 
 #### F2-05 · Profil : les quatre prérequis
-- **Modèle** : Sonnet · **Dépend de** : F2-04 · **Texte** : [taches-phase-2.md, F2-05](specs/architecture/taches-phase-2.md#f2-05--profil--les-quatre-prérequis)
+- **Modèle** : Sonnet · **Dépend de** : F2-04 · **Texte** : [taches-phase-2.md, F2-05](archives/taches-phase-2.md#f2-05--profil--les-quatre-prérequis)
 - **Fichiers** : `src/ecrans/ProfilFormulaire.tsx`, `src/donnees/profil.ts`, créer `src/donnees/profil.test.ts`.
 
 > **Amendements de consolidation**
@@ -164,7 +164,7 @@ Ordre : chaque vague contient au plus une tâche qui touche `src/index.css` (tou
 > 2. Classes : celles de `src/index.css` déjà reprises par D-02 (R-5). D-09 reprendra la mise en forme du formulaire entier.
 
 #### F2-08 · Moteur de synchronisation
-- **Modèle** : Sonnet · **Dépend de** : F2-04, F2-06 · **Texte** : [taches-phase-2.md, F2-08](specs/architecture/taches-phase-2.md#f2-08--moteur-de-synchronisation)
+- **Modèle** : Sonnet · **Dépend de** : F2-04, F2-06 · **Texte** : [taches-phase-2.md, F2-08](archives/taches-phase-2.md#f2-08--moteur-de-synchronisation)
 - **Fichiers** : créer `src/synchro/fusion.ts`, `synchro.ts`, `serveurSupabase.ts`, `serveurMemoire.ts`, `fusion.test.ts`, `synchro.test.ts`.
 
 > **Amendements de consolidation**
@@ -176,13 +176,13 @@ Ordre : chaque vague contient au plus une tâche qui touche `src/index.css` (tou
 - **Fichiers** : `src/ecrans/Chrono.tsx`, section « Écran de chrono » de `src/index.css`.
 
 > **Amendements de consolidation**
-> 1. R-1 : `docs/specs/design/DESIGN.md` et `docs/specs/design/demo-chrono.html`.
+> 1. R-1 : `docs/specs/design/DESIGN.md` et `docs/archives/maquettes/demo-chrono.html`.
 > 2. Les « trois phases » du chrono (préparation, effort, repos) n'ont rien à voir avec les phases du plan (R-2) ; garder ce vocabulaire dans `Chrono.tsx`.
 
 ## Vague 2.6
 
 #### F2-12 · Accès au plan et valeurs dérivées
-- **Modèle** : Sonnet · **Dépend de** : F2-04 · **Texte** : [taches-phase-2.md, F2-12](specs/architecture/taches-phase-2.md#f2-12--accès-au-plan-et-valeurs-dérivées)
+- **Modèle** : Sonnet · **Dépend de** : F2-04 · **Texte** : [taches-phase-2.md, F2-12](archives/taches-phase-2.md#f2-12--accès-au-plan-et-valeurs-dérivées)
 - **Fichiers** : créer `src/donnees/plan.ts`, `src/donnees/plan.test.ts`.
 
 > **Amendements de consolidation**
@@ -196,7 +196,7 @@ Ordre : chaque vague contient au plus une tâche qui touche `src/index.css` (tou
 - **Fichiers** : `src/App.tsx`, `src/ecrans/Aujourdhui.tsx`, `src/index.css`.
 
 > **Amendements de consolidation**
-> 1. R-1 : `docs/specs/design/parcours-et-ecrans.md` T-06 et `docs/specs/design/demo-aujourdhui.html`.
+> 1. R-1 : `docs/specs/design/parcours-et-ecrans.md` T-06 et `docs/archives/maquettes/demo-aujourdhui.html`.
 > 2. Mention (R-2) : « Phase 1 · doigts · semaine 2 sur 4 » (et non « Bloc 1 »).
 > 3. Étape 4 (B10) : retirer « Assiette du jour » **et** la ligne « Forme du jour » (pas de bouton sans action), avec le commentaire « Forme du jour : revient en phase 4, utile aux contrôles du jour (tâche C-03, décision B10). »
 > 4. Les données d'exemple restent ; commentaire « remplacé par le plan réel en D-22 ».
@@ -204,7 +204,7 @@ Ordre : chaque vague contient au plus une tâche qui touche `src/index.css` (tou
 ## Vague 2.7
 
 #### F2-07 · Connexion par code reçu par e-mail
-- **Modèle** : Sonnet · **Dépend de** : F2-04, F2-06, D-04 · **[ARTHUR]** projet Supabase prêt pour l'essai réel · **Texte** : [taches-phase-2.md, F2-07](specs/architecture/taches-phase-2.md#f2-07--connexion-par-code-reçu-par-e-mail)
+- **Modèle** : Sonnet · **Dépend de** : F2-04, F2-06, D-04 · **[ARTHUR]** projet Supabase prêt pour l'essai réel · **Texte** : [taches-phase-2.md, F2-07](archives/taches-phase-2.md#f2-07--connexion-par-code-reçu-par-e-mail)
 - **Fichiers** : créer `src/compte/session.ts`, `src/compte/session.test.ts`, `src/ecrans/Compte.tsx` ; modifier `src/ecrans/Profil.tsx`, `src/App.tsx`.
 
 > **Amendements de consolidation**
@@ -219,14 +219,14 @@ Ordre : chaque vague contient au plus une tâche qui touche `src/index.css` (tou
 - **Fichiers** : `src/ecrans/SeanceSolo.tsx`, `src/ecrans/SeanceGroupe.tsx`, `src/ecrans/Debrief.tsx` (pastilles), `src/index.css`.
 
 > **Amendements de consolidation**
-> 1. R-1 : `docs/specs/design/parcours-et-ecrans.md` T-08, T-09 et `demo-aujourdhui.html`.
+> 1. R-1 : `docs/specs/design/parcours-et-ecrans.md` T-08, T-09 et `docs/archives/maquettes/demo-aujourdhui.html`.
 > 2. Les deux écrans ont été réécrits par F2-01 : leur état vient de `src/moteur/` ; ne changer que le JSX et les classes, jamais les appels au moteur.
 > 3. Séance en groupe : sous le titre de l'objectif, si `essaisMaxParBloc` est renseigné, afficher en `.mention` « 4 ESSAIS MAX PAR BLOC » (borne de sécurité, A6-4).
 
 ## Vague 2.8
 
 #### F2-09 · Lien du compte et reprise des données
-- **Modèle** : Sonnet · **Dépend de** : F2-07, F2-08 · **Texte** : [taches-phase-2.md, F2-09](specs/architecture/taches-phase-2.md#f2-09--lien-du-compte-et-reprise-des-données)
+- **Modèle** : Sonnet · **Dépend de** : F2-07, F2-08 · **Texte** : [taches-phase-2.md, F2-09](archives/taches-phase-2.md#f2-09--lien-du-compte-et-reprise-des-données)
 - **Fichiers** : créer `src/synchro/reprise.ts`, `reprise.test.ts`, `src/ecrans/Reprise.tsx` ; modifier `src/ecrans/Compte.tsx`.
 
 > **Amendements de consolidation** (cette tâche reprend les écrans T-04 de D-21 ; le design prime pour les textes, l'architecture pour la logique)
@@ -247,7 +247,7 @@ Ordre : chaque vague contient au plus une tâche qui touche `src/index.css` (tou
 ## Vague 2.9
 
 #### F2-10 · Synchronisation automatique et indicateur
-- **Modèle** : Sonnet · **Dépend de** : F2-09 · **Texte** : [taches-phase-2.md, F2-10](specs/architecture/taches-phase-2.md#f2-10--synchronisation-automatique-et-indicateur)
+- **Modèle** : Sonnet · **Dépend de** : F2-09 · **Texte** : [taches-phase-2.md, F2-10](archives/taches-phase-2.md#f2-10--synchronisation-automatique-et-indicateur)
 - **Fichiers** : créer `src/synchro/automatique.ts`, `automatique.test.ts` ; modifier `src/App.tsx`, `src/ecrans/Compte.tsx`, `src/ecrans/Historique.tsx`.
 
 > **Amendements de consolidation**
@@ -267,7 +267,7 @@ Ordre : chaque vague contient au plus une tâche qui touche `src/index.css` (tou
 ## Vague 2.10
 
 #### F2-11 · Export complet, import v2, suppression du compte
-- **Modèle** : Sonnet · **Dépend de** : F2-10 · **Texte** : [taches-phase-2.md, F2-11](specs/architecture/taches-phase-2.md#f2-11--export-complet-import-v2-suppression-du-compte)
+- **Modèle** : Sonnet · **Dépend de** : F2-10 · **Texte** : [taches-phase-2.md, F2-11](archives/taches-phase-2.md#f2-11--export-complet-import-v2-suppression-du-compte)
 - **Fichiers** : `src/donnees/base.ts`, `src/ecrans/Compte.tsx`, `src/ecrans/Profil.tsx` (texte d'aide), créer `src/donnees/sauvegarde.test.ts`.
 
 > **Amendements de consolidation**
@@ -276,7 +276,7 @@ Ordre : chaque vague contient au plus une tâche qui touche `src/index.css` (tou
 > 3. Vague parallèle avec F2-14 : ne pas toucher `App.tsx` ni `index.css`, ne pas changer les props de `Profil`.
 
 #### F2-14 · Mise en page bureau : squelette et navigation (fusionnée avec D-10)
-- **Modèle** : Sonnet · **Dépend de** : F2-05, F2-10, D-06, D-09 · **Textes** : [taches-phase-2.md, F2-14](specs/architecture/taches-phase-2.md#f2-14--mise-en-page-bureau--squelette-et-navigation) et [taches-design.md, D-10](specs/design/taches-design.md#d-10--coquille--bureau---1024-px)
+- **Modèle** : Sonnet · **Dépend de** : F2-05, F2-10, D-06, D-09 · **Textes** : [taches-phase-2.md, F2-14](archives/taches-phase-2.md#f2-14--mise-en-page-bureau--squelette-et-navigation) et [taches-design.md, D-10](specs/design/taches-design.md#d-10--coquille--bureau---1024-px)
 - **Fichiers** : créer `src/miseEnPage/useEcranLarge.ts`, `MiseEnPageTelephone.tsx`, `MiseEnPageBureau.tsx`, `miseEnPage.test.ts`, `src/composants/BarreBureau.tsx` ; modifier `src/App.tsx`, `src/index.css` (section ajoutée à la fin).
 
 > **Amendements de consolidation** (contradiction tranchée : la technique de F2-14, l'interface de D-10)
@@ -303,7 +303,7 @@ Ordre : chaque vague contient au plus une tâche qui touche `src/index.css` (tou
 ## Vague 2.12
 
 #### F2-16 · Recette de fin de phase et README
-- **Modèle** : Haiku · **Dépend de** : toutes les autres tâches de la phase 2 · **Texte** : [taches-phase-2.md, F2-16](specs/architecture/taches-phase-2.md#f2-16--recette-de-fin-de-phase-et-readme)
+- **Modèle** : Haiku · **Dépend de** : toutes les autres tâches de la phase 2 · **Texte** : [taches-phase-2.md, F2-16](archives/taches-phase-2.md#f2-16--recette-de-fin-de-phase-et-readme)
 - **Fichiers** : créer `docs/recette-phase-2.md` ; modifier `README.md`.
 
 > **Amendements de consolidation**
@@ -331,7 +331,7 @@ Les tâches E sont des fonctions pures dans des fichiers nouveaux (`src/regles/`
 
 #### N-01 · Niveaux de détail : types et fonctions de base
 - **Modèle** : Sonnet · **Dépend de** : F2-02 · **Texte** : [plus bas](#n-01-texte-complet)
-- **Fichiers** : modifier `src/donnees/modele.ts`, `docs/format-seance.md` (§ 4.1, 4.2), `docs/modele-donnees.md` (§ 8) ; créer `src/donnees/niveaux.ts`, `src/donnees/niveaux.test.ts`.
+- **Fichiers** : modifier `src/donnees/modele.ts`, `docs/format-seance.md` (§ 4.1, 4.2), `docs/archives/modele-donnees.md` (§ 8) ; créer `src/donnees/niveaux.ts`, `src/donnees/niveaux.test.ts`.
 
 > **Amendements de consolidation** : tâche nouvelle (décisions F4, F5).
 > 1. (consolidation 23/11, F6) Pas de constante de niveau par défaut : `niveaux.ts` exporte `ACCENTS_NERVEUX` et la fonction `niveauPropose(accents)` de `niveaux-de-detail.md` § 1.7 (étape 2 et tests du texte complet, mis à jour).
@@ -1186,12 +1186,12 @@ Décisions F3 à F5 ; conception : `docs/specs/niveaux-de-detail.md` (à lire en
 - **Objectif** : le modèle porte les trois niveaux ; quelques fonctions pures disent à quel niveau une séance s'affiche, sans lire la bibliothèque.
 - **Dépend de** : F2-02.
 - **Lire** : `docs/specs/niveaux-de-detail.md` § 1 (dont § 1.7, consolidation 23/11) et § 6 ; `docs/architecture-v2.md` § 3.2 et § 3.5 (consolidés 18/11) ; `src/donnees/modele.ts`, `src/donnees/plan.ts` (`dureeEtapes`), `docs/format-seance.md`.
-- **Fichiers** : modifier `src/donnees/modele.ts`, `docs/format-seance.md`, `docs/modele-donnees.md` ; créer `src/donnees/niveaux.ts`, `src/donnees/niveaux.test.ts`.
+- **Fichiers** : modifier `src/donnees/modele.ts`, `docs/format-seance.md`, `docs/archives/modele-donnees.md` ; créer `src/donnees/niveaux.ts`, `src/donnees/niveaux.test.ts`.
 - **Étapes**
   1. `modele.ts` : `NiveauDetail`, `NIVEAUX_DETAIL`, `PartieSeance`, `Cycle.niveauDetail?`, `SeancePlanifiee.niveauDetail?`, `VersionSolo.recommandation?`, `VersionSolo.parties?`, exactement comme l'architecture § 3.2 consolidée, avec leurs commentaires courts.
   2. `niveaux.ts` : (consolidation 23/11, F6) `ACCENTS_NERVEUX` et `niveauPropose(accents: (AccentPhase | null)[]): { niveau: NiveauDetail; pourquoi: string }`, exactement comme `niveaux-de-detail.md` § 1.7 (trois cas dans l'ordre, trois phrases `pourquoi` mot pour mot ; commentaire : « décision F6 d'Arthur : proposer selon les accents, jamais imposer ; jamais 'simple' ») ; `LONGUEUR_MAX_RECOMMANDATION = 120` ; `NB_PARTIES_MAX = 5` ; `ETIQUETTES_NIVEAU` (« Simple », « Grandes lignes », « Détaillé ») ; `EXEMPLES_NIVEAU` (les trois lignes d'exemple de O-13) ; `plusPetitNiveau(a, b)` ; `niveauChoisi(seance, cycle?)` ; `niveauDisponible(v: VersionSolo)` ; `niveauAffiche(seance, cycle?)` ; `dureeVersionSolo(v)` (étapes : `dureeEtapes` de `plan.ts` ; sinon somme des parties ; sinon 0).
   3. `docs/format-seance.md` : § 4.1 (`niveauDetail`), § 4.2 (`recommandation`, `parties`, `PartieSeance`) et une sous-section « Niveaux de détail » qui reprend `niveaux-de-detail.md` § 6 (si `etapes` est vide : recommandation et parties avec un chrono libre, ou ne pas proposer la séance). Ne pas toucher aux fichiers JSON de référence (l'exemple garde ses étapes, sans les nouveaux champs).
-  4. `docs/modele-donnees.md` § 8 : une ligne qui renvoie aux niveaux de détail (architecture § 3.2, consolidation 18/11).
+  4. `docs/archives/modele-donnees.md` § 8 : une ligne qui renvoie aux niveaux de détail (architecture § 3.2, consolidation 18/11).
 - **Tests** : document sans `niveauDetail` → `'detaille'` ; séance `simple` dans un cycle `detaille` → `'simple'` ; choisi `detaille` sans étapes avec des parties → `'grandes_lignes'` ; sans étapes ni parties → `'simple'` ; `dureeVersionSolo` avec étapes, avec deux parties (30 + 45 → 75), vide → 0 ; `NIVEAUX_DETAIL` dans l'ordre simple, grandes lignes, détaillé. (consolidation 23/11, F6) `niveauPropose` : `[]` et `[null, null, null]` → `detaille` (phrase 2) ; `['doigts', 'puissance', 'resistance']`, `['doigts', 'endurance', 'resistance']`, `['traction_gainage', 'endurance', 'puissance']` (les accents de départ) → `detaille` (phrase 1) ; `['endurance', null, 'technique']` → `detaille` (phrase 2) ; `['endurance', 'resistance', 'technique']` et `['technique', 'technique', 'technique']` → `grandes_lignes` (phrase 3) ; sur les 343 combinaisons de trois valeurs (six accents et `null`), jamais `simple`, et `pourquoi` jamais vide.
 - **Critères** : `npm run build` et `npm run test` passent sans changer `format.test.ts` ni ses fichiers ; aucun champ calculable ajouté (R-8).
 
@@ -1294,7 +1294,7 @@ Deux trous signalés par les développeurs ; conception : `docs/specs/entraineme
 **E-17 · Plafond de résistance en voie (W-20) et sujet des avertissements** — phase 3, vague 3.5 bis, Sonnet.
 - **Objectif** : (1) faire respecter la décision F2 d'Arthur, point 13 : au plus 1 séance de résistance en voie par semaine tant que le profil est « bloc », 2 en voie. Les fiches portent déjà le marqueur `resistance_voie` et `maxParSemaine: 1`, mais rien ne plafonnait le total. (2) Qu'aucune alerte légitime ne disparaisse au dédoublonnage quand une vérification en émet plusieurs pour la même cible (deux objectifs oubliés, deux fiches au-delà de leur plafond…).
 - **Dépend de** : E-04, E-05, E-06, E-07, C-01 (livrées). E-09 dépend de E-17.
-- **Lire** : `moteur-verification.md` B.1 (`Marqueur`), B.2 (`RESISTANCE_VOIE_PAR_SEMAINE`), B.3 (champ `sujet` et son tableau), B.6 (W-20 et ses précisions), B.11 (cas 17 et 18) ; `docs/recherche-b21/audit.md` (I-8, décision 13) ; `src/regles/types.ts`, `reglesParDefaut.ts`, `base.ts` (`marqueursSeance`), `verifSemaineQuotas.ts`, `verifSemaineContenu.ts`, `verifPlan.ts`, `verifSeanceDeroule.ts`, `passerelles.ts` ; `src/donnees/bibliotheque/resistance.ts` (les trois fiches de résistance en voie, en lecture seule).
+- **Lire** : `moteur-verification.md` B.1 (`Marqueur`), B.2 (`RESISTANCE_VOIE_PAR_SEMAINE`), B.3 (champ `sujet` et son tableau), B.6 (W-20 et ses précisions), B.11 (cas 17 et 18) ; `docs/archives/recherche-b21/audit.md` (I-8, décision 13) ; `src/regles/types.ts`, `reglesParDefaut.ts`, `base.ts` (`marqueursSeance`), `verifSemaineQuotas.ts`, `verifSemaineContenu.ts`, `verifPlan.ts`, `verifSeanceDeroule.ts`, `passerelles.ts` ; `src/donnees/bibliotheque/resistance.ts` (les trois fiches de résistance en voie, en lecture seule).
 - **Fichiers** : modifier `src/regles/types.ts`, `reglesParDefaut.ts`, `reglesParDefaut.test.ts`, `verifSemaineQuotas.ts`, `verifSemaineQuotas.test.ts`, `verifSemaineContenu.ts`, `verifSemaineContenu.test.ts`, `verifPlan.ts`, `verifPlan.test.ts`, `verifSeanceDeroule.ts`, `verifSeanceDeroule.test.ts`, `passerelles.ts`, `passerelles.test.ts`.
 - **Étapes**
   1. `types.ts` : `Avertissement.sujet?: string`, avant `source`, commentaire « ce que vise l'alerte quand une vérification en émet plusieurs pour la même cible (B.3) ».

@@ -10,9 +10,9 @@ Expert entraînement, 17 novembre 2026. Ce document dit comment un plan se const
 |---|---|---|
 | `[SYN]` | `docs/theorie-entrainement.md` (synthèse théorique) | Source principale |
 | `[VER n]` | `docs/verifications.md`, point n | Prime sur la synthèse |
-| `[AUD x]` | `docs/audit-bibliotheque.md`, constat x | Prime sur la synthèse |
+| `[AUD x]` | `docs/archives/audit-bibliotheque.md`, constat x | Prime sur la synthèse |
 | `[PLAN]` | `docs/plan-v2.md` | Décision d'Arthur |
-| `[MOD]` | `docs/modele-donnees.md` | Modèle en vigueur |
+| `[MOD]` | `docs/archives/modele-donnees.md` | Modèle en vigueur |
 | `[CDC]` | Choix de conception de l'expert entraînement | Valeur prudente, réglable, à afficher comme « proposition de l'app » |
 
 Toute valeur chiffrée vient d'une de ces sources. Une valeur marquée `[CDC]` n'a aucune source externe : l'app doit la présenter comme une proposition et la rendre réglable.
