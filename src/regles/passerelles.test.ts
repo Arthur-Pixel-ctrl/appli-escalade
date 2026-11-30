@@ -464,3 +464,15 @@ describe('avertissements', () => {
 it('contexte de référence reste compatible avec le contexte construit', () => {
   expect(Object.keys(ctxComplet()).sort()).toEqual(Object.keys(contexteDeReference()).sort())
 })
+
+describe('objectifs de groupe : fiche de référence dans la vue du moteur (consolidation 30/11, audit phase 4, M-2)', () => {
+  it('seanceVersVerif recopie ficheReference quand elle existe, et ne crée pas la propriété sinon', () => {
+    const objectifs = seanceVersVerif(EXEMPLE_SEANCE_PLANIFIEE, fiches).groupe?.objectifs ?? []
+    expect(objectifs[0].ficheReference).toBe('puissance-bloc-limite')
+    expect(objectifs[1]).not.toHaveProperty('ficheReference')
+  })
+  it('cleAvertissement d\'un S-04 d\'objectif : le rang en texte à la fin', () => {
+    const a: Avertissement = { code: 'S-04', niveau: 'fort', message: 'x', portee: 'seance', seanceId: 'x', version: 'groupe', sujet: '0', source: 's' }
+    expect(cleAvertissement(a)).toBe('S-04|x|groupe||||0')
+  })
+})

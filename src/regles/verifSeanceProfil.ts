@@ -1,6 +1,7 @@
 // Vérifications de séance S-01 à S-09 : fiche connue, prérequis du profil, douleurs, contexte
 // (moteur-verification.md, B.5). Fonctions pures. Elles avertissent, elles ne bloquent jamais.
 // (consolidation 25/11) S-03 dit les prérequis non renseignés (`nonRenseignes`) ; S-01 a un message propre pour un exercice principal de partie.
+// (consolidation 30/11) S-04 et S-06 lisent aussi les objectifs de groupe (B.5, audit de fin de phase 4, M-2).
 // (consolidation 24/11) Un principal hors étapes est vérifié comme une étape, en portée séance (sujet = fiche, sans rang).
 import { COTATIONS_BLOC } from '../donnees/profil.ts'
 import { estDure, joursEntre, marqueursDe, zonesDouloureuses } from './base.ts'
@@ -80,6 +81,15 @@ export function prerequisNonRenseignes(prerequis: Prerequis, profil: ProfilVerif
   return liste
 }
 
+/** Une douleur « réduction » ouverte à `date`, déclarée 0 à 14 jours avant (condition de S-06, étapes et objectifs). */
+function douleurRecenteEnReduction(ctx: ContexteVerif, date: string): boolean {
+  return ctx.douleurs.some((d) => {
+    const ouverte = d.resolueLe === undefined || d.resolueLe > date
+    const jours = joursEntre(d.date, date)
+    return d.niveau === 'reduction' && ouverte && jours >= 0 && jours <= 14
+  })
+}
+
 /** Vérifications d'une étape dont la fiche est connue (S-02 à S-09). */
 function verifierEtape(
   fiche: FicheVerif,
@@ -140,12 +150,7 @@ function verifierEtape(
   }
 
   // S-06 : effort à risque pendant une douleur « réduction » récente (0 à 14 jours)
-  const douleurRecente = ctx.douleurs.some((d) => {
-    const ouverte = d.resolueLe === undefined || d.resolueLe > s.date
-    const jours = joursEntre(d.date, s.date)
-    return d.niveau === 'reduction' && ouverte && jours >= 0 && jours <= 14
-  })
-  if (douleurRecente && marqueursDe(fiche).some((m) => MARQUEURS_RISQUE_DOULEUR.includes(m))) {
+  if (douleurRecenteEnReduction(ctx, s.date) && marqueursDe(fiche).some((m) => MARQUEURS_RISQUE_DOULEUR.includes(m))) {
     alertes.push({
       ...base,
       code: 'S-06',
@@ -195,6 +200,38 @@ function messageFicheInconnue(ficheId: string, principalDePartie: boolean): stri
     : `Cet exercice n'existe pas dans ta bibliothèque (${ficheId}). Remplace-le ou supprime l'étape.`
 }
 
+/**
+ * S-04 et S-06 sur les objectifs de la version groupe (B.5, M-2). Un objectif sans fiche de référence,
+ * ou dont la fiche est inconnue, ne donne rien (pas de S-01 : il n'a pas d'exercice à remplacer).
+ */
+function verifierObjectifs(v: VersionVerif, s: SeanceVerif, ctx: ContexteVerif, zones: string[]): Avertissement[] {
+  const alertes: Avertissement[] = []
+  ;(v.objectifs ?? []).forEach((o, i) => {
+    const cible = { portee: 'seance' as const, seanceId: s.id, version: 'groupe' as const, sujet: String(i) }
+    const fiche = o.ficheReference !== undefined ? ctx.fiches[o.ficheReference] : undefined
+    const zonesTouchees = fiche ? fiche.contreIndications.filter((z) => zones.includes(z)) : []
+    if (zonesTouchees.length > 0) {
+      alertes.push({
+        ...cible,
+        code: 'S-04',
+        niveau: 'fort',
+        message: `Tu as signalé une douleur (${zonesTouchees.map((z) => NOMS_ZONES[z]).join(', ')}). L'objectif de groupe « ${o.libelle} » la sollicite : remplace-le par un objectif qui ne fait pas mal, ou retire-le.`,
+        source: SOURCE.S04,
+      })
+    }
+    if (douleurRecenteEnReduction(ctx, s.date) && o.marqueurs.some((m) => MARQUEURS_RISQUE_DOULEUR.includes(m))) {
+      alertes.push({
+        ...cible,
+        code: 'S-06',
+        niveau: 'fort',
+        message: `Tu as une douleur en cours. Pendant 1 à 2 semaines, retire l'objectif de groupe « ${o.libelle} » : pas d'arqué, de pan, de trous ni d'effort maximal. Garde de la grimpe facile qui ne fait pas mal.`,
+        source: SOURCE.S06,
+      })
+    }
+  })
+  return alertes
+}
+
 function verifierVersion(
   v: VersionVerif,
   version: 'solo' | 'groupe',
@@ -242,10 +279,11 @@ function verifierVersion(
     }
     return verifierEtape(fiche, ctx, zones, s, origine, { version: 'solo', sujet: ficheId })
   })
-  return [...alertesEtapes, ...alertesPrincipaux]
+  const alertesObjectifs = version === 'groupe' ? verifierObjectifs(v, s, ctx, zones) : []
+  return [...alertesEtapes, ...alertesPrincipaux, ...alertesObjectifs]
 }
 
-/** Applique S-01 à S-09 à la version solo, puis à la version groupe (étapes du mini-bloc). */
+/** Applique S-01 à S-09 à la version solo, puis à la version groupe (étapes du mini-bloc ; S-04 et S-06 aussi sur ses objectifs). */
 export function verifierSeanceProfil(
   s: SeanceVerif,
   ctx: ContexteVerif,

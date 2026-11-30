@@ -56,6 +56,7 @@ export interface ObjectifGroupeVerif {
   libelle: string
   accents: Qualite[] // qualités avec lesquelles l'objectif est cohérent
   marqueurs: Marqueur[]
+  ficheReference?: string // (consolidation 30/11) fiche solo de référence ; S-04 y lit les contre-indications (B.5). Absente = objectif sans fiche.
   blocs?: number
   essaisMaxParBloc?: number
   reposConseilleS?: number

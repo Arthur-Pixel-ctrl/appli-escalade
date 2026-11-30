@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { contexteDeReference, PROFIL_DE_REFERENCE, seanceSolo } from './exemples.ts'
 import { manquesPrerequis, prerequisNonRenseignes, verifierSeanceProfil } from './verifSeanceProfil.ts'
-import type { Avertissement, ContexteVerif, DouleurVerif, Prerequis, ProfilVerif, SeanceVerif } from './types.ts'
+import type { Avertissement, ContexteVerif, DouleurVerif, ObjectifGroupeVerif, Prerequis, ProfilVerif, SeanceVerif } from './types.ts'
 
 const JOUR = '2026-11-23'
 
@@ -339,5 +339,66 @@ describe('S-01 sur un exercice principal de partie (consolidation 25/11, audit p
     const a = verifierSeanceProfil(s, contexteDeReference(), 'utilisateur')
     expect(a).toHaveLength(1)
     expect(a[0]).toMatchObject({ code: 'S-01', portee: 'etape', version: 'solo', etapeIndex: 0, message: MESSAGE })
+  })
+})
+
+describe('S-04 et S-06 sur les objectifs de groupe (consolidation 30/11, audit phase 4, M-2)', () => {
+  const DATE = '2026-11-24'
+  const LIBELLE = '3 blocs à ta limite, 4 essais max chacun'
+  const MESSAGE_S04 = `Tu as signalé une douleur (coude). L'objectif de groupe « ${LIBELLE} » la sollicite : remplace-le par un objectif qui ne fait pas mal, ou retire-le.`
+  const MESSAGE_S06 = `Tu as une douleur en cours. Pendant 1 à 2 semaines, retire l'objectif de groupe « ${LIBELLE} » : pas d'arqué, de pan, de trous ni d'effort maximal. Garde de la grimpe facile qui ne fait pas mal.`
+  const OG_01: ObjectifGroupeVerif = {
+    libelle: LIBELLE, accents: ['puissance'], marqueurs: ['maximale', 'bloc_limite'],
+    ficheReference: 'puissance-bloc-limite', blocs: 3, essaisMaxParBloc: 4,
+  }
+  /** Solo légère sans étape, groupe dure sans mini-bloc : seul l'objectif porte l'effort maximal. */
+  function seanceGroupe(objectifs: ObjectifGroupeVerif[], miniBloc: string[] = []): SeanceVerif {
+    const s = seanceSolo('s1', DATE, [], { durete: 'legere' })
+    s.groupe = { durete: 'dure', etapes: miniBloc.map((ficheId) => ({ ficheId })), objectifs }
+    return s
+  }
+  const verifierGroupe = (s: SeanceVerif, douleurs: DouleurVerif[]) =>
+    verifierSeanceProfil(s, contexteDeReference({ aujourdhui: DATE, douleurs }), 'utilisateur')
+
+  it('douleur au coude de 3 jours : S-04 puis S-06, forts, sur l\'objectif, messages exacts', () => {
+    const a = verifierGroupe(seanceGroupe([OG_01]), [douleur({ date: '2026-11-21' })])
+    expect(codes(a)).toEqual(['S-04', 'S-06'])
+    for (const x of a) expect(x).toMatchObject({ niveau: 'fort', portee: 'seance', version: 'groupe', sujet: '0', seanceId: 's1' })
+    for (const x of a) expect(x).not.toHaveProperty('etapeIndex')
+    expect(a[0].message).toBe(MESSAGE_S04)
+    expect(a[1].message).toBe(MESSAGE_S06)
+  })
+  it('douleur au dos : S-06 seul (la fiche ne contre-indique pas le dos)', () => {
+    expect(codes(verifierGroupe(seanceGroupe([OG_01]), [douleur({ date: '2026-11-21', zone: 'dos' })]))).toEqual(['S-06'])
+  })
+  it('douleur au coude de 19 jours : S-04 seul', () => {
+    expect(codes(verifierGroupe(seanceGroupe([OG_01]), [douleur({ date: '2026-11-05' })]))).toEqual(['S-04'])
+  })
+  it('douleur résolue la veille : rien', () => {
+    expect(verifierGroupe(seanceGroupe([OG_01]), [douleur({ date: '2026-11-21', resolueLe: '2026-11-23' })])).toEqual([])
+  })
+  it('douleur « alerte » au coude : S-04 sur l\'objectif, S-05 une seule fois, pas de S-06', () => {
+    const a = verifierGroupe(seanceGroupe([OG_01]), [douleur({ date: '2026-11-21', niveau: 'alerte', signes: ['gonflement'] })])
+    expect(codes(a).sort()).toEqual(['S-04', 'S-05'])
+    expect(codes(a)).not.toContain('S-06')
+  })
+  it('objectif sans fiche de référence, ou à fiche inconnue : rien, pas de S-01', () => {
+    const sans: ObjectifGroupeVerif = { libelle: 'Flasher 3 violets', accents: [], marqueurs: [] }
+    const inventee: ObjectifGroupeVerif = { ...OG_01, marqueurs: [], ficheReference: 'fiche-inventee' }
+    expect(verifierGroupe(seanceGroupe([sans]), [douleur({ date: '2026-11-21' })])).toEqual([])
+    expect(verifierGroupe(seanceGroupe([inventee]), [douleur({ date: '2026-11-21' })])).toEqual([])
+  })
+  it('deux objectifs concernés : sujets \'0\' et \'1\', chacun avec son libellé', () => {
+    const second = { ...OG_01, libelle: 'Autre objectif' }
+    const a = verifierGroupe(seanceGroupe([OG_01, second]), [douleur({ date: '2026-11-21' })])
+    expect(a.map((x) => `${x.code}${x.sujet}`)).toEqual(['S-040', 'S-060', 'S-041', 'S-061'])
+    expect(a[2].message).toContain('« Autre objectif »')
+    expect(a[3].message).toContain('« Autre objectif »')
+  })
+  it('même fiche dans le mini-bloc et dans l\'objectif : alertes d\'étape et d\'objectif coexistent', () => {
+    const a = verifierGroupe(seanceGroupe([OG_01], ['puissance-bloc-limite']), [douleur({ date: '2026-11-21' })])
+    expect(a.map((x) => `${x.code}|${x.portee}|${x.etapeIndex ?? ''}|${x.sujet ?? ''}`)).toEqual([
+      'S-04|etape|0|', 'S-06|etape|0|', 'S-04|seance||0', 'S-06|seance||0',
+    ])
   })
 })
