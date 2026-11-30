@@ -4,6 +4,8 @@ import { protocoleParId } from '../donnees/bibliotheque/index.ts'
 import type { DouleurDeclaree, FormeDuJour, SeancePlanifiee, SeanceRealisee } from '../donnees/modele.ts'
 import { PROFIL_VIDE } from '../donnees/profil.ts'
 import { etapeDepuisProtocole } from '../regles/index.ts'
+import { seanceDepuisType } from '../regles/passerelles.ts'
+import { seanceTypeParId } from '../donnees/seancesTypes.ts'
 import { controlesDuJour } from './controlesDuJour.ts'
 
 const AUJOURDHUI = '2026-11-17'
@@ -71,5 +73,30 @@ describe('controlesDuJour', () => {
     expect(r.find((c) => c.avertissement.code === 'S-04')?.forme).toBe('arret')
     expect(r.find((c) => c.avertissement.code === 'S-06')?.forme).toBe('arret')
     expect(r.find((c) => c.avertissement.code === 'J-04')?.forme).toBe('avertissement')
+  })
+})
+
+describe('controlesDuJour : objectif de groupe et douleur (audit phase 4, M-2)', () => {
+  // La contre-épreuve de l'audit : séance de groupe écrite à la main, sans mini-bloc, avec « 3 blocs à ta limite ».
+  const seanceDeLaudit = (): SeancePlanifiee => {
+    const tiree = seanceDepuisType(seanceTypeParId('ST-DOI-01')!, undefined, {
+      id: 's-main', cycleId: EXEMPLE_CYCLE.id, phaseId: EXEMPLE_CYCLE.id, semaine: 1, date: AUJOURDHUI, maintenant: '2026-11-16T08:00:00.000Z',
+    })
+    return { ...tiree, solo: { nom: 'Technique', durete: 'legere', etapes: [] }, groupe: { ...tiree.groupe!, miniBloc: undefined } }
+  }
+  const OBJECTIF = "bjectif de groupe « 3 blocs à ta limite, 4 essais max chacun »"
+
+  it('douleur au coude déclarée 3 jours avant : deux contrôles « arret » qui nomment l\'objectif', () => {
+    const r = controlesDuJour(entrees({ douleurs: [douleur('2026-11-14', 'coude')] }), [], duJour(seanceDeLaudit()))
+    const arrets = r.filter((c) => c.forme === 'arret')
+    expect(arrets.map((c) => c.avertissement.code)).toEqual(['S-04', 'S-06'])
+    for (const c of arrets) expect(c.avertissement.message).toContain(OBJECTIF)
+  })
+
+  it('douleur au dos : un seul contrôle, S-06', () => {
+    const r = controlesDuJour(entrees({ douleurs: [douleur('2026-11-14', 'dos')] }), [], duJour(seanceDeLaudit()))
+    const arrets = r.filter((c) => c.forme === 'arret')
+    expect(arrets.map((c) => c.avertissement.code)).toEqual(['S-06'])
+    expect(arrets[0].avertissement.message).toContain(OBJECTIF)
   })
 })

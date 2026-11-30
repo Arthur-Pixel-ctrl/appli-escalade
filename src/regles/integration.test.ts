@@ -5,7 +5,8 @@ import type { PartieSeance, SeancePlanifiee } from '../donnees/modele.ts'
 import { EXEMPLE_SEANCE_PLANIFIEE } from '../donnees/exemplesV2.ts'
 import { fichesDeLaBibliotheque } from './adaptateur.ts'
 import { contexteDeReference, PROFIL_DE_REFERENCE, seanceSolo } from './exemples.ts'
-import { etapeDepuisProtocole, formeAffichage, realiseeVersVerif, seanceVersVerif } from './passerelles.ts'
+import { etapeDepuisProtocole, formeAffichage, realiseeVersVerif, seanceDepuisType, seanceVersVerif } from './passerelles.ts'
+import { seanceTypeParId } from '../donnees/seancesTypes.ts'
 import {
   cleAvertissement,
   verifierJour,
@@ -627,5 +628,96 @@ describe('B.4 : S-06 dans verifierJour, verifierJourSansSeance (consolidation 26
   it('verifierJourSansSeance : une forme à deux voyants rouges ne dit rien (J-01 demande une séance dure)', () => {
     const forme = { date: '2026-11-26', sommeil: 2 as const, fatigue: 2 as const, courbatures: 4 as const, douleur: 4 as const, peau: 4 as const }
     expect(verifierJourSansSeance(contexteDeReference({ aujourdhui: '2026-11-26', formes: [forme] }))).toEqual([])
+  })
+})
+
+describe('B.11 : cas 21, objectif de groupe et douleur (consolidation 30/11, audit phase 4, M-2)', () => {
+  const MARDI = '2026-11-24'
+  const LIBELLE = '3 blocs à ta limite, 4 essais max chacun'
+  const MESSAGE_S04 = `Tu as signalé une douleur (coude). L'objectif de groupe « ${LIBELLE} » la sollicite : remplace-le par un objectif qui ne fait pas mal, ou retire-le.`
+  const MESSAGE_S06 = `Tu as une douleur en cours. Pendant 1 à 2 semaines, retire l'objectif de groupe « ${LIBELLE} » : pas d'arqué, de pan, de trous ni d'effort maximal. Garde de la grimpe facile qui ne fait pas mal.`
+  const fiches = fichesDeLaBibliotheque()
+  const douleurAu = (zone: 'coude' | 'dos', date: Jour, resolueLe?: Jour) => ({
+    date, zone, niveau: 'reduction' as const, signes: [] as string[], ...(resolueLe ? { resolueLe } : {}),
+  })
+  const ctxAvec = (...douleurs: ReturnType<typeof douleurAu>[]) => contexteDeReference({ aujourdhui: MARDI, douleurs })
+
+  /** ST-DOI-01 du mardi 24, puis écrite à la main : solo « Technique » sans étape, mini-bloc retiré. */
+  function seanceDeLaudit(): SeancePlanifiee {
+    const tiree = seanceDepuisType(seanceTypeParId('ST-DOI-01')!, undefined, {
+      id: 's-main', cycleId: 'c', phaseId: 'p', semaine: 1, date: MARDI, maintenant: '2026-11-23T08:00:00.000Z',
+    })
+    return { ...tiree, solo: { nom: 'Technique', durete: 'legere', etapes: [] }, groupe: { ...tiree.groupe!, miniBloc: undefined } }
+  }
+  const vue = (p: SeancePlanifiee) => seanceVersVerif(p, fiches)
+  const controles = (a: Avertissement[]) => a.filter((x) => ['S-01', 'S-04', 'S-06'].includes(x.code))
+  const resume = (a: Avertissement[]) => controles(a).map((x) => `${x.code}|${x.version}|${x.sujet ?? ''}`)
+
+  it('la séance écrite à la main n\'a qu\'un objectif, OG-01, sans étape de groupe', () => {
+    const p = seanceDeLaudit()
+    expect(p.groupe?.objectifs.map((o) => o.libelle)).toEqual([LIBELLE])
+    expect(vue(p).groupe?.etapes).toEqual([])
+    expect(vue(p).groupe?.objectifs?.[0].ficheReference).toBe('puissance-bloc-limite')
+  })
+
+  it('cas 21 : S-04 puis S-06 fort sur l\'objectif, messages exacts, rien d\'autre', () => {
+    const a = controles(verifierSeance(vue(seanceDeLaudit()), ctxAvec(douleurAu('coude', '2026-11-21'))))
+    expect(a).toHaveLength(2)
+    expect(a.map((x) => x.code)).toEqual(['S-04', 'S-06'])
+    for (const x of a) {
+      expect(x).toMatchObject({ niveau: 'fort', portee: 'seance', version: 'groupe', sujet: '0', seanceId: 's-main' })
+      expect(x).not.toHaveProperty('etapeIndex')
+    }
+    expect(a[0].message).toBe(MESSAGE_S04)
+    expect(a[1].message).toBe(MESSAGE_S06)
+  })
+
+  it('cas 21 : verifierJour rend les mêmes S-04 et S-06, tous deux « arret »', () => {
+    const j = controles(verifierJour(vue(seanceDeLaudit()), ctxAvec(douleurAu('coude', '2026-11-21')), []))
+    expect(j.map((x) => x.code)).toEqual(['S-04', 'S-06'])
+    expect(j.map((x) => x.message)).toEqual([MESSAGE_S04, MESSAGE_S06])
+    expect(j.map(formeAffichage)).toEqual(['arret', 'arret'])
+  })
+
+  it('cas 21 (a) : douleur au dos, S-06 seul', () => {
+    expect(resume(verifierSeance(vue(seanceDeLaudit()), ctxAvec(douleurAu('dos', '2026-11-21'))))).toEqual(['S-06|groupe|0'])
+  })
+  it('cas 21 (b) : coude déclaré il y a 19 jours, S-04 seul', () => {
+    expect(resume(verifierSeance(vue(seanceDeLaudit()), ctxAvec(douleurAu('coude', '2026-11-05'))))).toEqual(['S-04|groupe|0'])
+  })
+  it('cas 21 (c) : douleur résolue le 23, ni S-04 ni S-06', () => {
+    expect(resume(verifierSeance(vue(seanceDeLaudit()), ctxAvec(douleurAu('coude', '2026-11-21', '2026-11-23'))))).toEqual([])
+  })
+  it('cas 21 (d) : objectif sans fiche, aucune alerte de sujet 1 ; OG-01 en second rang, ses deux alertes de sujet 1', () => {
+    const p = seanceDeLaudit()
+    const flasher = { libelle: 'Flasher 3 violets', cible: 3, couleurConseillee: 'Violet', compte: 'flashs' as const }
+    const og01 = p.groupe!.objectifs[0]
+    const ctx = ctxAvec(douleurAu('coude', '2026-11-21'))
+    const apres = { ...p, groupe: { ...p.groupe!, objectifs: [og01, flasher] } }
+    expect(resume(verifierSeance(vue(apres), ctx))).toEqual(['S-04|groupe|0', 'S-06|groupe|0'])
+    const avant = { ...p, groupe: { ...p.groupe!, objectifs: [flasher, og01] } }
+    expect(resume(verifierSeance(vue(avant), ctx))).toEqual(['S-04|groupe|1', 'S-06|groupe|1'])
+  })
+  it('cas 21 (e) : fiche de référence inventée, marqueurs vides, rien et pas de S-01', () => {
+    const p = seanceDeLaudit()
+    const inventee = { ...p, groupe: { ...p.groupe!, objectifs: [{ ...p.groupe!.objectifs[0], ficheReference: 'fiche-inventee' }] } }
+    expect(vue(inventee).groupe?.objectifs?.[0].marqueurs).toEqual([])
+    expect(resume(verifierSeance(vue(inventee), ctxAvec(douleurAu('coude', '2026-11-21'))))).toEqual([])
+  })
+  it('cas 21 (f) : ST-DOI-02 entière, les alertes d\'étape restent, plus les deux de l\'objectif ; clé distincte', () => {
+    const entiere = seanceDepuisType(seanceTypeParId('ST-DOI-02')!, undefined, {
+      id: 's-doi', cycleId: 'c', phaseId: 'p', semaine: 1, date: MARDI, maintenant: '2026-11-23T08:00:00.000Z',
+    })
+    const ctx = ctxAvec(douleurAu('coude', '2026-11-21'))
+    const a = controles(verifierSeance(vue(entiere), ctx))
+    const deObjectif = a.filter((x) => x.portee === 'seance')
+    const deEtapes = a.filter((x) => x.portee === 'etape')
+    expect(deObjectif.map((x) => `${x.code}|${x.sujet}`)).toEqual(['S-04|0', 'S-06|0'])
+    // Les alertes d'étape sont celles d'avant : même séance sans objectif.
+    const sansObjectif = { ...entiere, groupe: { ...entiere.groupe!, objectifs: [] } }
+    expect(controles(verifierSeance(vue(sansObjectif), ctx))).toEqual(deEtapes)
+    expect(deEtapes.length).toBeGreaterThan(0)
+    expect(cleAvertissement(deObjectif[0])).toBe('S-04|s-doi|groupe||||0')
+    expect(new Set(a.map(cleAvertissement)).size).toBe(a.length)
   })
 })

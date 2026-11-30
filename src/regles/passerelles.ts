@@ -288,6 +288,7 @@ function groupeVersVerif(g: VersionGroupe, fiches: Fiches): VersionVerif {
     libelle: o.libelle,
     accents: o.accents ?? [],
     marqueurs: o.ficheReference !== undefined ? marqueursDesFiches([o.ficheReference], fiches) : [],
+    ...(o.ficheReference !== undefined ? { ficheReference: o.ficheReference } : {}),
     ...(o.blocs !== undefined ? { blocs: o.blocs } : {}),
     ...(o.essaisMaxParBloc !== undefined ? { essaisMaxParBloc: o.essaisMaxParBloc } : {}),
     ...(o.reposConseilleS !== undefined ? { reposConseilleS: o.reposConseilleS } : {}),
