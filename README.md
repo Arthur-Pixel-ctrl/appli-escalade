@@ -103,6 +103,8 @@ Phase 2 (fondations) : la base de données est passée à la version 3, avec éc
 | AUDIT-4 | Audit de fin de phase 4 (Opus, effort élevé) : prêt pour la semaine réelle, avec réserves ; 0 bloquant, 1 important, 3 mineurs (`docs/audits/audit-phase-4.md`) | Fait |
 | SPEC-AUDIT4 | Conception des corrections de l'audit de phase 4 et vague 4.4 (Opus, effort extra-élevé) | Fait |
 | AUD4-03 | Catalogue : chaque variante a sa recommandation et un nom lisible ; ST-DOI-02 devient « Suspensions max + bloc limite » | Fait |
+| AUD4-01 | Reprise des douleurs stable entre appareils : dates fixes tirées de l'ancien profil, une douleur résolue ne se rouvre plus et un changement du profil n'est plus perdu (fichier ou synchronisation) | Fait |
+| AUD4-02 | Moteur : S-04 et S-06 contrôlent aussi les objectifs de groupe (par exemple « 3 blocs à ta limite » avec une douleur aux doigts) | Fait |
 
 ## Ouvrir l'app
 
