@@ -105,6 +105,7 @@ Phase 2 (fondations) : la base de données est passée à la version 3, avec éc
 | AUD4-03 | Catalogue : chaque variante a sa recommandation et un nom lisible ; ST-DOI-02 devient « Suspensions max + bloc limite » | Fait |
 | AUD4-01 | Reprise des douleurs stable entre appareils : dates fixes tirées de l'ancien profil, une douleur résolue ne se rouvre plus et un changement du profil n'est plus perdu (fichier ou synchronisation) | Fait |
 | AUD4-02 | Moteur : S-04 et S-06 contrôlent aussi les objectifs de groupe (par exemple « 3 blocs à ta limite » avec une douleur aux doigts) | Fait |
+| AUD4-04 | Ordinateur, vue Semaine : « Faite », « Sautée » ou « Manquée » sur les séances passées (rien sur celles à venir) ; menu des séances types avec le nom lisible des variantes | Fait |
 
 ## Ouvrir l'app
 
