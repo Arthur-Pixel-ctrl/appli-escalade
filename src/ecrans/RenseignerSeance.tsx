@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Confirmation } from '../composants/Confirmation.tsx'
+import { EnTetePage } from '../composants/EnTetePage.tsx'
 import { enregistrerSeance } from '../donnees/base.ts'
 import type { DateISO, SeancePlanifiee } from '../donnees/modele.ts'
 import type { Profil } from '../donnees/profil.ts'
@@ -10,6 +11,7 @@ import {
   NOM_MAX, brouillonRenseigne, choixParDefaut, datesPossibles, dureeParDefaut, lireDuree, modeParDefaut,
 } from './RenseignerSeance.outils.ts'
 import { statutSeance } from '../donnees/plan.ts'
+import { useRetourSysteme } from '../miseEnPage/retour.ts'
 
 const jourLong = new Intl.DateTimeFormat('fr-FR', { weekday: 'long', day: 'numeric' })
 const jourCourt = new Intl.DateTimeFormat('fr-FR', { weekday: 'short', day: 'numeric' })
@@ -53,11 +55,19 @@ export function RenseignerSeance({ profil, candidates, demandeeId, fiches, aujou
   const [valide, setValide] = useState<Choix | null>(null)
   const [erreurEnregistrement, setErreurEnregistrement] = useState<string | undefined>(undefined)
   const enCours = useRef(false)
-  const titre = useRef<HTMLHeadingElement>(null)
   const champDuree = useRef<HTMLInputElement>(null)
 
-  // Le titre prend le focus à l'ouverture : le lecteur d'écran annonce la page (RU-14).
-  useEffect(() => { titre.current?.focus() }, [])
+  // Le titre du temps 1 prend le focus à l'ouverture (EnTetePage). Au temps 2, c'est le titre des trois questions (RU-14).
+  // Les « Questions » ne sont pas à nous : on retrouve leur titre dans la page, sans les modifier.
+  useEffect(() => {
+    if (!valide) return
+    const titreQuestions = document.querySelector<HTMLElement>('main h1')
+    titreQuestions?.setAttribute('tabindex', '-1')
+    titreQuestions?.focus({ preventScroll: true })
+  }, [valide])
+  // Au temps 2, plus d'en-tête de page donc plus d'entrée d'historique : on en ouvre une pour que le retour du système
+  // demande confirmation au lieu de perdre les réponses. L'entrée du temps 1 est reprise dans le même tour (voir retour.ts).
+  useRetourSysteme(() => { setConfirmerAbandon((ouverte) => !ouverte); return false }, valide !== null)
 
   function choisirSeance(s: SeancePlanifiee | null) {
     // Les valeurs par défaut suivent la séance, sauf ce que l'utilisateur a déjà réglé lui-même.
@@ -90,30 +100,45 @@ export function RenseignerSeance({ profil, candidates, demandeeId, fiches, aujou
     setValide({ seance, mode, dureeMin: lue, nom, date })
   }
 
+  // Même fenêtre aux deux temps : bouton « ← Progression » ou retour du système.
+  const fenetreAbandon = (
+    <Confirmation
+      ouverte={confirmerAbandon}
+      titre="Abandonner cette saisie ?"
+      texte="Rien ne sera enregistré."
+      libelleAction="Abandonner"
+      onAction={() => { setConfirmerAbandon(false); onAnnuler() }}
+      onRester={() => setConfirmerAbandon(false)}
+    />
+  )
+
   if (valide) {
     const brouillonDeNom = brouillonRenseigne(valide, fiches, 0)
     const contexte = `${brouillonDeNom.nom} · ${valide.mode === 'groupe' ? 'en groupe' : 'seul'} · ${dateCourte.format(enDate(valide.date))}`
     return (
-      <Questions
-        contexte={contexte}
-        date={valide.date}
-        erreur={erreurEnregistrement}
-        onValider={async (reponses) => {
-          // Un double toucher ne doit pas enregistrer la séance deux fois.
-          if (enCours.current) return
-          enCours.current = true
-          try {
-            const id = await enregistrerSeance(brouillonRenseigne(valide, fiches, reponses.effortPercu, profil.salleHabituelleId), reponses, valide.date)
-            setErreurEnregistrement(undefined)
-            onEnregistree(id, reponses.douleur)
-          } catch {
-            // Les réponses restent dans l'écran Questions : rien n'est perdu.
-            setErreurEnregistrement('La séance n’a pas pu être enregistrée. Tes réponses sont gardées : réessaie.')
-          } finally {
-            enCours.current = false
-          }
-        }}
-      />
+      <>
+        <Questions
+          contexte={contexte}
+          date={valide.date}
+          erreur={erreurEnregistrement}
+          onValider={async (reponses) => {
+            // Un double toucher ne doit pas enregistrer la séance deux fois.
+            if (enCours.current) return
+            enCours.current = true
+            try {
+              const id = await enregistrerSeance(brouillonRenseigne(valide, fiches, reponses.effortPercu, profil.salleHabituelleId), reponses, valide.date)
+              setErreurEnregistrement(undefined)
+              onEnregistree(id, reponses.douleur)
+            } catch {
+              // Les réponses restent dans l'écran Questions : rien n'est perdu.
+              setErreurEnregistrement('La séance n’a pas pu être enregistrée. Tes réponses sont gardées : réessaie.')
+            } finally {
+              enCours.current = false
+            }
+          }}
+        />
+        {fenetreAbandon}
+      </>
     )
   }
 
@@ -123,11 +148,8 @@ export function RenseignerSeance({ profil, candidates, demandeeId, fiches, aujou
 
   return (
     <main className="ecran serre renseigner">
-      <button className="bouton-discret retour" onClick={() => (modifie ? setConfirmerAbandon(true) : onAnnuler())}>← Progression</button>
-      <div className="pile">
-        <h1 ref={titre} tabIndex={-1} className="titre moyen">Renseigner une séance</h1>
-        <p className="texte-2">Pour une séance faite sans l’app. Elle compte dans ton plan et ta charge comme les autres.</p>
-      </div>
+      <EnTetePage origine="Progression" titre="Renseigner une séance" onRetour={() => (modifie ? setConfirmerAbandon(true) : onAnnuler())} />
+      <p className="texte-2">Pour une séance faite sans l’app. Elle compte dans ton plan et ta charge comme les autres.</p>
 
       <fieldset className="question">
         <legend>Quelle séance ?</legend>
@@ -178,14 +200,7 @@ export function RenseignerSeance({ profil, candidates, demandeeId, fiches, aujou
 
       <button className="bouton principal centre" onClick={continuer}><strong>Continuer</strong></button>
 
-      <Confirmation
-        ouverte={confirmerAbandon}
-        titre="Abandonner cette saisie ?"
-        texte="Rien ne sera enregistré."
-        libelleAction="Abandonner"
-        onAction={() => { setConfirmerAbandon(false); onAnnuler() }}
-        onRester={() => setConfirmerAbandon(false)}
-      />
+      {fenetreAbandon}
     </main>
   )
 }

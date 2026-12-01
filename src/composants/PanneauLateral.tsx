@@ -1,5 +1,6 @@
 import { useEffect, useRef, type ReactNode } from 'react'
 import { Icone } from './Icone.tsx'
+import { useRetourSysteme } from '../miseEnPage/retour.ts'
 
 // Panneau latéral de 560 px (O-07). C'est un <dialog> modal : le navigateur piège le focus,
 // gère Échap et rend le reste de la page inerte. Il n'existe que tant qu'il est ouvert :
@@ -29,6 +30,13 @@ export function PanneauLateral({ idTitre, onFermer, onFermeture, children, pied,
       if (origine?.isConnected) origine.focus({ preventScroll: true })
     }
   }, [idTitre])
+
+  // Le retour du système ferme le panneau (RU-09). S'il y a une superposition, `onFermer` ne ferme que celle-ci :
+  // le panneau reste, donc on garde son entrée (`false`).
+  useRetourSysteme(() => {
+    onFermer()
+    if (superposition) return false
+  })
 
   return (
     <dialog

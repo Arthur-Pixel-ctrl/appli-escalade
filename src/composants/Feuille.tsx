@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
 import { Confirmation } from './Confirmation.tsx'
 import { Icone } from './Icone.tsx'
+import { useRetourSysteme } from '../miseEnPage/retour.ts'
 
 // Une petite tâche liée à l'écran : feuille du bas sous 600 px, fenêtre centrée au-dessus (CSS).
 // Même mécanique que PanneauLateral : un <dialog> modal, monté par le parent pour l'ouvrir, démonté pour le fermer.
@@ -34,6 +35,14 @@ export function Feuille({ titre, onFermer, aConfirmer = false, pied, children }:
     if (aConfirmer) setConfirmation(true)
     else onFermer()
   }
+
+  // Le retour du système ferme la feuille (RU-09). Avec une saisie à garder, il ouvre la confirmation
+  // (ou la referme si elle est déjà ouverte) et la feuille reste : on rend `false` pour garder l'entrée.
+  useRetourSysteme(() => {
+    if (confirmation) { setConfirmation(false); return false }
+    if (aConfirmer) { setConfirmation(true); return false }
+    onFermer()
+  })
 
   return (
     <>
