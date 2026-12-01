@@ -1,4 +1,4 @@
-// Fonctions pures de la rubrique Plan (vue 12 semaines et fenêtre « Nouveau cycle »).
+// Fonctions pures de l'espace Plan (cycle montré, vue par défaut, vue Cycle et fenêtre « Nouveau cycle »).
 // Rien ici n'écrit dans la base : les écrans passent par `src/donnees/plan.ts`.
 // Rien de calculable n'est stocké (R-8) : nombre de séances, charge, semaine en cours se calculent à chaque affichage.
 import { lundiDe } from '../../donnees/debrief.ts'
@@ -6,7 +6,7 @@ import type {
   AccentPhase, Cycle, DateISO, NiveauDetail, PhaseCycle, SemainePlan, SeancePlanifiee,
 } from '../../donnees/modele.ts'
 import { ETIQUETTES_NIVEAU, dureeVersionSolo, niveauPropose } from '../../donnees/niveaux.ts'
-import { ajouterJours, debutSemaine } from '../../donnees/plan.ts'
+import { ajouterJours, cycleEnCours, debutSemaine, finCycle } from '../../donnees/plan.ts'
 
 export const ETIQUETTES_ACCENT: Record<AccentPhase, string> = {
   doigts: 'Doigts',
@@ -159,6 +159,37 @@ export function cycleAMontrer(cycles: Cycle[]): Cycle | undefined {
   return cycles
     .filter((c) => !c.supprimeLe && !c.abandonneLe)
     .sort((a, b) => (a.modifieLe < b.modifieLe ? 1 : a.modifieLe > b.modifieLe ? -1 : 0))[0]
+}
+
+/**
+ * Le cycle que le Plan montre, et « l'autre » cycle utile à proposer en une ligne (OU § 7.3).
+ * Montré : le cycle choisi dans cette visite s'il est encore là (ni supprimé ni abandonné), sinon le cycle en cours,
+ * sinon le plus récemment modifié. Pourquoi : un brouillon du cycle suivant ne doit pas cacher la semaine qu'on fait.
+ */
+export function cycleDuPlan(cycles: Cycle[], aujourdhui: DateISO, choisiId?: string): { montre: Cycle | undefined; autre: Cycle | undefined } {
+  const choisi = choisiId === undefined ? undefined : cycles.find((c) => c.id === choisiId && !c.supprimeLe && !c.abandonneLe)
+  const enCours = cycleEnCours(cycles, aujourdhui)
+  const recent = cycleAMontrer(cycles)
+  const montre = choisi ?? enCours ?? recent
+  // Le cycle en cours passe avant le plus récent : c'est lui qu'on veut pouvoir retrouver.
+  const autre = [enCours, recent].find((c) => c !== undefined && c.id !== montre?.id)
+  return { montre, autre }
+}
+
+/** La vue d'ouverture : la semaine du jour si le cycle couvre aujourd'hui (validé ou brouillon), sinon la vue Cycle. */
+export function vueParDefaut(cycle: Cycle, aujourdhui: DateISO): { vue: 'semaine'; numero: number } | { vue: 'cycle' } {
+  if (cycle.debut <= aujourdhui && aujourdhui <= finCycle(cycle)) {
+    const position = semaineDuJour(cycle, aujourdhui)
+    if (position) return { vue: 'semaine', numero: position.numero }
+  }
+  return { vue: 'cycle' }
+}
+
+/** La ligne sous le titre qui parle de l'autre cycle : « Cycle en cours », « Tu prépares aussi… (brouillon) ». */
+export function phraseAutreCycle(autre: Cycle, aujourdhui: DateISO): string {
+  if (autre.etat === 'valide' && autre.debut <= aujourdhui && aujourdhui <= finCycle(autre)) return `Cycle en cours : « ${autre.nom} »`
+  if (autre.etat === 'brouillon') return `Tu prépares aussi « ${autre.nom} » (brouillon)`
+  return `Autre cycle : « ${autre.nom} »`
 }
 
 /** Phrase lue par un lecteur d'écran pour une case de la bande : « Semaine 4, allégée ». */

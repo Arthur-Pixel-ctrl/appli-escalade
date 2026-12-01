@@ -31,7 +31,7 @@ interface Props {
   onNouveauCycle: () => void
   /** Mène à la vue Semaine (« Ouvrir la semaine N », clic sur une semaine). */
   onOuvrirSemaine: (numero: number) => void
-  /** Le sélecteur « 12 semaines / Phase / Semaine », tenu par Plan.tsx. */
+  /** L'en-tête commun du Plan (autre cycle, choix « Cycle · Phase · Semaine », « Exercices »), tenu par Plan.tsx. */
   selecteurVue: ReactNode
   /** Avertissements du moteur, calculés une fois par `Plan` : ici, des repères ambre par semaine et un résumé en tête (D-18). */
   avertissements: AvertissementsDuPlan
@@ -101,12 +101,11 @@ export function VueCycle({ cycle, phases, seances, objectifs, aujourdhui, onCycl
           {cycle.etat === 'brouillon' && (
             <button type="button" className="bouton-second" onClick={() => setValidation(true)}>Valider le cycle</button>
           )}
-          <button type="button" className="bouton-second" onClick={onNouveauCycle}>Nouveau cycle</button>
+          <button type="button" id="plan-nouveau-cycle" className="bouton-second" onClick={onNouveauCycle}>Nouveau cycle</button>
           <button type="button" className="bouton principal centre" onClick={() => onOuvrirSemaine(numeroAOuvrir)}>
             <strong>{position ? 'Ouvrir la semaine en cours' : `Ouvrir la semaine ${numeroAOuvrir}`}</strong>
           </button>
         </div>
-        <p className="texte-3">Les séances se lancent depuis ton téléphone.</p>
       </header>
 
       <div className="plan-selecteur pile">{selecteurVue}</div>
@@ -146,7 +145,7 @@ export function VueCycle({ cycle, phases, seances, objectifs, aujourdhui, onCycl
       <Confirmation
         ouverte={validation}
         titre="Valider le cycle ?"
-        texte="Ton cycle apparaîtra sur ton téléphone. Tu pourras encore le modifier."
+        texte="Tes séances apparaîtront chaque jour dans Aujourd’hui. Tu pourras encore le modifier."
         libelleAction="Valider le cycle"
         onRester={() => setValidation(false)}
         onAction={() => { setValidation(false); onCycle({ ...cycle, etat: 'valide' }) }}
@@ -377,7 +376,7 @@ function ColonnePhase({ cycle, phase, seances, objectifs, minutesMax, numeroEnCo
   )
 }
 
-// Résumé du plan en tête de la vue 12 semaines : les comptes, avertissements gardés compris. Le détail est dans la vue Semaine.
+// Résumé du plan en tête de la vue Cycle : les comptes, avertissements gardés compris. Le détail est dans la vue Semaine.
 function ResumeAvertissements({ entrees, duPlan, actions, onOuvrirProfil }: { entrees: EntreeAvertissement[]; duPlan: EntreeAvertissement[]; actions: AvertissementsFiche; onOuvrirProfil?: () => void }) {
   if (entrees.length === 0) return null
   const champs = nonRenseignesDe(entrees)

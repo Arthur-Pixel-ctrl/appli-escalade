@@ -1,0 +1,24 @@
+/* Espace Plan : ce qui manque aux classes Topo (R-10). Variables de index.css uniquement. */
+
+/* U-04 « Comment préparer » : les deux fiches l'une sous l'autre sous 600 px, côte à côte au-dessus. */
+.preparer { max-width: 760px; }
+.preparer-chemins { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--espace-3); }
+.preparer-chemins .bouton { height: 100%; gap: var(--espace-1); overflow-wrap: anywhere; }
+@media (min-width: 600px) {
+  .preparer-chemins { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--espace-4); }
+}
+.preparer-exercices { align-self: flex-start; padding-left: 0; }
+
+/* En-tête commun des trois vues : la ligne « autre cycle », le choix de vue, le bouton « Exercices ». */
+.plan-commun { display: flex; flex-direction: column; gap: var(--espace-3); }
+.plan-autre-cycle { display: flex; flex-wrap: wrap; align-items: center; column-gap: var(--espace-3); }
+.plan-autre-cycle .mention { overflow-wrap: anywhere; }
+.plan-autre-cycle .bouton-texte { width: auto; padding: 0 var(--espace-2); }
+.plan-commun-vues { display: flex; flex-wrap: wrap; align-items: center; gap: var(--espace-3); }
+.plan-commun-vues .choix { flex: 1 1 280px; max-width: 420px; }
+.plan-commun-vues .bouton-second { flex: none; width: auto; padding: 0 var(--espace-4); display: inline-flex; align-items: center; justify-content: center; gap: var(--espace-2); }
+
+/* Sous 600 px, « Nouveau cycle » occupe tout l'écran : on l'emporte sur la règle des fenêtres larges (feuille du bas). */
+@media (max-width: 599px) {
+  dialog.confirmation.fenetre-large.plein-ecran-etroit { inset: 0; width: 100%; max-height: none; height: 100dvh; padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); border: 0; border-radius: 0; background: var(--fond); }
+}
