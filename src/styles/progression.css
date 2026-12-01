@@ -1,0 +1,17 @@
+/* Écran Progression et page « Renseigner une séance » (R-10). Seulement ce qui manque aux classes Topo ;
+   variables de index.css uniquement. Les sélecteurs commencent par la classe de la page pour l'emporter
+   sur les règles `.choix` du thème, quel que soit l'ordre des fichiers CSS. */
+
+/* Résumé de la semaine : un peu d'air avant l'action. */
+.progression .resume-semaine { margin-bottom: var(--espace-2); }
+
+/* Page U-02 : à 390 px, tout le temps 1 doit tenir jusqu'à la durée sans défiler (48 px de haut, c'est le minimum admis). */
+.renseigner .question legend { margin-bottom: 0; }
+.renseigner .choix button { min-height: 48px; }
+
+/* Une séance par ligne, qui se coupe au lieu de déborder (RU-12). */
+.renseigner .choix-seances { grid-template-columns: minmax(0, 1fr); }
+.renseigner .choix-seances button { padding: var(--espace-2) var(--espace-3); text-align: left; overflow-wrap: anywhere; }
+
+/* Huit jours sur quatre colonnes : « Aujourd'hui » doit tenir sur une ligne dans une case étroite. */
+.renseigner .choix-jours button { padding: 0 var(--espace-1); font-size: 13px; white-space: nowrap; }

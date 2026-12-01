@@ -1,0 +1,191 @@
+import { useEffect, useRef, useState } from 'react'
+import { Confirmation } from '../composants/Confirmation.tsx'
+import { enregistrerSeance } from '../donnees/base.ts'
+import type { DateISO, SeancePlanifiee } from '../donnees/modele.ts'
+import type { Profil } from '../donnees/profil.ts'
+import type { FicheVerif } from '../regles/index.ts'
+import { ETIQUETTES_STATUT } from './bureau/TableauDeBord.outils.ts'
+import { Questions } from './Questions.tsx'
+import {
+  NOM_MAX, brouillonRenseigne, choixParDefaut, datesPossibles, dureeParDefaut, lireDuree, modeParDefaut,
+} from './RenseignerSeance.outils.ts'
+import { statutSeance } from '../donnees/plan.ts'
+
+const jourLong = new Intl.DateTimeFormat('fr-FR', { weekday: 'long', day: 'numeric' })
+const jourCourt = new Intl.DateTimeFormat('fr-FR', { weekday: 'short', day: 'numeric' })
+const dateCourte = new Intl.DateTimeFormat('fr-FR', { weekday: 'short', day: 'numeric', month: 'short' })
+// À midi : une date « 2026-11-17 » lue en heure universelle tomberait la veille à Paris.
+const enDate = (jour: DateISO) => new Date(`${jour}T12:00:00`)
+const majuscule = (t: string) => t.charAt(0).toUpperCase() + t.slice(1)
+
+type Mode = 'solo' | 'groupe'
+interface Choix { seance: SeancePlanifiee | null; mode: Mode; dureeMin: number; nom: string; date: DateISO }
+
+// U-02 : renseigner une séance faite sans l'app, en deux temps (quelle séance ? puis les trois questions).
+// Elle devient une séance réalisée ordinaire : elle compte comme faite dans le plan, la charge, les quotas et les 48 h.
+export function RenseignerSeance({ profil, candidates, demandeeId, fiches, aujourdhui, onAnnuler, onEnregistree }: {
+  profil: Profil
+  candidates: SeancePlanifiee[]
+  demandeeId?: string
+  fiches: Record<string, FicheVerif>
+  aujourdhui: DateISO
+  onAnnuler: () => void
+  onEnregistree: (id: string, douleur: boolean) => void
+}) {
+  // Le départ est calculé une fois : une relecture de la liste pendant la saisie ne change pas ce qui est coché.
+  const [depart] = useState(() => {
+    const { seanceId, date } = choixParDefaut(candidates, aujourdhui, demandeeId)
+    const seance = candidates.find((s) => s.id === seanceId) ?? null
+    const mode = modeParDefaut(seance, profil.grimpeSouventEnGroupe)
+    return { seance, date, mode, duree: dureeParDefaut(seance, mode) }
+  })
+  const [seance, setSeance] = useState<SeancePlanifiee | null>(depart.seance)
+  const [date, setDate] = useState<DateISO>(depart.date)
+  const [mode, setMode] = useState<Mode>(depart.mode)
+  const [duree, setDuree] = useState(depart.duree === null ? '' : String(depart.duree))
+  const [nom, setNom] = useState('')
+  const [erreurDuree, setErreurDuree] = useState(false)
+  // Ce que l'utilisateur a changé lui-même n'est plus écrasé par les valeurs par défaut d'une autre séance.
+  const [touche, setTouche] = useState({ mode: false, duree: false })
+  const [modifie, setModifie] = useState(false)
+  const [confirmerAbandon, setConfirmerAbandon] = useState(false)
+  // Temps 2 : ce qui a été choisi au temps 1, gardé tel quel jusqu'à l'enregistrement.
+  const [valide, setValide] = useState<Choix | null>(null)
+  const [erreurEnregistrement, setErreurEnregistrement] = useState<string | undefined>(undefined)
+  const enCours = useRef(false)
+  const titre = useRef<HTMLHeadingElement>(null)
+  const champDuree = useRef<HTMLInputElement>(null)
+
+  // Le titre prend le focus à l'ouverture : le lecteur d'écran annonce la page (RU-14).
+  useEffect(() => { titre.current?.focus() }, [])
+
+  function choisirSeance(s: SeancePlanifiee | null) {
+    // Les valeurs par défaut suivent la séance, sauf ce que l'utilisateur a déjà réglé lui-même.
+    const modeDefaut = modeParDefaut(s, profil.grimpeSouventEnGroupe)
+    const modeGarde = touche.mode && (s === null || s.groupe !== null || mode === 'solo') ? mode : modeDefaut
+    setSeance(s)
+    setDate(s ? s.date : aujourdhui)
+    setMode(modeGarde)
+    if (!touche.duree) {
+      const d = dureeParDefaut(s, modeGarde)
+      setDuree(d === null ? '' : String(d))
+      setErreurDuree(false)
+    }
+    setModifie(true)
+  }
+  function choisirMode(m: Mode) {
+    setMode(m)
+    setTouche((t) => ({ ...t, mode: true }))
+    if (!touche.duree) { const d = dureeParDefaut(seance, m); setDuree(d === null ? '' : String(d)); setErreurDuree(false) }
+    setModifie(true)
+  }
+
+  function continuer() {
+    const lue = lireDuree(duree)
+    if (typeof lue !== 'number') {
+      setErreurDuree(true)
+      champDuree.current?.focus()
+      return
+    }
+    setValide({ seance, mode, dureeMin: lue, nom, date })
+  }
+
+  if (valide) {
+    const brouillonDeNom = brouillonRenseigne(valide, fiches, 0)
+    const contexte = `${brouillonDeNom.nom} · ${valide.mode === 'groupe' ? 'en groupe' : 'seul'} · ${dateCourte.format(enDate(valide.date))}`
+    return (
+      <Questions
+        contexte={contexte}
+        date={valide.date}
+        erreur={erreurEnregistrement}
+        onValider={async (reponses) => {
+          // Un double toucher ne doit pas enregistrer la séance deux fois.
+          if (enCours.current) return
+          enCours.current = true
+          try {
+            const id = await enregistrerSeance(brouillonRenseigne(valide, fiches, reponses.effortPercu, profil.salleHabituelleId), reponses, valide.date)
+            setErreurEnregistrement(undefined)
+            onEnregistree(id, reponses.douleur)
+          } catch {
+            // Les réponses restent dans l'écran Questions : rien n'est perdu.
+            setErreurEnregistrement('La séance n’a pas pu être enregistrée. Tes réponses sont gardées : réessaie.')
+          } finally {
+            enCours.current = false
+          }
+        }}
+      />
+    )
+  }
+
+  const jours = datesPossibles(aujourdhui)
+  const libelleJour = (j: DateISO, i: number) => (i === 0 ? 'Aujourd’hui' : i === 1 ? 'Hier' : jourCourt.format(enDate(j)))
+  const groupeDispo = seance === null || seance.groupe !== null
+
+  return (
+    <main className="ecran serre renseigner">
+      <button className="bouton-discret retour" onClick={() => (modifie ? setConfirmerAbandon(true) : onAnnuler())}>← Progression</button>
+      <div className="pile">
+        <h1 ref={titre} tabIndex={-1} className="titre moyen">Renseigner une séance</h1>
+        <p className="texte-2">Pour une séance faite sans l’app. Elle compte dans ton plan et ta charge comme les autres.</p>
+      </div>
+
+      <fieldset className="question">
+        <legend>Quelle séance ?</legend>
+        <div className="choix choix-seances">
+          {candidates.map((s) => (
+            <button key={s.id} aria-pressed={seance?.id === s.id} onClick={() => choisirSeance(s)}>
+              {majuscule(jourLong.format(enDate(s.date)))} · {s.solo.nom} · {ETIQUETTES_STATUT[statutSeance(s, [], aujourdhui)]}
+            </button>
+          ))}
+          <button aria-pressed={seance === null} onClick={() => choisirSeance(null)}>Une séance hors plan</button>
+        </div>
+      </fieldset>
+
+      <fieldset className="question">
+        <legend>Quel jour ?</legend>
+        <div className="choix quatre choix-jours">
+          {jours.map((j, i) => (
+            <button key={j} aria-pressed={date === j} onClick={() => { setDate(j); setModifie(true) }}>{libelleJour(j, i)}</button>
+          ))}
+        </div>
+      </fieldset>
+
+      <fieldset className="question">
+        <legend>Seul ou en groupe ?</legend>
+        <div className={groupeDispo ? 'choix deux' : 'choix'}>
+          <button aria-pressed={mode === 'solo'} onClick={() => choisirMode('solo')}>Seul</button>
+          {groupeDispo && <button aria-pressed={mode === 'groupe'} onClick={() => choisirMode('groupe')}>En groupe</button>}
+        </div>
+      </fieldset>
+
+      <label className={erreurDuree ? 'champ erreur' : 'champ'}>Durée (minutes)
+        <input
+          ref={champDuree} type="text" inputMode="numeric" autoComplete="off" value={duree}
+          aria-invalid={erreurDuree} aria-describedby={erreurDuree ? 'erreur-duree' : undefined}
+          onChange={(e) => { setDuree(e.target.value); setErreurDuree(false); setTouche((t) => ({ ...t, duree: true })); setModifie(true) }}
+        />
+        {erreurDuree && <span id="erreur-duree" className="message-erreur" role="alert">Entre 5 et 300 minutes.</span>}
+      </label>
+
+      {seance === null && (
+        <label className="champ">Nom (facultatif)
+          <input
+            type="text" autoComplete="off" maxLength={NOM_MAX} value={nom} placeholder="Séance libre"
+            onChange={(e) => { setNom(e.target.value); setModifie(true) }}
+          />
+        </label>
+      )}
+
+      <button className="bouton principal centre" onClick={continuer}><strong>Continuer</strong></button>
+
+      <Confirmation
+        ouverte={confirmerAbandon}
+        titre="Abandonner cette saisie ?"
+        texte="Rien ne sera enregistré."
+        libelleAction="Abandonner"
+        onAction={() => { setConfirmerAbandon(false); onAnnuler() }}
+        onRester={() => setConfirmerAbandon(false)}
+      />
+    </main>
+  )
+}

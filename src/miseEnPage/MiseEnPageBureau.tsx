@@ -1,8 +1,8 @@
 import { useState } from 'react'
 import { BarreBureau } from '../composants/BarreBureau.tsx'
 import { Bibliotheque } from '../ecrans/bureau/Bibliotheque.tsx'
-import { Historique } from '../ecrans/Historique.tsx'
 import { Plan } from '../ecrans/bureau/Plan.tsx'
+import { Progression } from '../ecrans/Progression.tsx'
 import { Reglages } from '../ecrans/bureau/Reglages.tsx'
 import { TableauDeBord } from '../ecrans/bureau/TableauDeBord.tsx'
 import { appliquerMiseAJour } from '../miseAJour.ts'
@@ -54,7 +54,7 @@ export function MiseEnPageBureau({
           {rubrique === 'Bibliothèque' && (
             <div className="bureau-bibliotheque"><Bibliotheque /></div>
           )}
-          {rubrique === 'Bilans' && <div className="bureau-lecture"><Historique onOuvrir={onOuvrirSeance} /></div>}
+          {rubrique === 'Bilans' && <div className="bureau-lecture"><Progression profil={profil} onOuvrir={onOuvrirSeance} /></div>}
           {rubrique === 'Profil' && (
             <div className="bureau-reglages">
               <Reglages

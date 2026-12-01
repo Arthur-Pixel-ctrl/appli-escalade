@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Avertissement } from '../composants/Avertissement.tsx'
 import { jourLocal, type SeanceRealisee } from '../donnees/base.ts'
+import type { DateISO } from '../donnees/modele.ts'
 import { DeclarerDouleur } from './DeclarerDouleur.tsx'
 
 type Reponses = Pick<SeanceRealisee, 'effortPercu' | 'peau' | 'douleur'>
@@ -13,11 +14,13 @@ const PEAU: { valeur: 1 | 2 | 3; nom: string }[] = [
 
 // Fin de séance, premier temps : trois questions, une touche chacune.
 // `douleurInitiale` : la douleur est déjà signalée (arrivée par « Stop, ça fait mal »), la question est pré-remplie.
-export function Questions({ contexte, onValider, erreur, douleurInitiale }: {
+// `date` : le jour de la séance quand elle est renseignée après coup ; absent = aujourd'hui.
+export function Questions({ contexte, onValider, erreur, douleurInitiale, date }: {
   contexte: string
   onValider: (r: Reponses) => void
   erreur?: string
   douleurInitiale?: boolean
+  date?: DateISO
 }) {
   const [effort, setEffort] = useState<number | null>(null)
   const [peau, setPeau] = useState<1 | 2 | 3 | null>(null)
@@ -26,7 +29,8 @@ export function Questions({ contexte, onValider, erreur, douleurInitiale }: {
   const [precision, setPrecision] = useState(false)
   const complet = effort !== null && peau !== null && douleur !== null
 
-  if (precision) return <DeclarerDouleur date={jourLocal()} onFini={() => setPrecision(false)} />
+  // La douleur d'une séance renseignée après coup est datée du jour de la séance (U-02).
+  if (precision) return <DeclarerDouleur date={date ?? jourLocal()} onFini={() => setPrecision(false)} />
 
   return (
     <main className="ecran">

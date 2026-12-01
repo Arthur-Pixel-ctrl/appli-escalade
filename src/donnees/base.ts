@@ -86,6 +86,7 @@ export function jourLocal(d = new Date()): string {
 export async function enregistrerSeance(
   brouillon: Brouillon,
   reponses: Pick<SeanceRealisee, 'effortPercu' | 'peau' | 'douleur'>,
+  date?: DateISO,
 ): Promise<string> {
   const maintenant = new Date()
   const horodatage = maintenant.toISOString()
@@ -96,7 +97,8 @@ export async function enregistrerSeance(
     versionFormat: 1,
     creeLe: horodatage,
     modifieLe: horodatage,
-    date: jourLocal(maintenant),
+    // Une séance renseignée après coup (U-02) porte le jour où elle a été faite ; `creeLe` reste l'heure de l'enregistrement.
+    date: date ?? jourLocal(maintenant),
   }
   await ecrire('seancesRealisees', seance)
   return seance.id

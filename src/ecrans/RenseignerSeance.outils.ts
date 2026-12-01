@@ -1,0 +1,99 @@
+import type { Brouillon } from '../donnees/base.ts'
+import type { DateISO, SeancePlanifiee, SeanceRealisee } from '../donnees/modele.ts'
+import { dureeVersionSolo } from '../donnees/niveaux.ts'
+import { ajouterJours, statutSeance } from '../donnees/plan.ts'
+import { marqueursVersionPlanifiee, type FicheVerif } from '../regles/index.ts'
+
+// Fonctions pures de « Renseigner une séance » (U-02) : l'écran lit la base, ici on décide quoi proposer et quoi enregistrer.
+
+export const DUREE_MIN = 5
+export const DUREE_MAX = 300
+export const NOM_MAX = 60
+
+/**
+ * Les séances du plan qu'on peut encore renseigner : manquées, d'aujourd'hui ou sautées,
+ * des 7 derniers jours et d'aujourd'hui, de la plus récente à la plus ancienne.
+ * Une séance déjà faite n'est jamais proposée : elle compterait deux fois.
+ */
+export function seancesARenseigner(
+  seances: SeancePlanifiee[], realisees: SeanceRealisee[], aujourdhui: DateISO,
+): SeancePlanifiee[] {
+  const debut = ajouterJours(aujourdhui, -7)
+  return seances
+    .filter((s) => !s.supprimeLe && s.date >= debut && s.date <= aujourdhui)
+    .filter((s) => ['manquee', 'aujourdhui', 'sautee'].includes(statutSeance(s, realisees, aujourdhui)))
+    .sort((a, b) => b.date.localeCompare(a.date))
+}
+
+/** Aujourd'hui et les 7 jours d'avant, du plus récent au plus ancien : jamais le futur. */
+export function datesPossibles(aujourdhui: DateISO): DateISO[] {
+  return Array.from({ length: 8 }, (_, i) => ajouterJours(aujourdhui, -i))
+}
+
+/**
+ * Ce qui est coché à l'ouverture : la séance demandée ; sinon celle d'aujourd'hui si elle est à faire ;
+ * sinon la plus récente manquée ; sinon « hors plan ». La date suit la séance (hors plan : aujourd'hui).
+ * `candidates` est déjà rangée de la plus récente à la plus ancienne.
+ */
+export function choixParDefaut(
+  candidates: SeancePlanifiee[], aujourdhui: DateISO, demandeeId?: string,
+): { seanceId: string | null; date: DateISO } {
+  const demandee = candidates.find((s) => s.id === demandeeId)
+  const duJour = candidates.find((s) => s.date === aujourdhui && !s.sauteeLe)
+  const manquee = candidates.find((s) => s.date < aujourdhui && !s.sauteeLe)
+  const choisie = demandee ?? duJour ?? manquee
+  return choisie ? { seanceId: choisie.id, date: choisie.date } : { seanceId: null, date: aujourdhui }
+}
+
+/** Le mode habituel du profil ; « seul » si la séance choisie n'a pas de version groupe (hors plan, les deux existent). */
+export function modeParDefaut(seance: SeancePlanifiee | null, grimpeSouventEnGroupe: boolean): 'solo' | 'groupe' {
+  if (seance && !seance.groupe) return 'solo'
+  return grimpeSouventEnGroupe ? 'groupe' : 'solo'
+}
+
+/** La durée prévue de la version choisie, ou `null` si elle n'est pas connue ou hors bornes (champ laissé vide). */
+export function dureeParDefaut(seance: SeancePlanifiee | null, mode: 'solo' | 'groupe'): number | null {
+  if (!seance) return null
+  const prevue = mode === 'groupe' ? seance.groupe?.dureeMin : dureeVersionSolo(seance.solo)
+  return prevue !== undefined && prevue >= DUREE_MIN && prevue <= DUREE_MAX ? prevue : null
+}
+
+/** Une durée entière de 5 à 300 minutes ; une virgule ou un nombre hors bornes ne passe pas. */
+export function lireDuree(texte: string): number | 'vide' | 'hors_bornes' {
+  const t = texte.trim()
+  if (t === '') return 'vide'
+  if (!/^\d+$/.test(t)) return 'hors_bornes'
+  const n = Number(t)
+  return n >= DUREE_MIN && n <= DUREE_MAX ? n : 'hors_bornes'
+}
+
+/**
+ * Ce qu'on sait de la séance avant les trois questions.
+ * Séance du plan : version, marqueurs, qualité et lien, calculés comme au lancement : elle compte dans les quotas
+ * et la règle des 48 h comme si elle avait été faite en entier (H5, par prudence).
+ * Hors plan : ni marqueurs ni lien ; l'effort de 7 ou plus en fait une séance dure (B17).
+ */
+export function brouillonRenseigne(
+  choix: { seance: SeancePlanifiee | null; mode: 'solo' | 'groupe'; dureeMin: number; nom?: string },
+  fiches: Record<string, FicheVerif>, effort: number, salleId?: string,
+): Brouillon {
+  const { seance, dureeMin } = choix
+  // Rien n'a été fait pas à pas : ni étapes, ni objectifs, ni blocs.
+  const vide = { etapes: [], objectifs: [], blocs: [], dureeMin, ...(salleId !== undefined ? { salleId } : {}) }
+  if (seance) {
+    // Une version groupe absente retombe sur le solo : on n'invente pas de séance de groupe.
+    const groupe = choix.mode === 'groupe' ? seance.groupe : null
+    const version = groupe ?? seance.solo
+    return {
+      mode: groupe ? 'groupe' : 'solo', nom: version.nom, durete: version.durete,
+      seancePlanifieeId: seance.id, qualite: seance.qualite, marqueurs: marqueursVersionPlanifiee(version, fiches),
+      ...vide,
+    }
+  }
+  return {
+    mode: choix.mode === 'groupe' ? 'groupe' : 'libre',
+    nom: choix.nom?.trim().slice(0, NOM_MAX) || 'Séance libre',
+    durete: effort >= 7 ? 'dure' : 'legere',
+    ...vide,
+  }
+}
