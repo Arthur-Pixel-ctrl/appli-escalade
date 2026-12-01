@@ -206,6 +206,8 @@ export function Plan({ onOuvrirProfil, semaineInitiale, preparerInitial, seanceI
     const minuteurFocus = window.setInterval(() => {
       const bouton = document.getElementById(retourFocus.current ?? '')
       if (bouton) bouton.focus({ preventScroll: true })
+      // Le bouton peut être dans un repli refermé (« Réglages du cycle » à l'étroit) : le focus va alors au titre de la vue.
+      else if (essais === 19) document.querySelector<HTMLElement>('main h1[tabindex="-1"]')?.focus({ preventScroll: true })
       if (bouton || ++essais >= 20) { retourFocus.current = undefined; window.clearInterval(minuteurFocus) }
     }, 50)
     return () => window.clearInterval(minuteurFocus)
