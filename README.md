@@ -116,7 +116,10 @@ Phase 2 (fondations) : la base de données est passée à la version 3, avec éc
 | PIV-06 | Plan sur téléphone : la semaine en liste de jours, une page par séance (lancer, déplacer, sauter, annuler le saut, renseigner) ; mêmes actions au pied des fiches sur grand écran ; l’ancien écran Programme disparaît | Fait |
 | PIV-07 | Accueil carrefour à toutes les largeurs : la séance du jour à un toucher (aussi sur ordinateur), les signaux d’arrêt de la semaine en tête, « Mon plan » et « Ma progression » ; huit états (pas de plan, brouillon, à venir, séance, faite, repos, terminé, réception) | Fait |
 | PIV-08 | Retour du système (bouton Android, « Précédent ») : il ferme la page, la feuille ou le panneau ; pendant une séance il demande « Quitter la séance ? », aucune séance perdue | Fait |
-| Phase 4 bis | Organisation par usage : vues Phase et Cycle, Exercices, éditeur de séance et Profil en version étroite, puis textes (PIV-09 à PIV-14) | En cours |
+| PIV-09 | Vue Phase sur téléphone : quatre semaines repliées avec leur résumé, actions d’une séance dans une feuille (ouvrir, déplacer, copier, retirer), sans glisser | Fait |
+| PIV-10 | Vue Cycle sur téléphone : en-tête avec « Ouvrir la semaine », réglages du cycle et phases repliés ; menus à 16 px (plus de zoom de Safari) | Fait |
+| PIV-11 | Exercices sur téléphone : filtres dans une feuille, fiche en plein écran, exercice perso en une colonne (questions de sécurité toujours visibles) | Fait |
+| Phase 4 bis | Organisation par usage : éditeur de séance, Profil, puis textes et noms (PIV-12 à PIV-14) | En cours |
 
 ## Ouvrir l'app
 
