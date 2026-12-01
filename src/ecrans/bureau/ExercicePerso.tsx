@@ -1,6 +1,9 @@
 import { Fragment, useEffect, useId, useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react'
 import { Avertissement } from '../../composants/Avertissement.tsx'
 import { Confirmation } from '../../composants/Confirmation.tsx'
+import { EnTetePage } from '../../composants/EnTetePage.tsx'
+import { Repli } from '../../composants/Repli.tsx'
+import { useEcranLarge } from '../../miseEnPage/useEcranLarge.ts'
 import { ApercuChrono } from './FicheDetail.tsx'
 import { FicheProtocole } from '../../composants/FicheProtocole.tsx'
 import { QUALITES, TERRAINS, entreesDepuis, etatDe, nomQualite, type ContexteFiltre, type EntreeBibliotheque } from '../../donnees/bibliotheque/filtres.ts'
@@ -11,6 +14,7 @@ import {
 import { LIVRES, type ExercicePerso as ExercicePersoEnregistre, type LivreReference } from '../../donnees/modele.ts'
 import { enregistrerExercicePerso } from '../../donnees/plan.ts'
 import { NOMS_ZONES } from '../../regles/reglesParDefaut.ts'
+import '../../styles/exercices.css'
 
 const LIMITE_CONSIGNE_CONSEILLEE = 280
 
@@ -55,6 +59,8 @@ function brouillonPourApercu(b: BrouillonExercice): BrouillonExercice {
 }
 
 // Écran O-08 : créer un exercice à soi, par exemple tiré d'un livre. On y cite le titre et la page, jamais le texte.
+// Sous 1 024 px : une colonne, dans l'ordre du formulaire ; la référence de livre et l'aperçu sont repliés.
+// Les questions de sécurité ne sont jamais repliées (RU-04).
 export function ExercicePerso({ contexte, onCree, onQuitter }: {
   contexte: ContexteFiltre
   onCree: (e: ExercicePersoEnregistre) => void
@@ -65,6 +71,9 @@ export function ExercicePerso({ contexte, onCree, onQuitter }: {
   const [enCours, setEnCours] = useState(false)
   const [echec, setEchec] = useState(false)
   const [confirmerSortie, setConfirmerSortie] = useState(false)
+  const large = useEcranLarge()
+  // La référence est repliée sous 1 024 px : une erreur sur la page la rouvre (la clé la recrée ouverte).
+  const [reference, setReference] = useState({ cle: 0, ouverte: false })
   // Le réglage essayé : une copie prise au clic, pour que l'aperçu ne bouge pas pendant qu'il tourne.
   const [essai, setEssai] = useState<{ entree: EntreeBibliotheque; forme: Parameters<typeof ApercuChrono>[0]['forme'] } | undefined>(undefined)
   const champs = useRef(new Map<ChampErreur, HTMLElement>())
@@ -97,6 +106,12 @@ export function ExercicePerso({ contexte, onCree, onQuitter }: {
     if (premier === undefined) return false
     // Le focus va au premier champ en erreur ; pour un groupe de boutons, à son premier bouton.
     const element = champs.current.get(premier)
+    if (premier === 'page' && !large) {
+      // Le champ « Page » est dans le repli : on l'ouvre, puis le focus le rejoint une fois affiché.
+      setReference((r) => ({ cle: r.cle + 1, ouverte: true }))
+      setTimeout(() => champs.current.get('page')?.focus(), 0)
+      return true
+    }
     const cible = element?.matches('input, select, textarea, button') ? element : element?.querySelector('button')
     ;(cible as HTMLElement | null | undefined)?.focus()
     return true
@@ -172,15 +187,36 @@ export function ExercicePerso({ contexte, onCree, onQuitter }: {
 
   const caracteres = b.consigne.length
 
+  // Les champs de la référence, dans le cadre (large) ou dans le repli (étroit).
+  const champsReference = (
+    <>
+      <label className="champ" htmlFor={id('livre')}>
+        Livre
+        <select id={id('livre')} value={b.livre} onChange={(e) => maj({ livre: e.target.value as BrouillonExercice['livre'] })}>
+          <option value="">Aucun</option>
+          {LIVRES_CHOISIS.map((l) => <option key={l} value={l}>{l === 'autre' ? 'Autre' : LIVRES[l]}</option>)}
+        </select>
+      </label>
+      {b.livre === 'autre' && (
+        <label className="champ" htmlFor={id('titre-autre')}>
+          Titre de l’ouvrage
+          <input id={id('titre-autre')} value={b.titreAutre} autoComplete="off" onChange={(e) => maj({ titreAutre: e.target.value })} />
+        </label>
+      )}
+      {b.livre !== '' && champ('page', 'Page', b.page, (v) => maj({ page: v }), { nombre: true })}
+    </>
+  )
+  const nomLivre = b.livre === '' ? '' : b.livre === 'autre' ? (b.titreAutre.trim() || 'Autre') : LIVRES[b.livre]
+  const resumeReference = b.livre === '' ? 'Aucune' : `${nomLivre}${b.page.trim() !== '' ? `, p. ${b.page.trim()}` : ''}`
+
   return (
     <main className="ecran biblio perso">
       <header className="biblio-entete">
+        {/* Le retour demande confirmation s'il y a des changements (RU-09, RU-10). */}
         <div className="pile">
-          <p className="surtitre">Bibliothèque</p>
-          <h1 className="titre">Créer un exercice</h1>
+          <EnTetePage origine="Les exercices" onRetour={retour} titre="Créer un exercice" />
           <p className="texte-2">Ajoute un exercice à toi, par exemple tiré d’un livre. Note le titre et la page du livre, pas son texte.</p>
         </div>
-        <button type="button" className="bouton-second perso-retour" onClick={retour}>Retour à la bibliothèque</button>
       </header>
 
       <div className="perso-corps">
@@ -246,23 +282,16 @@ export function ExercicePerso({ contexte, onCree, onQuitter }: {
             </select>
           </label>
 
-          <fieldset className="perso-sous-champs">
-            <legend className="surtitre">Référence (facultatif)</legend>
-            <label className="champ" htmlFor={id('livre')}>
-              Livre
-              <select id={id('livre')} value={b.livre} onChange={(e) => maj({ livre: e.target.value as BrouillonExercice['livre'] })}>
-                <option value="">Aucun</option>
-                {LIVRES_CHOISIS.map((l) => <option key={l} value={l}>{l === 'autre' ? 'Autre' : LIVRES[l]}</option>)}
-              </select>
-            </label>
-            {b.livre === 'autre' && (
-              <label className="champ" htmlFor={id('titre-autre')}>
-                Titre de l’ouvrage
-                <input id={id('titre-autre')} value={b.titreAutre} autoComplete="off" onChange={(e) => maj({ titreAutre: e.target.value })} />
-              </label>
-            )}
-            {b.livre !== '' && champ('page', 'Page', b.page, (v) => maj({ page: v }), { nombre: true })}
-          </fieldset>
+          {large ? (
+            <fieldset className="perso-sous-champs">
+              <legend className="surtitre">Référence de livre (facultatif)</legend>
+              {champsReference}
+            </fieldset>
+          ) : (
+            <Repli key={reference.cle} titre="Référence de livre (facultatif)" resume={resumeReference} ouvertAuDepart={reference.ouverte}>
+              <div className="pile-large">{champsReference}</div>
+            </Repli>
+          )}
 
           <fieldset className="perso-sous-champs">
             <legend className="surtitre">Sécurité</legend>
@@ -280,18 +309,32 @@ export function ExercicePerso({ contexte, onCree, onQuitter }: {
             </div>
           </fieldset>
 
+          {/* Étroit : l'aperçu est à la fin du formulaire, replié ; l'action principale vient après. */}
+          {!large && (
+            <Repli titre="Voir l’aperçu de la fiche">
+              <div className="pile">
+                <div inert>
+                  {apercu && <FicheProtocole entree={apercu.entree} etat={apercu.etat} onOuvrir={() => undefined} />}
+                </div>
+                <p className="texte-3">Voici comment la fiche apparaîtra dans la bibliothèque.</p>
+              </div>
+            </Repli>
+          )}
+
           {echec && <Avertissement niveau="avertissement" titre="L’exercice n’a pas été enregistré">Réessaie dans un instant.</Avertissement>}
           <button type="submit" className="bouton principal" disabled={enCours}><strong>{enCours ? 'Enregistrement…' : 'Créer l’exercice'}</strong></button>
         </form>
 
-        <aside className="perso-apercu" aria-label="Aperçu de la fiche" inert={essai ? true : undefined}>
-          <p className="surtitre">Aperçu</p>
-          {/* L'aperçu ne se manipule pas : `inert` le sort du parcours au clavier. */}
-          <div inert>
-            {apercu && <FicheProtocole entree={apercu.entree} etat={apercu.etat} onOuvrir={() => undefined} />}
-          </div>
-          <p className="texte-3">Voici comment la fiche apparaîtra dans la bibliothèque.</p>
-        </aside>
+        {large && (
+          <aside className="perso-apercu" aria-label="Aperçu de la fiche" inert={essai ? true : undefined}>
+            <p className="surtitre">Aperçu</p>
+            {/* L'aperçu ne se manipule pas : `inert` le sort du parcours au clavier. */}
+            <div inert>
+              {apercu && <FicheProtocole entree={apercu.entree} etat={apercu.etat} onOuvrir={() => undefined} />}
+            </div>
+            <p className="texte-3">Voici comment la fiche apparaîtra dans la bibliothèque.</p>
+          </aside>
+        )}
       </div>
 
       {essai && <ApercuChrono entree={essai.entree} forme={essai.forme} onFermer={() => setEssai(undefined)} />}
