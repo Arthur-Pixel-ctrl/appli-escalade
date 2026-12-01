@@ -106,6 +106,9 @@ Phase 2 (fondations) : la base de données est passée à la version 3, avec éc
 | AUD4-01 | Reprise des douleurs stable entre appareils : dates fixes tirées de l'ancien profil, une douleur résolue ne se rouvre plus et un changement du profil n'est plus perdu (fichier ou synchronisation) | Fait |
 | AUD4-02 | Moteur : S-04 et S-06 contrôlent aussi les objectifs de groupe (par exemple « 3 blocs à ta limite » avec une douleur aux doigts) | Fait |
 | AUD4-04 | Ordinateur, vue Semaine : « Faite », « Sautée » ou « Manquée » sur les séances passées (rien sur celles à venir) ; menu des séances types avec le nom lisible des variantes | Fait |
+| TRI-1 | Pivot du 30/11 : tri du dépôt, documents dépassés rangés dans `docs/archives/`, code mort supprimé | Fait |
+| CADRAGE-PIVOT | Pivot du 30/11 (décisions H1 à H3) : tout se fait sur tous les appareils, en trois espaces (faire, suivre, préparer) ; règles d'UX vérifiables pour le téléphone ; phase 4 bis découpée en 14 tâches (`docs/specs/design/organisation-par-usage.md`) | Fait |
+| Phase 4 bis | Organisation par usage : accueil carrefour, plan sur téléphone, « Renseigner une séance », navigation unique (PIV-01 à PIV-14) | À faire |
 
 ## Ouvrir l'app
 
