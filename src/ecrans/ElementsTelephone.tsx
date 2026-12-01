@@ -48,7 +48,7 @@ export function ContenuFiche({ contenu, limite }: { contenu: ContenuSeance; limi
     </ol>
   )
   if (restantes.length === 0) return liste(visibles, 0)
-  const titre = restantes.length === 1 ? `Voir l'autre ${mot}` : `Voir les ${restantes.length} autres ${mot}s`
+  const titre = restantes.length === 1 ? `Voir l’autre ${mot}` : `Voir les ${restantes.length} autres ${mot}s`
   const duree = restantes.reduce((somme, ligne) => somme + ligne.dureeMin, 0)
   return (
     <>
