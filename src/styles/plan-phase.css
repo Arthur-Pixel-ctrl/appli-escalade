@@ -1,0 +1,36 @@
+/* La vue Phase : tableau sur large, sections de semaine sous 1 024 px (R-10).
+   Variables de index.css uniquement. */
+
+/* Au doigt, la page doit défiler même quand on part d'une étiquette (RU-06, OU § 7.11).
+   `index.css` met `touch-action: none` sur tout `.glissable` ; ici, seulement pour un pointeur fin (souris, stylet). */
+.phase-tableau .glissable { touch-action: auto; }
+@media (pointer: fine) {
+  .phase-tableau .glissable { touch-action: none; }
+}
+/* Le nom de la séance est un bouton qui ouvre la séance : on garde l'allure d'un titre d'étiquette. */
+.seance-etiquette .seance-nom { display: block; width: 100%; -webkit-line-clamp: unset; overflow: visible; font-size: 14px; }
+
+/* ——— Vue Phase étroite ——— */
+.phase-etroite { min-width: 0; }
+.phase-etroite .phase-choix button { padding: 0 var(--espace-1); }
+.phase-semaine { display: flex; flex-direction: column; gap: var(--espace-3); min-width: 0; }
+.phase-semaine .barre-charge { width: 100%; }
+
+/* Une séance : le nom ouvre la séance, « … » ouvre ses actions. Deux cibles de 48 px au moins, 8 px entre elles. */
+.phase-seances { display: flex; flex-direction: column; gap: var(--espace-2); margin: 0; padding: 0; list-style: none; }
+.phase-seance { display: flex; align-items: stretch; gap: var(--espace-2); min-width: 0; border: 1.5px solid var(--texte); border-radius: var(--rayon-controle); background: var(--surface); }
+.phase-seance.aujourdhui { box-shadow: inset 3px 0 0 var(--accent); }
+.phase-seance-ouvrir { flex: 1; min-width: 0; min-height: 64px; display: flex; align-items: center; gap: var(--espace-3); padding: var(--espace-2) var(--espace-3); border: 0; background: transparent; color: var(--texte); text-align: left; overflow-wrap: anywhere; }
+.phase-seance-jour { flex: none; width: 5ch; white-space: nowrap; }
+.phase-seance-texte { display: flex; flex-direction: column; gap: var(--espace-1); min-width: 0; }
+.phase-seance-infos { display: flex; flex-wrap: wrap; align-items: center; gap: var(--espace-2); }
+.phase-seance-menu { flex: none; width: 48px; min-height: 48px; display: inline-flex; align-items: center; justify-content: center; border: 0; border-left: 1.5px solid var(--filet-fort); background: transparent; color: var(--texte); }
+.phase-etroite .repere-avertissements { color: var(--avertissement); }
+.phase-etroite .repere-avertissements.repere-arret { color: var(--arret); }
+
+/* La feuille « Déplacer » : les jours se rangent sur plusieurs lignes pour garder des cibles de 48 px de large. */
+.deplacer-feuille .choix.sept { grid-template-columns: repeat(auto-fill, minmax(64px, 1fr)); }
+.deplacer-feuille .choix.sept button { font-size: 15px; }
+
+/* Les actions d'une séance dans leur feuille : l'une sous l'autre, 56 px au moins. */
+.phase-actions-seance { display: flex; flex-direction: column; gap: var(--espace-3); }
