@@ -42,7 +42,7 @@ function ChoixReglage({ id, libelle, aide, borne, valeur, formate, onChoisir }: 
   )
 }
 
-// Aperçu du chrono : la même horloge que sur le téléphone, mais rien n'est enregistré et ce n'est pas une séance (R-6).
+// Aperçu du chrono : la même horloge que pendant la séance ; rien n'est enregistré : ce n'est pas une séance.
 // Échap est géré par le panneau (qui ferme l'aperçu d'abord).
 export function ApercuChrono({ entree, forme, onFermer }: { entree: EntreeBibliotheque; forme: Extract<Forme, { forme: 'chrono' }>; onFermer: () => void }) {
   const volet = useRef<HTMLDivElement>(null)
@@ -59,7 +59,8 @@ export function ApercuChrono({ entree, forme, onFermer }: { entree: EntreeBiblio
   )
 }
 
-// Écran O-07 : tout savoir d'un protocole avant de le poser dans le plan. Rien ne se lance d'ici (R-6).
+// Écran O-07 : tout savoir d'un protocole avant de le poser dans le plan. Rien n'est enregistré : ce n'est pas une séance.
+// Le panneau est plein écran sous 1 024 px (src/styles/exercices.css) ; « Ajouter au plan » est dans son pied, toujours visible.
 // `onAjouter` : posé par la vue Semaine du plan, il active « Ajouter au plan » ; depuis la bibliothèque il reste absent.
 export function FicheDetail({ donnees, onFermer, onAjouter }: { donnees: DonneesFiche; onFermer: () => void; onAjouter?: () => void }) {
   const { entree, etat, forme, reference, contexte } = donnees

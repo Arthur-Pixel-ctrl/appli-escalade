@@ -1,0 +1,35 @@
+/* Exercices, fiche d'exercice et exercice perso sous 1 024 px (PIV-11, R-10).
+   Variables de index.css uniquement. À 1 024 px et plus, rien ne change, sauf « Trier par » (16 px, RU-11). */
+
+/* « Trier par » : 16 px dans le champ, sinon Safari agrandit la page au toucher (RU-11). */
+.biblio-tri { font-size: 16px; }
+
+@media (max-width: 1023px) {
+  /* En-tête : le titre, puis « Créer un exercice » juste dessous (RU-01) ; le bouton prend la largeur utile. */
+  .biblio-entete { flex-direction: column; align-items: stretch; gap: var(--espace-4); }
+  .biblio-creer { width: 100%; max-width: 28rem; min-width: 0; }
+
+  /* Une colonne : la recherche et « Filtres (n) », puis les résultats. */
+  .biblio-corps { grid-template-columns: minmax(0, 1fr); gap: var(--espace-4); }
+  .biblio-outils { display: flex; flex-direction: column; gap: var(--espace-3); min-width: 0; }
+  .biblio-ouvrir-filtres { flex: none; width: 100%; max-width: 28rem; }
+
+  /* Les choix d'un groupe (dans la feuille) se coupent au lieu de déborder. */
+  .biblio-groupe .choix.libre button { max-width: 100%; overflow-wrap: anywhere; }
+
+  /* La fiche d'exercice prend tout l'écran, aussi quand elle s'ouvre depuis le Plan.
+     La tête et le pied laissent la place à l'encoche et à l'indicateur d'accueil (RU-13). */
+  .panneau { width: 100%; border-left: 0; box-shadow: none; }
+  .panneau-tete { padding-top: calc(var(--espace-3) + env(safe-area-inset-top)); }
+  .panneau-pied { padding-bottom: calc(var(--espace-5) + env(safe-area-inset-bottom)); }
+}
+
+/* Une colonne de fiches sous 600 px ; deux de 600 à 1 023 px (le thème en met deux partout). */
+@media (max-width: 599px) {
+  .biblio-grille { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* Exercice perso : les champs en nombre se rangent en une colonne sur un petit écran. */
+@media (max-width: 479px) {
+  .perso-grille-nombres { grid-template-columns: minmax(0, 1fr); }
+}

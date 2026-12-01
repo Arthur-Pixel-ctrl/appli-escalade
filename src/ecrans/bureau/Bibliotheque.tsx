@@ -3,6 +3,8 @@ import { FicheProtocole } from '../../composants/FicheProtocole.tsx'
 import { Icone } from '../../composants/Icone.tsx'
 import { Avertissement } from '../../composants/Avertissement.tsx'
 import { EnTetePage } from '../../composants/EnTetePage.tsx'
+import { Feuille } from '../../composants/Feuille.tsx'
+import { useEcranLarge } from '../../miseEnPage/useEcranLarge.ts'
 import { FicheDetail, type DonneesFiche } from './FicheDetail.tsx'
 import { ExercicePerso as FormulaireExercicePerso } from './ExercicePerso.tsx'
 import { BIBLIOTHEQUE } from '../../donnees/bibliotheque/index.ts'
@@ -17,6 +19,7 @@ import { PROFIL_VIDE } from '../../donnees/profil.ts'
 import { lireTous, surDonneesChangees } from '../../donnees/stockage.ts'
 import { profilVersVerif } from '../../regles/passerelles.ts'
 import type { DouleurVerif } from '../../regles/types.ts'
+import '../../styles/exercices.css'
 
 interface Donnees { persos: ExercicePerso[]; contexte: ContexteFiltre }
 
@@ -47,7 +50,8 @@ const bascule = <T,>(liste: T[], v: T): T[] => (liste.includes(v) ? liste.filter
 
 // Écran O-06 : la banque d'exercices, page de l'espace Plan ; le plan, puis l'entraîneur virtuel, y piochent.
 // Les filtres vivent dans l'adresse (?qualite=doigts&duree=20) pour retrouver la même vue.
-// `onRetour` : ouverte depuis le Plan, la page a son « ← Plan » (RU-09) ; sans lui (rubrique de l'ordinateur), rien ne change.
+// `onRetour` : ouverte depuis le Plan, la page a son « ← Plan » (RU-09) ; sans lui, rien ne change.
+// Sous 1 024 px, les filtres quittent la colonne et s'ouvrent dans une feuille ; les mêmes groupes, les mêmes mots (RU-07).
 export function Bibliotheque({ onRetour }: { onRetour?: () => void } = {}) {
   const [donnees, setDonnees] = useState<Donnees | undefined>(undefined)
   const [echec, setEchec] = useState(false)
@@ -55,6 +59,8 @@ export function Bibliotheque({ onRetour }: { onRetour?: () => void } = {}) {
   const [ouverteId, setOuverteId] = useState<string | undefined>(undefined)
   const [creation, setCreation] = useState(false) // écran O-08 affiché à la place de la bibliothèque
   const [creeNom, setCreeNom] = useState<string | undefined>(undefined)
+  const large = useEcranLarge()
+  const [feuilleFiltres, setFeuilleFiltres] = useState(false)
   const messageCree = useRef<HTMLParagraphElement>(null)
   const idRecherche = useId()
   const idTri = useId()
@@ -72,9 +78,15 @@ export function Bibliotheque({ onRetour }: { onRetour?: () => void } = {}) {
   useEffect(() => { if (!creation && creeNom !== undefined) messageCree.current?.focus() }, [creation, creeNom])
 
   // L'adresse suit les filtres, sans ajouter d'entrée à l'historique.
+  // Fermer une feuille ou la fiche défait une entrée d'historique, qui rend l'ancienne adresse : on remet alors celle des filtres.
   useEffect(() => {
-    const url = `${window.location.pathname}${rechercheDepuisFiltres(filtres)}${window.location.hash}`
-    window.history.replaceState(window.history.state, '', url)
+    const ecrire = () => {
+      const url = `${window.location.pathname}${rechercheDepuisFiltres(filtres)}${window.location.hash}`
+      window.history.replaceState(window.history.state, '', url)
+    }
+    ecrire()
+    window.addEventListener('popstate', ecrire)
+    return () => window.removeEventListener('popstate', ecrire)
   }, [filtres])
 
   const entrees = useMemo(() => entreesDepuis(BIBLIOTHEQUE, donnees?.persos ?? []), [donnees])
@@ -122,6 +134,73 @@ export function Bibliotheque({ onRetour }: { onRetour?: () => void } = {}) {
   const aDesPersos = entrees.some((e) => e.origine === 'perso')
   const persosVides = filtres.origine === 'perso' && !aDesPersos
 
+  const recherche = (
+    <label className="champ" htmlFor={idRecherche}>
+      Recherche
+      <input id={idRecherche} type="search" value={filtres.texte} placeholder="Nom, consigne, auteur" autoComplete="off"
+        onChange={(e) => maj({ texte: e.target.value })} />
+    </label>
+  )
+
+  // Les mêmes groupes dans la colonne (large) et dans la feuille (étroit).
+  const groupes = (
+    <>
+      <Groupe titre="Qualité">
+        {QUALITES.map((q) => <Choix key={q} actif={filtres.qualites.includes(q)} onClic={() => maj({ qualites: bascule(filtres.qualites, q) })}>{nomQualite(q)}</Choix>)}
+      </Groupe>
+      <Groupe titre="Matériel ou terrain">
+        {TERRAINS.map((t) => <Choix key={t.valeur} actif={filtres.terrains.includes(t.valeur)} onClic={() => maj({ terrains: bascule(filtres.terrains, t.valeur) })}>{t.nom}</Choix>)}
+      </Groupe>
+      <Groupe titre="Durée">
+        {DUREES.map((d) => <Choix key={d.valeur} actif={filtres.duree === d.valeur} onClic={() => maj({ duree: filtres.duree === d.valeur ? null : d.valeur })}>{d.nom}</Choix>)}
+      </Groupe>
+      <Groupe titre="Prérequis">
+        <Choix actif={filtres.prerequis === 'tous'} onClic={() => maj({ prerequis: 'tous' })}>Tous</Choix>
+        <Choix actif={filtres.prerequis === 'conviennent'} onClic={() => maj({ prerequis: 'conviennent' })}>Seulement ceux qui me conviennent</Choix>
+        <Choix actif={filtres.prerequis === 'pas_encore'} onClic={() => maj({ prerequis: 'pas_encore' })}>Ceux qui ne me conviennent pas encore</Choix>
+      </Groupe>
+      <Groupe titre="Preuve">
+        {PREUVES.map((p) => <Choix key={p} actif={filtres.preuves.includes(p)} onClic={() => maj({ preuves: bascule(filtres.preuves, p) })}>{p}</Choix>)}
+      </Groupe>
+      <Groupe titre="Avec d’autres">
+        <Choix actif={filtres.groupe} onClic={() => maj({ groupe: !filtres.groupe })}>Se prête au groupe</Choix>
+        <Choix actif={filtres.partenaire} onClic={() => maj({ partenaire: !filtres.partenaire })}>Partenaire nécessaire</Choix>
+      </Groupe>
+      <Groupe titre="Origine">
+        <Choix actif={filtres.origine === 'toutes'} onClic={() => maj({ origine: 'toutes' })}>Toutes</Choix>
+        <Choix actif={filtres.origine === 'bibliotheque'} onClic={() => maj({ origine: 'bibliotheque' })}>Bibliothèque</Choix>
+        <Choix actif={filtres.origine === 'perso'} onClic={() => maj({ origine: 'perso' })}>Mes exercices</Choix>
+      </Groupe>
+    </>
+  )
+
+  const barre = (
+    <div className="biblio-barre">
+      <p className="biblio-compteur donnee" aria-live="polite" aria-atomic="true">{phraseCompteur(resultats.length, quiConviennent)}</p>
+      <label className="champ biblio-tri" htmlFor={idTri}>
+        Trier par
+        <select id={idTri} value={filtres.tri} onChange={(e) => maj({ tri: e.target.value as Filtres['tri'] })}>
+          <option value="qualite">Qualité</option>
+          <option value="duree">Durée</option>
+          <option value="nom">Nom</option>
+        </select>
+      </label>
+    </div>
+  )
+
+  const puces = actifs.length > 0 && (
+    <ul className="biblio-actifs" aria-label="Filtres actifs">
+      {actifs.map((a) => (
+        <li key={a.cle}>
+          <button type="button" className="bouton-second" onClick={() => setFiltres(a.sans)} aria-label={`Retirer le filtre ${a.libelle}`}>
+            <Icone nom="fermer" taille={16} /> {a.libelle}
+          </button>
+        </li>
+      ))}
+      <li><button type="button" className="bouton-texte" onClick={() => setFiltres({ ...FILTRES_VIDES, tri: filtres.tri })}>Tout retirer</button></li>
+    </ul>
+  )
+
   return (
     <main className="ecran biblio">
       <header className="biblio-entete">
@@ -147,66 +226,24 @@ export function Bibliotheque({ onRetour }: { onRetour?: () => void } = {}) {
       )}
 
       <div className="biblio-corps">
-        <aside className="biblio-filtres" aria-label="Filtres">
-          <label className="champ" htmlFor={idRecherche}>
-            Recherche
-            <input id={idRecherche} type="search" value={filtres.texte} placeholder="Nom, consigne, auteur" autoComplete="off"
-              onChange={(e) => maj({ texte: e.target.value })} />
-          </label>
-
-          <Groupe titre="Qualité">
-            {QUALITES.map((q) => <Choix key={q} actif={filtres.qualites.includes(q)} onClic={() => maj({ qualites: bascule(filtres.qualites, q) })}>{nomQualite(q)}</Choix>)}
-          </Groupe>
-          <Groupe titre="Matériel ou terrain">
-            {TERRAINS.map((t) => <Choix key={t.valeur} actif={filtres.terrains.includes(t.valeur)} onClic={() => maj({ terrains: bascule(filtres.terrains, t.valeur) })}>{t.nom}</Choix>)}
-          </Groupe>
-          <Groupe titre="Durée">
-            {DUREES.map((d) => <Choix key={d.valeur} actif={filtres.duree === d.valeur} onClic={() => maj({ duree: filtres.duree === d.valeur ? null : d.valeur })}>{d.nom}</Choix>)}
-          </Groupe>
-          <Groupe titre="Prérequis">
-            <Choix actif={filtres.prerequis === 'tous'} onClic={() => maj({ prerequis: 'tous' })}>Tous</Choix>
-            <Choix actif={filtres.prerequis === 'conviennent'} onClic={() => maj({ prerequis: 'conviennent' })}>Seulement ceux qui me conviennent</Choix>
-            <Choix actif={filtres.prerequis === 'pas_encore'} onClic={() => maj({ prerequis: 'pas_encore' })}>Ceux qui ne me conviennent pas encore</Choix>
-          </Groupe>
-          <Groupe titre="Preuve">
-            {PREUVES.map((p) => <Choix key={p} actif={filtres.preuves.includes(p)} onClic={() => maj({ preuves: bascule(filtres.preuves, p) })}>{p}</Choix>)}
-          </Groupe>
-          <Groupe titre="Avec d’autres">
-            <Choix actif={filtres.groupe} onClic={() => maj({ groupe: !filtres.groupe })}>Se prête au groupe</Choix>
-            <Choix actif={filtres.partenaire} onClic={() => maj({ partenaire: !filtres.partenaire })}>Partenaire nécessaire</Choix>
-          </Groupe>
-          <Groupe titre="Origine">
-            <Choix actif={filtres.origine === 'toutes'} onClic={() => maj({ origine: 'toutes' })}>Toutes</Choix>
-            <Choix actif={filtres.origine === 'bibliotheque'} onClic={() => maj({ origine: 'bibliotheque' })}>Bibliothèque</Choix>
-            <Choix actif={filtres.origine === 'perso'} onClic={() => maj({ origine: 'perso' })}>Mes exercices</Choix>
-          </Groupe>
-        </aside>
+        {large ? (
+          <aside className="biblio-filtres" aria-label="Filtres">
+            {recherche}
+            {groupes}
+          </aside>
+        ) : (
+          // Étroit : la recherche reste sous la main ; les groupes sont dans la feuille.
+          <div className="biblio-outils">
+            {recherche}
+            <button type="button" className="bouton-second biblio-ouvrir-filtres" aria-haspopup="dialog" onClick={() => setFeuilleFiltres(true)}>
+              Filtres ({actifs.length})
+            </button>
+          </div>
+        )}
 
         <section className="biblio-resultats" aria-label="Résultats">
-          <div className="biblio-barre">
-            <p className="biblio-compteur donnee" aria-live="polite" aria-atomic="true">{phraseCompteur(resultats.length, quiConviennent)}</p>
-            <label className="champ biblio-tri" htmlFor={idTri}>
-              Trier par
-              <select id={idTri} value={filtres.tri} onChange={(e) => maj({ tri: e.target.value as Filtres['tri'] })}>
-                <option value="qualite">Qualité</option>
-                <option value="duree">Durée</option>
-                <option value="nom">Nom</option>
-              </select>
-            </label>
-          </div>
-
-          {actifs.length > 0 && (
-            <ul className="biblio-actifs" aria-label="Filtres actifs">
-              {actifs.map((a) => (
-                <li key={a.cle}>
-                  <button type="button" className="bouton-second" onClick={() => setFiltres(a.sans)} aria-label={`Retirer le filtre ${a.libelle}`}>
-                    <Icone nom="fermer" taille={16} /> {a.libelle}
-                  </button>
-                </li>
-              ))}
-              <li><button type="button" className="bouton-texte" onClick={() => setFiltres({ ...FILTRES_VIDES, tri: filtres.tri })}>Tout retirer</button></li>
-            </ul>
-          )}
+          {/* Étroit : les filtres actifs viennent juste sous le bouton qui les règle, avant le compteur. */}
+          {large ? <>{barre}{puces}</> : <>{puces}{barre}</>}
 
           {resultats.length === 0 ? (
             <div className="pile">
@@ -226,6 +263,22 @@ export function Bibliotheque({ onRetour }: { onRetour?: () => void } = {}) {
           )}
         </section>
       </div>
+
+      {/* La feuille n'existe que sous 1 024 px ; élargie, elle disparaît d'elle-même. */}
+      {!large && feuilleFiltres && (
+        <Feuille
+          titre="Filtres"
+          onFermer={() => setFeuilleFiltres(false)}
+          // Le pied reste visible : on voit le nombre d'exercices bouger pendant qu'on choisit.
+          pied={(
+            <button type="button" className="bouton principal" onClick={() => setFeuilleFiltres(false)}>
+              <strong>{resultats.length === 0 ? 'Aucun exercice : voir la liste' : resultats.length === 1 ? 'Voir l’exercice' : `Voir les ${resultats.length} exercices`}</strong>
+            </button>
+          )}
+        >
+          <div className="pile-large">{groupes}</div>
+        </Feuille>
+      )}
       {ficheOuverte && <FicheDetail donnees={ficheOuverte} onFermer={() => setOuverteId(undefined)} />}
     </main>
   )
