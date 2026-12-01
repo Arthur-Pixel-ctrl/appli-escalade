@@ -110,7 +110,8 @@ Phase 2 (fondations) : la base de données est passée à la version 3, avec éc
 | CADRAGE-PIVOT | Pivot du 30/11 (décisions H1 à H3) : tout se fait sur tous les appareils, en trois espaces (faire, suivre, préparer) ; règles d'UX vérifiables pour le téléphone ; phase 4 bis découpée en 14 tâches (`docs/specs/design/organisation-par-usage.md`) | Fait |
 | PIV-01 | Composants communs pour toutes les largeurs : repli (sur téléphone, une ligne qui dit ce qu'elle cache, avec ses nombres), feuille du bas, en-tête de page avec retour | Fait |
 | PIV-02 | Accueil carrefour, calculs : état du jour (8 cas), signaux d'arrêt de la semaine sans doublon, ligne « Mon plan » | Fait |
-| Phase 4 bis | Organisation par usage : accueil carrefour, plan sur téléphone, « Renseigner une séance », navigation unique (PIV-03 à PIV-14) | En cours |
+| PIV-03 | Progression (ancien historique) avec le résumé de la semaine, et « Renseigner une séance » faite sans l'app : elle compte dans le plan, une seule fois (décision H5) | Fait |
+| Phase 4 bis | Organisation par usage : accueil carrefour, plan sur téléphone, navigation unique (PIV-04 à PIV-14) | En cours |
 
 ## Ouvrir l'app
 
