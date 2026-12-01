@@ -25,6 +25,7 @@ import { VuePhase, type ChangementSeances } from './VuePhase.tsx'
 import { VueSemaine } from './VueSemaine.tsx'
 import type { RetourSeance } from '../plan/ActionsSeance.tsx'
 import { PageSeance } from '../plan/PageSeance.tsx'
+import { PhaseEtroite } from '../plan/PhaseEtroite.tsx'
 import { SemaineEtroite } from '../plan/SemaineEtroite.tsx'
 import { phraseSeanceDeplacee } from '../plan/semaine.outils.ts'
 
@@ -553,17 +554,35 @@ export function Plan({ onOuvrirProfil, semaineInitiale, preparerInitial, seanceI
           actionsSeance={actionsSeance}
         />
       ) : vue === 'phase' ? (
-        <VuePhase
-          cycle={donnees.cycle}
-          phases={donnees.phases}
-          seances={donnees.seances}
-          aujourdhui={jourLocal()}
-          ordre={ordrePhase}
-          selecteurVue={selecteurVue}
-          onChoisirPhase={setOrdrePhase}
-          onChangerSeances={changerSeances}
-          avertissements={avertissements}
-        />
+        // Même données et mêmes fonctions des deux côtés : seule la disposition change avec la largeur.
+        large ? (
+          <VuePhase
+            cycle={donnees.cycle}
+            phases={donnees.phases}
+            seances={donnees.seances}
+            aujourdhui={jourLocal()}
+            ordre={ordrePhase}
+            selecteurVue={selecteurVue}
+            onChoisirPhase={setOrdrePhase}
+            onChangerSeances={changerSeances}
+            avertissements={avertissements}
+            onOuvrirSeance={ouvrirSeance}
+          />
+        ) : (
+          <PhaseEtroite
+            cycle={donnees.cycle}
+            phases={donnees.phases}
+            seances={donnees.seances}
+            aujourdhui={jourLocal()}
+            ordre={ordrePhase}
+            selecteurVue={selecteurVue}
+            onChoisirPhase={setOrdrePhase}
+            onChangerSeances={changerSeances}
+            avertissements={avertissements}
+            onOuvrirSeance={ouvrirSeance}
+            onOuvrirSemaine={ouvrirSemaine}
+          />
+        )
       ) : (
         <VueCycle
           cycle={donnees.cycle}

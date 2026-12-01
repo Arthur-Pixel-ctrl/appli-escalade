@@ -4,6 +4,7 @@
 import type { Cycle, DateISO, NiveauDetail, PhaseCycle, SeancePlanifiee } from '../../donnees/modele.ts'
 import { niveauAffiche } from '../../donnees/niveaux.ts'
 import { ajouterJours, debutSemaine } from '../../donnees/plan.ts'
+import { ETIQUETTES_TYPE_SEMAINE, resumeSemaine } from './Plan.outils.ts'
 
 export type NumeroSemaine = 1 | 2 | 3 | 4
 
@@ -104,4 +105,36 @@ export function ligneContenu(seance: SeancePlanifiee, cycle: Pick<Cycle, 'niveau
     return `${n} partie${n > 1 ? 's' : ''}`
   }
   return solo.recommandation ?? 'Pas encore de contenu'
+}
+
+/** Le jour d'une séance dans sa semaine (0 = lundi), déduit de sa date : rien n'est stocké. */
+export function jourDeLaSeance(cycle: Cycle, phase: PhaseCycle, seance: SeancePlanifiee): number {
+  return Math.max(0, JOURS_COURTS.findIndex((_, j) => dateDeLaCase(cycle, phase, seance.semaine, j) === seance.date))
+}
+
+/** « lundi de la semaine 5 » : la même phrase dans la vue large et dans la vue étroite. */
+export function nomDeLaCase(phase: Pick<PhaseCycle, 'ordre'>, semaine: NumeroSemaine, jour: number): string {
+  return `${JOURS_LONGS[jour]} de la semaine ${(phase.ordre - 1) * 4 + semaine}`
+}
+
+/** Le message après « Recopier la semaine 1 » : combien de séances, combien de cases laissées intactes. */
+export function phraseRecopie(nouvelles: number, ignorees: number): string {
+  return `${nouvelles} séance${nouvelles > 1 ? 's recopiées' : ' recopiée'} sur les semaines 2 et 3.` +
+    (ignorees > 0 ? ` ${ignorees} case${ignorees > 1 ? 's déjà prises n’ont' : ' déjà prise n’a'} pas été touchée${ignorees > 1 ? 's' : ''}.` : '')
+}
+
+/** « S5 · 3 séances · 2 dures · allégée » : la ligne d'une semaine repliée de la vue Phase étroite. */
+export function resumeSemainePhase(seances: SeancePlanifiee[], phase: PhaseCycle, semaine: NumeroSemaine): string {
+  const numero = (phase.ordre - 1) * 4 + semaine
+  const { nb, dures } = resumeSemaine(seances, phase.id, semaine)
+  const type = phase.semaines.find((s) => s.numero === semaine)?.type ?? 'charge'
+  const morceaux = [`S${numero}`, nb === 0 ? 'aucune séance' : `${nb} séance${nb > 1 ? 's' : ''}`]
+  if (dures > 0) morceaux.push(`${dures} dure${dures > 1 ? 's' : ''}`)
+  if (type !== 'charge') morceaux.push(ETIQUETTES_TYPE_SEMAINE[type].toLowerCase())
+  return morceaux.join(' · ')
+}
+
+/** « mar, jeu, sam, dim » : les jours de la semaine sans séance (sans le point des abréviations). */
+export function joursDeRepos(seances: SeancePlanifiee[], phase: PhaseCycle, cycle: Cycle, semaine: NumeroSemaine): string[] {
+  return JOURS_COURTS.filter((_, jour) => seancesDeLaCase(seances, phase, cycle, semaine, jour).length === 0).map((j) => j.replace('.', ''))
 }

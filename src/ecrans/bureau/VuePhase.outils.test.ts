@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import { nouveauCycleVide } from './Plan.outils.ts'
 import {
-  copierSurCase, dateDeLaCase, deplacerSurCase, formatDuree, ligneContenu, nouvelleSeanceVide, premiereCaseLibre, recopierSemaine1, seancesDeLaCase,
+  copierSurCase, dateDeLaCase, deplacerSurCase, formatDuree, joursDeRepos, ligneContenu, nouvelleSeanceVide, phraseRecopie, premiereCaseLibre,
+  recopierSemaine1, resumeSemainePhase, seancesDeLaCase,
 } from './VuePhase.outils.ts'
 
 let n = 0
@@ -66,5 +67,50 @@ describe('affichage', () => {
     const avecParties = { ...s, solo: { ...s.solo, parties: [{ titre: 'A', dureeMin: 20 }, { titre: 'B', dureeMin: 20 }] } }
     expect(ligneContenu(avecParties, { niveauDetail: 'detaille' })).toBe('2 parties')
     expect(ligneContenu({ ...s, solo: { ...s.solo, recommandation: 'Grimpe cool' } }, { niveauDetail: 'simple' })).toBe('Grimpe cool')
+  })
+})
+
+describe('resumeSemainePhase', () => {
+  const dure = (semaine: 1 | 2 | 3 | 4, jour: number, idSeance: string) => {
+    const s = nouvelleSeanceVide(cycle, phase, semaine, jour, 'm', idSeance)
+    return { ...s, solo: { ...s.solo, durete: 'dure' as const } }
+  }
+  const legere = (semaine: 1 | 2 | 3 | 4, jour: number, idSeance: string) => nouvelleSeanceVide(cycle, phase, semaine, jour, 'm', idSeance)
+  // La phase 2 commence à la semaine 5 ; sa semaine 4 (S8) est allégée dans ce cycle de test.
+  const allegee = { ...phase, semaines: phase.semaines.map((x) => (x.numero === 4 ? { ...x, type: 'allegee' as const } : x)) }
+
+  it('pluriel : séances, dures', () => {
+    const seances = [dure(1, 0, 'a'), dure(1, 2, 'b'), legere(1, 4, 'c')]
+    expect(resumeSemainePhase(seances, phase, 1)).toBe('S5 · 3 séances · 2 dures')
+  })
+  it('singulier : une séance, une dure', () => {
+    expect(resumeSemainePhase([dure(2, 0, 'a')], phase, 2)).toBe('S6 · 1 séance · 1 dure')
+  })
+  it('sans dure, on ne dit rien de la dureté', () => {
+    expect(resumeSemainePhase([legere(3, 0, 'a'), legere(3, 1, 'b')], phase, 3)).toBe('S7 · 2 séances')
+  })
+  it('semaine allégée : le type est ajouté en minuscules', () => {
+    expect(resumeSemainePhase([dure(4, 0, 'a')], allegee, 4)).toBe('S8 · 1 séance · 1 dure · allégée')
+  })
+  it('semaine vide : « aucune séance »', () => {
+    expect(resumeSemainePhase([], phase, 2)).toBe('S6 · aucune séance')
+    expect(resumeSemainePhase([], allegee, 4)).toBe('S8 · aucune séance · allégée')
+  })
+  it('ne compte que les séances de la phase et de la semaine demandées', () => {
+    const autrePhase = { ...legere(1, 0, 'x'), phaseId: 'autre' }
+    expect(resumeSemainePhase([autrePhase, legere(2, 0, 'y')], phase, 1)).toBe('S5 · aucune séance')
+  })
+})
+
+describe('jours de repos et phrases partagées', () => {
+  it('liste les jours sans séance, sans le point', () => {
+    const seances = [nouvelleSeanceVide(cycle, phase, 1, 0, 'm', 'a'), nouvelleSeanceVide(cycle, phase, 1, 2, 'm', 'b')]
+    expect(joursDeRepos(seances, phase, cycle, 1)).toEqual(['mar', 'jeu', 'ven', 'sam', 'dim'])
+    expect(joursDeRepos(seances, phase, cycle, 2)).toHaveLength(7)
+  })
+  it('dit combien de séances sont recopiées, combien de cases sont laissées', () => {
+    expect(phraseRecopie(1, 0)).toBe('1 séance recopiée sur les semaines 2 et 3.')
+    expect(phraseRecopie(4, 1)).toBe('4 séances recopiées sur les semaines 2 et 3. 1 case déjà prise n’a pas été touchée.')
+    expect(phraseRecopie(3, 2)).toContain('2 cases déjà prises n’ont pas été touchées.')
   })
 })

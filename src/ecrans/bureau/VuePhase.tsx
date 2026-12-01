@@ -1,6 +1,9 @@
 import { useEffect, useId, useRef, useState, type PointerEvent, type ReactNode } from 'react'
+// Le CSS de la zone, après le thème (R-10).
+import '../../styles/plan-phase.css'
 import { BandeSemaines } from '../../composants/BandeSemaines.tsx'
 import { Confirmation } from '../../composants/Confirmation.tsx'
+import { Feuille } from '../../composants/Feuille.tsx'
 import { Icone } from '../../composants/Icone.tsx'
 import { idZone, lireZone } from '../../composants/glisser.ts'
 import { FantomeGlisse } from '../../composants/FantomeGlisse.tsx'
@@ -14,13 +17,15 @@ import {
 } from './Plan.outils.ts'
 import {
   JOURS_COURTS, JOURS_LONGS, SEMAINES_DE_PHASE, TEXTE_COPIE_IDENTIQUE, copierSurCase, dateDeLaCase, deplacerSurCase, formatDuree,
-  ligneContenu, nouvelleSeanceVide, premiereCaseLibre, recopierSemaine1, seancesDeLaCase, type NumeroSemaine,
+  jourDeLaSeance, ligneContenu, nomDeLaCase, nouvelleSeanceVide, phraseRecopie, premiereCaseLibre, recopierSemaine1, seancesDeLaCase,
+  type NumeroSemaine,
 } from './VuePhase.outils.ts'
 
 /** Ce que l'écran demande d'écrire : Plan.tsx s'occupe de l'affichage immédiat et de l'enregistrement. */
 export interface ChangementSeances { ecrites: SeancePlanifiee[]; retirees: string[] }
 
-interface Props {
+// Les mêmes props pour la vue large et pour `PhaseEtroite` : les deux appellent les mêmes fonctions pures.
+export interface PropsVuePhase {
   cycle: Cycle
   phases: PhaseCycle[]
   seances: SeancePlanifiee[]
@@ -31,20 +36,18 @@ interface Props {
   onChangerSeances: (changement: ChangementSeances) => void
   /** Avertissements du moteur, calculés une fois par `Plan` : ici, seulement un repère ambre par case (D-18). */
   avertissements: AvertissementsDuPlan
+  /** Le nom d'une séance l'ouvre : sa page sous 1 024 px, sa fiche dans la semaine sur large (`Plan`). */
+  onOuvrirSeance: (id: string) => void
 }
 
 interface Case { semaine: NumeroSemaine; jour: number }
 
-function jourDeLaSeance(cycle: Cycle, phase: PhaseCycle, seance: SeancePlanifiee): number {
-  return Math.max(0, JOURS_COURTS.findIndex((_, j) => dateDeLaCase(cycle, phase, seance.semaine, j) === seance.date))
-}
-
 // Écran O-04 : les 4 semaines d'une phase, jour par jour.
-export function VuePhase({ cycle, phases, seances, aujourdhui, ordre, selecteurVue, onChoisirPhase, onChangerSeances, avertissements }: Props) {
+export function VuePhase({ cycle, phases, seances, aujourdhui, ordre, selecteurVue, onChoisirPhase, onChangerSeances, avertissements, onOuvrirSeance }: PropsVuePhase) {
   const phase = phases.find((p) => p.ordre === ordre) ?? phases[0]
   const [presse, setPresse] = useState<SeancePlanifiee | null>(null) // presse-papiers : une séance copiée
   const [menu, setMenu] = useState<string | null>(null)
-  const [aVider, setAVider] = useState<{ cible: Case; seances: SeancePlanifiee[] } | null>(null)
+  const [aRetirer, setARetirer] = useState<{ cible: Case; seances: SeancePlanifiee[] } | null>(null)
   const [aDeplacer, setADeplacer] = useState<SeancePlanifiee | null>(null)
   const [message, setMessage] = useState('')
   const [semaineOuverte, setSemaineOuverte] = useState<number | null>(null)
@@ -63,7 +66,7 @@ export function VuePhase({ cycle, phases, seances, aujourdhui, ordre, selecteurV
   const nbSemaine1 = seancesPhase.filter((s) => s.semaine === 1).length
 
   const dansLaCase = (c: Case) => seancesDeLaCase(seances, phase, cycle, c.semaine, c.jour)
-  const nomCase = (c: Case) => `${JOURS_LONGS[c.jour]} de la semaine ${(phase.ordre - 1) * 4 + c.semaine}`
+  const nomCase = (c: Case) => nomDeLaCase(phase, c.semaine, c.jour)
 
   const ajouter = (c: Case) => {
     const s = nouvelleSeanceVide(cycle, phase, c.semaine, c.jour, maintenant(), crypto.randomUUID())
@@ -78,10 +81,7 @@ export function VuePhase({ cycle, phases, seances, aujourdhui, ordre, selecteurV
   const recopier = () => {
     const { nouvelles, ignorees } = recopierSemaine1(seances, phase, cycle, maintenant(), () => crypto.randomUUID())
     if (nouvelles.length > 0) onChangerSeances({ ecrites: nouvelles, retirees: [] })
-    setMessage(
-      `${nouvelles.length} séance${nouvelles.length > 1 ? 's recopiées' : ' recopiée'} sur les semaines 2 et 3.` +
-      (ignorees > 0 ? ` ${ignorees} case${ignorees > 1 ? 's déjà prises n’ont' : ' déjà prise n’a'} pas été touchée${ignorees > 1 ? 's' : ''}.` : ''),
-    )
+    setMessage(phraseRecopie(nouvelles.length, ignorees))
   }
   // Le bouton « Déplacer » et le glisser passent par la même fonction.
   const deplacer = (seance: SeancePlanifiee, semaine: NumeroSemaine, jour: number) => {
@@ -194,7 +194,8 @@ export function VuePhase({ cycle, phases, seances, aujourdhui, ordre, selecteurV
                         {nombreDuRepere(duCase) > 0 && <RepereAvertissements entrees={duCase} />}
                         {dedans.map((s) => (
                           <EtiquetteSeance key={s.id} seance={s} cycle={cycle} saisie={glisse.etat?.charge.id === s.id}
-                            onGlisser={(e) => glisse.demarrer(e, s, s.solo.nom, rappelsGlisser)} onDeplacer={() => setADeplacer(s)} />
+                            onGlisser={(e) => glisse.demarrer(e, s, s.solo.nom, rappelsGlisser)} onDeplacer={() => setADeplacer(s)}
+                            onOuvrir={() => onOuvrirSeance(s.id)} />
                         ))}
                         {dedans.length === 0 && (
                           <button type="button" className="case-ajouter" aria-label={`Ajouter une séance, ${nomCase(c)}`} onClick={() => ajouter(c)}>
@@ -212,7 +213,7 @@ export function VuePhase({ cycle, phases, seances, aujourdhui, ordre, selecteurV
                           onAjouter={() => ajouter(c)}
                           onCopier={() => { setPresse(dedans[0]); setMessage(`Séance copiée : « ${dedans[0].solo.nom} ».`) }}
                           onColler={() => coller(c)}
-                          onVider={() => setAVider({ cible: c, seances: dedans })}
+                          onRetirer={() => setARetirer({ cible: c, seances: dedans })}
                         />
                       </td>
                     )
@@ -235,21 +236,21 @@ export function VuePhase({ cycle, phases, seances, aujourdhui, ordre, selecteurV
             Recopier la semaine 1 sur les semaines 2 et 3
           </button>
           <p className="texte-3" id={idNoteRecopie}>{TEXTE_COPIE_IDENTIQUE}</p>
-          {presse && <p className="texte-3">Dans le presse-papiers : « {presse.solo.nom} ». Utilise « Coller » dans le menu d’une case libre.</p>}
+          {presse && <p className="texte-3">Dans le presse-papiers : « {presse.solo.nom} ». Utilise « Coller ici » dans le menu d’une case libre.</p>}
           <p className="mention" role="status" aria-live="polite">{message}</p>
         </div>
       </section>
 
       <Confirmation
-        ouverte={aVider !== null}
-        titre="Vider la case ?"
-        texte={aVider ? `« ${aVider.seances.map((s) => s.solo.nom).join(' », « ')} » sera retirée du plan : ${nomCase(aVider.cible)}. Les séances déjà faites ne bougent pas.` : ''}
-        libelleAction="Vider la case"
-        onRester={() => setAVider(null)}
+        ouverte={aRetirer !== null}
+        titre="Retirer la séance ?"
+        texte={aRetirer ? `« ${aRetirer.seances.map((s) => s.solo.nom).join(' », « ')} » sera retirée du plan : ${nomCase(aRetirer.cible)}. Les séances déjà faites ne bougent pas.` : ''}
+        libelleAction="Retirer la séance"
+        onRester={() => setARetirer(null)}
         onAction={() => {
-          if (aVider) onChangerSeances({ ecrites: [], retirees: aVider.seances.map((s) => s.id) })
-          setMessage('Case vidée.')
-          setAVider(null)
+          if (aRetirer) onChangerSeances({ ecrites: [], retirees: aRetirer.seances.map((s) => s.id) })
+          setMessage('Séance retirée.')
+          setARetirer(null)
         }}
       />
 
@@ -269,7 +270,8 @@ export function VuePhase({ cycle, phases, seances, aujourdhui, ordre, selecteurV
 }
 
 // Repère ambre « triangle + nombre » : le détail est dans la vue Semaine. Les avertissements gardés restent comptés.
-function RepereAvertissements({ entrees }: { entrees: ReturnType<typeof entreesDesSeances> }) {
+// Exporté pour `PhaseEtroite`, qui montre le même repère sur chaque ligne de séance.
+export function RepereAvertissements({ entrees }: { entrees: ReturnType<typeof entreesDesSeances> }) {
   return (
     <span className={`repere-avertissements${formeDuRepere(entrees) === 'arret' ? ' repere-arret' : ''}`} role="img" aria-label={phraseCompte(compter(entrees))}>
       <Icone nom={formeDuRepere(entrees)} taille={16} /><span aria-hidden="true">{nombreDuRepere(entrees)}</span>
@@ -279,8 +281,9 @@ function RepereAvertissements({ entrees }: { entrees: ReturnType<typeof entreesD
 
 // L'étiquette compacte : dureté, icônes de version, nom, durée, et une ligne de contenu selon le niveau.
 // Toute l'étiquette se saisit à la souris ou au doigt (D-17) ; le bouton « Déplacer » reste l'alternative clavier.
-function EtiquetteSeance({ seance, cycle, saisie, onGlisser, onDeplacer }: {
-  seance: SeancePlanifiee; cycle: Cycle; saisie: boolean; onGlisser: (e: PointerEvent<HTMLElement>) => void; onDeplacer: () => void
+// Le nom est un bouton : il ouvre la séance (et le glisser ne démarre pas sur un bouton).
+function EtiquetteSeance({ seance, cycle, saisie, onGlisser, onDeplacer, onOuvrir }: {
+  seance: SeancePlanifiee; cycle: Cycle; saisie: boolean; onGlisser: (e: PointerEvent<HTMLElement>) => void; onDeplacer: () => void; onOuvrir: () => void
 }) {
   const duree = formatDuree(dureeVersionSolo(seance.solo))
   return (
@@ -292,7 +295,7 @@ function EtiquetteSeance({ seance, cycle, saisie, onGlisser, onDeplacer }: {
           {seance.groupe && <Icone nom="groupe" taille={16} libelle="Version groupe" />}
         </span>
       </div>
-      <p className="seance-nom">{seance.solo.nom}</p>
+      <button type="button" className="seance-nom bouton-discret" aria-label={`Ouvrir la séance « ${seance.solo.nom} »`} onClick={onOuvrir}>{seance.solo.nom}</button>
       <p className="texte-3">{duree ?? 'Durée libre'}</p>
       <p className="texte-3 seance-contenu">{ligneContenu(seance, cycle)}</p>
       <button type="button" className="bouton-discret" onClick={onDeplacer} aria-label={`Déplacer « ${seance.solo.nom} »`}>Déplacer</button>
@@ -300,11 +303,11 @@ function EtiquetteSeance({ seance, cycle, saisie, onGlisser, onDeplacer }: {
   )
 }
 
-// Menu de case : Ajouter, Copier, Coller, Vider. Échap ferme et rend le focus au bouton du menu.
-function MenuCase({ ouvert, nom, droite, vide, peutColler, onBasculer, onFermer, onAjouter, onCopier, onColler, onVider }: {
+// Menu de case : Ajouter, Copier, Coller ici, Retirer. Échap ferme et rend le focus au bouton du menu.
+function MenuCase({ ouvert, nom, droite, vide, peutColler, onBasculer, onFermer, onAjouter, onCopier, onColler, onRetirer }: {
   ouvert: boolean; nom: string; droite: boolean; vide: boolean; peutColler: boolean
   onBasculer: () => void; onFermer: () => void
-  onAjouter: () => void; onCopier: () => void; onColler: () => void; onVider: () => void
+  onAjouter: () => void; onCopier: () => void; onColler: () => void; onRetirer: () => void
 }) {
   const conteneur = useRef<HTMLDivElement>(null)
   const declencheur = useRef<HTMLButtonElement>(null)
@@ -325,8 +328,8 @@ function MenuCase({ ouvert, nom, droite, vide, peutColler, onBasculer, onFermer,
         <ul className={`menu-case-liste${droite ? ' droite' : ''}`} id={idMenu}>
           <li><button type="button" disabled={!vide} onClick={choisir(onAjouter)}>Ajouter une séance</button></li>
           <li><button type="button" disabled={vide} onClick={choisir(onCopier)}>Copier</button></li>
-          <li><button type="button" disabled={!vide || !peutColler} onClick={choisir(onColler)}>Coller</button></li>
-          <li><button type="button" disabled={vide} onClick={onVider}>Vider</button></li>
+          <li><button type="button" disabled={!vide || !peutColler} onClick={choisir(onColler)}>Coller ici</button></li>
+          <li><button type="button" disabled={vide} onClick={onRetirer}>Retirer</button></li>
         </ul>
       )}
     </div>
@@ -335,8 +338,9 @@ function MenuCase({ ouvert, nom, droite, vide, peutColler, onBasculer, onFermer,
 
 // Alternative au glisser-déposer (D-17) : choisir la semaine et le jour. On avertit sans bloquer,
 // sauf une case déjà prise (une case = une séance).
-function DeplacerSeance({ seance, cycle, phase, seances, onAnnuler, onDeplacer }: {
-  seance: SeancePlanifiee; cycle: Cycle; phase: PhaseCycle; seances: SeancePlanifiee[]
+// Sur large : une fenêtre centrée. Sous 1 024 px (`enFeuille`) : une `Feuille`, avec exactement le même contenu.
+export function DeplacerSeance({ seance, cycle, phase, seances, enFeuille = false, onAnnuler, onDeplacer }: {
+  seance: SeancePlanifiee; cycle: Cycle; phase: PhaseCycle; seances: SeancePlanifiee[]; enFeuille?: boolean
   onAnnuler: () => void; onDeplacer: (semaine: NumeroSemaine, jour: number) => void
 }) {
   const dialogue = useRef<HTMLDialogElement>(null)
@@ -346,40 +350,57 @@ function DeplacerSeance({ seance, cycle, phase, seances, onAnnuler, onDeplacer }
   const [semaine, setSemaine] = useState<NumeroSemaine>(seance.semaine)
   const [jour, setJour] = useState(jourActuel)
   useEffect(() => {
+    if (enFeuille) return // la `Feuille` ouvre et referme elle-même
     const retour = document.activeElement as HTMLElement | null
     dialogue.current?.showModal()
     return () => { retour?.focus() }
-  }, [])
+  }, [enFeuille])
   const memePlace = semaine === seance.semaine && jour === jourActuel
   const prise = !memePlace && seancesDeLaCase(seances, phase, cycle, semaine, jour).length > 0
-  const aide = memePlace ? 'C’est déjà sa place.' : prise ? 'Cette case est déjà prise : choisis-en une libre.' : `Nouvelle place : ${JOURS_LONGS[jour]} de la semaine ${(phase.ordre - 1) * 4 + semaine}.`
+  const aide = memePlace ? 'C’est déjà sa place.' : prise ? 'Cette case est déjà prise : choisis-en une libre.' : `Nouvelle place : ${nomDeLaCase(phase, semaine, jour)}.`
+  const titre = `Déplacer « ${seance.solo.nom} »`
+  const choix = (
+    <>
+      <fieldset className="question">
+        <legend className="libelle">Semaine</legend>
+        <div className="choix quatre">
+          {SEMAINES_DE_PHASE.map((n) => (
+            <button key={n} type="button" aria-pressed={semaine === n} onClick={() => setSemaine(n)}>S{(phase.ordre - 1) * 4 + n}</button>
+          ))}
+        </div>
+      </fieldset>
+      <fieldset className="question">
+        <legend className="libelle">Jour</legend>
+        <div className="choix sept">
+          {JOURS_COURTS.map((j, i) => (
+            <button key={j} type="button" aria-pressed={jour === i} aria-label={JOURS_LONGS[i]} onClick={() => setJour(i)}>{j.slice(0, 3)}</button>
+          ))}
+        </div>
+      </fieldset>
+      <p className={prise ? 'message-erreur' : 'texte-3'} id={idAide} aria-live="polite">{aide}</p>
+    </>
+  )
+  const actions = (
+    <>
+      <button type="button" className="bouton-second" onClick={onAnnuler}>Annuler</button>
+      <button type="button" className="bouton principal centre" disabled={memePlace || prise} aria-describedby={idAide} onClick={() => onDeplacer(semaine, jour)}>
+        <strong>Déplacer</strong>
+      </button>
+    </>
+  )
+  if (enFeuille) {
+    return (
+      <Feuille titre={titre} onFermer={onAnnuler} pied={actions}>
+        <div className="pile-large deplacer-feuille">{choix}</div>
+      </Feuille>
+    )
+  }
   return (
     <dialog ref={dialogue} className="confirmation fenetre-large" aria-labelledby={idTitre} onCancel={(e) => { e.preventDefault(); onAnnuler() }}>
       <div className="fiche pile-large">
-        <h2 id={idTitre} className="titre moyen">Déplacer « {seance.solo.nom} »</h2>
-        <fieldset className="question">
-          <legend className="libelle">Semaine</legend>
-          <div className="choix quatre">
-            {SEMAINES_DE_PHASE.map((n) => (
-              <button key={n} type="button" aria-pressed={semaine === n} onClick={() => setSemaine(n)}>S{(phase.ordre - 1) * 4 + n}</button>
-            ))}
-          </div>
-        </fieldset>
-        <fieldset className="question">
-          <legend className="libelle">Jour</legend>
-          <div className="choix sept">
-            {JOURS_COURTS.map((j, i) => (
-              <button key={j} type="button" aria-pressed={jour === i} aria-label={JOURS_LONGS[i]} onClick={() => setJour(i)}>{j.slice(0, 3)}</button>
-            ))}
-          </div>
-        </fieldset>
-        <p className={prise ? 'message-erreur' : 'texte-3'} id={idAide} aria-live="polite">{aide}</p>
-        <div className="confirmation-actions">
-          <button type="button" className="bouton-second" onClick={onAnnuler}>Annuler</button>
-          <button type="button" className="bouton principal centre" disabled={memePlace || prise} aria-describedby={idAide} onClick={() => onDeplacer(semaine, jour)}>
-            <strong>Déplacer</strong>
-          </button>
-        </div>
+        <h2 id={idTitre} className="titre moyen">{titre}</h2>
+        {choix}
+        <div className="confirmation-actions">{actions}</div>
       </div>
     </dialog>
   )
