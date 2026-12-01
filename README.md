@@ -121,7 +121,8 @@ Phase 2 (fondations) : la base de données est passée à la version 3, avec éc
 | PIV-11 | Exercices sur téléphone : filtres dans une feuille, fiche en plein écran, exercice perso en une colonne (questions de sécurité toujours visibles) | Fait |
 | PIV-13 | Un seul Profil à toutes les largeurs : résumé en tête, « Mon profil », douleurs, règles, entraîneur, compte et données en sections (repliées sur téléphone) ; plus aucun texte qui nomme un appareil | Fait |
 | PIV-12 | Modifier une séance sur téléphone : éditeur en pleine page (sans glisser, actions d’étape dans une feuille), « Ajouter un exercice » et « Remplacer » dans une feuille, à toutes les largeurs | Fait |
-| Phase 4 bis | Organisation par usage : textes, noms et ménage (PIV-14), puis audit | En cours |
+| PIV-14 | Textes, commentaires et noms : plus de « bureau » ni de « téléphone » (dossiers `plan/` et `exercices/`), styles inutiles retirés, apostrophes typographiques partout, mêmes mots et mêmes retours à toutes les largeurs | Fait |
+| Phase 4 bis | Organisation par usage : 14 tâches faites ; audit de fin de phase, puis semaine réelle sur le téléphone seul | Audit à faire |
 
 ## Ouvrir l'app
 
