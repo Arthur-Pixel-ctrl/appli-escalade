@@ -4,9 +4,10 @@ import '@fontsource-variable/atkinson-hyperlegible-mono/wght'
 import '@fontsource/gochi-hand/400.css'
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
+// Le thème d'abord : le CSS d'un écran (dossier src/styles/), importé par son composant, vient après et peut le préciser (R-10).
+import './index.css'
 import App from './App.tsx'
 import { FiletDeSecurite } from './FiletDeSecurite.tsx'
-import './index.css'
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
