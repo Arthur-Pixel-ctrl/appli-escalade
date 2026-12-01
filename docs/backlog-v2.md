@@ -965,7 +965,7 @@ Décisions **H1 à H3** d'Arthur (`docs/decisions-phase-1.md`, section H). Cadra
 
 Seules PIV-01, PIV-04 et PIV-14 touchent `src/index.css` (R-10) ; les autres écrivent leur CSS dans `src/styles/`.
 
-**Questions pour Arthur** (posées par le cadrage le 01/12 ; en attendant sa réponse, la recommandation est appliquée) :
+**Questions pour Arthur** (posées par le cadrage le 01/12). **Réponses d'Arthur le 01/12 : les trois recommandations sont retenues** (décisions H4 à H6 de `docs/decisions-phase-1.md`) :
 1. **Noms des destinations** : « Aujourd'hui · Plan · Progression · Profil », et « Exercices » comme page du Plan. Recommandation : les garder (un mot chacun, « Progression » répond à « Ma progression » du carrefour, et « Suivre » resterait ambigu avec « Suivre ma séance »).
 2. **Une séance renseignée après coup** (U-02) compte dans les quotas et la règle des 48 h comme si elle avait été faite en entier ; les 48 h partent de l'heure où tu la renseignes (un avertissement de trop est possible, jamais un de moins) ; hors plan, un effort de 7 ou plus en fait une séance dure. Recommandation : oui, par prudence (CLAUDE.md : valeurs par défaut prudentes).
 3. **Début de la semaine réelle** : après l'audit de fin de phase 4 bis, ou dès la vague 4b.3 (carrefour, semaine en liste et page de séance au téléphone), en acceptant que les vues Phase et Cycle, l'éditeur de séance et le Profil soient encore à l'étroit ? Recommandation : après l'audit (H3) ; t'entraîner avec l'app entre-temps reste sans risque.
