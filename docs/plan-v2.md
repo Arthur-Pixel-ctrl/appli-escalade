@@ -7,10 +7,10 @@ Ce plan fait suite aux tests avec des grimpeurs. Il remplace la feuille de route
 
 | Demande | Ce que ça implique |
 |---|---|
-| Une plateforme ordinateur pour organiser son entraînement | Même app, avec une mise en page « bureau » dédiée à la planification. L'ordinateur sert à organiser, le téléphone à exécuter. |
-| Le téléphone pour le déroulé de séance, la saisie et le chrono | C'est ce qui existe. Conservé, puis branché sur le plan. |
+| Une plateforme ordinateur pour organiser son entraînement | Même app, avec une mise en page « bureau » dédiée à la planification. L'ordinateur sert à organiser, le téléphone à exécuter. (pivot 30/11, H1) **Remplacé** : tout se fait sur tous les appareils ; la séparation se fait par intention (Faire, Suivre, Préparer) et la largeur de l'écran ne décide que de la mise en page (`docs/specs/design/organisation-par-usage.md`). |
+| Le téléphone pour le déroulé de séance, la saisie et le chrono | C'est ce qui existe. Conservé, puis branché sur le plan. (pivot 30/11, H1) Le téléphone sert aussi à préparer le plan, l'ordinateur aussi à suivre une séance. |
 | Une version Apple Watch | Impossible en app web : watchOS n'accepte pas les PWA. Il faut une app native (Swift), un Mac avec Xcode et un compte développeur Apple payant. Phase finale, optionnelle, décision reportée. **L'architecture doit dès maintenant la rendre possible.** |
-| Une bibliothèque d'exercices pour construire son programme soi-même | Bibliothèque consultable et filtrable sur ordinateur, ajout d'exercices personnels, constructeur de plan par glisser-déposer. |
+| Une bibliothèque d'exercices pour construire son programme soi-même | Bibliothèque consultable et filtrable sur ordinateur, ajout d'exercices personnels, constructeur de plan par glisser-déposer. (pivot 30/11, H1) À toutes les largeurs ; le glisser-déposer reste un plus sur grand écran, chaque geste a son bouton. |
 | Garder les blocs de 4 semaines | Décidé : cycle de 12 semaines = 3 blocs de 4 semaines (3 de charge, 1 allégée et réglable). |
 | Un assistant IA qui aide sans décider | L'assistant propose des brouillons ; l'utilisateur modifie et valide. Il s'appuie sur la synthèse théorique, la bibliothèque et les méthodes reconnues, en citant ses sources. Toute proposition passe par les règles de sécurité codées : l'IA ne peut pas les contourner. |
 | Les livres de référence | Voir section 4. |
@@ -83,9 +83,10 @@ Arthur possède les versions papier, pas de version numérique. Usage :
 | 1. Spécifications | Trois concepteurs en parallèle : architecture, parcours et DA, règles de planification et de l'assistant. Chacun livre un cahier des charges et une liste de tâches autonomes | Les tâches de la phase 2 sont prêtes à distribuer |
 | 2. Fondations | Comptes, synchronisation, modèle de données v2, reprise des données existantes, nouvelle DA | L'app actuelle tourne sur la nouvelle base, sur téléphone et ordinateur |
 | 3. Plateforme ordinateur | Bibliothèque filtrable, exercices personnels, constructeur de cycle, avertissements de sécurité en direct | Un plan complet se construit à la main sur ordinateur |
-| 4. Téléphone sur le plan | « Aujourd'hui » affiche la séance prévue (solo ou groupe), « Programme » montre le plan, les résultats remontent | Une semaine réelle se suit de bout en bout |
+| 4. Téléphone sur le plan | « Aujourd'hui » affiche la séance prévue (solo ou groupe), « Programme » montre le plan, les résultats remontent | Une semaine réelle se suit de bout en bout ((pivot 30/11, H3) semaine réelle reportée à la fin de la phase 4 bis) |
+| 4 bis. Organisation par usage (pivot 30/11) | Tout sur tous les appareils : accueil carrefour, plan en version étroite, renseigner une séance après coup, une seule navigation ; lisibilité sur téléphone (H1, H2) | Une semaine réelle se prépare et se suit sur le téléphone seul |
 | 5. Assistant IA | Brouillon de cycle, de bloc ou d'ajustement, expliqué et sourcé, toujours modifiable | Un plan se crée avec l'assistant puis se retouche à la main |
-| 6. Bilans | Progression des cinq qualités, tests repères, comparaisons de blocs (ordinateur) | Les tests de fin de bloc s'affichent en courbes |
+| 6. Bilans | Progression des cinq qualités, tests repères, comparaisons de blocs (ordinateur ; (pivot 30/11) à toutes les largeurs, dans l'espace Progression) | Les tests de fin de bloc s'affichent en courbes |
 | 7. Mobilité et nutrition | Routines guidées ; repères d'alimentation simples | Les deux modules sont utilisables |
 | 8. Apple Watch (option) | App native : chrono et passage d'étape au poignet | Décision séparée |
 
@@ -110,6 +111,8 @@ Chaque phase se termine par un audit et un test réel par Arthur.
 - Les concepteurs en effort élevé coûtent cher : ils travaillent au début de chaque phase. L'exécution passe par Sonnet et Haiku.
 
 ## 8. Décisions
+
+**30/11/2026** (pivot « par usage », décisions H1 à H3 de `docs/decisions-phase-1.md`) : tout faire sur tous les appareils, séparation par intention (Faire, Suivre, Préparer) avec un accueil carrefour ; lisibilité sur téléphone (moins d'informations à la fois, le reste replié) ; phase 4 bis avant la phase 5, puis la semaine réelle sur le téléphone seul. Remplace la décision du 17/11 « L'ordinateur sert à organiser, le téléphone à exécuter ». Cadrage : `docs/specs/design/organisation-par-usage.md`.
 
 **18/11/2026** : l'app s'appelle « Get me to 9a ». Questions de fin de phase 1 tranchées : voir `docs/decisions-phase-1.md`.
 

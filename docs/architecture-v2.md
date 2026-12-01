@@ -17,8 +17,8 @@ Ce document répond aux huit questions du cahier des charges de l'architecte. Il
 | Inscriptions (consolidation 17/11, B2) | **Liste d'invités** tenue par Arthur (table `invites`, § 3.3) | Offre gratuite limitée, app entre amis. |
 | Envoi des e-mails | **SMTP personnalisé obligatoire** : une **adresse Gmail dédiée** avec mot de passe d'application (décision A3 ; consolidation 17/11) | L'envoi intégré de Supabase n'écrit qu'aux membres de l'équipe du projet, 2 messages par heure. |
 | Sans compte | L'app fonctionne exactement comme aujourd'hui, données sur l'appareil, sauvegarde par fichier | Le compte est un plus, jamais une obligation. |
-| Ordinateur et téléphone | Même code, deux mises en page choisies par la **largeur d'écran** (1 024 px, seuil du design ; consolidation 17/11) | Pas de deuxième app à maintenir. |
-| Assistant IA | Appel direct du navigateur à l'API Claude avec la clé de l'utilisateur, en-tête `anthropic-dangerous-direct-browser-access: true`, réponse **JSON au format `ReponseAssistant`** (`docs/specs/entrainement/assistant-ia.md` D.4), vérifiée par le code ; ordinateur seulement (B7) | Seul moyen sans serveur ; la clé reste sur l'appareil. |
+| Ordinateur et téléphone | Même code, deux mises en page choisies par la **largeur d'écran** (1 024 px, seuil du design ; consolidation 17/11). (pivot 30/11, H1) Une seule mise en page, tout se fait sur tous les appareils ; la largeur ne décide que de la disposition (§ 6 amendé) | Pas de deuxième app à maintenir. |
+| Assistant IA | Appel direct du navigateur à l'API Claude avec la clé de l'utilisateur, en-tête `anthropic-dangerous-direct-browser-access: true`, réponse **JSON au format `ReponseAssistant`** (`docs/specs/entrainement/assistant-ia.md` D.4), vérifiée par le code ; ordinateur seulement (B7) ; (pivot 30/11, H1) à toutes les largeurs, la clé restant sur l'appareil où elle est saisie | Seul moyen sans serveur ; la clé reste sur l'appareil. |
 | Modèle IA par défaut | **Claude Haiku 5.5** (`claude-haiku-5-5`), Sonnet 5.5 en option ; **coût estimé affiché avant chaque demande** (B5, B6 ; consolidation 17/11) | Environ 0,01 $ par brouillon de cycle contre environ 0,15 $. |
 | Apple Watch | Moteur de séance en TypeScript pur (`src/moteur/` + `src/chrono/sequence.ts`), séances planifiées **autonomes** (étapes recopiées), format documenté avec des exemples de référence | Une future app native lira les mêmes documents par la même API et rejouera les mêmes calculs. |
 
@@ -58,6 +58,8 @@ Ce document répond aux huit questions du cahier des charges de l'architecte. Il
                                                                     │ même API REST, plus tard
                                                               App Apple Watch native
 ```
+
+(pivot 30/11, H1) Le schéma garde, pour mémoire, les deux mises en page de la phase 2. Depuis la phase 4 bis, il n'y en a plus qu'une (`src/miseEnPage/MiseEnPage.tsx`) : chaque appareil fait tout (préparer, faire, suivre) et la largeur ne choisit que la disposition (`docs/specs/design/organisation-par-usage.md`).
 
 Règles de dépendance (vérifiées par un test, tâche F2-01) :
 - `src/moteur/` et `src/chrono/sequence.ts` n'importent ni React, ni Dexie, ni Supabase.
@@ -131,6 +133,7 @@ Le même parcours sert sur ordinateur : un seul écran à construire et à teste
 - Le statut d'une séance planifiée (« faite », « sautée ») **n'est pas stocké** : il se déduit de l'existence d'une séance réalisée qui la cite. Le téléphone n'a donc jamais besoin de modifier une séance planifiée.
 - Restent le profil et les réglages, modifiables des deux côtés : si les deux ont été modifiés hors ligne, la modification la plus récente l'emporte entière. C'est rare et sans gravité.
 - (consolidation 17/11, B11) **Exception voulue** : sur le téléphone, on peut déplacer une séance planifiée (champ `date`) ou la sauter (`sauteeLe`). Le téléphone écrit alors le document `SeancePlanifiee` entier. Si l'ordinateur modifie la même séance hors ligne au même moment, la modification la plus récente gagne : un des deux changements est perdu. Risque accepté (rare, visible, réparable à la main).
+- (pivot 30/11, H1) **Le découpage « le téléphone écrit le journal, l'ordinateur le plan » n'est plus une règle** : tout appareil écrit le plan (cycles, phases, séances, exercices personnels) et le journal. La règle de conflit ne change pas (document par document, la modification la plus récente gagne). Le risque de perdre l'un de deux changements faits hors ligne sur le même document grandit un peu, puisque deux appareils peuvent maintenant modifier le contenu d'une même séance ; il reste accepté : rare (un utilisateur, un appareil à la fois le plus souvent), visible (« Ce plan a changé sur un autre appareil »), réparable. Sans compte, rien ne change : tout se fait sur un seul appareil.
 
 **Phrase à afficher dans l'aide** : « Si tu modifies la même chose sur deux appareils sans réseau, c'est la modification la plus récente qui est gardée. »
 
@@ -157,6 +160,8 @@ Ce chapitre complète `docs/archives/modele-donnees.md` (sa section 7 reste vala
 | Forme du jour (consolidation 17/11, phase 4) | Dexie `formes` | Oui | Téléphone |
 | Douleurs déclarées, datées (consolidation 17/11, phase 4) | Dexie `douleurs` | Oui | Les deux |
 | Résultats des tests repères (consolidation 17/11, phase 6) | Dexie `resultatsTests` | Oui | Les deux |
+
+(pivot 30/11, H1) La colonne « Qui l'écrit surtout » décrit l'usage prévu en phase 2. Depuis H1, tout appareil écrit toutes les tables synchronisées ; la synchronisation et la règle de conflit (§ 2.5) ne changent pas.
 | État de la synchronisation (curseur, compte lié) | Dexie `etatSynchro` | **Jamais** | L'app |
 | Clé API Claude, préférences de l'appareil | Dexie `appareil` | **Jamais** | L'utilisateur |
 
@@ -314,7 +319,7 @@ export interface Cycle extends Document {
   debut: DateISO                 // toujours un lundi
   nbSemaines: number             // (consolidation 17/11) 12 par défaut ; moins en mode objectif daté (règle A1-12)
   seancesParSemaine: number
-  etat: 'brouillon' | 'valide'   // un brouillon n'apparaît jamais sur le téléphone ; « Valider le cycle » sur ordinateur (D-14)
+  etat: 'brouillon' | 'valide'   // un brouillon n'apparaît jamais sur le téléphone ; « Valider le cycle » sur ordinateur (D-14) ; (pivot 30/11, H1) jamais dans Aujourd'hui ; « Valider le cycle » à toutes les largeurs
   objectif?: { libelle: string; date?: DateISO }  // avec une date : mode « objectif daté » (calculé, § 3.5)
   abandonneLe?: DateISO          // arrêté avant la fin ; le cycle reste dans l'historique
   assistant?: TraceAssistant
@@ -387,9 +392,9 @@ export interface SeancePlanifiee extends Document {
   // (consolidation 17/11)
   seanceTypeId?: string          // séance type du catalogue d'origine ("ST-DOI-02"), information
   variante?: string
-  sauteeLe?: Horodatage          // l'utilisateur a choisi de la sauter (téléphone ou ordinateur, B11)
+  sauteeLe?: Horodatage          // l'utilisateur a choisi de la sauter (téléphone ou ordinateur, B11 ; (pivot 30/11) depuis la page de séance ou la fiche, à toutes les largeurs)
   // (consolidation 17/11) `avertissementsVus` est retiré : les avertissements gardés sont sur le cycle.
-  niveauDetail?: NiveauDetail    // (consolidation 18/11) remplace celui du cycle pour cette séance ; modifiable sur ordinateur seulement
+  niveauDetail?: NiveauDetail    // (consolidation 18/11) remplace celui du cycle pour cette séance ; modifiable sur ordinateur seulement ; (pivot 30/11, H1) modifiable à toutes les largeurs
 }
 
 // ——— Journal ———
@@ -808,12 +813,12 @@ await fetch('https://api.anthropic.com/v1/messages', {
 ### 5.2 Où vit la clé
 
 - Table Dexie `appareil`, clé `cleApiClaude`. Cette table n'est **jamais** dans `TABLES_SYNCHRONISEES`, **jamais** dans l'export JSON, jamais écrite dans la console ni dans un message d'erreur. Des tests vérifient ces trois points (F2-04, F2-08, F2-11).
-- Case « Mémoriser la clé sur cet ordinateur » (cochée par défaut). Décochée : la clé reste en mémoire le temps de l'onglet.
+- Case « Mémoriser la clé sur cet ordinateur » (cochée par défaut ; (pivot 30/11, H1) « sur cet appareil »). Décochée : la clé reste en mémoire le temps de l'onglet.
 - Bouton « Oublier la clé ».
 - Pas de chiffrement local : une clé chiffrée avec une autre clé rangée à côté ne protège de rien ; mieux vaut le dire que donner une fausse impression de sécurité.
 - Conseils affichés à la saisie : créer une clé dédiée à l'app dans la Console Claude, avec une **date d'expiration** (30 jours par exemple) et une limite de dépense sur son organisation ; la désactiver au moindre doute.
 
-**Risques qui restent** : une extension de navigateur malveillante ou une faille dans le code de la page pourrait lire la clé ; quelqu'un qui utilise l'ordinateur aussi. Parades : peu de dépendances, une politique de sécurité du contenu (balise `<meta http-equiv="Content-Security-Policy">` qui n'autorise les connexions que vers l'app, Supabase et `api.anthropic.com`, à poser en phase 5), et l'assistant réservé à l'ordinateur personnel.
+**Risques qui restent** : une extension de navigateur malveillante ou une faille dans le code de la page pourrait lire la clé ; quelqu'un qui utilise l'ordinateur aussi. Parades : peu de dépendances, une politique de sécurité du contenu (balise `<meta http-equiv="Content-Security-Policy">` qui n'autorise les connexions que vers l'app, Supabase et `api.anthropic.com`, à poser en phase 5), et l'assistant réservé à l'ordinateur personnel. (pivot 30/11, H1) L'assistant est proposé à toutes les largeurs ; la clé reste sur l'appareil où elle est saisie, et seulement si l'utilisateur coche « Mémoriser la clé sur cet appareil » : sur un appareil partagé, ne pas la mémoriser.
 
 ### 5.3 Ce que l'assistant reçoit et rend
 
@@ -857,7 +862,7 @@ Le schéma ne peut pas imposer de minimum ou de maximum numérique (limite des s
 | **Claude Haiku 5.5** `claude-haiku-5-5` (défaut) | 0,10 $ / 0,50 $ (requêtes de moins de 100 000 jetons) | ≈ 0,007 $ |
 | Claude Sonnet 5.5 `claude-sonnet-5-5` (option « plus soigné ») | 2 $ / 10 $ | ≈ 0,14 $ |
 
-(consolidation 17/11, décisions B5 à B7) Haiku par défaut, Sonnet en option dans les réglages de l'ordinateur ; **avant chaque demande, l'écran affiche le coût estimé** (jetons envoyés estimés à partir de la longueur du contexte, 8 000 jetons rendus au plus, doublé si une relance est nécessaire : « ≈ 0,01 $, au plus 0,02 $ ») ; l'assistant n'existe que dans la mise en page ordinateur. Tâche C-06.
+(consolidation 17/11, décisions B5 à B7) Haiku par défaut, Sonnet en option dans les réglages de l'ordinateur ; **avant chaque demande, l'écran affiche le coût estimé** (jetons envoyés estimés à partir de la longueur du contexte, 8 000 jetons rendus au plus, doublé si une relance est nécessaire : « ≈ 0,01 $, au plus 0,02 $ ») ; l'assistant n'existe que dans la mise en page ordinateur ((pivot 30/11, H1) : à toutes les largeurs). Tâche C-06.
 
 Garder le contexte sous 100 000 jetons (au-delà, Haiku 5.5 coûte cinq fois plus cher) : le résumé de la bibliothèque doit rester compact. Le choix est enregistré dans `Reglages.assistantModele` ; l'identifiant par défaut est une constante unique, facile à changer quand un nouveau modèle sort.
 
@@ -892,6 +897,8 @@ function verifierPlan(plan: { cycle: Cycle; mesocycles: Mesocycle[]; seances: Se
 Le même `verifierPlan` sert au constructeur manuel (phase 3) : l'IA n'a aucun chemin qui l'évite.
 
 ## 6. Ordinateur et téléphone dans la même app
+
+> **(pivot 30/11, H1) Remplacé.** Une seule app, une seule adresse, **une seule mise en page** (`src/miseEnPage/MiseEnPage.tsx`, tâche PIV-04) : quatre destinations à toutes les largeurs (Aujourd'hui, Plan, Progression, Profil), une barre en bas sous 600 px et en haut au-dessus. La largeur ne décide que de la disposition : `useEcranLarge()` (1 024 px) choisit la structure étroite (une colonne, replis, pages, feuilles) ou large (colonnes, fiches éditables, panneaux) dans les écrans qui ont deux dispositions ; le seuil de 600 px n'existe qu'en CSS. **Toutes les fonctions existent à toutes les largeurs** : séance du jour, chrono, saisie des blocs, trois questions ; construire et modifier le plan, la banque, les exercices personnels ; renseigner une séance après coup ; l'assistant et la saisie de la clé (phase 5) ; profil, compte, export, suppression du compte. Pas de routeur ajouté : `App.tsx` garde l'espace ouvert, la demande entre espaces et la vue de séance ; l'espace est gardé dans l'adresse (`#espace=…`). Navigation, règles d'UX et place des écrans : `docs/specs/design/organisation-par-usage.md`, qui fait foi. Le texte ci-dessous est gardé pour mémoire.
 
 - **Une seule app, une seule adresse.** La mise en page dépend de la largeur de la fenêtre : `useEcranLarge()` (requête média `(min-width: 1024px)`, seuil du design ; consolidation 17/11), recalculée quand la fenêtre change de taille. Un iPad en paysage aura la mise en page bureau, c'est voulu.
 - **Téléphone** : inchangé. Onglets en bas : Aujourd'hui, Programme, Bilans, Profil. Les écrans de séance occupent tout l'écran.
@@ -1020,7 +1027,7 @@ Ouvrir l'app, Profil → Compte, saisir son e-mail, recevoir le code, le saisir.
 3. **Inscriptions** : ouvertes à toute personne qui connaît l'adresse de l'app, ou réservées à une liste d'adresses ?
 4. **Modèle IA par défaut** : Haiku 5.5 (quasi gratuit, moins fin) ou Sonnet 5.5 (environ 0,15 $ par brouillon de cycle) ?
 5. **Transparence** : d'accord pour écrire dans l'app que les données sont sur un serveur en Europe administré par Arthur, qui peut techniquement les voir ?
-6. **Séance sur ordinateur** : la masquer (proposition) ou la permettre quand même ?
+6. **Séance sur ordinateur** : la masquer (proposition) ou la permettre quand même ? (pivot 30/11 : permise, décision H1)
 7. **Consigne des modèles** : `CLAUDE.md` dit « Agents en Opus par défaut » alors que le plan v2 confie le code à Sonnet et Haiku. À aligner (le gérant).
 
 ## 11. Découpage de la phase 2
