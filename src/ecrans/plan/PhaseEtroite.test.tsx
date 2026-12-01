@@ -44,9 +44,10 @@ describe('PhaseEtroite', () => {
   })
   it('les résumés des semaines repliées, les actions et les mots communs', () => {
     const html = rendre('2026-12-02')
-    expect(html).toContain('S1 · 1 séance')
-    expect(html).toContain('S2 · 1 séance')
-    expect(html).toContain('S3 · aucune séance')
+    expect(html).toContain('<strong>Semaine 1</strong><span class="donnee">1 séance</span>')
+    expect(html).toContain('<strong>Semaine 2</strong><span class="donnee">1 séance</span>')
+    expect(html).toContain('<strong>Semaine 3</strong><span class="donnee">aucune séance</span>')
+    expect(html).not.toContain('S1 ·')
     expect(html).toContain('Recopier la semaine 1 sur les semaines 2 et 3')
     expect(html).toContain('Ouvrir la semaine 1')
     expect(html).toContain('Actions pour « Nouvelle séance »')

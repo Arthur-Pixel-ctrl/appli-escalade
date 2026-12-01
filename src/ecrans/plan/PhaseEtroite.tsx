@@ -121,7 +121,9 @@ export function PhaseEtroite({
           .sort((a, b) => a.date.localeCompare(b.date))
         // Le repli fermé garde les nombres utiles, avertissements compris (RU-05) : un signal d'arrêt s'y lit sans l'ouvrir (RU-04).
         const comptes = compter(deLaSemaine)
-        const resumeRepli = nombreDuRepere(deLaSemaine) > 0 ? `${resumeSemainePhase(seances, phase, semaine)} · ${phraseCompte(comptes)}` : resumeSemainePhase(seances, phase, semaine)
+        // Le titre du repli dit déjà « Semaine n » : on retire le « Sn · » du début du résumé pour ne pas le répéter.
+        const resumeSansNumero = resumeSemainePhase(seances, phase, semaine).replace(/^S\d+ · /, '')
+        const resumeRepli = nombreDuRepere(deLaSemaine) > 0 ? `${resumeSansNumero} · ${phraseCompte(comptes)}` : resumeSansNumero
         return (
           <Repli key={`${phase.id}-${semaine}`} titre={`Semaine ${numero}`} resume={resumeRepli} ouvertAuDepart={semaine === semaineOuverte || comptes.arrets > 0}>
             <div className="phase-semaine">
