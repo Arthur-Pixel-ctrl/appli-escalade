@@ -18,7 +18,3 @@
 .plan-commun-vues .choix { flex: 1 1 280px; max-width: 420px; }
 .plan-commun-vues .bouton-second { flex: none; width: auto; padding: 0 var(--espace-4); display: inline-flex; align-items: center; justify-content: center; gap: var(--espace-2); }
 
-/* Sous 600 px, « Nouveau cycle » occupe tout l'écran : on l'emporte sur la règle des fenêtres larges (feuille du bas). */
-@media (max-width: 599px) {
-  dialog.confirmation.fenetre-large.plein-ecran-etroit { inset: 0; width: 100%; max-height: none; height: 100dvh; padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); border: 0; border-radius: 0; background: var(--fond); }
-}
