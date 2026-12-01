@@ -1,0 +1,27 @@
+/* Éditeur de séance en page et « Ajouter un exercice » (PIV-12, R-10). Variables de index.css uniquement. */
+
+/* Page de séance : « Modifier la séance » juste sous les autres actions, même hauteur (RU-02). */
+.actions-page { display: flex; flex-direction: column; gap: var(--espace-3); }
+.actions-page .bouton-second { min-height: 64px; }
+
+/* Dans la feuille, le rail perd son rôle de colonne collante : la feuille défile à sa place. */
+.rail.dans-feuille { position: static; max-height: none; overflow: visible; padding: 0; }
+/* Case « Seulement ceux qui me conviennent » : 16 px de police (le relevé de RU-11 la comptait à 13 px), une case de 24 px
+   dans une cible de 48 px (RU-02). */
+.rail .case { min-height: 48px; }
+.rail .case input { width: 24px; height: 24px; font-size: 16px; }
+
+/* Éditeur : les champs d'un objectif de groupe se rangent en une colonne sur un petit écran. */
+.editeur-seance { min-width: 0; }
+/* La phrase qui annonce ce qui vient d'être enregistré : sans texte, elle ne prend pas de place. */
+.editeur-seance > .mention { margin: 0; overflow-wrap: anywhere; }
+.editeur-seance > .mention:not(:empty) { margin-bottom: var(--espace-3); }
+.editeur-seance .fiche-seance { min-width: 0; }
+/* Le nom prend sa propre ligne, entre la dureté et la bascule SOLO | GROUPE : il se lit en entier. */
+.editeur-seance .fiche-seance-nom { order: 3; flex: 1 1 100%; min-width: 0; }
+.editeur-seance .fiche-seance-version { order: 4; }
+.editeur-seance .fiche-seance-version { width: 100%; max-width: 280px; }
+.editeur-seance .etape-ligne { min-width: 0; }
+@media (max-width: 479px) {
+  .editeur-seance .objectif-grille { grid-template-columns: minmax(0, 1fr); }
+}
