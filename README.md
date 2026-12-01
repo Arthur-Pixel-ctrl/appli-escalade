@@ -120,7 +120,8 @@ Phase 2 (fondations) : la base de données est passée à la version 3, avec éc
 | PIV-10 | Vue Cycle sur téléphone : en-tête avec « Ouvrir la semaine », réglages du cycle et phases repliés ; menus à 16 px (plus de zoom de Safari) | Fait |
 | PIV-11 | Exercices sur téléphone : filtres dans une feuille, fiche en plein écran, exercice perso en une colonne (questions de sécurité toujours visibles) | Fait |
 | PIV-13 | Un seul Profil à toutes les largeurs : résumé en tête, « Mon profil », douleurs, règles, entraîneur, compte et données en sections (repliées sur téléphone) ; plus aucun texte qui nomme un appareil | Fait |
-| Phase 4 bis | Organisation par usage : éditeur de séance, puis textes et noms (PIV-12, PIV-14) | En cours |
+| PIV-12 | Modifier une séance sur téléphone : éditeur en pleine page (sans glisser, actions d’étape dans une feuille), « Ajouter un exercice » et « Remplacer » dans une feuille, à toutes les largeurs | Fait |
+| Phase 4 bis | Organisation par usage : textes, noms et ménage (PIV-14), puis audit | En cours |
 
 ## Ouvrir l'app
 
