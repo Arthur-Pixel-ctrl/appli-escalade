@@ -2,13 +2,13 @@ import { useSyncExternalStore } from 'react'
 
 // Au-dessus de ce seuil, l'app prend la structure large (plusieurs colonnes) ; en dessous, la structure étroite.
 // La largeur ne décide que de la mise en page (H1).
-export const LARGEUR_BUREAU_PX = 1024
+export const LARGEUR_LARGE_PX = 1024
 
 export function estEcranLarge(largeurPx: number): boolean {
-  return largeurPx >= LARGEUR_BUREAU_PX
+  return largeurPx >= LARGEUR_LARGE_PX
 }
 
-const requete = `(min-width: ${LARGEUR_BUREAU_PX}px)`
+const requete = `(min-width: ${LARGEUR_LARGE_PX}px)`
 
 function lireEcranLarge(): boolean {
   if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return false

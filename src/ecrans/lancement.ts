@@ -1,4 +1,4 @@
-// Ce qu'on lance sur le téléphone : une version d'une séance prévue, ou une séance libre.
+// Ce qu’on lance : une version d'une séance prévue, ou une séance libre.
 // Fonctions pures : l'écran lit la base, ici on prépare ce que la séance exécute et ce qu'on enregistre à la fin.
 import type { Brouillon } from '../donnees/base.ts'
 import type { Marqueur, Qualite } from '../donnees/bibliotheque/types.ts'

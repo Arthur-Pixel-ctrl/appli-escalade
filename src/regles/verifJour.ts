@@ -1,5 +1,5 @@
 // Vérifications du jour (moteur-verification.md, B.8) : J-01 à J-07.
-// Elles regardent la séance prévue aujourd'hui, au moment de l'ouvrir sur le téléphone.
+// Elles regardent la séance prévue aujourd'hui, au moment de l'ouvrir dans Aujourd'hui.
 // Elles avertissent sans bloquer.
 import {
   ajouterJours,
@@ -13,7 +13,7 @@ import { NOMS_ZONES } from './reglesParDefaut.ts'
 import type { Avertissement, ContexteVerif, FormeVerif, Niveau, SeanceVerif } from './types.ts'
 
 // Source affichée : [SYN] n'a pas d'auteur propre, on écrit donc la synthèse (regles-planification.md).
-const SOURCE_SYNTHESE = "Synthèse de l'entraînement"
+const SOURCE_SYNTHESE = "Synthèse de l’entraînement"
 
 /** Vérifie la séance du jour et renvoie les avertissements J-01 à J-07, les plus forts d'abord. */
 export function verifierJour(
@@ -65,7 +65,7 @@ export function verifierJour(
     ajouter(
       'J-03',
       'information',
-      "Tu signales une douleur ce matin. Allège la séance, et arrête si elle dépasse 2 sur 10 pendant l'effort.",
+      "Tu signales une douleur ce matin. Allège la séance, et arrête si elle dépasse 2 sur 10 pendant l’effort.",
       SOURCE_SYNTHESE,
     )
   }
@@ -104,7 +104,7 @@ export function verifierJour(
     ajouter(
       'J-05',
       'fort',
-      `Ta douleur (${NOMS_ZONES[douleurLongue.zone]}) dure depuis ${joursEntre(douleurLongue.date, aujourdhui)} jours. Consulte un médecin ou un kiné qui connaît l'escalade.`,
+      `Ta douleur (${NOMS_ZONES[douleurLongue.zone]}) dure depuis ${joursEntre(douleurLongue.date, aujourdhui)} jours. Consulte un médecin ou un kiné qui connaît l’escalade.`,
       SOURCE_SYNTHESE,
     )
   }

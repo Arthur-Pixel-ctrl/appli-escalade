@@ -5,7 +5,7 @@ import { Feuille } from '../../composants/Feuille.tsx'
 import type { DateISO, NiveauDetail, SeancePlanifiee } from '../../donnees/modele.ts'
 import { joursPossibles, type StatutSeance } from '../../donnees/plan.ts'
 import { peutLancerGroupe, peutLancerSolo, sousTitreGroupe, sousTitreSolo } from '../Aujourdhui.outils.ts'
-import { BoutonMode } from '../ElementsTelephone.tsx'
+import { BoutonMode } from '../ElementsSeance.tsx'
 import type { DemandeLancement } from '../lancement.ts'
 import { actionsDeSeance, libelleDuJour } from './semaine.outils.ts'
 

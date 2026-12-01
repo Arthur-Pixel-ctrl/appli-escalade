@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest'
-import { estEcranLarge, LARGEUR_BUREAU_PX } from './useEcranLarge.ts'
+import { estEcranLarge, LARGEUR_LARGE_PX } from './useEcranLarge.ts'
 import { ESPACES } from './navigation.ts'
 
 describe('estEcranLarge', () => {
   it('bascule au seuil de 1024 px', () => {
-    expect(LARGEUR_BUREAU_PX).toBe(1024)
+    expect(LARGEUR_LARGE_PX).toBe(1024)
     expect(estEcranLarge(1023)).toBe(false)
     expect(estEcranLarge(1024)).toBe(true)
     expect(estEcranLarge(390)).toBe(false)

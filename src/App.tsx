@@ -30,7 +30,6 @@ import type { BlocGrimpe } from './moteur/types.ts'
 import { MiseEnPage } from './miseEnPage/MiseEnPage.tsx'
 import type { Demande, Espace } from './miseEnPage/navigation.ts'
 import { espaceDepuisAdresse, hashAvecEspace } from './miseEnPage/espaceAdresse.ts'
-import { useEcranLarge } from './miseEnPage/useEcranLarge.ts'
 import { useRetourSysteme } from './miseEnPage/retour.ts'
 
 // Ce qui occupe l'écran. Une séance suit toujours le même chemin :
@@ -54,7 +53,6 @@ export default function App() {
   const [espace, setEspace] = useState<Espace>(() => espaceDepuisAdresse(window.location.hash) ?? 'Aujourd’hui')
   // Une demande d'un espace à un autre (§ 4.5) : oubliée dès qu'on choisit un espace par la barre.
   const [demande, setDemande] = useState<Demande | null>(null)
-  const large = useEcranLarge()
   // L'adresse suit l'espace, à toutes les largeurs ; sans nouvelle entrée d'historique, sans toucher au « ? » des filtres.
   useEffect(() => {
     const url = `${window.location.pathname}${window.location.search}${hashAvecEspace(window.location.hash, espace)}`
@@ -343,7 +341,6 @@ export default function App() {
       espace={espace}
       onChoisirEspace={choisirEspace}
       demande={demande}
-      large={large}
       avecCompte={session.userId !== null}
       profil={profil}
       majPrete={majPrete}

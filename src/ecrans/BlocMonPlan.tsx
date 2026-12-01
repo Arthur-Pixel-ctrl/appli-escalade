@@ -11,9 +11,9 @@ import { joursDeLaSemaine } from './Aujourdhui.outils.ts'
 import {
   compter, formeDuRepere, joursDuGroupe, nonRenseignesDe, phraseCompte, phraseProfilIncomplet, regrouperS03, scinderMessage,
   type AvertissementsDuPlan,
-} from './bureau/avertissementsPlan.ts'
-import { semaineDuJour } from './bureau/Plan.outils.ts'
-import { casesDeLaBande, ETIQUETTES_STATUT, objectifsDeLaPhase, seancesDeLaSemaine } from './bureau/TableauDeBord.outils.ts'
+} from './plan/avertissementsPlan.ts'
+import { semaineDuJour } from './plan/Plan.outils.ts'
+import { casesDeLaBande, ETIQUETTES_STATUT, objectifsDeLaPhase, seancesDeLaSemaine } from './plan/seances.outils.ts'
 
 const MARQUES = {
   fait: 'coche', aujourdhui: 'point', prevu: 'carre', repos: 'tiret', manque: 'pointille', saute: 'tiret',

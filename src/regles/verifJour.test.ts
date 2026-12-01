@@ -15,7 +15,7 @@ const seanceMaximale = () => seanceSolo('max', AUJOURDHUI, ['traction-lestee-for
 const seanceDureSansContenu = () =>
   seanceSolo('vide', AUJOURDHUI, [], { durete: 'dure', qualite: 'traction_gainage', dureeMin: 90 })
 
-/** Forme du jour, ou d'un autre jour ; les valeurs par défaut ne déclenchent aucune vérification. */
+/** Forme du jour, ou d’un autre jour ; les valeurs par défaut ne déclenchent aucune vérification. */
 function forme(date: string, surcharge: Partial<FormeVerif> = {}): FormeVerif {
   return { date, sommeil: 4, fatigue: 4, courbatures: 4, douleur: 4, peau: 4, ...surcharge }
 }
@@ -80,7 +80,7 @@ describe('J-03 douleur signalée ce matin', () => {
     expect(verifierJour(seanceDure(), ctx, []).find((a) => a.code === 'J-03')).toMatchObject({
       niveau: 'information',
       message:
-        "Tu signales une douleur ce matin. Allège la séance, et arrête si elle dépasse 2 sur 10 pendant l'effort.",
+        "Tu signales une douleur ce matin. Allège la séance, et arrête si elle dépasse 2 sur 10 pendant l’effort.",
     })
   })
   it('ne déclenche pas sur une séance légère', () => {
@@ -113,7 +113,7 @@ describe('J-05 douleur qui dure', () => {
     const ctx = contexteDeReference({ douleurs: [douleur('2026-11-09')] })
     expect(verifierJour(seanceLegere(), ctx, []).find((a) => a.code === 'J-05')).toMatchObject({
       niveau: 'fort',
-      message: "Ta douleur (doigts) dure depuis 14 jours. Consulte un médecin ou un kiné qui connaît l'escalade.",
+      message: "Ta douleur (doigts) dure depuis 14 jours. Consulte un médecin ou un kiné qui connaît l’escalade.",
     })
   })
   it('ne déclenche pas depuis 13 jours, ni pour une douleur résolue', () => {
@@ -199,7 +199,7 @@ describe('séance dure sans exercice : le marqueur de la version groupe compte (
   const maximaleIlYA12h = () => realisee('max', '2026-11-22', '2026-11-23T00:00:00.000Z', ['maximale'])
   // Maintenant = 12 h après la fin de la séance maximale.
   const ctx = () => contexteDeReference({ formes: nuits, maintenant: '2026-11-23T12:00:00.000Z' })
-  // « 3 blocs à ta limite » (OG-01) : l'objectif porte le marqueur maximale.
+  // « 3 blocs à ta limite » (OG-01) : l’objectif porte le marqueur maximale.
   const groupeMaximal = (): SeanceVerif['groupe'] => ({
     durete: 'dure',
     etapes: [],

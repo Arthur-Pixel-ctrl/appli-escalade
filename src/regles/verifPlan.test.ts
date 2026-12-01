@@ -46,7 +46,7 @@ function planStandard(surcharges: Partial<PlanVerif> = {}): PlanVerif {
   }
 }
 
-/** Plan fabriqué à partir d'une liste de blocs (accent, types de semaines). */
+/** Plan fabriqué à partir d’une liste de blocs (accent, types de semaines). */
 function planDeBlocs(blocs: { accent: Qualite | null; types: TypeSemaine[] }[], surcharges: Partial<PlanVerif> = {}): PlanVerif {
   let depart = 0
   const toutes: SemaineVerif[] = []
@@ -124,7 +124,7 @@ describe('verifierStructurePlan', () => {
     expect(codes(a)).toContain('P-01')
     expect(a.find((x) => x.code === 'P-01')?.niveau).toBe('information')
     expect(a.find((x) => x.code === 'P-01')?.message).toBe(
-      "Ton cycle s'écarte du format 12 semaines en 3 phases de 4. C'est possible, mais les repères de l'app sont faits pour ce format.",
+      "Ton cycle s’écarte du format 12 semaines en 3 phases de 4. C’est possible, mais les repères de l’app sont faits pour ce format.",
     )
   })
 
@@ -154,7 +154,7 @@ describe('verifierStructurePlan', () => {
       expect(a).toHaveLength(1)
       expect(a[0].niveau).toBe('fort')
       expect(a[0].message).toBe(
-        "4 semaines de charge d'affilée (semaines 1 à 4) : place une semaine allégée après la troisième.",
+        "4 semaines de charge d’affilée (semaines 1 à 4) : place une semaine allégée après la troisième.",
       )
       expect(a[0].mesocycleOrdre).toBe(1)
     })
@@ -190,7 +190,7 @@ describe('verifierStructurePlan', () => {
       expect(a[0].niveau).toBe('information')
       expect(a[0].mesocycleOrdre).toBe(2)
       expect(a[0].message).toBe(
-        "Deux phases de suite sur force des doigts : pour la force et la puissance, la BMC conseille 3 à 5 semaines. Change l'accent de la phase 2.",
+        "Deux phases de suite sur force des doigts : pour la force et la puissance, la BMC conseille 3 à 5 semaines. Change l’accent de la phase 2.",
       )
     })
 
@@ -247,7 +247,7 @@ describe('verifierStructurePlan', () => {
       const a = verifier(p).filter((x) => x.code === 'P-05')
       expect(a).toHaveLength(1)
       expect(a[0].message).toBe(
-        "Ton objectif du 14 février 2027 n'a pas de semaines d'affûtage. Prévois-en 2, avec 40 à 60 % de volume en moins.",
+        "Ton objectif du 14 février 2027 n’a pas de semaines d’affûtage. Prévois-en 2, avec 40 à 60 % de volume en moins.",
       )
     })
 
@@ -282,7 +282,7 @@ describe('verifierStructurePlan', () => {
       const affutage = p.semaines.find((s) => s.type === 'affutage') as SemaineVerif
       affutage.reductionPct = 70
       const a = verifier(p).filter((x) => x.code === 'P-06')
-      expect(a[0].message).toBe("Réduction de 70 % en semaine d'affûtage : le repère est de 40 à 60 %.")
+      expect(a[0].message).toBe("Réduction de 70 % en semaine d’affûtage : le repère est de 40 à 60 %.")
     })
 
     it('40 %, 60 % ou sans valeur : rien', () => {
@@ -369,7 +369,7 @@ describe('verifierStructurePlan', () => {
       const a = verifier(p, ctx).filter((x) => x.code === 'P-09')
       expect(a.map((x) => x.mesocycleOrdre)).toEqual([2, 3])
       expect(a[0].message).toBe(
-        "La phase 2 n'a pas de test en fin de semaine allégée. Ajoute au moins tes tractions strictes et un bloc repère pour voir tes progrès.",
+        "La phase 2 n’a pas de test en fin de semaine allégée. Ajoute au moins tes tractions strictes et un bloc repère pour voir tes progrès.",
       )
     })
   })
@@ -378,7 +378,7 @@ describe('verifierStructurePlan', () => {
     const ctx = ctxAvecObjectifs(objectif('a'), objectif('b'), objectif('c'))
     const a = verifier(planAvecObjectifs(['a', 'b', 'c']), ctx).filter((x) => x.code === 'P-10')
     expect(a).toHaveLength(1)
-    expect(a[0].message).toBe("3 objectifs spécifiques sur cette phase : 2 au plus, pour qu'ils restent courts.")
+    expect(a[0].message).toBe("3 objectifs spécifiques sur cette phase : 2 au plus, pour qu’ils restent courts.")
     expect(a[0].mesocycleOrdre).toBe(1)
     expect(codes(verifier(planAvecObjectifs(['a', 'b']), ctx))).not.toContain('P-10')
   })
@@ -434,7 +434,7 @@ describe('verifierStructurePlan', () => {
       expect(a).toHaveLength(1)
       expect(a[0].niveau).toBe('fort')
       expect(a[0].message).toBe(
-        "L'objectif « Traction lestée » ne te convient pas aujourd'hui : 10 tractions strictes (tu en fais 6). Essaie plutôt « Traction simple ».",
+        "L’objectif « Traction lestée » ne te convient pas aujourd’hui : 10 tractions strictes (tu en fais 6). Essaie plutôt « Traction simple ».",
       )
     })
 
@@ -445,7 +445,7 @@ describe('verifierStructurePlan', () => {
         objectifsPerso: { os: objectif('os', { nom: 'Levier', contreIndications: ['coude'] }) },
       })
       const a = verifier(planAvecObjectifs(['os']), ctx).filter((x) => x.code === 'P-12')
-      expect(a[0].message).toBe("L'objectif « Levier » ne te convient pas aujourd'hui : douleur déclarée (coude).")
+      expect(a[0].message).toBe("L’objectif « Levier » ne te convient pas aujourd’hui : douleur déclarée (coude).")
     })
 
     it('manques et douleur ensemble : raisons jointes par « ; »', () => {
@@ -482,7 +482,7 @@ describe('verifierStructurePlan', () => {
   it('P-13 : plan à 4 séances, profil à 3', () => {
     const a = verifier(planStandard({ seancesParSemaine: 4 })).filter((x) => x.code === 'P-13')
     expect(a).toHaveLength(1)
-    expect(a[0].message).toBe("Ton plan compte 4 séances par semaine, ton profil 3. Mets-les d'accord.")
+    expect(a[0].message).toBe("Ton plan compte 4 séances par semaine, ton profil 3. Mets-les d’accord.")
     expect(codes(verifier(planStandard({ seancesParSemaine: 3 })))).not.toContain('P-13')
   })
 
@@ -520,7 +520,7 @@ describe('verifierStructurePlan', () => {
       const a = verifier(planStandard({ seances: [detaillee('a', '2026-11-04'), resumee] })).filter((x) => x.code === 'P-15')
       expect(a).toHaveLength(1)
       expect(a[0].niveau).toBe('information')
-      expect(a[0].message.startsWith("1 séance n'a pas d'étapes détaillées")).toBe(true)
+      expect(a[0].message.startsWith("1 séance n’a pas d’étapes détaillées")).toBe(true)
     })
 
     it('séances sans exercice connu : comptées, une seule alerte', () => {

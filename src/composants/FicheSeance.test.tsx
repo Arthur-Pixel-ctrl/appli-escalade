@@ -7,7 +7,7 @@ import { EXEMPLE_CYCLE, EXEMPLE_SEANCE_PLANIFIEE } from '../donnees/exemplesV2.t
 import { PROFIL_VIDE } from '../donnees/profil.ts'
 import { salleEffective } from '../donnees/plan.ts'
 import { profilVersVerif, toutesLesFiches } from '../regles/index.ts'
-import type { StatutMarque } from '../ecrans/bureau/TableauDeBord.outils.ts'
+import type { StatutMarque } from '../ecrans/plan/seances.outils.ts'
 
 const seance = EXEMPLE_SEANCE_PLANIFIEE
 const entrees = new Map(entreesDepuis(BIBLIOTHEQUE, []).map((e) => [e.id, e]))

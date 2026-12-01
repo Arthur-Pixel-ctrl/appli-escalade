@@ -5,7 +5,7 @@ import { enregistrerSeance } from '../donnees/base.ts'
 import type { DateISO, SeancePlanifiee } from '../donnees/modele.ts'
 import type { Profil } from '../donnees/profil.ts'
 import type { FicheVerif } from '../regles/index.ts'
-import { ETIQUETTES_STATUT } from './bureau/TableauDeBord.outils.ts'
+import { ETIQUETTES_STATUT } from './plan/seances.outils.ts'
 import { Questions } from './Questions.tsx'
 import {
   NOM_MAX, brouillonRenseigne, choixParDefaut, datesPossibles, dureeParDefaut, lireDuree, modeParDefaut,

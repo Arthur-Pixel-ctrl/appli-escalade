@@ -87,7 +87,7 @@ export function recommandationParDefaut(
   return `Séance ${NOMS_QUALITES[qualite]}, ${durete === 'dure' ? 'dure' : 'légère'} : grimpe à ton idée.`
 }
 
-/** Les parties que le téléphone montre : celles écrites à la main, sinon celles calculées depuis les étapes. */
+/** Les parties que la séance montre : celles écrites à la main, sinon celles calculées depuis les étapes. */
 export function partiesAffichees(version: VersionSolo, qualite: Qualite, fiches: Fiches): PartieSeance[] {
   if (version.parties !== undefined && version.parties.length > 0) return version.parties
   return partiesDepuisEtapes(version.etapes, qualite, fiches)

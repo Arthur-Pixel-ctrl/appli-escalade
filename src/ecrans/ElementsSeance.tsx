@@ -1,9 +1,8 @@
-// Petits morceaux partagés par Aujourd'hui et Programme : bouton de mode, contenu d'une fiche, état « pas de plan ».
+// Petits morceaux partagés par Aujourd’hui et la page de séance : bouton de mode, contenu d’une fiche, chargement.
 import { Icone } from '../composants/Icone.tsx'
 import { Repli } from '../composants/Repli.tsx'
 import { formaterDuree } from './Aujourdhui.outils.ts'
-import type { ContenuSeance } from './bureau/TableauDeBord.outils.ts'
-import type { DemandeLancement } from './lancement.ts'
+import type { ContenuSeance } from './plan/seances.outils.ts'
 
 /** « Je grimpe seul » / « Je grimpe en groupe » : le mode habituel du profil est le seul bouton en résine. */
 export function BoutonMode({ mode, principal, titre, sousTitre, onClick }: {
@@ -71,37 +70,5 @@ export function Chargement({ titre }: { titre: string }) {
       <div className="silhouette ligne-silhouette" />
       <div className="silhouette ligne-silhouette" />
     </main>
-  )
-}
-
-/**
- * Pas de plan : on propose une séance libre (le mode habituel du profil d'abord) et on renvoie vers l'ordinateur.
- * `enAttente` : le plan arrive peut-être du serveur, la synchronisation tourne.
- */
-export function SansPlan({ grimpeSouventEnGroupe, enAttente, onLancer }: {
-  grimpeSouventEnGroupe: boolean
-  enAttente: boolean
-  onLancer: (demande: DemandeLancement) => void
-}) {
-  const adresse = `${window.location.origin}${window.location.pathname}`
-  const habituel = grimpeSouventEnGroupe ? 'groupe' : 'solo'
-  const autre = grimpeSouventEnGroupe ? 'solo' : 'groupe'
-  const sousTitre = (mode: 'solo' | 'groupe') => (mode === 'solo' ? 'Seul : échauffement, puis essais' : 'En groupe : tu notes tes blocs')
-  return (
-    <>
-      <div className="pile">
-        <h1 className="titre" id="titre-jour">{enAttente ? 'Ton plan arrive…' : 'Pas encore de plan'}</h1>
-        <p className="texte-2" role={enAttente ? 'status' : undefined}>
-          {enAttente
-            ? 'Ton plan est en cours de réception. En attendant, tu peux faire une séance libre.'
-            : 'Prépare ton cycle sur ordinateur. En attendant, fais une séance libre.'}
-        </p>
-      </div>
-      <div className="pile">
-        <BoutonMode mode={habituel} principal titre="Faire une séance libre" sousTitre={sousTitre(habituel)} onClick={() => onLancer({ type: 'libre', mode: habituel })} />
-        <BoutonMode mode={autre} principal={false} titre={autre === 'solo' ? 'Séance libre, seul' : 'Séance libre, en groupe'} sousTitre={sousTitre(autre)} onClick={() => onLancer({ type: 'libre', mode: autre })} />
-      </div>
-      <p className="texte-3">Pour créer ton cycle, ouvre <b>{adresse}</b> sur un ordinateur.</p>
-    </>
   )
 }

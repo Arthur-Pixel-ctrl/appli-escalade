@@ -5,7 +5,7 @@ import { fichesDeLaBibliotheque } from '../../regles/index.ts'
 import {
   ETIQUETTES_STATUT, PHRASES_STATUT_SEMAINE, casesDeLaBande, contenuDeLaSeance, etatTableau, prochaineSeance, semaineAffichee,
   seancesDeLaSemaine, statutAMarquer,
-} from './TableauDeBord.outils.ts'
+} from './seances.outils.ts'
 
 // Le cycle d'exemple commence le lundi 16/11/2026 et finit le dimanche 07/02/2027.
 const seance = EXEMPLE_SEANCE_PLANIFIEE // 17/11, phase 1, semaine 1

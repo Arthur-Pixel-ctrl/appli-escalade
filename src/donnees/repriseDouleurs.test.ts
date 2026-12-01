@@ -14,7 +14,7 @@ import { lireTous, supprimer } from './stockage.ts'
 const CREE_LE = '2026-11-03T10:00:00.000Z'
 const MODIFIE_LE = '2026-11-05T09:00:00.000Z'
 
-// Un profil tel qu'il était avant la décision G2 : avec le champ des zones.
+// Un profil tel qu’il était avant la décision G2 : avec le champ des zones.
 const ancienProfil = (extra: Record<string, unknown> = {}) => ({
   ...PROFIL_VIDE, id: 'profil', versionFormat: 1, creeLe: CREE_LE, modifieLe: MODIFIE_LE, aEnvoyer: 1 as const,
   douleursEnCours: ['coude', 'doigts'], ...extra,
@@ -114,11 +114,11 @@ describe('reprise des zones de l’ancien profil', () => {
 
   it('deux appareils qui reprennent le même profil écrivent le même identifiant : aucun doublon', async () => {
     await poserProfil({ douleursEnCours: ['genou'] })
-    // Deux lectures en même temps, comme deux ouvertures de l'app.
+    // Deux lectures en même temps, comme deux ouvertures de l’app.
     await Promise.all([lireProfil(), lireProfil()])
     expect((await douleurs()).map((d) => d.id)).toEqual(['reprise-profil-genou'])
 
-    // « L'autre appareil » : même profil, même identifiant, sur une base vide.
+    // « L’autre appareil » : même profil, même identifiant, sur une base vide.
     const premiere = await base.douleurs.get('reprise-profil-genou') as DouleurDeclaree
     await base.douleurs.clear()
     await poserProfil({ douleursEnCours: ['genou'] })
@@ -216,7 +216,7 @@ describe('chaîne avec le moteur : J-05 sur une douleur reprise', () => {
     const lues = await avecProfilCree(20)
     const r = controlesDuJour(entrees(lues, jourLocal()), [])
     const j05 = r.find((c) => c.avertissement.code === 'J-05')
-    expect(j05?.avertissement.message).toBe('Ta douleur (coude) dure depuis 20 jours. Consulte un médecin ou un kiné qui connaît l\'escalade.')
+    expect(j05?.avertissement.message).toBe('Ta douleur (coude) dure depuis 20 jours. Consulte un médecin ou un kiné qui connaît l’escalade.')
     expect(j05?.forme).toBe('arret')
   })
 
@@ -227,12 +227,12 @@ describe('chaîne avec le moteur : J-05 sur une douleur reprise', () => {
 })
 
 // ——— Deux appareils (audit de fin de phase 4, I-1) ———
-// Un seul IndexedDB en mémoire : on passe d'un appareil à l'autre en sauvant puis rechargeant toutes les tables.
+// Un seul IndexedDB en mémoire : on passe d’un appareil à l’autre en sauvant puis rechargeant toutes les tables.
 describe('deux appareils (audit de fin de phase 4, I-1)', () => {
   const MOI = 'utilisateur-1'
   const pause = () => new Promise((r) => setTimeout(r, 8))
   type Etat = Record<string, unknown[]>
-  const appareils: Record<string, Etat | null> = { telephone: null, ordinateur: null }
+  const appareils: Record<string, Etat | null> = { appareilA: null, appareilB: null }
   let courant: string | null = null
 
   async function sauver(): Promise<Etat> {
@@ -246,7 +246,7 @@ describe('deux appareils (audit de fin de phase 4, I-1)', () => {
       if (etat?.[t.name]?.length) await t.bulkPut(etat[t.name])
     }
   }
-  async function sur(nom: 'telephone' | 'ordinateur') {
+  async function sur(nom: 'appareilA' | 'appareilB') {
     if (courant) appareils[courant] = await sauver()
     await charger(appareils[nom])
     courant = nom
@@ -265,14 +265,14 @@ describe('deux appareils (audit de fin de phase 4, I-1)', () => {
 
   beforeEach(async () => {
     for (const t of base.tables) await t.clear()
-    appareils.telephone = null
-    appareils.ordinateur = null
+    appareils.appareilA = null
+    appareils.appareilB = null
     courant = null
   })
 
-  // Le téléphone reprend, résout, change le profil, puis exporte.
-  async function telephoneResoutEtExporte(): Promise<string> {
-    await sur('telephone')
+  // L’appareil A reprend, résout, change le profil, puis exporte.
+  async function appareilAResoutEtExporte(): Promise<string> {
+    await sur('appareilA')
     await poserAncien()
     await lireProfil()
     await pause()
@@ -282,21 +282,21 @@ describe('deux appareils (audit de fin de phase 4, I-1)', () => {
     return exporterDonnees()
   }
 
-  it('(a) par fichier, l’ordinateur ouvert après la résolution, puis le retour', async () => {
-    const fichier = await telephoneResoutEtExporte()
-    await sur('ordinateur')
+  it('(a) par fichier, l’appareil B ouvert après la résolution, puis le retour', async () => {
+    const fichier = await appareilAResoutEtExporte()
+    await sur('appareilB')
     await poserAncien()
     await lireProfil() // sa première ouverture
     await importerDonnees(fichier)
     await attendreResolueEtChange('7B')
 
     const retour = await exporterDonnees()
-    await sur('telephone')
+    await sur('appareilA')
     await importerDonnees(retour)
     await attendreResolueEtChange('7B')
     expect(signalDouleur(douleursOuvertes(await lireTous<DouleurDeclaree>('douleurs'), '2026-11-27'))).toBeNull()
 
-    // (f) Sauvegarde ancienne rechargée après coup : rien n'est défait.
+    // (f) Sauvegarde ancienne rechargée après coup : rien n’est défait.
     const ancienne = JSON.stringify({
       version: 1, exporteLe: '2026-11-15T10:00:00.000Z',
       tables: { seancesRealisees: [], reglages: [{ ...ancienProfil({ douleursEnCours: ['coude'] }), aEnvoyer: undefined }] },
@@ -307,71 +307,71 @@ describe('deux appareils (audit de fin de phase 4, I-1)', () => {
     expect('douleursEnCours' in (await brut())).toBe(false)
   })
 
-  it('(b) par fichier, l’ordinateur importe avant sa première lecture du profil', async () => {
-    const fichier = await telephoneResoutEtExporte()
-    await sur('ordinateur')
+  it('(b) par fichier, l’appareil B importe avant sa première lecture du profil', async () => {
+    const fichier = await appareilAResoutEtExporte()
+    await sur('appareilB')
     await poserAncien()
     await importerDonnees(fichier)
     await lireProfil()
     await attendreResolueEtChange('7B')
   })
 
-  async function scenarioSynchro(ordinateurSynchroniseAvant: boolean) {
+  async function scenarioSynchro(appareilBSynchroniseAvant: boolean) {
     const serveur = serveurMemoire()
     await serveur.envoyer([{
       type: 'reglages', id: 'profil', modifie_le: MODIFIE_LE, supprime_le: null,
       contenu: { ...ancienProfil({ douleursEnCours: ['coude'] }), aEnvoyer: undefined },
     }] as never)
-    await sur('telephone'); await poserAncien(); await synchroniser(serveur, MOI)
-    await sur('ordinateur'); await poserAncien(); await synchroniser(serveur, MOI)
+    await sur('appareilA'); await poserAncien(); await synchroniser(serveur, MOI)
+    await sur('appareilB'); await poserAncien(); await synchroniser(serveur, MOI)
 
-    await sur('telephone')
+    await sur('appareilA')
     await lireProfil(); await synchroniser(serveur, MOI)
     await pause(); await marquerResolue('reprise-profil-coude', '2026-11-26')
     await pause(); await enregistrerProfil({ ...(await lireProfil())!, niveauBloc: '7A' })
     await synchroniser(serveur, MOI)
 
     await pause()
-    await sur('ordinateur')
-    if (ordinateurSynchroniseAvant) { await synchroniser(serveur, MOI); await lireProfil() } else { await lireProfil() }
+    await sur('appareilB')
+    if (appareilBSynchroniseAvant) { await synchroniser(serveur, MOI); await lireProfil() } else { await lireProfil() }
     await synchroniser(serveur, MOI)
-    await sur('telephone'); await synchroniser(serveur, MOI)
+    await sur('appareilA'); await synchroniser(serveur, MOI)
 
     await attendreResolueEtChange('7A')
-    await sur('ordinateur'); await synchroniser(serveur, MOI)
+    await sur('appareilB'); await synchroniser(serveur, MOI)
     await attendreResolueEtChange('7A')
     expect(serveur.lignes.get('douleurs/reprise-profil-coude')!.contenu).toMatchObject({ resolueLe: '2026-11-26' })
     expect(serveur.lignes.get('reglages/profil')!.contenu).toMatchObject({ niveauBloc: '7A' })
   }
 
-  it('(c) par synchronisation, l’ordinateur lit le profil puis synchronise', () => scenarioSynchro(false))
-  it('(d) témoin : l’ordinateur synchronise avant de lire le profil', () => scenarioSynchro(true))
+  it('(c) par synchronisation, l’appareil B lit le profil puis synchronise', () => scenarioSynchro(false))
+  it('(d) témoin : l’appareil B synchronise avant de lire le profil', () => scenarioSynchro(true))
 
   it('(e) un appareil déjà repris avec l’ancienne règle', async () => {
     const ancienneRegle = '2026-11-20T08:00:00.000Z'
-    await sur('telephone')
+    await sur('appareilA')
     const { douleursEnCours: _z, ...sansChamp } = ancienProfil({ aEnvoyer: 0, modifieLe: ancienneRegle })
     await base.reglages.put(sansChamp as never)
     await base.douleurs.put({
       id: 'reprise-profil-coude', date: '2026-11-03', zone: 'coude', niveau: 'reduction', signes: [], versionFormat: 1,
       creeLe: ancienneRegle, modifieLe: ancienneRegle, aEnvoyer: 0,
     } as never)
-    const fichierTelephone = await exporterDonnees()
+    const fichierAppareilA = await exporterDonnees()
 
-    await sur('ordinateur')
+    await sur('appareilB')
     await poserAncien()
     await lireProfil()
-    await importerDonnees(fichierTelephone)
+    await importerDonnees(fichierAppareilA)
     const liste = await douleurs()
     expect(liste).toHaveLength(1)
     expect(liste[0].modifieLe).toBe(ancienneRegle)
     expect((await brut()).modifieLe).toBe(ancienneRegle)
     expect('douleursEnCours' in (await brut())).toBe(false)
-    const fichierOrdinateur = await exporterDonnees()
+    const fichierAppareilB = await exporterDonnees()
 
-    await sur('telephone')
+    await sur('appareilA')
     const avant = [await brut(), ...(await douleurs())].map((d) => d.modifieLe)
-    await importerDonnees(fichierOrdinateur)
+    await importerDonnees(fichierAppareilB)
     expect([await brut(), ...(await douleurs())].map((d) => d.modifieLe)).toEqual(avant)
   })
 })

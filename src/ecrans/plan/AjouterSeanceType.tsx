@@ -1,8 +1,8 @@
 import { Feuille } from '../../composants/Feuille.tsx'
 import { nomQualite } from '../../donnees/bibliotheque/filtres.ts'
 import { dureeSeanceType, libelleSeanceType, recommandationSeanceType } from '../../donnees/seancesTypes.ts'
-import type { ChoixSeanceType } from '../bureau/VueSemaine.outils.ts'
-import { formatDuree } from '../bureau/VuePhase.outils.ts'
+import type { ChoixSeanceType } from './VueSemaine.outils.ts'
+import { formatDuree } from './VuePhase.outils.ts'
 
 // « Ajouter une séance type » : d'abord celles que le moteur propose, puis les autres en pointillé avec leur raison.
 // Une feuille (RU-10) : celle du bas sous 600 px, une fenêtre centrée au-dessus. Même composant à toutes les largeurs.

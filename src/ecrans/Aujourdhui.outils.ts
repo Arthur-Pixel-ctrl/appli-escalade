@@ -8,8 +8,8 @@ import { ajouterJours, statutSeance } from '../donnees/plan.ts'
 import {
   cleAvertissement, contexteVerif, formeAffichage, planVersVerif, toutesLesFiches, verifierSemaine, type Avertissement,
 } from '../regles/index.ts'
-import { nomDuJour } from './bureau/avertissementsPlan.ts'
-import { ETIQUETTES_ACCENT, semaineDuJour } from './bureau/Plan.outils.ts'
+import { nomDuJour } from './plan/avertissementsPlan.ts'
+import { ETIQUETTES_ACCENT, semaineDuJour } from './plan/Plan.outils.ts'
 
 const JOURS = ['lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi', 'dimanche']
 const INITIALES = ['L', 'M', 'M', 'J', 'V', 'S', 'D']

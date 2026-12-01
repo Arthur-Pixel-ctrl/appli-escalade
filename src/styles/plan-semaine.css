@@ -1,8 +1,7 @@
 /* La séance du plan : semaine en liste sous 1 024 px, page de séance, actions de séance (R-10).
    Variables de index.css uniquement. */
 
-/* La bande des 12 semaines sous 1 024 px : deux rangées de 6, pour garder des cases de 48 px au moins.
-   (Les deux règles de l'ancienne `.bande-telephone`, qui reste à Aujourd'hui jusqu'à PIV-07.) */
+/* La bande des 12 semaines sous 1 024 px : deux rangées de 6, pour garder des cases de 48 px au moins. */
 .bande-etroite .bande-semaines { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: var(--espace-1); }
 .bande-etroite .case-semaine { width: 100%; }
 

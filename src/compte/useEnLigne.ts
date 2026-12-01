@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 
-// Vrai tant que le téléphone a du réseau ; suit les changements sans recharger l'écran.
+// Vrai tant que l'appareil a du réseau ; suit les changements sans recharger l'écran.
 export function useEnLigne(): boolean {
   const [enLigne, setEnLigne] = useState(() => typeof navigator === 'undefined' || navigator.onLine !== false)
   useEffect(() => {

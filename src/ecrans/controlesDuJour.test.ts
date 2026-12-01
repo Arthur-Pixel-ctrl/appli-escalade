@@ -47,7 +47,7 @@ describe('controlesDuJour', () => {
     const r = controlesDuJour(entrees({ douleurs: [douleur('2026-11-03', 'coude')] }), [])
     expect(r).toHaveLength(1)
     expect(r[0].forme).toBe('arret')
-    expect(r[0].avertissement.message).toBe("Ta douleur (coude) dure depuis 14 jours. Consulte un médecin ou un kiné qui connaît l'escalade.")
+    expect(r[0].avertissement.message).toBe("Ta douleur (coude) dure depuis 14 jours. Consulte un médecin ou un kiné qui connaît l’escalade.")
     expect(controlesDuJour(entrees({ douleurs: [douleur('2026-11-04', 'coude')] }), [])).toEqual([])
   })
 
@@ -63,7 +63,7 @@ describe('controlesDuJour', () => {
       marqueurs: ['maximale'],
     } as SeanceRealisee
     const e = entrees({
-      // Douleur déclarée au coude, du jour (décision G2) : S-06 s'ajoute à S-04.
+      // Douleur déclarée au coude, du jour (décision G2) : S-06 s’ajoute à S-04.
       douleurs: [douleur(AUJOURDHUI, 'coude')],
       formes: [forme({ sommeil: 2, fatigue: 2 })],
     })
@@ -77,7 +77,7 @@ describe('controlesDuJour', () => {
 })
 
 describe('controlesDuJour : objectif de groupe et douleur (audit phase 4, M-2)', () => {
-  // La contre-épreuve de l'audit : séance de groupe écrite à la main, sans mini-bloc, avec « 3 blocs à ta limite ».
+  // La contre-épreuve de l’audit : séance de groupe écrite à la main, sans mini-bloc, avec « 3 blocs à ta limite ».
   const seanceDeLaudit = (): SeancePlanifiee => {
     const tiree = seanceDepuisType(seanceTypeParId('ST-DOI-01')!, undefined, {
       id: 's-main', cycleId: EXEMPLE_CYCLE.id, phaseId: EXEMPLE_CYCLE.id, semaine: 1, date: AUJOURDHUI, maintenant: '2026-11-16T08:00:00.000Z',

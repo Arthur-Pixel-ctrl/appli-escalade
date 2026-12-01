@@ -32,7 +32,7 @@ function codes(alertes: Avertissement[]): string[] {
   return alertes.map((a) => a.code)
 }
 
-/** Tous les contrôles W-01 à W-08 sur la semaine du lundi 23 (comme le fera le point d'entrée). */
+/** Tous les contrôles W-01 à W-08 sur la semaine du lundi 23 (comme le fera le point d’entrée). */
 function toutes(seances: SeanceVerif[], seancesParSemaine = 3): Avertissement[] {
   return [...verifierEspacement(seances, ctx), ...verifierQuotasSemaine(LUNDI, seances, seancesParSemaine, ctx)]
 }
@@ -50,7 +50,7 @@ describe('W-01 · moins de 48 h entre deux séances exigeantes', () => {
     expect(alerte).toMatchObject({ code: 'W-01', niveau: 'fort', portee: 'seance', seanceId: 'b' })
     expect(alerte.message).toBe(
       '« Bloc » (mercredi 25) arrive moins de 48 h après « Doigts » (mardi 24) : deux séances maximales. ' +
-        "Décale-la d'un jour ou fais sa version légère.",
+        "Décale-la d’un jour ou fais sa version légère.",
     )
   })
 
@@ -90,7 +90,7 @@ describe('W-01 · moins de 48 h entre deux séances exigeantes', () => {
     expect(verifierEspacement([premiere, pileA48h], ctx)).toEqual([])
   })
 
-  it("n'est pas interrompue par une séance légère intercalée", () => {
+  it("n’est pas interrompue par une séance légère intercalée", () => {
     const legere = (date: string) => seanceSolo('l', date, ['technique-pieds-silencieux'])
     const a = seanceSolo('a', MAR, [MAXIMALE])
     // maximale 24, légère 25, maximale 26 : rien
@@ -110,7 +110,7 @@ describe('W-01 · moins de 48 h entre deux séances exigeantes', () => {
     expect(verifierEspacement(s, ctx)).toEqual([])
   })
 
-  it("F7 : une séance dure sans exercice connu n'est pas une séance maximale", () => {
+  it("F7 : une séance dure sans exercice connu n’est pas une séance maximale", () => {
     const dureVide = seanceSolo('vide', MER, [], { qualite: 'traction_gainage', durete: 'dure', dureeMin: 90 })
     const s = [seanceSolo('a', MAR, [MAXIMALE]), dureVide]
     expect(verifierEspacement(s, ctx)).toEqual([])
@@ -333,7 +333,7 @@ describe('W-20 · résistance en voie', () => {
     expect(alerte).toMatchObject({ code: 'W-20', niveau: 'fort', portee: 'semaine', lundi: LUNDI })
     expect(alerte.mesocycleOrdre).toBeUndefined()
     expect(alerte.sujet).toBeUndefined()
-    expect(alerte.source).toBe("Décision d'Arthur (F2, point 13) ; audit B21, I-8 (Lattice)")
+    expect(alerte.source).toBe("Décision d’Arthur (F2, point 13) ; audit B21, I-8 (Lattice)")
     expect(alerte.message).toBe(
       '2 séances de résistance en voie cette semaine : 1 au plus avec un profil « bloc ». ' +
         'Garde-en une et fais le reste en bloc, ou change ton profil si ton objectif devient la voie.',
@@ -345,7 +345,7 @@ describe('W-20 · résistance en voie', () => {
     const [alerte] = w20([...deuxSeances(), seanceSolo('c', SAM, [CAPACITY])], voie)
     expect(alerte.niveau).toBe('fort')
     expect(alerte.message).toBe(
-      "3 séances de résistance en voie cette semaine : 2 au plus. Remplace la dernière par de l'endurance ou de la technique.",
+      "3 séances de résistance en voie cette semaine : 2 au plus. Remplace la dernière par de l’endurance ou de la technique.",
     )
   })
 
@@ -418,7 +418,7 @@ describe('principaux hors étapes (consolidation 24/11)', () => {
 
 describe('W-01 · séance liée (consolidation 25/11, audit phase 3)', () => {
   const MESSAGE = '« Bloc » (mercredi 25) arrive moins de 48 h après « Doigts » (mardi 24) : deux séances maximales. ' +
-    "Décale-la d'un jour ou fais sa version légère."
+    "Décale-la d’un jour ou fais sa version légère."
   const prevue = () => seanceSolo('a', MAR, [MAXIMALE], { nom: 'Doigts' })
   const seconde = () => seanceSolo('b', MER, [BLOC_LIMITE], { nom: 'Bloc' })
   const realisee = (finLe: string) => ({

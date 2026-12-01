@@ -61,8 +61,8 @@ export function verifierStructurePlan(plan: PlanVerif, ctx: ContexteVerif): Aver
       alerte(
         'P-01',
         'information',
-        "Ton cycle s'écarte du format 12 semaines en 3 phases de 4. C'est possible, mais les repères de l'app sont faits pour ce format.",
-        'Plan de l\'app',
+        "Ton cycle s’écarte du format 12 semaines en 3 phases de 4. C’est possible, mais les repères de l’app sont faits pour ce format.",
+        'Plan de l’app',
       ),
     )
   }
@@ -78,8 +78,8 @@ export function verifierStructurePlan(plan: PlanVerif, ctx: ContexteVerif): Aver
           alerte(
             'P-02',
             'fort',
-            `${suite.length} semaines de charge d'affilée (semaines ${a} à ${b}) : place une semaine allégée après la troisième.`,
-            'Synthèse (3 semaines de charge, 1 de décharge), plan de l\'app',
+            `${suite.length} semaines de charge d’affilée (semaines ${a} à ${b}) : place une semaine allégée après la troisième.`,
+            'Synthèse (3 semaines de charge, 1 de décharge), plan de l’app',
             { mesocycleOrdre: suite[0].semaine.mesocycleOrdre, lundi: suite[0].semaine.lundi },
           ),
         )
@@ -102,7 +102,7 @@ export function verifierStructurePlan(plan: PlanVerif, ctx: ContexteVerif): Aver
         alerte(
           'P-03',
           'information',
-          `Deux phases de suite sur ${NOMS_QUALITES[avant]} : pour la force et la puissance, la BMC conseille 3 à 5 semaines. Change l'accent de la phase ${blocs[i].ordre}.`,
+          `Deux phases de suite sur ${NOMS_QUALITES[avant]} : pour la force et la puissance, la BMC conseille 3 à 5 semaines. Change l’accent de la phase ${blocs[i].ordre}.`,
           'Synthèse (BMC)',
           { mesocycleOrdre: blocs[i].ordre },
         ),
@@ -119,7 +119,7 @@ export function verifierStructurePlan(plan: PlanVerif, ctx: ContexteVerif): Aver
         alerte(
           'P-04',
           'information',
-          "Plus de 8 semaines d'accent résistance : le travail lactique se limite à 3 à 8 semaines.",
+          "Plus de 8 semaines d’accent résistance : le travail lactique se limite à 3 à 8 semaines.",
           'Synthèse (consensus minimal)',
           { mesocycleOrdre: suiteResistance[0].ordre },
         ),
@@ -146,7 +146,7 @@ export function verifierStructurePlan(plan: PlanVerif, ctx: ContexteVerif): Aver
         alerte(
           'P-05',
           'information',
-          `Ton objectif du ${dateEnClair(objectif.date)} n'a pas de semaines d'affûtage. Prévois-en 2, avec 40 à 60 % de volume en moins.`,
+          `Ton objectif du ${dateEnClair(objectif.date)} n’a pas de semaines d’affûtage. Prévois-en 2, avec 40 à 60 % de volume en moins.`,
           'Synthèse (Bosquet)',
         ),
       )
@@ -161,7 +161,7 @@ export function verifierStructurePlan(plan: PlanVerif, ctx: ContexteVerif): Aver
         alerte(
           'P-06',
           'information',
-          `Réduction de ${r} % en semaine ${s.type === 'decharge' ? 'allégée' : "d'affûtage"} : le repère est de 40 à 60 %.`,
+          `Réduction de ${r} % en semaine ${s.type === 'decharge' ? 'allégée' : "d’affûtage"} : le repère est de 40 à 60 %.`,
           'Synthèse',
           { mesocycleOrdre: s.mesocycleOrdre, lundi: s.lundi },
         ),
@@ -182,7 +182,7 @@ export function verifierStructurePlan(plan: PlanVerif, ctx: ContexteVerif): Aver
         alerte(
           'P-07',
           'information',
-          'Pour un objectif daté, finis par la puissance puis la résistance (en voie), juste avant l\'affûtage.',
+          'Pour un objectif daté, finis par la puissance puis la résistance (en voie), juste avant l’affûtage.',
           'Synthèse (Lattice ; Bechtel)',
           dernier ? { mesocycleOrdre: dernier.ordre } : {},
         ),
@@ -200,7 +200,7 @@ export function verifierStructurePlan(plan: PlanVerif, ctx: ContexteVerif): Aver
             'P-08',
             'information',
             `Pas de poutre intensive dans les ${ctx.regles.joursSansPoutreAvantObjectif} jours avant ton objectif : tes doigts doivent arriver frais.`,
-            'Synthèse (Lattice) ; 3 jours : choix de l\'app',
+            'Synthèse (Lattice) ; 3 jours : choix de l’app',
             { seanceId: s.id },
           ),
         )
@@ -223,7 +223,7 @@ export function verifierStructurePlan(plan: PlanVerif, ctx: ContexteVerif): Aver
           alerte(
             'P-09',
             'information',
-            `La phase ${bloc.ordre} n'a pas de test en fin de semaine allégée. Ajoute au moins tes tractions strictes et un bloc repère pour voir tes progrès.`,
+            `La phase ${bloc.ordre} n’a pas de test en fin de semaine allégée. Ajoute au moins tes tractions strictes et un bloc repère pour voir tes progrès.`,
             'Synthèse',
             { mesocycleOrdre: bloc.ordre },
           ),
@@ -239,8 +239,8 @@ export function verifierStructurePlan(plan: PlanVerif, ctx: ContexteVerif): Aver
         alerte(
           'P-10',
           'information',
-          `${bloc.objectifsPersoIds.length} objectifs spécifiques sur cette phase : 2 au plus, pour qu'ils restent courts.`,
-          'Plan de l\'app, modèle de données',
+          `${bloc.objectifsPersoIds.length} objectifs spécifiques sur cette phase : 2 au plus, pour qu’ils restent courts.`,
+          'Plan de l’app, modèle de données',
           { mesocycleOrdre: bloc.ordre },
         ),
       )
@@ -282,7 +282,7 @@ export function verifierStructurePlan(plan: PlanVerif, ctx: ContexteVerif): Aver
         alerte(
           'P-12',
           'fort',
-          `L'objectif « ${objectif.nom} » ne te convient pas aujourd'hui : ${raisons.join(' ; ')}.${remplacement}`,
+          `L’objectif « ${objectif.nom} » ne te convient pas aujourd’hui : ${raisons.join(' ; ')}.${remplacement}`,
           'Modèle de données (objectifs proposables)',
           { mesocycleOrdre: bloc.ordre, sujet: id },
         ),
@@ -296,8 +296,8 @@ export function verifierStructurePlan(plan: PlanVerif, ctx: ContexteVerif): Aver
       alerte(
         'P-13',
         'information',
-        `Ton plan compte ${plan.seancesParSemaine} séances par semaine, ton profil ${ctx.profil.seancesParSemaine}. Mets-les d'accord.`,
-        'Choix de l\'app',
+        `Ton plan compte ${plan.seancesParSemaine} séances par semaine, ton profil ${ctx.profil.seancesParSemaine}. Mets-les d’accord.`,
+        'Choix de l’app',
       ),
     )
   }
@@ -325,8 +325,8 @@ export function verifierStructurePlan(plan: PlanVerif, ctx: ContexteVerif): Aver
       alerte(
         'P-15',
         'information',
-        `${sansEtapes.length === 1 ? "1 séance n'a pas" : `${sansEtapes.length} séances n'ont pas`} d'étapes détaillées : l'app vérifie la récupération, les quotas et tes douleurs, mais pas l'ordre des exercices ni les repos. Ton téléphone te rappellera ces règles pendant la séance.`,
-        'Choix de l\'app',
+        `${sansEtapes.length === 1 ? "1 séance n’a pas" : `${sansEtapes.length} séances n’ont pas`} d’étapes détaillées : l’app vérifie la récupération, les quotas et tes douleurs, mais pas l’ordre des exercices ni les repos. L’app te rappellera ces règles pendant la séance.`,
+        'Choix de l’app',
       ),
     )
   }

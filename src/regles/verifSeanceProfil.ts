@@ -20,7 +20,7 @@ import type {
 
 // Sources en clair (« [SYN] » devient « Synthèse », etc.), auteurs gardés entre parenthèses.
 const SOURCE = {
-  S01: "Choix de l'app (intégrité ; protège contre une invention de l'assistant)",
+  S01: "Choix de l’app (intégrité ; protège contre une invention de l’assistant)",
   S02: "Audit de la bibliothèque (I-2, I-9, I-10)",
   S03: 'Audit de la bibliothèque (B-1, B-3), Synthèse (López, Hörst, BMC, Lattice)',
   S04: 'Modèle de données, Synthèse (réduction ciblée)',
@@ -117,7 +117,7 @@ function verifierEtape(
       niveau: origine === 'assistant' ? 'fort' : 'information',
       message:
         origine === 'assistant'
-          ? `L'assistant a proposé « ${fiche.nom} », qui n'est pas encore prête : ${raison}. Remplace-la.`
+          ? `L’assistant a proposé « ${fiche.nom} », qui n’est pas encore prête : ${raison}. Remplace-la.`
           : `« ${fiche.nom} » a un réglage encore à vérifier : ${raison}. Garde-la seulement si tu sais la régler.`,
       source: SOURCE.S02,
     })
@@ -131,7 +131,7 @@ function verifierEtape(
       ...base,
       code: 'S-03',
       niveau: 'fort',
-      message: `« ${fiche.nom} » demande : ${manques.join(' ; ')}. Choisis une fiche plus accessible, ou complète ton profil si c'est déjà le cas.`,
+      message: `« ${fiche.nom} » demande : ${manques.join(' ; ')}. Choisis une fiche plus accessible, ou complète ton profil si c’est déjà le cas.`,
       ...(nonRenseignes.length > 0 ? { nonRenseignes } : {}),
       source: SOURCE.S03,
     })
@@ -155,7 +155,7 @@ function verifierEtape(
       ...base,
       code: 'S-06',
       niveau: 'fort',
-      message: `Tu as une douleur en cours. Pendant 1 à 2 semaines, retire « ${fiche.nom} » : pas d'arqué, de pan, de trous ni d'effort maximal. Garde de la grimpe facile qui ne fait pas mal.`,
+      message: `Tu as une douleur en cours. Pendant 1 à 2 semaines, retire « ${fiche.nom} » : pas d’arqué, de pan, de trous ni d’effort maximal. Garde de la grimpe facile qui ne fait pas mal.`,
       source: SOURCE.S06,
     })
   }
@@ -167,7 +167,7 @@ function verifierEtape(
       ...base,
       code: 'S-07',
       niveau: 'fort',
-      message: `« ${fiche.nom} » demande de savoir grimper et tomber en tête, avec un assureur formé à l'assurage dynamique. Fais-toi d'abord former.`,
+      message: `« ${fiche.nom} » demande de savoir grimper et tomber en tête, avec un assureur formé à l’assurage dynamique. Fais-toi d’abord former.`,
       source: SOURCE.S07,
     })
   } else if (fiche.contexte?.partenaire === true) {
@@ -196,8 +196,8 @@ function verifierEtape(
 /** S-01 : fiche inconnue. Une étape réelle peut être supprimée ; un exercice principal de partie se remplace (B.5). */
 function messageFicheInconnue(ficheId: string, principalDePartie: boolean): string {
   return principalDePartie
-    ? `Cet exercice n'existe pas dans ta bibliothèque (${ficheId}). Choisis un autre exercice principal pour la partie qui le cite.`
-    : `Cet exercice n'existe pas dans ta bibliothèque (${ficheId}). Remplace-le ou supprime l'étape.`
+    ? `Cet exercice n’existe pas dans ta bibliothèque (${ficheId}). Choisis un autre exercice principal pour la partie qui le cite.`
+    : `Cet exercice n’existe pas dans ta bibliothèque (${ficheId}). Remplace-le ou supprime l’étape.`
 }
 
 /**
@@ -215,7 +215,7 @@ function verifierObjectifs(v: VersionVerif, s: SeanceVerif, ctx: ContexteVerif, 
         ...cible,
         code: 'S-04',
         niveau: 'fort',
-        message: `Tu as signalé une douleur (${zonesTouchees.map((z) => NOMS_ZONES[z]).join(', ')}). L'objectif de groupe « ${o.libelle} » la sollicite : remplace-le par un objectif qui ne fait pas mal, ou retire-le.`,
+        message: `Tu as signalé une douleur (${zonesTouchees.map((z) => NOMS_ZONES[z]).join(', ')}). L’objectif de groupe « ${o.libelle} » la sollicite : remplace-le par un objectif qui ne fait pas mal, ou retire-le.`,
         source: SOURCE.S04,
       })
     }
@@ -224,7 +224,7 @@ function verifierObjectifs(v: VersionVerif, s: SeanceVerif, ctx: ContexteVerif, 
         ...cible,
         code: 'S-06',
         niveau: 'fort',
-        message: `Tu as une douleur en cours. Pendant 1 à 2 semaines, retire l'objectif de groupe « ${o.libelle} » : pas d'arqué, de pan, de trous ni d'effort maximal. Garde de la grimpe facile qui ne fait pas mal.`,
+        message: `Tu as une douleur en cours. Pendant 1 à 2 semaines, retire l’objectif de groupe « ${o.libelle} » : pas d’arqué, de pan, de trous ni d’effort maximal. Garde de la grimpe facile qui ne fait pas mal.`,
         source: SOURCE.S06,
       })
     }
@@ -298,7 +298,7 @@ export function verifierSeanceProfil(
     alertes.push({
       code: 'S-05',
       niveau: 'fort',
-      message: `Tu as signalé un signe d'alerte (${signes}). Pas de séance dure avant d'avoir consulté un médecin ou un kiné qui connaît l'escalade.`,
+      message: `Tu as signalé un signe d’alerte (${signes}). Pas de séance dure avant d’avoir consulté un médecin ou un kiné qui connaît l’escalade.`,
       portee: 'seance',
       seanceId: s.id,
       source: SOURCE.S05,

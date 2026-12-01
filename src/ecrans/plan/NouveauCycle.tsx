@@ -6,7 +6,7 @@ import {
   ACCENTS, ETIQUETTES_ACCENT, estUnLundi, lundiSuivant, phraseNiveau, type DemandeCycle,
 } from './Plan.outils.ts'
 import { accentsPreselectionnes, rappelJours, rappelLieux } from './NouveauCycle.outils.ts'
-import type { CheminDePreparation } from '../plan/CommentPreparer.tsx'
+import type { CheminDePreparation } from './CommentPreparer.tsx'
 
 // Fenêtre O-13 « Nouveau cycle », bâtie comme la fenêtre de Confirmation (<dialog> natif, focus piégé, Échap annule).
 // Ordre : nom, début, séances par semaine, rappel du profil, accents des 3 phases, puis le niveau de détail EN DERNIER

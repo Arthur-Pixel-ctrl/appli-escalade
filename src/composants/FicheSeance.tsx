@@ -17,13 +17,13 @@ import { OBJECTIFS_GROUPE } from '../donnees/objectifsGroupe.ts'
 import type { CouleurSalle } from '../donnees/salles.ts'
 import type { EtapeSeance, ObjectifGroupe } from '../moteur/types.ts'
 import type { FicheVerif } from '../regles/index.ts'
-import { formatDuree } from '../ecrans/bureau/VuePhase.outils.ts'
-import { ETIQUETTES_STATUT, PHRASES_STATUT_SEMAINE, type StatutMarque } from '../ecrans/bureau/TableauDeBord.outils.ts'
-import { nombreDuRepere, phraseCompte, compter, scinderMessage, type EntreeAvertissement } from '../ecrans/bureau/avertissementsPlan.ts'
+import { formatDuree } from '../ecrans/plan/VuePhase.outils.ts'
+import { ETIQUETTES_STATUT, PHRASES_STATUT_SEMAINE, type StatutMarque } from '../ecrans/plan/seances.outils.ts'
+import { nombreDuRepere, phraseCompte, compter, scinderMessage, type EntreeAvertissement } from '../ecrans/plan/avertissementsPlan.ts'
 import {
   NB_OBJECTIFS_GROUPE_MAX, TEXTE_ECHAUFFEMENT_COMMUN, copierSoloVersGroupe, duretePropose, effortParDefaut, groupePasRempli, groupeVide,
   monterOuDescendre, objectifDepuisType, objectifVide, qualiteProposee, retirerDe,
-} from '../ecrans/bureau/VueSemaine.outils.ts'
+} from '../ecrans/plan/VueSemaine.outils.ts'
 
 /** Ce que la fiche sait d'un glisser en cours (D-17) : quelles zones sont valables, avec quel texte. */
 export interface GlisseFiche {
@@ -80,7 +80,7 @@ interface Props {
   /** Faite, sautée ou manquée : marque en tête de la fiche (O-05) ; rien n'est bloqué. */
   statut?: StatutMarque | null
   avertissements?: AvertissementsFiche
-  /** Exercices personnels : sans eux, « Ajouter une étape » ne propose que la bibliothèque. */
+  /** Exercices personnels : sans eux, « Ajouter un exercice » ne propose que la bibliothèque. */
   persos?: ExercicePerso[]
   /** Annonce un texte dans la zone `aria-live` de l'écran (Monter, Descendre). */
   onAnnoncer?: (texte: string) => void
@@ -526,17 +526,17 @@ export function FicheSeance({ seance, cycle, fiches, entrees, contexte, couleurs
                       Remplir depuis la séance type
                     </button>
                   )}
-                  {!etroit && <button type="button" className="bouton-second" onClick={() => setAjoutEtape(true)}>Ajouter une étape</button>}
+                  {!etroit && <button type="button" className="bouton-second" onClick={() => setAjoutEtape(true)}>Ajouter un exercice</button>}
                 </div>
               </div>
             )
             : <ListeEtapes seanceId={seance.id} liste="solo" etroit={etroit} glisse={glisse} avertissements={etapesAvert('solo')} onGlisserEtape={onGlisserEtape} onAnnoncer={onAnnoncer} etapes={seance.solo.etapes} entrees={entrees} contexte={contexte} remplacement={remplacement}
                 onChanger={(etapes) => changerSolo({ etapes })} onVoirFiche={onVoirFiche} onRemplacer={onRemplacer} />}
           {!etroit && seance.solo.etapes.length > 0 && (
-            <button type="button" className="bouton-texte" onClick={() => setAjoutEtape(true)}>Ajouter une étape</button>
+            <button type="button" className="bouton-texte" onClick={() => setAjoutEtape(true)}>Ajouter un exercice</button>
           )}
           {ajoutEtape && (
-            <ChoixExercice titre="Ajouter une étape" entrees={[...entrees.values()]} contexte={contexte}
+            <ChoixExercice titre="Ajouter un exercice" entrees={[...entrees.values()]} contexte={contexte}
               filtre={(e) => ajouterEtapeDepuisFiche(seance.solo, e.id, persos ?? []) !== undefined}
               onChoisir={(e) => { const suite = ajouterEtapeDepuisFiche(seance.solo, e.id, persos ?? []); if (suite) changerSoloEntier(suite); setAjoutEtape(false) }}
               onFermer={() => setAjoutEtape(false)} />

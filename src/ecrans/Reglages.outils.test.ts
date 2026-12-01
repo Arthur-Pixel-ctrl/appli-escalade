@@ -1,7 +1,7 @@
 import 'fake-indexeddb/auto'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { base, exporterDonnees } from '../../donnees/base.ts'
-import { TABLES_SYNCHRONISEES, lireAppareil, ecrire } from '../../donnees/stockage.ts'
+import { base, exporterDonnees } from '../donnees/base.ts'
+import { TABLES_SYNCHRONISEES, lireAppareil, ecrire } from '../donnees/stockage.ts'
 import {
   changerMemorisation, enregistrerCle, enregistrerModele, enregistrerRegles, lireCle, lireReglages, masquerCle,
   memoriserCleActive, modeleDepuis, oublierCleEnMemoire, reglesDepuis, ressembleAUneCle, supprimerCle,

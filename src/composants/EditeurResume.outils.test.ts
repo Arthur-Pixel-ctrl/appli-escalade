@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { SeancePlanifiee } from '../donnees/modele.ts'
-import { etapeDepuisFiche } from '../ecrans/bureau/VueSemaine.outils.ts'
+import { etapeDepuisFiche } from '../ecrans/plan/VueSemaine.outils.ts'
 import { contexteDeReference } from '../regles/exemples.ts'
 import { fichesDeLaBibliotheque, seanceVersVerif, verifierSeance } from '../regles/index.ts'
 import {
