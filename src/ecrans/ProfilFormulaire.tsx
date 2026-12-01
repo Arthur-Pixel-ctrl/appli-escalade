@@ -4,15 +4,14 @@ import { SALLES } from '../donnees/salles.ts'
 
 interface Props {
   initial: Profil
-  titre: string
+  titre?: string // sans titre, le formulaire est une section d'un écran qui a déjà le sien (Profil)
   libelleValider: string
   // Les zones cochées à « Une douleur en ce moment ? » (premier lancement seulement) : l'écran qui reçoit en fait des douleurs déclarées.
   onValider: (p: Profil, zonesDouleur: ZoneDouleur[]) => void
-  // Premier lancement : ajoute la question des douleurs. Dans Profil, une douleur se déclare dans la section « Douleurs déclarées ».
+  // Premier lancement : seulement l'essentiel (H2), avec la question des douleurs. Ensuite, tous les champs, à toutes les largeurs ;
+  // dans Profil, une douleur se déclare dans la section « Douleurs déclarées ».
   premierLancement?: boolean
-  // Ordinateur seulement : ajoute les jours disponibles, les lieux et le repère de traction. Le téléphone ne les montre pas.
-  bureau?: boolean
-  modifieLe?: string // date de modification du profil, affichée dans la fiche des prérequis (bureau)
+  modifieLe?: string // date de modification du profil, affichée dans la fiche des prérequis
 }
 
 const JOURS: { valeur: JourSemaine; nom: string }[] = [
@@ -46,9 +45,9 @@ function Choix<T extends string | number | boolean>({ legende, options, valeur, 
   )
 }
 
-// Formulaire du profil, utilisé au premier lancement puis dans l'onglet Profil.
+// Formulaire du profil, utilisé au premier lancement puis dans l'espace Profil.
 // La question des douleurs n'existe qu'au premier lancement ; elle ne fait pas partie du profil (décision G2).
-export function ProfilFormulaire({ initial, titre, libelleValider, onValider, premierLancement = false, bureau = false, modifieLe }: Props) {
+export function ProfilFormulaire({ initial, titre, libelleValider, onValider, premierLancement = false, modifieLe }: Props) {
   const [p, setP] = useState<Profil>(initial)
   const [enregistre, setEnregistre] = useState(false)
   const [prenomManquant, setPrenomManquant] = useState(false)
@@ -69,7 +68,7 @@ export function ProfilFormulaire({ initial, titre, libelleValider, onValider, pr
       if (p.prenom.trim() === '') { setPrenomManquant(true); champPrenom.current?.focus(); return }
       onValider(p, zonesDouleur); setEnregistre(true)
     }}>
-      <h1 className="titre moyen" id="section-toi">{titre}</h1>
+      {titre && <h1 className="titre moyen">{titre}</h1>}
 
       <label className={prenomManquant ? 'champ erreur' : 'champ'}>Prénom
         <input ref={champPrenom} name="prenom" autoComplete="off" aria-invalid={prenomManquant} aria-describedby={prenomManquant ? 'erreur-prenom' : undefined} value={p.prenom}
@@ -129,7 +128,7 @@ export function ProfilFormulaire({ initial, titre, libelleValider, onValider, pr
         </select>
       </label>
 
-      {bureau && (
+      {!premierLancement && (
         <>
           <fieldset className="question">
             <legend>Jours disponibles</legend>
@@ -171,9 +170,12 @@ export function ProfilFormulaire({ initial, titre, libelleValider, onValider, pr
 
       {/* Prérequis (F2-05) : regroupés sur une fiche pour les distinguer du reste du profil. */}
       <section className="fiche pile-large" aria-labelledby="titre-prerequis">
-      <h2 className="sous-titre" id="titre-prerequis">Pour débloquer les exercices exigeants</h2>
+      {/* Un niveau sous le titre de l'écran : h2 s'il y a un h1 ici (premier lancement), h3 sous « Mon profil ». */}
+      {titre
+        ? <h2 className="sous-titre" id="titre-prerequis">Pour débloquer les exercices exigeants</h2>
+        : <h3 className="sous-titre" id="titre-prerequis">Pour débloquer les exercices exigeants</h3>}
       <p className="texte-3">Si tu ne sais pas, laisse “Je ne sais pas” : par prudence, les exercices concernés ne te seront pas proposés.</p>
-      {bureau && modifieLe && (
+      {modifieLe && (
         <p className="texte-3">Profil mis à jour le {new Intl.DateTimeFormat('fr-FR', { dateStyle: 'long' }).format(new Date(modifieLe))}.</p>
       )}
 
@@ -196,7 +198,7 @@ export function ProfilFormulaire({ initial, titre, libelleValider, onValider, pr
       <Choix<Reponse3> legende="Tu sais grimper et chuter en tête ?" colonnes="trois" valeur={versReponse3(p.grimpeEnTete)} onChange={(v) => modifier('grimpeEnTete', depuisReponse3(v))}
         options={[{ valeur: 'oui', nom: 'Oui' }, { valeur: 'non', nom: 'Non' }, { valeur: 'inconnu', nom: 'Je ne sais pas' }]} />
 
-      {bureau && (
+      {!premierLancement && (
         <fieldset className="question">
           <legend>Repère de traction dans tes bilans</legend>
           <div className="choix trois">

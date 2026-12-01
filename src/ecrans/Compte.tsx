@@ -19,7 +19,7 @@ import { codeValide, emailValide, envoyerCode, nettoyerCode, seDeconnecter, useS
 
 const DELAI_RENVOI_S = 60
 
-// Vrai tant que le téléphone a du réseau ; suit les changements sans recharger l'écran.
+// Vrai tant que l'appareil a du réseau ; suit les changements sans recharger l'écran.
 function useEnLigne(): boolean {
   const [enLigne, setEnLigne] = useState(() => typeof navigator === 'undefined' || navigator.onLine !== false)
   useEffect(() => {
@@ -133,7 +133,7 @@ export function Compte({ onRetour }: { onRetour: () => void }) {
           <div className="pile">
             <h1 className="titre moyen">Ton compte</h1>
             <p>On t’envoie un code à 6 chiffres. Pas de mot de passe.</p>
-            <p className="texte-3">Avec un compte, tes séances et ton plan se retrouvent sur ton téléphone et ton ordinateur. Sans compte, tout reste sur cet appareil.</p>
+            <p className="texte-3">Avec un compte, tes séances et ton plan se retrouvent sur tous tes appareils. Sans compte, tout reste sur cet appareil.</p>
           </div>
           <label className={`champ${adresseFausse ? ' erreur' : ''}`}>
             Adresse e-mail

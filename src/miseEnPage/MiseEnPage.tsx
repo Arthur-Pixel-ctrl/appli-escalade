@@ -8,7 +8,6 @@ import type { Profil as TypeProfil } from '../donnees/profil.ts'
 import { appliquerMiseAJour } from '../miseAJour.ts'
 import { Aujourdhui } from '../ecrans/Aujourdhui.tsx'
 import { Plan } from '../ecrans/bureau/Plan.tsx'
-import { Reglages } from '../ecrans/bureau/Reglages.tsx'
 import { Profil } from '../ecrans/Profil.tsx'
 import { Progression } from '../ecrans/Progression.tsx'
 import type { DemandeLancement } from '../ecrans/lancement.ts'
@@ -35,7 +34,7 @@ interface Props extends ActionsEcrans {
   espace: Espace
   onChoisirEspace: (espace: Espace) => void
   demande: Demande | null
-  /** Structure large (1 024 px et plus) ; le seuil de 600 px, lui, n'existe qu'en CSS. */
+  /** Plus lu ici depuis PIV-13 (le Profil choisit sa disposition lui-même) ; `App` la passe encore, à retirer avec PIV-14. */
   large: boolean
   avecCompte: boolean
 }
@@ -43,7 +42,7 @@ interface Props extends ActionsEcrans {
 // Une seule mise en page à toutes les largeurs : la barre (en bas ou en haut selon la largeur, voir le CSS),
 // les bandeaux, puis l'espace ouvert. La largeur ne décide que de la disposition (H1).
 export function MiseEnPage({
-  espace, onChoisirEspace, demande, large, avecCompte, profil, majPrete,
+  espace, onChoisirEspace, demande, avecCompte, profil, majPrete,
   onLancer, onAller, onOuvrirSeance, onEnregistrerProfil, onMisesEnGarde, onCompte, onDonneesImportees,
 }: Props) {
   const enLigne = useEnLigne()
@@ -99,23 +98,13 @@ export function MiseEnPage({
           )}
           {espace === 'Profil' && (
             <div className="espace espace-profil">
-              {large ? (
-                <Reglages
-                  profil={profil}
-                  onEnregistrerProfil={onEnregistrerProfil}
-                  onMisesEnGarde={onMisesEnGarde}
-                  onCompte={onCompte}
-                  onDonneesImportees={onDonneesImportees}
-                />
-              ) : (
-                <Profil
-                  profil={profil}
-                  onEnregistrer={onEnregistrerProfil}
-                  onMisesEnGarde={onMisesEnGarde}
-                  onCompte={onCompte}
-                  onDonneesImportees={onDonneesImportees}
-                />
-              )}
+              <Profil
+                profil={profil}
+                onEnregistrer={onEnregistrerProfil}
+                onMisesEnGarde={onMisesEnGarde}
+                onCompte={onCompte}
+                onDonneesImportees={onDonneesImportees}
+              />
             </div>
           )}
         </div>

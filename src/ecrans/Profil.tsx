@@ -1,14 +1,21 @@
-import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
+// Le CSS de la zone, après le thème (R-10).
+import '../styles/profil.css'
 import { estRepriseDuProfil, exporterDonnees, importerDonnees, jourLocal } from '../donnees/base.ts'
 import type { Profil as TypeProfil } from '../donnees/profil.ts'
 import { comptesDisponibles } from '../compte/client.ts'
 import { useSession } from '../compte/session.ts'
 import { Confirmation } from '../composants/Confirmation.tsx'
+import { Repli } from '../composants/Repli.tsx'
 import { lireDouleursOuvertes, marquerResolue } from '../donnees/douleurs.ts'
 import type { DouleurDeclaree } from '../donnees/modele.ts'
 import { ZONES } from '../donnees/profil.ts'
+import { lireUn } from '../donnees/stockage.ts'
+import { useEcranLarge } from '../miseEnPage/useEcranLarge.ts'
 import { DeclarerDouleur } from './DeclarerDouleur.tsx'
+import { champsACompleter, resumeChampsACompleter, resumeProfil } from './Profil.outils.ts'
 import { ProfilFormulaire } from './ProfilFormulaire.tsx'
+import { SectionEntraineur, SectionRegles } from './ProfilSections.tsx'
 
 const jourLong = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'long' })
 // « 2026-11-12 » → « 12 novembre » (jour local : new Date("2026-11-12") serait lu en heure universelle).
@@ -17,23 +24,37 @@ const dateLisible = (jour: string) => {
   return jourLong.format(new Date(a, m - 1, j))
 }
 
+// Le sommaire de la structure large : les sections, dans l'ordre de la page (RU-07, exception d).
+const SOMMAIRE = [
+  { id: 'section-profil', nom: 'Mon profil' },
+  { id: 'section-douleurs', nom: 'Douleurs déclarées' },
+  { id: 'section-regles', nom: 'Règles' },
+  { id: 'section-entraineur', nom: 'Entraîneur virtuel' },
+  { id: 'section-compte', nom: 'Compte' },
+  { id: 'section-donnees', nom: 'À savoir et données' },
+]
+
 interface Props {
   profil: TypeProfil
   onEnregistrer: (p: TypeProfil) => void
   onMisesEnGarde: () => void
   onDonneesImportees: () => void
   onCompte: () => void
-  // Ordinateur seulement (Reglages) : champs en plus dans le formulaire, et sections glissées avant les données.
-  bureau?: boolean
-  modifieLe?: string
-  sectionsEnPlus?: ReactNode
 }
 
-// Onglet Profil : le formulaire, les mises en garde et la sauvegarde des données.
-export function Profil({ profil, onEnregistrer, onMisesEnGarde, onDonneesImportees, onCompte, bureau, modifieLe, sectionsEnPlus }: Props) {
+// Espace Profil, le même à toutes les largeurs (OU § 10) : mon profil, douleurs déclarées, règles, entraîneur virtuel,
+// compte, données. Sous 1 024 px les sections sont des replis (sauf les douleurs) ; sur large, elles sont ouvertes
+// et un sommaire les relie.
+export function Profil({ profil, onEnregistrer, onMisesEnGarde, onDonneesImportees, onCompte }: Props) {
+  const large = useEcranLarge()
   const { email, chargement } = useSession()
   const [message, setMessage] = useState('')
   const fichier = useRef<HTMLInputElement>(null)
+  // La date des prérequis est celle de la dernière modification du profil.
+  const [modifieLe, setModifieLe] = useState<string | undefined>()
+  useEffect(() => {
+    void lireUn<{ modifieLe?: string }>('reglages', 'profil').then((d) => setModifieLe(d?.modifieLe)).catch(() => {})
+  }, [profil])
   // Douleurs déclarées encore ouvertes ; la liste se relit après chaque action.
   const [douleurs, setDouleurs] = useState<DouleurDeclaree[] | null>(null)
   const [erreurDouleurs, setErreurDouleurs] = useState('')
@@ -53,6 +74,15 @@ export function Profil({ profil, onEnregistrer, onMisesEnGarde, onDonneesImporte
       setAResoudre(null)
       setErreurDouleurs('La douleur n’a pas pu être marquée comme résolue. Réessaie.')
     }
+  }
+
+  // Sommaire : le titre de la section reçoit le focus, pour les lecteurs d'écran (RU-14).
+  const aller = (id: string) => {
+    const titre = document.getElementById(id)?.querySelector<HTMLElement>('h2')
+    if (!titre) return
+    titre.setAttribute('tabindex', '-1')
+    titre.scrollIntoView({ block: 'start' })
+    titre.focus({ preventScroll: true })
   }
 
   const exporter = async () => {
@@ -83,54 +113,87 @@ export function Profil({ profil, onEnregistrer, onMisesEnGarde, onDonneesImporte
   // Déclarer une douleur : l'écran prend la place du profil (une douleur peut arriver hors séance).
   if (declaration) return <DeclarerDouleur date={jourLocal()} onFini={() => { setDeclaration(false); relireDouleurs() }} />
 
+  const resume = resumeProfil(profil)
   return (
-    <main className="ecran">
-      <ProfilFormulaire initial={profil} titre="Profil" libelleValider="Enregistrer le profil" onValider={onEnregistrer} bureau={bureau} modifieLe={modifieLe} />
-      <section className="pile" id="section-douleurs" aria-labelledby="titre-douleurs">
-        <h2 id="titre-douleurs" className="sous-titre">Douleurs déclarées</h2>
-        <p className="texte-3">Tant qu’elle n’est pas marquée comme résolue, une douleur déclarée compte dans les avertissements de ton plan et du jour.</p>
-        {douleurs && douleurs.length === 0 && <p className="texte-2">Aucune douleur déclarée.</p>}
-        {douleurs?.map((d) => (
-          <div key={d.id} className="pile">
-            <p className="texte-2">{ZONES.find((z) => z.valeur === d.zone)?.nom ?? d.zone} · depuis le {dateLisible(d.date)}</p>
-            {estRepriseDuProfil(d) && (
-              <p className="texte-3">Reprise de ton ancien profil, sans date : datée du jour où tu as créé ton profil, par prudence.</p>
-            )}
-            <button className="bouton-second" onClick={() => setAResoudre(d)}>Marquer comme résolue</button>
-          </div>
-        ))}
-        {erreurDouleurs && <p className="texte-3" role="alert">{erreurDouleurs}</p>}
-        <button className="bouton-second" onClick={() => setDeclaration(true)}>Déclarer une douleur</button>
-        <Confirmation
-          ouverte={aResoudre !== null}
-          titre="Douleur résolue ?"
-          texte="Les règles n’en tiendront plus compte à partir d’aujourd’hui."
-          libelleAction="Marquer comme résolue"
-          onAction={() => { void resoudre() }}
-          onRester={() => setAResoudre(null)}
-        />
-      </section>
-      {sectionsEnPlus}
-      <section className="pile" id="section-donnees">
-        <h2 className="sous-titre">À savoir et données</h2>
-        {/* Sans compte (et seulement si les comptes existent) : dire ce que ça change, sans insister. */}
-        {comptesDisponibles && !chargement && !email && (
-          <div className="pile">
-            <p className="texte-2">Tu n’as pas de compte. Ton plan d’ordinateur ne peut pas arriver ici.</p>
-            <button className="bouton-second" onClick={onCompte}>Recevoir mon code de connexion</button>
-          </div>
+    <main className="ecran profil">
+      <h1 className="titre moyen">Profil</h1>
+      {resume && <p className="texte-2">{resume}</p>}
+      <div className="profil-corps">
+        {large && (
+          <nav className="profil-sommaire" aria-label="Sections du profil">
+            {SOMMAIRE.filter((s) => s.id !== 'section-compte' || comptesDisponibles).map((s) => (
+              <button type="button" key={s.id} className="bouton-texte" onClick={() => aller(s.id)}>{s.nom}</button>
+            ))}
+          </nav>
         )}
-        <div>
-          {/* Sans configuration Supabase, la ligne n'apparaît pas : l'app reste sans compte. */}
-          {comptesDisponibles && <button className="ligne" onClick={onCompte}><span>Compte</span><span>{email ?? 'Pas de compte'}</span></button>}
-          <button className="ligne" onClick={onMisesEnGarde}><span>Mises en garde</span><span>Les douleurs à repérer</span></button>
-          <button className="ligne" onClick={exporter}><span>Sauvegarder mes données</span><span>Créer un fichier</span></button>
-          <button className="ligne" onClick={() => fichier.current?.click()}><span>Recharger une sauvegarde</span><span>Choisir un fichier</span></button>
+        <div className="profil-sections">
+          <div id="section-profil">
+            <Repli titre="Mon profil" resume={resumeChampsACompleter(champsACompleter(profil))}>
+              <ProfilFormulaire initial={profil} libelleValider="Enregistrer le profil" onValider={onEnregistrer} modifieLe={modifieLe} />
+            </Repli>
+          </div>
+
+          {/* Jamais repliée (RU-04) : une douleur déclarée change les avertissements du plan. */}
+          <section className="pile-large" id="section-douleurs" aria-labelledby="titre-douleurs">
+            <h2 id="titre-douleurs" className="sous-titre">Douleurs déclarées</h2>
+            <p className="texte-3">Tant qu’elle n’est pas marquée comme résolue, une douleur déclarée compte dans les avertissements de ton plan et du jour.</p>
+            {douleurs && douleurs.length === 0 && <p className="texte-2">Aucune douleur déclarée.</p>}
+            {douleurs?.map((d) => (
+              <div key={d.id} className="pile">
+                <p className="texte-2">{ZONES.find((z) => z.valeur === d.zone)?.nom ?? d.zone} · depuis le {dateLisible(d.date)}</p>
+                {estRepriseDuProfil(d) && (
+                  <p className="texte-3">Reprise de ton ancien profil, sans date : datée du jour où tu as créé ton profil, par prudence.</p>
+                )}
+                <button className="bouton-second" onClick={() => setAResoudre(d)}>Marquer comme résolue</button>
+              </div>
+            ))}
+            {erreurDouleurs && <p className="texte-3" role="alert">{erreurDouleurs}</p>}
+            <button className="bouton-second" onClick={() => setDeclaration(true)}>Déclarer une douleur</button>
+            <Confirmation
+              ouverte={aResoudre !== null}
+              titre="Douleur résolue ?"
+              texte="Les règles n’en tiendront plus compte à partir d’aujourd’hui."
+              libelleAction="Marquer comme résolue"
+              onAction={() => { void resoudre() }}
+              onRester={() => setAResoudre(null)}
+            />
+          </section>
+
+          <SectionRegles />
+          <SectionEntraineur />
+
+          {/* Sans configuration Supabase, la section n'apparaît pas : l'app reste sans compte. */}
+          {comptesDisponibles && (
+            <div id="section-compte">
+              <Repli titre="Compte" resume={chargement ? undefined : (email ?? 'Pas de compte')}>
+                {email ? (
+                  <button className="ligne" onClick={onCompte}><span>Mon compte</span><span>{email}</span></button>
+                ) : (
+                  !chargement && (
+                    <div className="pile">
+                      <p className="texte-2">Tu n’as pas de compte. Ton plan et tes séances restent sur cet appareil.</p>
+                      <button className="bouton-second" onClick={onCompte}>Recevoir mon code de connexion</button>
+                    </div>
+                  )
+                )}
+              </Repli>
+            </div>
+          )}
+
+          <div id="section-donnees">
+            <Repli titre="À savoir et données">
+              <div>
+                <button className="ligne" onClick={onMisesEnGarde}><span>Mises en garde</span><span>Les douleurs à repérer</span></button>
+                <button className="ligne" onClick={exporter}><span>Sauvegarder mes données</span><span>Créer un fichier</span></button>
+                <button className="ligne" onClick={() => fichier.current?.click()}><span>Recharger une sauvegarde</span><span>Choisir un fichier</span></button>
+              </div>
+              <input ref={fichier} type="file" accept="application/json,.json" hidden aria-label="Fichier de sauvegarde" onChange={(e) => { void importer(e.target.files?.[0]); e.target.value = '' }} />
+              <p className="texte-3" role="status" aria-live="polite">{message || (email ? 'Tes données sont aussi copiées sur ton compte.' : 'Tes données restent sur cet appareil. Fais une sauvegarde de temps en temps : vider les données du navigateur les efface.')}</p>
+              <p className="texte-3">Version du {new Intl.DateTimeFormat('fr-FR', { dateStyle: 'long', timeStyle: 'short' }).format(new Date(__VERSION__))}</p>
+            </Repli>
+          </div>
         </div>
-        <input ref={fichier} type="file" accept="application/json,.json" hidden aria-label="Fichier de sauvegarde" onChange={(e) => { void importer(e.target.files?.[0]); e.target.value = '' }} />
-        <p className="texte-3" role="status" aria-live="polite">{message || (email ? 'Tes données sont aussi copiées sur ton compte.' : 'Tes données restent sur cet appareil. Fais une sauvegarde de temps en temps : vider les données du navigateur les efface.')}</p>
-        <p className="texte-3">Version du {new Intl.DateTimeFormat('fr-FR', { dateStyle: 'long', timeStyle: 'short' }).format(new Date(__VERSION__))}</p>
-      </section>
+      </div>
     </main>
   )
 }
