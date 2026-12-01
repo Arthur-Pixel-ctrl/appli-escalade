@@ -65,7 +65,7 @@
   .barre-marque { gap: 0; }
   .barre-marque-nom { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 }
-/* Entre 600 et 739 px (un téléphone couché), même l'icône de la marque cède sa place ; les entrées se resserrent un peu. */
+/* Entre 600 et 739 px (un petit écran couché), même l'icône de la marque cède sa place ; les entrées se resserrent un peu. */
 @media (min-width: 600px) and (max-width: 739px) {
   .barre { gap: var(--espace-2); padding-left: max(12px, env(safe-area-inset-left)); padding-right: max(12px, env(safe-area-inset-right)); }
   .barre-marque { display: none; }

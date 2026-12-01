@@ -4,8 +4,8 @@ import type { Cycle, DateISO, PhaseCycle, SeancePlanifiee, SeanceRealisee } from
 import { cycleTermine, finCycle } from '../donnees/plan.ts'
 import { NOMS_QUALITES } from '../regles/reglesParDefaut.ts'
 import { prochaineAVenir, vueDuJour } from './Aujourdhui.outils.ts'
-import { cycleAMontrer, ETIQUETTES_ACCENT, semaineDuJour } from './bureau/Plan.outils.ts'
-import { nomDuJour, type EntreeAvertissement } from './bureau/avertissementsPlan.ts'
+import { cycleAMontrer, ETIQUETTES_ACCENT, semaineDuJour } from './plan/Plan.outils.ts'
+import { nomDuJour, type EntreeAvertissement } from './plan/avertissementsPlan.ts'
 
 export type EtatAccueil =
   | { type: 'seance'; seance: SeancePlanifiee }

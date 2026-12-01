@@ -18,12 +18,12 @@ import { formaterDuree, libelleDurete } from '../Aujourdhui.outils.ts'
 import {
   compter, entreesDesSeances, formeDuRepere, joursDuGroupe, nombreDuRepere, nonRenseignesDe, phraseCompte, phraseProfilIncomplet,
   regrouperS03, scinderMessage, type AvertissementsDuPlan, type EntreeAvertissement,
-} from '../bureau/avertissementsPlan.ts'
-import { ETIQUETTES_TYPE_SEMAINE, dateCourte, resumeSemaine, semaineDuJour, semainesAPlat } from '../bureau/Plan.outils.ts'
-import { ETIQUETTES_STATUT } from '../bureau/TableauDeBord.outils.ts'
-import { JOURS_LONGS, nouvelleSeanceVide } from '../bureau/VuePhase.outils.ts'
-import type { ChangementSeances } from '../bureau/VuePhase.tsx'
-import { choixSeancesTypes, positionDeLaSemaine, type ChoixSeanceType } from '../bureau/VueSemaine.outils.ts'
+} from './avertissementsPlan.ts'
+import { ETIQUETTES_TYPE_SEMAINE, dateCourte, resumeSemaine, semaineDuJour, semainesAPlat } from './Plan.outils.ts'
+import { ETIQUETTES_STATUT } from './seances.outils.ts'
+import { JOURS_LONGS, nouvelleSeanceVide } from './VuePhase.outils.ts'
+import type { ChangementSeances } from './VuePhase.tsx'
+import { choixSeancesTypes, positionDeLaSemaine, type ChoixSeanceType } from './VueSemaine.outils.ts'
 import { AjouterSeanceType } from './AjouterSeanceType.tsx'
 import {
   joursDeLaSemaineOuverte, lireContexte, mentionSemaine, phraseSeanceAjoutee, phraseSeanceTypeAjoutee, type ContexteSemaine,
@@ -35,7 +35,7 @@ const horodatage = () => new Date().toISOString()
 // Mêmes données, mêmes mots, mêmes fonctions d'ajout ; pas de rail ni de glisser (RU-06). Toucher une séance ouvre sa page (U-03).
 export function SemaineEtroite({
   cycle, phases, seances, realisees, aujourdhui, numero, selecteurVue, avertissements, changeAilleurs,
-  onVoirNouvelle, onChoisirSemaine, onChangerSeances, onOuvrirSeance, onGarder, onOuvrirProfil,
+  onVoirNouvelle, onChoisirSemaine, onChangerSeances, onOuvrirSeance, onGarder, onOuvrirProfil, annonceInitiale,
 }: {
   cycle: Cycle
   phases: PhaseCycle[]
@@ -55,12 +55,14 @@ export function SemaineEtroite({
   /** « Je garde ce choix » ou « Revoir » : `Plan` met à jour le cycle. */
   onGarder: (cle: string, garder: boolean) => void
   onOuvrirProfil?: () => void
+  /** Une phrase à annoncer dès l’arrivée (par exemple « Séance retirée. » au retour de l’éditeur). */
+  annonceInitiale?: string
 }) {
   const { ordre, semaine } = positionDeLaSemaine(numero)
   const phase = phases.find((p) => p.ordre === ordre) ?? phases[0]
   const [contexte, setContexte] = useState<ContexteSemaine | undefined>(undefined)
   const [jourSeanceType, setJourSeanceType] = useState<number | null>(null)
-  const [message, setMessage] = useState('')
+  const [message, setMessage] = useState(annonceInitiale ?? '')
 
   // Le contexte sert seulement à proposer les séances types ; il se relit quand les données changent.
   useEffect(() => {

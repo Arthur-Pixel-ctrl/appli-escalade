@@ -7,7 +7,7 @@ import { BarreNavigation } from '../composants/BarreNavigation.tsx'
 import type { Profil as TypeProfil } from '../donnees/profil.ts'
 import { appliquerMiseAJour } from '../miseAJour.ts'
 import { Aujourdhui } from '../ecrans/Aujourdhui.tsx'
-import { Plan } from '../ecrans/bureau/Plan.tsx'
+import { Plan } from '../ecrans/plan/Plan.tsx'
 import { Profil } from '../ecrans/Profil.tsx'
 import { Progression } from '../ecrans/Progression.tsx'
 import type { DemandeLancement } from '../ecrans/lancement.ts'
@@ -34,8 +34,6 @@ interface Props extends ActionsEcrans {
   espace: Espace
   onChoisirEspace: (espace: Espace) => void
   demande: Demande | null
-  /** Plus lu ici depuis PIV-13 (le Profil choisit sa disposition lui-même) ; `App` la passe encore, à retirer avec PIV-14. */
-  large: boolean
   avecCompte: boolean
 }
 

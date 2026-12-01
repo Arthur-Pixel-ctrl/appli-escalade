@@ -28,7 +28,7 @@ describe('S-01 fiche inconnue', () => {
     const a = verifier(['fiche-inventee'])
     expect(a).toHaveLength(1)
     expect(a[0]).toMatchObject({ code: 'S-01', niveau: 'fort', portee: 'etape', version: 'solo', etapeIndex: 0, seanceId: 's1' })
-    expect(a[0].message).toBe("Cet exercice n'existe pas dans ta bibliothèque (fiche-inventee). Remplace-le ou supprime l'étape.")
+    expect(a[0].message).toBe("Cet exercice n’existe pas dans ta bibliothèque (fiche-inventee). Remplace-le ou supprime l’étape.")
   })
   it('une fiche connue ne donne pas S-01', () => {
     expect(codes(verifier(['technique-pieds-silencieux']))).not.toContain('S-01')
@@ -43,7 +43,7 @@ describe('S-02 fiche encore à vérifier', () => {
   it('assistant : fort', () => {
     const a = verifier(['puissance-pan-gullich-stien'], {}, 'assistant').find((x) => x.code === 'S-02')
     expect(a?.niveau).toBe('fort')
-    expect(a?.message).toContain("L'assistant a proposé « ")
+    expect(a?.message).toContain("L’assistant a proposé « ")
     expect(a?.message).toContain('Remplace-la.')
   })
   it('cas 12 de B.11 : assistant avec la fiche de Güllich donne S-02 fort et S-03 fort', () => {
@@ -89,7 +89,7 @@ describe('S-03 prérequis', () => {
     const s03 = a.filter((x) => x.code === 'S-03')
     expect(s03).toHaveLength(1)
     expect(s03[0].message).toContain(' ; ')
-    expect(s03[0].message).toMatch(/^« .* » demande : .*\. Choisis une fiche plus accessible, ou complète ton profil si c'est déjà le cas\.$/)
+    expect(s03[0].message).toMatch(/^« .* » demande : .*\. Choisis une fiche plus accessible, ou complète ton profil si c’est déjà le cas\.$/)
   })
 })
 
@@ -156,7 +156,7 @@ describe('S-05 signe d\'alerte', () => {
     expect(a).toHaveLength(1)
     expect(a[0]).toMatchObject({ niveau: 'fort', portee: 'seance' })
     expect(a[0].message).toBe(
-      "Tu as signalé un signe d'alerte (gonflement, blocage). Pas de séance dure avant d'avoir consulté un médecin ou un kiné qui connaît l'escalade.",
+      "Tu as signalé un signe d’alerte (gonflement, blocage). Pas de séance dure avant d’avoir consulté un médecin ou un kiné qui connaît l’escalade.",
     )
   })
   it('séance légère sans marqueur nerveux : rien', () => {
@@ -184,7 +184,7 @@ describe('S-06 effort à risque pendant une douleur', () => {
     const a = verifier([fiche], { douleurs: [douleur({})] }).find((x) => x.code === 'S-06')
     expect(a?.niveau).toBe('fort')
     expect(a?.message).toContain('Tu as une douleur en cours. Pendant 1 à 2 semaines, retire « ')
-    expect(a?.message).toContain("pas d'arqué, de pan, de trous ni d'effort maximal. Garde de la grimpe facile qui ne fait pas mal.")
+    expect(a?.message).toContain("pas d’arqué, de pan, de trous ni d’effort maximal. Garde de la grimpe facile qui ne fait pas mal.")
   })
   it('même séance le 5 décembre (15 jours) : pas de S-06', () => {
     expect(codes(verifier([fiche], { douleurs: [douleur({})] }, 'utilisateur', '2026-12-05'))).not.toContain('S-06')
@@ -271,7 +271,7 @@ describe('principaux hors étapes (consolidation 24/11)', () => {
       expect(x).not.toHaveProperty('etapeIndex')
     }
     expect(a.find((y) => y.code === 'S-03')?.message).toBe(
-      '« Suspensions max lestées (López) » demande : une expérience de poutre régulière. Choisis une fiche plus accessible, ou complète ton profil si c\'est déjà le cas.',
+      '« Suspensions max lestées (López) » demande : une expérience de poutre régulière. Choisis une fiche plus accessible, ou complète ton profil si c’est déjà le cas.',
     )
   })
   it('principal inconnu : S-01 seul, même cible', () => {
@@ -319,10 +319,10 @@ describe('prerequisNonRenseignes et S-03 (consolidation 25/11, audit phase 3)', 
 })
 
 describe('S-01 sur un exercice principal de partie (consolidation 25/11, audit phase 3)', () => {
-  const MESSAGE = "Cet exercice n'existe pas dans ta bibliothèque (fiche-inventee). Choisis un autre exercice principal pour la partie qui le cite."
+  const MESSAGE = "Cet exercice n’existe pas dans ta bibliothèque (fiche-inventee). Choisis un autre exercice principal pour la partie qui le cite."
   it('étape réelle : message actuel', () => {
     expect(verifier(['fiche-inventee'])[0].message).toBe(
-      "Cet exercice n'existe pas dans ta bibliothèque (fiche-inventee). Remplace-le ou supprime l'étape.",
+      "Cet exercice n’existe pas dans ta bibliothèque (fiche-inventee). Remplace-le ou supprime l’étape.",
     )
   })
   it('principal hors étapes inconnu : nouveau message, même cible qu\'avant', () => {
@@ -345,13 +345,13 @@ describe('S-01 sur un exercice principal de partie (consolidation 25/11, audit p
 describe('S-04 et S-06 sur les objectifs de groupe (consolidation 30/11, audit phase 4, M-2)', () => {
   const DATE = '2026-11-24'
   const LIBELLE = '3 blocs à ta limite, 4 essais max chacun'
-  const MESSAGE_S04 = `Tu as signalé une douleur (coude). L'objectif de groupe « ${LIBELLE} » la sollicite : remplace-le par un objectif qui ne fait pas mal, ou retire-le.`
-  const MESSAGE_S06 = `Tu as une douleur en cours. Pendant 1 à 2 semaines, retire l'objectif de groupe « ${LIBELLE} » : pas d'arqué, de pan, de trous ni d'effort maximal. Garde de la grimpe facile qui ne fait pas mal.`
+  const MESSAGE_S04 = `Tu as signalé une douleur (coude). L’objectif de groupe « ${LIBELLE} » la sollicite : remplace-le par un objectif qui ne fait pas mal, ou retire-le.`
+  const MESSAGE_S06 = `Tu as une douleur en cours. Pendant 1 à 2 semaines, retire l’objectif de groupe « ${LIBELLE} » : pas d’arqué, de pan, de trous ni d’effort maximal. Garde de la grimpe facile qui ne fait pas mal.`
   const OG_01: ObjectifGroupeVerif = {
     libelle: LIBELLE, accents: ['puissance'], marqueurs: ['maximale', 'bloc_limite'],
     ficheReference: 'puissance-bloc-limite', blocs: 3, essaisMaxParBloc: 4,
   }
-  /** Solo légère sans étape, groupe dure sans mini-bloc : seul l'objectif porte l'effort maximal. */
+  /** Solo légère sans étape, groupe dure sans mini-bloc : seul l’objectif porte l’effort maximal. */
   function seanceGroupe(objectifs: ObjectifGroupeVerif[], miniBloc: string[] = []): SeanceVerif {
     const s = seanceSolo('s1', DATE, [], { durete: 'legere' })
     s.groupe = { durete: 'dure', etapes: miniBloc.map((ficheId) => ({ ficheId })), objectifs }

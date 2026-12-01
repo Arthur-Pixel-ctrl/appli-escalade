@@ -34,7 +34,7 @@ const PROFIL_ANCIEN = {
 
 beforeAll(async () => {
   await Dexie.delete('appli-escalade')
-  // On recrée la base exactement comme sur le téléphone du propriétaire : version 2.
+  // On recrée la base exactement comme sur l'appareil du propriétaire : version 2.
   const v2 = new Dexie('appli-escalade')
   v2.version(1).stores({ seancesRealisees: 'id, date, mode' })
   v2.version(2).stores({ seancesRealisees: 'id, date, mode', reglages: 'id' })

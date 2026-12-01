@@ -5,7 +5,7 @@ import {
 } from '../donnees/bibliotheque/filtres.ts'
 import type { PartieSeance, SeancePlanifiee, VersionSolo } from '../donnees/modele.ts'
 import { LONGUEUR_MAX_RECOMMANDATION, NB_PARTIES_MAX, dureeVersionSolo } from '../donnees/niveaux.ts'
-import { formatDuree } from '../ecrans/bureau/VuePhase.outils.ts'
+import { formatDuree } from '../ecrans/plan/VuePhase.outils.ts'
 import { partiesAffichees, phraseRaison, recommandationAffichee, trierFiches, type FicheVerif } from '../regles/index.ts'
 import {
   DUREES_PARTIE, LONGUEUR_MAX_TITRE_PARTIE, aPlusieursParties, ajouterPartie, ecrireDureeSimple, ecrireRecommandation, figerParties,

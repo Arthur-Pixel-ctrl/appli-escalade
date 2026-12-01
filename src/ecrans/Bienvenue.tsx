@@ -74,7 +74,7 @@ export function Bienvenue({ onValider, onProfilRetrouve, onCompte }: Props) {
           <p className="surtitre">Get me to 9a</p>
           <h1 className="titre">Ton carnet d’entraînement</h1>
           <p className="texte-2">
-            Tu prépares ton plan sur ordinateur, tu le suis ici, à la salle, même sans réseau. Tes séances restent à toi.
+            Prépare ton plan, suis tes séances et ta progression, sur ton téléphone comme sur ton ordinateur, même sans réseau. Tes séances restent à toi.
           </p>
         </div>
         <div className="pile bas">

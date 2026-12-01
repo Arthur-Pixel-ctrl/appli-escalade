@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import { renderToStaticMarkup } from 'react-dom/server'
-import { AUCUN_AVERTISSEMENT } from '../bureau/avertissementsPlan.ts'
-import { nouveauCycleVide } from '../bureau/Plan.outils.ts'
-import { nouvelleSeanceVide } from '../bureau/VuePhase.outils.ts'
+import { AUCUN_AVERTISSEMENT } from './avertissementsPlan.ts'
+import { nouveauCycleVide } from './Plan.outils.ts'
+import { nouvelleSeanceVide } from './VuePhase.outils.ts'
 import { PhaseEtroite } from './PhaseEtroite.tsx'
 
 const rien = () => {}

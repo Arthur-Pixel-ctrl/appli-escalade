@@ -4,7 +4,7 @@ import { EXEMPLE_CYCLE, EXEMPLE_PHASES, EXEMPLE_SEANCE_PLANIFIEE } from '../donn
 import type { SeancePlanifiee, SeanceRealisee } from '../donnees/modele.ts'
 import { BlocMaProgression } from './BlocMaProgression.tsx'
 import { BlocMonPlan } from './BlocMonPlan.tsx'
-import { AUCUN_AVERTISSEMENT } from './bureau/avertissementsPlan.ts'
+import { AUCUN_AVERTISSEMENT } from './plan/avertissementsPlan.ts'
 
 // Le cycle d'exemple commence le lundi 2026-11-16 : le mardi 17 est dans sa semaine 1.
 const AUJOURDHUI = '2026-11-17'

@@ -104,7 +104,7 @@ export function FormeDuJour({ date, initiale, onFini }: { date: DateISO; initial
       </div>
 
       <div className="pile bas">
-        {echec && <Avertissement niveau="avertissement" titre="La forme du jour n'a pas été enregistrée. Réessaie." />}
+        {echec && <Avertissement niveau="avertissement" titre="La forme du jour n’a pas été enregistrée. Réessaie." />}
         <button
           className="bouton principal centre"
           disabled={!complet}

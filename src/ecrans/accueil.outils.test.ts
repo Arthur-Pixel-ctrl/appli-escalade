@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { EXEMPLE_CYCLE, EXEMPLE_PHASES, EXEMPLE_SEANCE_PLANIFIEE } from '../donnees/exemplesV2.ts'
 import type { Cycle, PhaseCycle, SeancePlanifiee, SeanceRealisee } from '../donnees/modele.ts'
-import type { EntreeAvertissement } from './bureau/avertissementsPlan.ts'
+import type { EntreeAvertissement } from './plan/avertissementsPlan.ts'
 import { arretsHorsPile, dernieresSeances, etatAccueil, jourMois, phraseProchaineSeance, resumeMonPlan, TEXTES_ACCUEIL } from './accueil.outils.ts'
 
 // Le cycle d'exemple commence le lundi 2026-11-16 et finit le dimanche 2027-02-07 (12 semaines).

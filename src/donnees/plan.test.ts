@@ -243,7 +243,7 @@ describe('lecture et écriture dans la base', () => {
   })
 })
 
-describe('petits ajustements du téléphone (B11)', () => {
+describe('petits ajustements faits sur un appareil (B11)', () => {
   beforeEach(async () => {
     for (const t of base.tables) await t.clear()
   })
@@ -337,20 +337,20 @@ describe('petits ajustements du téléphone (B11)', () => {
     })
   })
 
-  describe('conflit avec l’ordinateur : la dernière modification gagne', () => {
+  describe('conflit avec un autre appareil : la dernière modification gagne', () => {
     const MOI = 'utilisateur-1'
-    const ligneOrdinateur = (modifieLe: string, date: string) => ({
+    const ligneAutreAppareil = (modifieLe: string, date: string) => ({
       user_id: MOI, type: 'seancesPlanifiees' as const, id: seance.id, modifie_le: modifieLe, supprime_le: null,
       contenu: { ...seance, date, modifieLe },
     })
 
-    it('une version plus récente de l’ordinateur l’emporte, en entier', async () => {
+    it('une version plus récente de l’autre appareil l’emporte, en entier', async () => {
       const serveur = serveurMemoire()
       await enregistrerSeancePlanifiee(seance)
       await deplacerSeance(seance.id, '2026-11-19', '2026-11-16')
       const local = (await base.seancesPlanifiees.get(seance.id))!
       const apres = new Date(Date.parse(local.modifieLe) + 60_000).toISOString()
-      await serveur.envoyer([ligneOrdinateur(apres, '2026-11-20')])
+      await serveur.envoyer([ligneAutreAppareil(apres, '2026-11-20')])
       await synchroniser(serveur, MOI)
       const final = (await base.seancesPlanifiees.get(seance.id))!
       expect(final.date).toBe('2026-11-20')
@@ -358,13 +358,13 @@ describe('petits ajustements du téléphone (B11)', () => {
       expect(final.aEnvoyer).toBe(0)
     })
 
-    it('une version plus ancienne de l’ordinateur n’efface pas le déplacement, qui part au serveur', async () => {
+    it('une version plus ancienne de l’autre appareil n’efface pas le déplacement, qui part au serveur', async () => {
       const serveur = serveurMemoire()
       await enregistrerSeancePlanifiee(seance)
       await deplacerSeance(seance.id, '2026-11-19', '2026-11-16')
       const local = (await base.seancesPlanifiees.get(seance.id))!
       const avant = new Date(Date.parse(local.modifieLe) - 60_000).toISOString()
-      await serveur.envoyer([ligneOrdinateur(avant, '2026-11-20')])
+      await serveur.envoyer([ligneAutreAppareil(avant, '2026-11-20')])
       await synchroniser(serveur, MOI)
       expect((await base.seancesPlanifiees.get(seance.id))!.date).toBe('2026-11-19')
       expect(serveur.lignes.get(`seancesPlanifiees/${seance.id}`)?.contenu.date).toBe('2026-11-19')

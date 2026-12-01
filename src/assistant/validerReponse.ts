@@ -37,9 +37,9 @@ export type ResultatValidation =
 
 /** Message standard de A-07 (moteur-verification.md, B.9). */
 export const MESSAGE_A07 =
-  "Je ne donne pas de conseils de perte de poids. Pour progresser, mange assez, surtout les jours durs : je peux t'expliquer les repères d'assiette."
+  "Je ne donne pas de conseils de perte de poids. Pour progresser, mange assez, surtout les jours durs : je peux t’expliquer les repères d’assiette."
 const INFO_A05 = 'Les livres sont cités par leur titre seulement.'
-const INFO_A06 = "Une source citée par l'assistant n'est pas reconnue : elle a été retirée."
+const INFO_A06 = "Une source citée par l’assistant n’est pas reconnue : elle a été retirée."
 
 // Garde-fou : une réponse légitime tient largement sous cette taille.
 const TAILLE_MAX = 200_000
@@ -103,7 +103,7 @@ function verifLundi(v: unknown, chemin: string, ids: IdsAutorises, r: Rapport): 
     return
   }
   if (jourDeSemaine(v) !== 1) {
-    r.dates.push(`${chemin} : le ${v} n'est pas un lundi.`)
+    r.dates.push(`${chemin} : le ${v} n’est pas un lundi.`)
     return
   }
   // Un plan proposé ne commence pas avant la semaine en cours.
@@ -121,7 +121,7 @@ function verifCles(o: Objet, obligatoires: string[], facultatives: string[], che
   for (const k of Object.keys(o)) {
     if (obligatoires.includes(k) || facultatives.includes(k)) continue
     if (k === 'niveauDetail') {
-      r.forme.push(`${chemin} : l'assistant ne choisit pas le niveau de détail (champ « niveauDetail » refusé).`)
+      r.forme.push(`${chemin} : l’assistant ne choisit pas le niveau de détail (champ « niveauDetail » refusé).`)
     } else {
       r.forme.push(`${chemin} : champ inconnu « ${k} ».`)
     }
@@ -158,7 +158,7 @@ function verifEntier(v: unknown, chemin: string, min: number, max: number, r: Ra
 
 function verifChoix(v: unknown, permis: readonly string[], chemin: string, r: Rapport): v is string {
   if (typeof v !== 'string' || !permis.includes(v)) {
-    r.forme.push(`${chemin} : « ${String(v)} » n'est pas une valeur permise (${permis.join(', ')}).`)
+    r.forme.push(`${chemin} : « ${String(v)} » n’est pas une valeur permise (${permis.join(', ')}).`)
     return false
   }
   return true
@@ -419,7 +419,7 @@ function verifCycle(o: Objet, ids: IdsAutorises, r: Rapport): void {
       if ('libelle' in ob) verifTexte(ob.libelle, `${c}.libelle`, MAX_TEXTE_COURT, r)
       if ('date' in ob) {
         if (!dateValide(ob.date)) r.dates.push(`${c}.date : date « ${String(ob.date)} » invalide (format AAAA-MM-JJ attendu).`)
-        else if (dateValide(o.debut) && ob.date <= o.debut) r.dates.push(`${c}.date : l'objectif (${ob.date}) doit être après le début du cycle (${o.debut}).`)
+        else if (dateValide(o.debut) && ob.date <= o.debut) r.dates.push(`${c}.date : l’objectif (${ob.date}) doit être après le début du cycle (${o.debut}).`)
       }
       if ('semainesAffutage' in ob) verifEntier(ob.semainesAffutage, `${c}.semainesAffutage`, 1, 4, r)
       if ('reductionVolumePct' in ob) verifEntier(ob.reductionVolumePct, `${c}.reductionVolumePct`, 40, 60, r)
@@ -434,7 +434,7 @@ function verifCycle(o: Objet, ids: IdsAutorises, r: Rapport): void {
     const c = `${chemin}.blocs[${i + 1}]`
     verifBloc(b, c, ids, r, n)
     if (estObjet(b) && typeof b.ordre === 'number' && b.ordre !== i + 1) {
-      r.forme.push(`${c}.ordre : ${b.ordre} reçu, ${i + 1} attendu (numérotation 1, 2, 3 dans l'ordre).`)
+      r.forme.push(`${c}.ordre : ${b.ordre} reçu, ${i + 1} attendu (numérotation 1, 2, 3 dans l’ordre).`)
     }
   })
 }
@@ -577,7 +577,7 @@ function nettoyerSources(v: unknown, ids: IdsAutorises, r: Rapport): SourceCitee
         break
       }
       default:
-        r.forme.push(`${c}.type : « ${String(o.type)} » n'est pas un type de source permis (synthese, fiche, methode, livre).`)
+        r.forme.push(`${c}.type : « ${String(o.type)} » n’est pas un type de source permis (synthese, fiche, methode, livre).`)
     }
   })
   return gardees
@@ -645,7 +645,7 @@ function validerSansProtection(texte: string, ids: IdsAutorises): ResultatValida
   try {
     brut = JSON.parse(retirerBlocDeCode(texte))
   } catch {
-    return invalide('A-01', ["réponse : ce n'est pas un objet JSON lisible (un seul objet JSON, sans texte autour)."])
+    return invalide('A-01', ["réponse : ce n’est pas un objet JSON lisible (un seul objet JSON, sans texte autour)."])
   }
   if (!estObjet(brut)) return invalide('A-01', ["réponse : un objet JSON est attendu."])
 

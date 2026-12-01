@@ -368,7 +368,7 @@ Aucun avertissement fort ne disparaît : les seuls contrôles qui ne tournent pa
 
 **Écran** (D-26) : S-27 s'affiche en tête de la fiche de séance, avec « Recalculer les grandes lignes » (confirmation, puis `parties` effacé : les parties redeviennent calculées depuis les étapes) et « Voir les étapes ». Choisir un principal absent des étapes reste permis.
 
-**Exercice principal inconnu** (consolidation 25/11, audit phase 3, M-12) : quand la fiche d'un exercice principal n'existe pas (exercice personnel supprimé, identifiant inventé), S-01 a son propre message, écrit par le moteur : « Cet exercice n'existe pas dans ta bibliothèque ({ficheId}). Choisis un autre exercice principal pour la partie qui le cite. » (`moteur-verification.md` B.5). Il vaut pour un principal hors étapes (portée séance) comme pour une étape résumée d'une séance sans étapes (portée étape). L'écran affiche le message tel quel : il ne le réécrit plus.
+**Exercice principal inconnu** (consolidation 25/11, audit phase 3, M-12) : quand la fiche d'un exercice principal n'existe pas (exercice personnel supprimé, identifiant inventé), S-01 a son propre message, écrit par le moteur : « Cet exercice n’existe pas dans ta bibliothèque ({ficheId}). Choisis un autre exercice principal pour la partie qui le cite. » (`moteur-verification.md` B.5). Il vaut pour un principal hors étapes (portée séance) comme pour une étape résumée d'une séance sans étapes (portée étape). L'écran affiche le message tel quel : il ne le réécrit plus.
 
 ---
 

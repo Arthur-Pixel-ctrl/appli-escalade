@@ -8,10 +8,10 @@ import { ajouterJours, debutSemaine, joursPossibles, lireExercicesPerso, lireSal
 import { PROFIL_VIDE } from '../../donnees/profil.ts'
 import { lireTous } from '../../donnees/stockage.ts'
 import { profilVersVerif, type DouleurVerif, type ZoneDouleur } from '../../regles/index.ts'
-import { nomDuJour } from '../bureau/avertissementsPlan.ts'
-import { ETIQUETTES_ACCENT } from '../bureau/Plan.outils.ts'
-import { seancesDeLaSemaine, type LigneJour } from '../bureau/TableauDeBord.outils.ts'
-import { positionDeLaSemaine } from '../bureau/VueSemaine.outils.ts'
+import { nomDuJour } from './avertissementsPlan.ts'
+import { ETIQUETTES_ACCENT } from './Plan.outils.ts'
+import { seancesDeLaSemaine, type LigneJour } from './seances.outils.ts'
+import { positionDeLaSemaine } from './VueSemaine.outils.ts'
 
 const JOURS = ['lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi', 'dimanche']
 

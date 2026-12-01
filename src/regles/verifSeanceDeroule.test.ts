@@ -6,7 +6,7 @@ import type { Avertissement, FicheVerif, ObjectifGroupeVerif, SeanceVerif, Versi
 const ctx = contexteDeReference()
 const J = '2026-11-24'
 
-/** Codes émis (sans doublon d'ordre) pour une séance solo faite des fiches données. */
+/** Codes émis (sans doublon d’ordre) pour une séance solo faite des fiches données. */
 function codes(ficheIds: string[], options = {}, c = ctx): string[] {
   return verifierSeanceDeroule(seanceSolo('s', J, ficheIds, options), c).map((a) => a.code)
 }
@@ -141,7 +141,7 @@ describe('Version groupe : S-20 à S-23', () => {
     s.groupe = groupe([obj({ accents: ['puissance'] })])
     const a = trouver(verifierSeanceDeroule(s, ctx), 'S-21')
     expect(a).toHaveLength(1)
-    // Ordre de MARQUEURS_QUOTA : l'effort maximal vient avant le bloc limite ; aucun identifiant brut.
+    // Ordre de MARQUEURS_QUOTA : l’effort maximal vient avant le bloc limite ; aucun identifiant brut.
     expect(a[0].message).toContain('(effort maximal en solo seulement ; bloc limite en solo seulement ; solo dure, groupe légère)')
     expect(a[0].message).not.toContain('_')
     expect(a[0].portee).toBe('seance')
@@ -149,7 +149,7 @@ describe('Version groupe : S-20 à S-23', () => {
   it('S-21 : marqueur présent en groupe seulement, et dureté différente', () => {
     const s = base(groupe([obj({ accents: ['puissance'], marqueurs: ['maximale'] })], [], 'dure'))
     expect(trouver(verifierSeanceDeroule(s, ctx), 'S-21')[0].message).toBe(
-      "Les versions solo et groupe de « s » n'ont pas la même intensité (effort maximal en groupe seulement ; solo légère, groupe dure). Aligne-les pour que la semaine reste équilibrée quel que soit ton choix.",
+      "Les versions solo et groupe de « s » n’ont pas la même intensité (effort maximal en groupe seulement ; solo légère, groupe dure). Aligne-les pour que la semaine reste équilibrée quel que soit ton choix.",
     )
   })
   it('S-21 : seule la dureté diffère, puis rien si identiques', () => {
@@ -199,7 +199,7 @@ describe('S-26 : séance dure sans exercice connu (décision F7)', () => {
     const a = verifierSeanceDeroule(s, ctx)
     expect(a).toHaveLength(1)
     expect(a[0]).toMatchObject({ code: 'S-26', niveau: 'information', portee: 'seance', version: 'solo' })
-    expect(a[0].message).toBe('« Ma séance » est notée dure, sans exercice de la bibliothèque : l\'app la compte comme une séance dure ordinaire. Si tu y fais de la poutre ou du bloc à ta limite, choisis son exercice principal : la règle des 48 h et les quotas en tiendront compte.')
+    expect(a[0].message).toBe('« Ma séance » est notée dure, sans exercice de la bibliothèque : l’app la compte comme une séance dure ordinaire. Si tu y fais de la poutre ou du bloc à ta limite, choisis son exercice principal : la règle des 48 h et les quotas en tiendront compte.')
     expect(a[0].message).not.toContain('maximal')
   })
   it('légère : muette ; avec exercice principal résumé : muette', () => {
@@ -246,10 +246,10 @@ describe('principaux hors étapes (consolidation 24/11)', () => {
   it('S-27 : message exact, information, portée séance, sujet, source', () => {
     const a = trouver(verifierSeanceDeroule(seanceAvec([P]), ctx), 'S-27')
     expect(a).toHaveLength(1)
-    expect(a[0]).toMatchObject({ niveau: 'information', portee: 'seance', version: 'solo', sujet: P, seanceId: 's', source: "Choix de l'app" })
+    expect(a[0]).toMatchObject({ niveau: 'information', portee: 'seance', version: 'solo', sujet: P, seanceId: 's', source: "Choix de l’app" })
     expect(a[0]).not.toHaveProperty('etapeIndex')
     expect(a[0].message).toBe(
-      "« Suspensions max lestées (López) » est dans les grandes lignes de « Tractions et poutre », pas dans ses étapes. L'app vérifie ses prérequis, tes douleurs et la récupération, mais pas sa place dans la séance. Mets-les d'accord : ajoute cet exercice aux étapes, ou recalcule les grandes lignes.",
+      "« Suspensions max lestées (López) » est dans les grandes lignes de « Tractions et poutre », pas dans ses étapes. L’app vérifie ses prérequis, tes douleurs et la récupération, mais pas sa place dans la séance. Mets-les d’accord : ajoute cet exercice aux étapes, ou recalcule les grandes lignes.",
     )
   })
   it('S-27 muette : sans principal hors étapes, ou fiche inconnue', () => {

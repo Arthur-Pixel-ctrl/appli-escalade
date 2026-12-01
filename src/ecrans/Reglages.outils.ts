@@ -1,8 +1,8 @@
 // Petites fonctions des réglages (règles de sécurité, clé de l'entraîneur virtuel), à part pour les tester sans écran.
 // La clé API Claude d'Arthur reste sur cet appareil : elle n'est écrite que dans la table `appareil`
 // (jamais synchronisée, jamais exportée), jamais affichée en entier, jamais écrite dans la console ni dans une adresse.
-import type { Reglages } from '../../donnees/modele.ts'
-import { ecrire, ecrireAppareil, effacerAppareil, lireAppareil, lireUn } from '../../donnees/stockage.ts'
+import type { Reglages } from '../donnees/modele.ts'
+import { ecrire, ecrireAppareil, effacerAppareil, lireAppareil, lireUn } from '../donnees/stockage.ts'
 
 export const MODELE_HAIKU = 'claude-haiku-5-5'
 export const MODELE_SONNET = 'claude-sonnet-5-5'

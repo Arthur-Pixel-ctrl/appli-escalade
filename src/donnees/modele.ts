@@ -62,7 +62,7 @@ export interface Cycle extends Document {
   debut: DateISO // toujours un lundi
   nbSemaines: number // 12 par défaut ; moins en mode objectif daté
   seancesParSemaine: number
-  etat: 'brouillon' | 'valide' // un brouillon n'apparaît jamais sur le téléphone
+  etat: 'brouillon' | 'valide' // un brouillon n'apparaît jamais dans Aujourd'hui
   objectif?: { libelle: string; date?: DateISO } // avec une date : mode « objectif daté » (calculé)
   abandonneLe?: DateISO // arrêté avant la fin ; le cycle reste dans l'historique
   assistant?: TraceAssistant
@@ -132,7 +132,7 @@ export interface SeancePlanifiee extends Document {
   seanceTypeId?: string // séance type du catalogue d'origine ("ST-DOI-02"), information
   variante?: string
   niveauDetail?: NiveauDetail // remplace celui du cycle pour cette séance ; absent = celui du cycle
-  sauteeLe?: Horodatage // l'utilisateur a choisi de la sauter (téléphone ou ordinateur)
+  sauteeLe?: Horodatage // l'utilisateur a choisi de la sauter
   // Pas de `avertissementsVus` : les avertissements gardés sont sur le cycle.
 }
 

@@ -5,7 +5,7 @@ import {
   MODELE_HAIKU, MODELE_SONNET, REDUCTIONS_DECHARGE, changerMemorisation, enregistrerCle, enregistrerModele, enregistrerRegles,
   lireCle, lireReglages, masquerCle, memoriserCleActive, modeleDepuis, reglesDepuis, ressembleAUneCle, supprimerCle,
   type ReglesChoisies,
-} from './bureau/Reglages.outils.ts'
+} from './Reglages.outils.ts'
 
 // Les deux sections du Profil qui ont leur propre état. Chacune porte son repli : son résumé se met à jour
 // tout de suite, même fermée, et ce qu'on a saisi ne se perd pas quand on la referme.

@@ -1,4 +1,4 @@
-// Tests d'intégration du moteur (moteur-verification.md, B.11) : chaque cas passe par les points d'entrée de index.ts.
+// Tests d’intégration du moteur (moteur-verification.md, B.11) : chaque cas passe par les points d’entrée de index.ts.
 import { describe, expect, it } from 'vitest'
 import { protocoleParId } from '../donnees/bibliotheque/index.ts'
 import type { PartieSeance, SeancePlanifiee } from '../donnees/modele.ts'
@@ -80,7 +80,7 @@ describe('B.11 : cas 1 à 12', () => {
     expect(w01.length).toBeGreaterThan(0)
     expect(w01.every((a) => a.niveau === 'fort' && a.seanceId === 'tra')).toBe(true)
     expect(codes(alertes).filter((c) => c !== 'W-01')).toEqual([])
-    expect(w01[0].seanceLieeId).toBe('doi') // consolidation 25/11 : la séance d'avant, par identifiant
+    expect(w01[0].seanceLieeId).toBe('doi') // consolidation 25/11 : la séance d’avant, par identifiant
   })
 
   it('cas 3 : frontière de semaine, W-01 fort sur la séance du 30', () => {
@@ -120,7 +120,7 @@ describe('B.11 : cas 1 à 12', () => {
     const s04 = seulement(verifierSeance(s, ctx), 'S-04')
     expect(s04.length).toBeGreaterThan(0)
     expect(s04.every((a) => a.niveau === 'fort')).toBe(true)
-    // Le jour même, S-04 reste visible (signal d'arrêt).
+    // Le jour même, S-04 reste visible (signal d’arrêt).
     expect(codes(verifierJour(s, contexteDeReference({ aujourdhui: '2026-11-24', douleurs: ctx.douleurs }), []))).toContain('S-04')
   })
 
@@ -201,7 +201,7 @@ describe('B.11 : cas 1 à 12', () => {
     const alertes = verifierPlan(p, contexteDeReference())
     expect(seulement(alertes, 'S-02').map((a) => a.niveau)).toEqual(['fort'])
     expect(seulement(alertes, 'S-03').map((a) => a.niveau)).toEqual(['fort'])
-    // Même résultat par la séance seule, avec l'origine de l'assistant.
+    // Même résultat par la séance seule, avec l’origine de l’assistant.
     expect(codes(verifierSeance(s, contexteDeReference(), 'assistant'))).toEqual(expect.arrayContaining(['S-02', 'S-03']))
   })
 })
@@ -312,7 +312,7 @@ describe('B.11 : W-20 et unicité (cas 17 et 18)', () => {
     const trois = [...deuxSeances(), seanceSolo('c', '2026-11-28', ['resistance-capacity-power'])]
     const alertes = w20(trois, voie())
     expect(alertes.map((a) => a.code)).toEqual(['W-20'])
-    expect(alertes[0].message).toBe("3 séances de résistance en voie cette semaine : 2 au plus. Remplace la dernière par de l'endurance ou de la technique.")
+    expect(alertes[0].message).toBe("3 séances de résistance en voie cette semaine : 2 au plus. Remplace la dernière par de l’endurance ou de la technique.")
   })
 
   describe('cas 17 (b) : séance prévue ou réalisée', () => {
@@ -514,7 +514,7 @@ describe('B.11 : cas 19, principal hors étapes (consolidation 24/11)', () => {
     return toutVerifier([doi, s, end], ctx)
   }
   const MESSAGE_S27 =
-    "« Suspensions max lestées (López) » est dans les grandes lignes de « Tractions et poutre », pas dans ses étapes. L'app vérifie ses prérequis, tes douleurs et la récupération, mais pas sa place dans la séance. Mets-les d'accord : ajoute cet exercice aux étapes, ou recalcule les grandes lignes."
+    "« Suspensions max lestées (López) » est dans les grandes lignes de « Tractions et poutre », pas dans ses étapes. L’app vérifie ses prérequis, tes douleurs et la récupération, mais pas sa place dans la séance. Mets-les d’accord : ajoute cet exercice aux étapes, ou recalcule les grandes lignes."
 
   it('la vue : principauxHorsEtapes et deux étapes réelles', () => {
     const s = seanceDu25()
@@ -530,14 +530,14 @@ describe('B.11 : cas 19, principal hors étapes (consolidation 24/11)', () => {
     expect(s03).toMatchObject({ niveau: 'fort', portee: 'seance', version: 'solo', sujet: P })
     expect(s03).not.toHaveProperty('etapeIndex')
     expect(s03.message).toBe(
-      "« Suspensions max lestées (López) » demande : une expérience de poutre régulière. Choisis une fiche plus accessible, ou complète ton profil si c'est déjà le cas.",
+      "« Suspensions max lestées (López) » demande : une expérience de poutre régulière. Choisis une fiche plus accessible, ou complète ton profil si c’est déjà le cas.",
     )
     const s27 = seulement(alertes, 'S-27')[0]
     expect(s27).toMatchObject({ niveau: 'information', portee: 'seance', version: 'solo', sujet: P })
     expect(s27).not.toHaveProperty('etapeIndex')
     expect(s27.message).toBe(MESSAGE_S27)
     expect(seulement(alertes, 'W-01')[0].niveau).toBe('fort')
-    // consolidation 25/11 : S-03 n'a aucun prérequis à null ici (la poutre est « occasionnelle »), donc pas de nonRenseignes
+    // consolidation 25/11 : S-03 n’a aucun prérequis à null ici (la poutre est « occasionnelle »), donc pas de nonRenseignes
     expect(s03).not.toHaveProperty('nonRenseignes')
   })
 
@@ -573,7 +573,7 @@ describe('B.11 : cas 19, principal hors étapes (consolidation 24/11)', () => {
   })
 
   it('cas 19 (d) : principal inconnu, S-01 fort seul, message propre ; sans étapes, S-01 de portée étape et S-26', () => {
-    const MESSAGE_S01 = "Cet exercice n'existe pas dans ta bibliothèque (fiche-inventee). Choisis un autre exercice principal pour la partie qui le cite."
+    const MESSAGE_S01 = "Cet exercice n’existe pas dans ta bibliothèque (fiche-inventee). Choisis un autre exercice principal pour la partie qui le cite."
     const avecPrincipal = (refId: string): PartieSeance[] => [
       { titre: 'Échauffement', dureeMin: 30 },
       { titre: 'Effort principal', dureeMin: 40, principal: { source: 'bibliotheque', refId } },
@@ -634,8 +634,8 @@ describe('B.4 : S-06 dans verifierJour, verifierJourSansSeance (consolidation 26
 describe('B.11 : cas 21, objectif de groupe et douleur (consolidation 30/11, audit phase 4, M-2)', () => {
   const MARDI = '2026-11-24'
   const LIBELLE = '3 blocs à ta limite, 4 essais max chacun'
-  const MESSAGE_S04 = `Tu as signalé une douleur (coude). L'objectif de groupe « ${LIBELLE} » la sollicite : remplace-le par un objectif qui ne fait pas mal, ou retire-le.`
-  const MESSAGE_S06 = `Tu as une douleur en cours. Pendant 1 à 2 semaines, retire l'objectif de groupe « ${LIBELLE} » : pas d'arqué, de pan, de trous ni d'effort maximal. Garde de la grimpe facile qui ne fait pas mal.`
+  const MESSAGE_S04 = `Tu as signalé une douleur (coude). L’objectif de groupe « ${LIBELLE} » la sollicite : remplace-le par un objectif qui ne fait pas mal, ou retire-le.`
+  const MESSAGE_S06 = `Tu as une douleur en cours. Pendant 1 à 2 semaines, retire l’objectif de groupe « ${LIBELLE} » : pas d’arqué, de pan, de trous ni d’effort maximal. Garde de la grimpe facile qui ne fait pas mal.`
   const fiches = fichesDeLaBibliotheque()
   const douleurAu = (zone: 'coude' | 'dos', date: Jour, resolueLe?: Jour) => ({
     date, zone, niveau: 'reduction' as const, signes: [] as string[], ...(resolueLe ? { resolueLe } : {}),
@@ -713,7 +713,7 @@ describe('B.11 : cas 21, objectif de groupe et douleur (consolidation 30/11, aud
     const deObjectif = a.filter((x) => x.portee === 'seance')
     const deEtapes = a.filter((x) => x.portee === 'etape')
     expect(deObjectif.map((x) => `${x.code}|${x.sujet}`)).toEqual(['S-04|0', 'S-06|0'])
-    // Les alertes d'étape sont celles d'avant : même séance sans objectif.
+    // Les alertes d’étape sont celles d’avant : même séance sans objectif.
     const sansObjectif = { ...entiere, groupe: { ...entiere.groupe!, objectifs: [] } }
     expect(controles(verifierSeance(vue(sansObjectif), ctx))).toEqual(deEtapes)
     expect(deEtapes.length).toBeGreaterThan(0)

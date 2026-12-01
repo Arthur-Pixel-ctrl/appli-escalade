@@ -2,7 +2,7 @@
 // le glisser appelle les mêmes fonctions que les boutons (« Monter », « Descendre »…), il ne les double pas.
 import type { SeancePlanifiee } from '../donnees/modele.ts'
 import type { EtapeSeance } from '../moteur/types.ts'
-import { monterOuDescendre } from '../ecrans/bureau/VueSemaine.outils.ts'
+import { monterOuDescendre } from '../ecrans/plan/VueSemaine.outils.ts'
 
 /** Distance (px) à partir de laquelle un appui devient un glisser : en dessous, c'est un simple clic ou une main qui tremble. */
 export const SEUIL_DEPART_PX = 6

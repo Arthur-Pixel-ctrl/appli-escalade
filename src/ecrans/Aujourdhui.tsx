@@ -14,19 +14,19 @@ import { etatSynchroCourt, surEtatSynchro, synchroEnCours } from '../synchro/aut
 import { compterEnAttente } from '../synchro/synchro.ts'
 import {
   AUCUN_AVERTISSEMENT, calculerAvertissements, ranger, scinderMessage, type EntreeAvertissement,
-} from './bureau/avertissementsPlan.ts'
-import { semaineDuJour } from './bureau/Plan.outils.ts'
-import { contenuDeLaSeance } from './bureau/TableauDeBord.outils.ts'
+} from './plan/avertissementsPlan.ts'
+import { semaineDuJour } from './plan/Plan.outils.ts'
+import { contenuDeLaSeance } from './plan/seances.outils.ts'
 import { arretsHorsPile, etatAccueil, jourMois, phraseProchaineSeance, TEXTES_ACCUEIL as T } from './accueil.outils.ts'
 import {
   avertissementsDeLaSeance, dateDuPlanConnu, formaterDuree, libelleDurete, majuscule, peutLancerGroupe, peutLancerSolo,
   seanceManquee, sousTitreGroupe, sousTitreSolo,
 } from './Aujourdhui.outils.ts'
 import { controlesDuJour } from './controlesDuJour.ts'
-import { useDonneesTelephone, useSynchroEnCours } from './donneesTelephone.ts'
+import { useDonneesDuJour, useSynchroEnCours } from './donneesDuJour.ts'
 import { BlocMaProgression } from './BlocMaProgression.tsx'
 import { BlocMonPlan } from './BlocMonPlan.tsx'
-import { BoutonMode, Chargement, ContenuFiche } from './ElementsTelephone.tsx'
+import { BoutonMode, Chargement, ContenuFiche } from './ElementsSeance.tsx'
 import { FormeDuJour } from './FormeDuJour.tsx'
 import type { DemandeLancement } from './lancement.ts'
 import { useEcranLarge } from '../miseEnPage/useEcranLarge.ts'
@@ -99,7 +99,7 @@ export function Aujourdhui({ profil, onCompte, onLancer, onOuvrirSeance, onMises
   const date = new Intl.DateTimeFormat('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' }).format(maintenant)
   const enLigne = useEnLigne()
   const synchroTourne = useSynchroEnCours()
-  const { donnees, echec } = useDonneesTelephone(aujourdhui)
+  const { donnees, echec } = useDonneesDuJour(aujourdhui)
 
   const plan = donnees?.plan ?? null
   // L'état de l'écran se calcule, il n'est jamais stocké (R-8).

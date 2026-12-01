@@ -7,14 +7,14 @@ import { Icone } from '../../composants/Icone.tsx'
 import { Repli } from '../../composants/Repli.tsx'
 import type { SeancePlanifiee } from '../../donnees/modele.ts'
 import { ajouterJours, debutSemaine } from '../../donnees/plan.ts'
-import { compter, entreesDesSeances, phraseCompte, nombreDuRepere } from '../bureau/avertissementsPlan.ts'
-import { ETIQUETTES_ACCENT, chargeRelative, dateCourte, resumeSemaine, semaineDuJour } from '../bureau/Plan.outils.ts'
+import { compter, entreesDesSeances, phraseCompte, nombreDuRepere } from './avertissementsPlan.ts'
+import { ETIQUETTES_ACCENT, chargeRelative, dateCourte, resumeSemaine, semaineDuJour } from './Plan.outils.ts'
 import {
   JOURS_COURTS, JOURS_LONGS, SEMAINES_DE_PHASE, TEXTE_COPIE_IDENTIQUE, copierSurCase, dateDeLaCase, deplacerSurCase, formatDuree,
   jourDeLaSeance, joursDeRepos, nomDeLaCase, nouvelleSeanceVide, phraseRecopie, premiereCaseLibre, recopierSemaine1, resumeSemainePhase,
   seancesDeLaCase, type NumeroSemaine,
-} from '../bureau/VuePhase.outils.ts'
-import { DeplacerSeance, RepereAvertissements, type PropsVuePhase } from '../bureau/VuePhase.tsx'
+} from './VuePhase.outils.ts'
+import { DeplacerSeance, RepereAvertissements, type PropsVuePhase } from './VuePhase.tsx'
 
 export interface PropsPhaseEtroite extends PropsVuePhase {
   /** « Ouvrir la semaine {n} » : la vue Semaine de cette semaine (`Plan`). */

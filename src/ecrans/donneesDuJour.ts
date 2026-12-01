@@ -1,4 +1,4 @@
-// Lecture, pour les écrans du téléphone (Aujourd'hui, Programme), du plan en cours et de ce qui sert à le vérifier.
+// Lecture du plan en cours et de ce qui sert à le vérifier, pour Aujourd’hui et Progression.
 // Un seul chemin vers le plan : `lirePlanEnCours` (amendement 7 de D-22), jamais `lireSeancesEntre`.
 import { useCallback, useEffect, useState } from 'react'
 import type {
@@ -11,7 +11,7 @@ import { lireCycles, lireExercicesPerso, lirePlanEnCours } from '../donnees/plan
 import { lireEtat, lireTous, lireUn, surDonneesChangees, surEcriture } from '../donnees/stockage.ts'
 import { surEtatSynchro, synchroEnCours } from '../synchro/automatique.ts'
 
-export interface DonneesTelephone {
+export interface DonneesDuJour {
   /** Tous les cycles non supprimés : l'accueil en tire son état quand aucun plan ne couvre aujourd'hui. */
   cycles: Cycle[]
   plan: { cycle: Cycle; phases: PhaseCycle[]; seances: SeancePlanifiee[] } | null
@@ -23,7 +23,7 @@ export interface DonneesTelephone {
   reglages: Reglages | undefined
 }
 
-async function lire(aujourdhui: DateISO): Promise<DonneesTelephone> {
+async function lire(aujourdhui: DateISO): Promise<DonneesDuJour> {
   const plan = await lirePlanEnCours(aujourdhui)
   const cycles = (await lireCycles()).filter((c) => !c.supprimeLe)
   const [realisees, exercicesPerso, douleurs, formes, objectifs, reglages] = await Promise.all([
@@ -35,8 +35,8 @@ async function lire(aujourdhui: DateISO): Promise<DonneesTelephone> {
 }
 
 /** Les données du plan en cours ; `donnees` reste `undefined` pendant la première lecture. Relues après chaque écriture ou arrivée du serveur. */
-export function useDonneesTelephone(aujourdhui: DateISO): { donnees: DonneesTelephone | undefined; echec: boolean } {
-  const [donnees, setDonnees] = useState<DonneesTelephone | undefined>(undefined)
+export function useDonneesDuJour(aujourdhui: DateISO): { donnees: DonneesDuJour | undefined; echec: boolean } {
+  const [donnees, setDonnees] = useState<DonneesDuJour | undefined>(undefined)
   const [echec, setEchec] = useState(false)
   const relire = useCallback(
     () => lire(aujourdhui).then((d) => { setDonnees(d); setEchec(false) }).catch(() => setEchec(true)),

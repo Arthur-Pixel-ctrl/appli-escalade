@@ -6,7 +6,7 @@ import { LONGUEUR_MAX_RECOMMANDATION, NB_PARTIES_MAX } from '../donnees/niveaux.
 import { seanceTypeParId } from '../donnees/seancesTypes.ts'
 import type { EtapeSeance } from '../moteur/types.ts'
 import { seanceDepuisType } from '../regles/index.ts'
-import { etapeDepuisFiche, monterOuDescendre, retirerDe } from '../ecrans/bureau/VueSemaine.outils.ts'
+import { etapeDepuisFiche, monterOuDescendre, retirerDe } from '../ecrans/plan/VueSemaine.outils.ts'
 import type { ExercicePerso } from '../donnees/modele.ts'
 
 type Principal = NonNullable<PartieSeance['principal']>

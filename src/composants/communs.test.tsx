@@ -3,8 +3,8 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { Repli } from './Repli.tsx'
 import { EnTetePage } from './EnTetePage.tsx'
 import { Feuille } from './Feuille.tsx'
-import { ContenuFiche } from '../ecrans/ElementsTelephone.tsx'
-import type { ContenuSeance } from '../ecrans/bureau/TableauDeBord.outils.ts'
+import { ContenuFiche } from '../ecrans/ElementsSeance.tsx'
+import type { ContenuSeance } from '../ecrans/plan/seances.outils.ts'
 
 // En environnement node, useEcranLarge vaut faux : ces tests voient la structure étroite.
 

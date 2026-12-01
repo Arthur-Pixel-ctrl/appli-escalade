@@ -9,7 +9,7 @@ import {
   ecrire, lireTous, lireUn, signalerDonneesChangees, signalerEcriture, TABLES_SYNCHRONISEES, type TableSynchronisee,
 } from './stockage.ts'
 
-// La base de données de l'app, stockée sur le téléphone (IndexedDB, via Dexie).
+// La base de données de l'app, stockée sur l'appareil (IndexedDB, via Dexie).
 // Le type `SeanceRealisee` vient de `modele.ts` ; les autres fichiers continuent de l'importer d'ici.
 export type { SeanceRealisee }
 

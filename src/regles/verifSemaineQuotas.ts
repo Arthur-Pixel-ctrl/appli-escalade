@@ -71,7 +71,7 @@ export function verifierEspacement(seances: SeanceVerif[], ctx: ContexteVerif): 
         niveau: 'fort',
         message:
           `« ${b.nom} » (${libelleJour(b.date)}) arrive moins de 48 h après « ${a.nom} » (${libelleJour(a.date)}) : ` +
-          `deux séances ${type.libelle}. Décale-la d'un jour ou fais sa version légère.`,
+          `deux séances ${type.libelle}. Décale-la d’un jour ou fais sa version légère.`,
         portee: 'seance',
         seanceId: b.id,
         // La séance d'avant, par identifiant (B.3) ; rien si elle a été faite hors plan : aucune vue du plan ne la montre (B.6).
@@ -175,7 +175,7 @@ export function verifierQuotasSemaine(
       'W-07',
       'information',
       `${dansLaSemaine.length} séances prévues pour ${seancesParSemaine} choisies : ton plan est plus chargé que prévu. Retire-en une ou change ton nombre de séances.`,
-      "Choix de l'app",
+      "Choix de l’app",
     )
   }
 
@@ -187,7 +187,7 @@ export function verifierQuotasSemaine(
       'W-08',
       'fort',
       `${nbDures} séances dures cette semaine : avec ${seancesParSemaine} séances par semaine, garde-en ${maxDures} au plus et rends les autres légères.`,
-      "Synthèse (semaines types), choix de l'app",
+      "Synthèse (semaines types), choix de l’app",
     )
   }
 
@@ -200,8 +200,8 @@ export function verifierQuotasSemaine(
       'fort',
       ctx.profil.disciplinePrincipale === 'bloc'
         ? `${nbResistanceVoie} séances de résistance en voie cette semaine : 1 au plus avec un profil « bloc ». Garde-en une et fais le reste en bloc, ou change ton profil si ton objectif devient la voie.`
-        : `${nbResistanceVoie} séances de résistance en voie cette semaine : 2 au plus. Remplace la dernière par de l'endurance ou de la technique.`,
-      "Décision d'Arthur (F2, point 13) ; audit B21, I-8 (Lattice)",
+        : `${nbResistanceVoie} séances de résistance en voie cette semaine : 2 au plus. Remplace la dernière par de l’endurance ou de la technique.`,
+      "Décision d’Arthur (F2, point 13) ; audit B21, I-8 (Lattice)",
     )
   }
 

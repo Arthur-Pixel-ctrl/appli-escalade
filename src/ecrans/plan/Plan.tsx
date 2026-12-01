@@ -10,12 +10,12 @@ import { ecrire, lireTous, lireUn, supprimer, surDonneesChangees } from '../../d
 import { genererCycle, toutesLesFiches } from '../../regles/index.ts'
 import { useEcranLarge } from '../../miseEnPage/useEcranLarge.ts'
 import type { Demande } from '../../miseEnPage/navigation.ts'
-import { useCompteLie } from '../donneesTelephone.ts'
+import { useCompteLie } from '../donneesDuJour.ts'
 import type { DemandeLancement } from '../lancement.ts'
 import { AUCUN_AVERTISSEMENT, avecGarde, calculerAvertissements, decalerAuLendemain, ranger } from './avertissementsPlan.ts'
-import { CommentPreparer, type CheminDePreparation } from '../plan/CommentPreparer.tsx'
+import { CommentPreparer, type CheminDePreparation } from './CommentPreparer.tsx'
 import '../../styles/plan.css'
-import { Bibliotheque } from './Bibliotheque.tsx'
+import { Bibliotheque } from '../exercices/Bibliotheque.tsx'
 import { NouveauCycle } from './NouveauCycle.tsx'
 import { phraseBandeauPlanPropose } from './NouveauCycle.outils.ts'
 import { cycleDuPlan, nouveauCycleVide, phraseAutreCycle, vueParDefaut, type DemandeCycle } from './Plan.outils.ts'
@@ -23,12 +23,12 @@ import { positionDeLaSemaine, semaineAChange } from './VueSemaine.outils.ts'
 import { VueCycle, type ObjectifChoisi } from './VueCycle.tsx'
 import { VuePhase, type ChangementSeances } from './VuePhase.tsx'
 import { VueSemaine } from './VueSemaine.tsx'
-import type { RetourSeance } from '../plan/ActionsSeance.tsx'
-import { EditeurSeance } from '../plan/EditeurSeance.tsx'
-import { PageSeance } from '../plan/PageSeance.tsx'
-import { PhaseEtroite } from '../plan/PhaseEtroite.tsx'
-import { SemaineEtroite } from '../plan/SemaineEtroite.tsx'
-import { phraseSeanceDeplacee } from '../plan/semaine.outils.ts'
+import type { RetourSeance } from './ActionsSeance.tsx'
+import { EditeurSeance } from './EditeurSeance.tsx'
+import { PageSeance } from './PageSeance.tsx'
+import { PhaseEtroite } from './PhaseEtroite.tsx'
+import { SemaineEtroite } from './SemaineEtroite.tsx'
+import { phraseSeanceDeplacee } from './semaine.outils.ts'
 
 const DELAI_NOUVEL_ESSAI_MS = 5000
 
@@ -106,6 +106,8 @@ export function Plan({ onOuvrirProfil, semaineInitiale, preparerInitial, seanceI
   const compteLie = useCompteLie()
   // La page de séance (U-03), sous 1 024 px seulement : l'identifiant de la séance ouverte.
   const [pageSeance, setPageSeance] = useState<string | null>(null)
+  // « Séance retirée. » : annoncé dans la zone d’état de la semaine étroite, comme sur large (même retour à toutes les largeurs).
+  const [annonceRetrait, setAnnonceRetrait] = useState('')
   // L'éditeur de séance (§ 7.8) : l'identifiant de la séance qu'il modifie ; il remplace la page de cette séance.
   const [editeurId, setEditeurId] = useState<string | null>(null)
   // Au retour de l'éditeur, le focus va sur « Modifier la séance » (RU-14).
@@ -137,7 +139,7 @@ export function Plan({ onOuvrirProfil, semaineInitiale, preparerInitial, seanceI
   const [ordrePhase, setOrdrePhase] = useState<1 | 2 | 3>(semaineInitiale !== undefined ? positionDeLaSemaine(borner(semaineInitiale, 12)).ordre : 1)
   const [numeroSemaine, setNumeroSemaine] = useState(semaineInitiale !== undefined ? borner(semaineInitiale, 12) : 1)
   const [changeAilleurs, setChangeAilleurs] = useState(false)
-  // La demande du Tableau de bord change alors que le Plan est déjà là : il suit. On compare pendant l'affichage
+  // La demande d’Aujourd’hui change alors que le Plan est déjà là : il suit. On compare pendant l'affichage
   // (et non dans un effet) pour ne pas faire un second affichage.
   const [semaineVue, setSemaineVue] = useState(semaineInitiale)
   if (semaineInitiale !== semaineVue) {
@@ -363,6 +365,7 @@ export function Plan({ onOuvrirProfil, semaineInitiale, preparerInitial, seanceI
   }
   // Ouvrir une séance du plan : sa page sous 1 024 px ; sur large, sa semaine, avec sa fiche focalisée (OU § 4.5, § 7.13).
   const ouvrirSeance = (id: string) => {
+    setAnnonceRetrait('')
     setRetour(null)
     setEditeurId(null)
     if (!large) { setPageSeance(id); return }
@@ -391,6 +394,7 @@ export function Plan({ onOuvrirProfil, semaineInitiale, preparerInitial, seanceI
     setPageSeance(null)
     setEditeurId(null)
     setRetour(null)
+    setAnnonceRetrait('Séance retirée.')
     window.setTimeout(() => document.querySelector<HTMLElement>('main h1[tabindex="-1"]')?.focus({ preventScroll: true }), 100)
   }
   const fermerEditeur = () => { focusModifier.current = true; setEditeurId(null) }
@@ -567,6 +571,7 @@ export function Plan({ onOuvrirProfil, semaineInitiale, preparerInitial, seanceI
             onOuvrirSeance={ouvrirSeance}
             onGarder={garderAvertissement}
             onOuvrirProfil={onOuvrirProfil}
+            annonceInitiale={annonceRetrait}
           />
         ) : attenteMoteur
       ) : vue === 'semaine' ? (

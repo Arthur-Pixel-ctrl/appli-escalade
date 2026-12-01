@@ -5,7 +5,7 @@ import { statutSeance } from '../../donnees/plan.ts'
 import { PROFIL_VIDE } from '../../donnees/profil.ts'
 import { seanceTypeParId } from '../../donnees/seancesTypes.ts'
 import { seanceDepuisType } from '../../regles/passerelles.ts'
-import { calculerAvertissements, ranger } from '../bureau/avertissementsPlan.ts'
+import { calculerAvertissements, ranger } from './avertissementsPlan.ts'
 import { actionsDeSeance, joursDeLaSemaineOuverte, mentionSemaine } from './semaine.outils.ts'
 
 describe('semaine ouverte', () => {

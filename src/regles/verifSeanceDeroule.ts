@@ -123,7 +123,7 @@ function verifsOrdre(s: SeanceVerif, v: VersionVerif, version: Version, ctx: Con
         avertir(
           'S-13',
           'fort',
-          `« ${e.fiche.nom} » se fait en début de séance, jamais fatigué : place-le juste après l'échauffement.`,
+          `« ${e.fiche.nom} » se fait en début de séance, jamais fatigué : place-le juste après l’échauffement.`,
           'Synthèse (BMC ; Anderson)',
           s,
           version,
@@ -153,8 +153,8 @@ function verifsOrdre(s: SeanceVerif, v: VersionVerif, version: Version, ctx: Con
           avertir(
             'S-25',
             'information',
-            `Le module « ${e.fiche.nom} » est un effort intense : place-le en début de séance dure, juste après l'échauffement.`,
-            'Synthèse, Choix de l\'app',
+            `Le module « ${e.fiche.nom} » est un effort intense : place-le en début de séance dure, juste après l’échauffement.`,
+            'Synthèse, Choix de l’app',
             s,
             version,
             e.index,
@@ -188,7 +188,7 @@ function verifsOrdre(s: SeanceVerif, v: VersionVerif, version: Version, ctx: Con
       avertir(
         'S-16',
         'information',
-        `${total} min d'efforts maximaux dans cette séance : le repère est de 30 à 60 min. Raccourcis, ou répartis sur deux séances.`,
+        `${total} min d’efforts maximaux dans cette séance : le repère est de 30 à 60 min. Raccourcis, ou répartis sur deux séances.`,
         'Synthèse',
         s,
         version,
@@ -235,7 +235,7 @@ function verifsFiches(s: SeanceVerif, v: VersionVerif, version: Version, ctx: Co
         'S-17',
         'information',
         'Cette séance est notée légère mais contient un effort maximal. Passe-la en dure : la récupération sera comptée de toute façon.',
-        "Choix de l'app",
+        "Choix de l’app",
         s,
         version,
       ),
@@ -255,7 +255,7 @@ function verifsFiches(s: SeanceVerif, v: VersionVerif, version: Version, ctx: Co
         avertir(
           'S-18',
           'fort',
-          `Les bidoigts se travaillent à faible charge seulement. Retire le lest ou l'intensité maximale de « ${fiche.nom} ».`,
+          `Les bidoigts se travaillent à faible charge seulement. Retire le lest ou l’intensité maximale de « ${fiche.nom} ».`,
           'Synthèse',
           s,
           version,
@@ -270,8 +270,8 @@ function verifsFiches(s: SeanceVerif, v: VersionVerif, version: Version, ctx: Co
         avertir(
           'S-19',
           'information',
-          `Pour « ${fiche.nom} », dis si c'est un effort maximal, sur poutre ou en bloc limite : sinon les règles de récupération ne le comptent pas.`,
-          "Choix de l'app",
+          `Pour « ${fiche.nom} », dis si c’est un effort maximal, sur poutre ou en bloc limite : sinon les règles de récupération ne le comptent pas.`,
+          "Choix de l’app",
           s,
           version,
           index,
@@ -285,8 +285,8 @@ function verifsFiches(s: SeanceVerif, v: VersionVerif, version: Version, ctx: Co
         avertir(
           'S-27',
           'information',
-          `« ${fiche.nom} » est dans les grandes lignes de « ${s.nom} », pas dans ses étapes. L'app vérifie ses prérequis, tes douleurs et la récupération, mais pas sa place dans la séance. Mets-les d'accord : ajoute cet exercice aux étapes, ou recalcule les grandes lignes.`,
-          "Choix de l'app",
+          `« ${fiche.nom} » est dans les grandes lignes de « ${s.nom} », pas dans ses étapes. L’app vérifie ses prérequis, tes douleurs et la récupération, mais pas sa place dans la séance. Mets-les d’accord : ajoute cet exercice aux étapes, ou recalcule les grandes lignes.`,
+          "Choix de l’app",
           s,
           version,
           undefined,
@@ -328,8 +328,8 @@ function verifsGroupe(s: SeanceVerif, g: VersionVerif, ctx: ContexteVerif): Aver
         avertir(
           'S-22',
           'information',
-          `Fixe un nombre de blocs et d'essais pour « ${o.libelle} » : un objectif à la limite sans plafond pousse à trop en faire.`,
-          "Choix de l'app",
+          `Fixe un nombre de blocs et d’essais pour « ${o.libelle} » : un objectif à la limite sans plafond pousse à trop en faire.`,
+          "Choix de l’app",
           s,
           'groupe',
           undefined,
@@ -348,7 +348,7 @@ function verifsGroupe(s: SeanceVerif, g: VersionVerif, ctx: ContexteVerif): Aver
         'S-23',
         'information',
         `La version groupe de « ${s.nom} » ne travaille pas sa qualité dominante (${NOMS_QUALITES[s.qualite]}). Ajoute un objectif qui la travaille.`,
-        "Modèle de données, Choix de l'app",
+        "Modèle de données, Choix de l’app",
         s,
         'groupe',
       ),
@@ -375,8 +375,8 @@ function verifIntensiteSoloGroupe(s: SeanceVerif, g: VersionVerif, ctx: Contexte
   const a = avertir(
     'S-21',
     'information',
-    `Les versions solo et groupe de « ${s.nom} » n'ont pas la même intensité (${parties.join(' ; ')}). Aligne-les pour que la semaine reste équilibrée quel que soit ton choix.`,
-    "Choix de l'app",
+    `Les versions solo et groupe de « ${s.nom} » n’ont pas la même intensité (${parties.join(' ; ')}). Aligne-les pour que la semaine reste équilibrée quel que soit ton choix.`,
+    "Choix de l’app",
     s,
     'solo',
   )
@@ -390,8 +390,8 @@ function verifSansExercice(s: SeanceVerif, ctx: ContexteVerif): Avertissement[] 
   const a = avertir(
     'S-26',
     'information',
-    `« ${s.nom} » est notée dure, sans exercice de la bibliothèque : l'app la compte comme une séance dure ordinaire. Si tu y fais de la poutre ou du bloc à ta limite, choisis son exercice principal : la règle des 48 h et les quotas en tiendront compte.`,
-    "Choix de l'app (décision d'Arthur)",
+    `« ${s.nom} » est notée dure, sans exercice de la bibliothèque : l’app la compte comme une séance dure ordinaire. Si tu y fais de la poutre ou du bloc à ta limite, choisis son exercice principal : la règle des 48 h et les quotas en tiendront compte.`,
+    "Choix de l’app (décision d’Arthur)",
     s,
     'solo',
   )
