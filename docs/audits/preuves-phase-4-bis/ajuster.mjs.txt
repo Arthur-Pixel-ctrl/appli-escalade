@@ -1,0 +1,32 @@
+// Préparer au téléphone (semaine réelle) : déplacer, sauter puis annuler le saut, depuis la page de séance à 390 px
+// au toucher ; puis les mêmes actions au pied de la fiche à 1280. Horloge : jeudi 3 décembre 2026, 9 h (Paris).
+import { DEV, ouvrir, preparer, pret, journal, lireTable } from './lib.mjs'
+const log = journal('ajuster')
+for (const vp of [{ width: 390, height: 844 }, { width: 1280, height: 800 }]) {
+  const large = vp.width >= 1024
+  const { navigateur, page: p } = await ouvrir({ viewport: vp, heure: '2026-12-03T09:00:00+01:00', tactile: !large })
+  await preparer(p, { cycles: [{ nom: 'Hiver', debut: '2026-11-30', etat: 'valide' }] }); await p.goto(DEV); await pret(p)
+  const clic = (l) => (large ? l.click() : l.tap())
+  await clic(p.getByRole('navigation', { name: 'Navigation principale' }).getByRole('button', { name: 'Plan' })); await pret(p)
+  const zone = large ? p.locator('[data-seance]').filter({ hasText: 'Bloc limite + tractions lestées' }).locator('xpath=ancestor-or-self::*[.//button[normalize-space()="Déplacer"]][1]') : p.locator('main')
+  if (!large) { await clic(p.getByRole('button', { name: /Bloc limite \+ tractions/ }).first()); await pret(p) }
+  const statut = async () => (await p.locator('main [role="status"]').allInnerTexts()).filter(Boolean).join(' | ')
+  // Sauter puis annuler
+  await clic(p.getByRole('button', { name: 'Sauter cette séance' }).first()); await pret(p)
+  log(`${vp.width} | confirmation : ${(await p.locator('dialog[open]').innerText()).replace(/\n+/g, ' / ')}`)
+  await clic(p.locator('dialog[open]').getByRole('button', { name: 'Sauter la séance' })); await pret(p)
+  let s = (await lireTable(p, 'seancesPlanifiees')).find((x) => x.date === '2026-12-03')
+  log(`${vp.width} | après « Sauter » : sauteeLe=${s?.sauteeLe ? 'oui' : 'non'} ; message « ${await statut()} » ; « Annuler le saut » proposé : ${await p.getByRole('button', { name: 'Annuler le saut' }).count()}`)
+  await clic(p.getByRole('button', { name: 'Annuler le saut' }).first()); await pret(p)
+  s = (await lireTable(p, 'seancesPlanifiees')).find((x) => x.date === '2026-12-03')
+  log(`${vp.width} | après « Annuler le saut » : sauteeLe=${s?.sauteeLe ? 'oui' : 'non'} ; message « ${await statut()} »`)
+  // Déplacer
+  await clic(p.getByRole('button', { name: 'Déplacer', exact: true }).first()); await pret(p)
+  const jours = await p.locator('dialog[open] [role="group"] button').allInnerTexts()
+  log(`${vp.width} | jours proposés pour « Déplacer » (jeudi 3) : ${JSON.stringify(jours)}`)
+  await clic(p.locator('dialog[open] [role="group"] button').first()); await pret(p)
+  const deplacee = (await lireTable(p, 'seancesPlanifiees')).find((x) => x.id === s.id)
+  log(`${vp.width} | après « Déplacer » : date ${deplacee.date} ; message « ${await statut()} »`)
+  await navigateur.close()
+}
+log.ecrire()

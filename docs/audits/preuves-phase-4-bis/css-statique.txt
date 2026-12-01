@@ -1,0 +1,50 @@
+## RU-13 zones sûres : env(safe-area-inset-*) dans le CSS
+src/index.css:87:.ecran { flex: 1; overflow-y: auto; padding: calc(32px + env(safe-area-inset-top)) 20px 20px; display: flex; flex-direction: column; gap: 28px; }
+src/index.css:187:.chrono { position: relative; flex: 1; display: flex; flex-direction: column; gap: 14px; padding: calc(24px + env(safe-area-inset-top)) 20px calc(22px + env(safe-area-inset-bottom)); background: var(--fond); color: var(--texte); }
+src/index.css:220:.chrono.en-pause { padding-top: calc(36px + env(safe-area-inset-top)); }
+src/index.css:225:.ecran.serre { gap: 16px; padding-top: calc(20px + env(safe-area-inset-top)); }
+src/index.css:344:.bandeau { width: 100%; min-height: 48px; padding: calc(8px + env(safe-area-inset-top)) 20px 8px; background: var(--accent); color: var(--sur-accent); font-size: 14px; font-weight: 500; text-align: center; }
+src/index.css:744:.feuille-pied { flex: none; display: flex; flex-direction: column; gap: var(--espace-3); padding: var(--espace-4) var(--espace-5) calc(var(--espace-5) + env(safe-area-inset-bottom)); border-top: 2px solid var(--texte); background: var(--surface); }
+src/index.css:747:.feuille-corps:last-child { padding-bottom: calc(var(--espace-5) + env(safe-area-inset-bottom)); }
+src/index.css:762:  .confirmation.fenetre-large { inset: auto 0 0 0; margin: 0; width: 100%; max-width: none; max-height: 85dvh; padding-bottom: env(safe-area-inset-bottom); background: var(--surface); border-top: 2px solid var(--texte); border-radius: var(--rayon-carte) var(--rayon-carte) 0 0; }
+src/index.css:765:  dialog.plein-ecran-etroit, .confirmation.plein-ecran-etroit { inset: 0; border: 0; width: 100%; max-width: none; height: 100dvh; max-height: none; margin: 0; padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); border-radius: 0; background: var(--fond); overflow-y: auto; }
+src/styles/navigation.css:12:  padding: 0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+src/styles/navigation.css:41:    order: 0; align-items: center; gap: var(--espace-4); min-height: calc(64px + env(safe-area-inset-top));
+src/styles/navigation.css:42:    padding: env(safe-area-inset-top) max(20px, env(safe-area-inset-right)) 0 max(20px, env(safe-area-inset-left));
+src/styles/navigation.css:70:  .barre { gap: var(--espace-2); padding-left: max(12px, env(safe-area-inset-left)); padding-right: max(12px, env(safe-area-inset-right)); }
+src/styles/navigation.css:80:  .barre { gap: var(--espace-6); padding-left: max(var(--espace-6), env(safe-area-inset-left)); padding-right: max(var(--espace-6), env(safe-area-inset-right)); }
+src/styles/exercices.css:23:  .panneau-tete { padding-top: calc(var(--espace-3) + env(safe-area-inset-top)); }
+src/styles/exercices.css:24:  .panneau-pied { padding-bottom: calc(var(--espace-5) + env(safe-area-inset-bottom)); }
+
+## viewport-fit dans index.html
+6:    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+
+## RU-17 : transition: all / propriétés animées
+src/index.css:108:.bouton, .bouton-second, .compteur button { background: var(--surface); color: var(--texte); border: 2px solid var(--texte); border-radius: var(--rayon-bouton); box-shadow: var(--ombre-bouton); transition: transform var(--duree-appui) var(--courbe), box-shadow var(--duree-appui); }
+src/index.css:365:@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+src/index.css:729:.repli-chevron { margin-left: auto; flex: none; display: inline-flex; transition: transform var(--duree-etat) var(--courbe); }
+
+## prefers-reduced-motion
+src/index.css:365:@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+src/index.css:638:@media (prefers-reduced-motion: reduce) {
+
+## animation
+src/index.css:354:.silhouette { background: var(--surface-creuse); border-radius: var(--rayon-controle); animation: silhouette 1.2s ease-in-out infinite alternate; }
+src/index.css:358:@keyframes silhouette { from { opacity: 0.6; } to { opacity: 1; } }
+src/index.css:359:.ecran.chargement { justify-content: center; align-items: center; animation: apparition 0.2s 0.4s both; }
+src/index.css:362:@keyframes apparition { from { opacity: 0; } to { opacity: 1; } }
+src/index.css:365:@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+src/index.css:511:.panneau[open] { animation: panneau-entree var(--duree-panneau) var(--courbe); }
+src/index.css:513:@keyframes panneau-entree { from { transform: translateX(24px); opacity: 0; } to { transform: none; opacity: 1; } }
+
+## RU-10 overscroll-behavior
+src/index.css:66:  overscroll-behavior: none;
+src/index.css:368:.confirmation { width: calc(100% - 40px); max-width: 420px; margin: auto; padding: 0; border: 0; background: transparent; color: var(--texte); overscroll-behavior: contain; }
+src/index.css:370:.confirmation::backdrop, .feuille::backdrop { background: rgb(29 28 25 / 0.5); overscroll-behavior: contain; }
+src/index.css:510:.panneau { position: fixed; inset: 0 0 0 auto; margin: 0; width: 560px; max-width: 100vw; height: 100%; max-height: none; padding: 0; border: 0; border-left: 2px solid var(--texte); background: var(--fond); color: var(--texte); box-shadow: -6px 0 0 var(--relief); overscroll-behavior: contain; }
+src/index.css:512:.panneau::backdrop { background: rgb(29 28 25 / 0.5); overscroll-behavior: contain; }
+src/index.css:517:.panneau-corps { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: var(--espace-3) var(--espace-5) var(--espace-5); }
+src/index.css:739:.feuille { position: fixed; inset: auto 0 0 0; margin: 0; width: 100%; max-width: none; max-height: 85dvh; padding: 0; border: 0; border-top: 2px solid var(--texte); border-radius: var(--rayon-carte) var(--rayon-carte) 0 0; background: var(--surface); color: var(--texte); overscroll-behavior: contain; }
+src/index.css:743:.feuille-corps { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: var(--espace-3) var(--espace-5) var(--espace-5); }
+src/styles/navigation.css:24:.zone-contenu { flex: 1; min-height: 0; display: flex; flex-direction: column; overflow-y: auto; overscroll-behavior: contain; }
+## couleurs en dur hors index.css (R-10 / Topo)

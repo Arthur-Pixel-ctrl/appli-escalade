@@ -1,0 +1,38 @@
+      mises en garde : Mises en garde
+      carrefour : MARDI 8 DÉCEMBRE / SUIVRE MA SÉANCE / Pas encore de plan / Prépare ton cycle ici : l’app peut te le proposer. En attendant, fais une séance libre. / Préparer mon cycle / Commence par ton cycle : l’app
+      annotation du premier lancement : true
+ok    bienvenue → profil (prénom, 7A, solo, prérequis) → mises en garde
+      U-04 : Ton cycle de 12 semaines / Trois phases de 4 semaines. Choisis comment le préparer. / Avec l’entraîneur / L’app te propose un cycle d’après ton profil et les règles d’entraînement. Tu le retouches ensuite. / Sur mesure / Tu composes ton cycle toi-même, avec la
+      fenêtre Nouveau cycle : {"classe":"confirmation fenetre-large plein-ecran-etroit","l":390,"h":844,"focus":""}
+      action principale de la fenêtre : ["Proposer un plan"]
+ok    « Préparer mon cycle » → U-04 → « Avec l’entraîneur » → O-13 (plein écran)
+      après proposition : Plan proposé : 36 séances. 0 avertissement fort, 10 informations, à voir semaine par semaine. / Hiver / BROUILLON / 7 DÉC. → 28 FÉVR. · NIVEAU : DÉTAILLÉ / Valider le cycle / Ouvrir la semaine en cours / Cycle / Phase / Semaine / Exercices / 10 informations / 1 / 2 / 3 / 4 / 5 / 6 / 7 / 8 / 9 / 10 /
+ok    Nouveau cycle : nom, début lundi 7 déc., « Proposer un plan »
+      confirmation : Valider le cycle ? / Tes séances apparaîtront chaque jour dans Aujourd’hui. Tu pourras encore le modifier. / Rester / Valider le cycle
+      cycles : ["Hiver valide 2026-12-07"]
+ok    « Valider le cycle » (confirmation, texte du § 7.12)
+      titre : Doigts découverte + bloc limite ; relevé : {"principales":1,"blocs":4,"principale":[{"texte":"Je grimpe seul Séance guidée, chrono int","haut":488,"bas":564,"visibleSansDefiler":true}]}
+ok    Aujourd’hui : la séance du mardi 8, à un toucher
+      après « Précédent » : Quitter la séance ? / Elle ne sera pas enregistrée. / Rester / Quitter la séance
+      second « Précédent » : fenêtre ouverte = false ; séance affichée = Stop, ça fait mal / Quitter / 0 MIN · ÉTAPE 2 SUR 4 / Doigts décou
+      même séance qu’avant : true
+ok    lancer la séance, puis « Précédent » : « Quitter la séance ? », la séance reste (RU-09)
+      « Précédent » sur les trois questions : Trois questions
+      débrief : MARDI 8 DÉCEMBRE · SEUL · 0 MIN / Débrief / 1 étape faite sur 4. / Séance prévue : mardi, Doigts découverte + bloc limite · faite / ENREGISTRÉE SUR CET APPAREIL / 1/4 / étapes faites / 0 / minutes / 7/10 / effort / ÉTAPE
+      « Précédent » sur le débrief : Séance faite
+ok    terminer → trois questions (« Précédent » ne les quitte pas) → débrief
+      Progression : Progression / Cette semaine : 1 séance faite sur 3 prévues · charge 0 / Renseigner une séance / SEMAINE DU 7 DÉC. · CHARGE 0 / Doigts découverte + bloc limite / mar. 8 déc. · seul / charge 0
+      U-02 temps 1 : ← Progression / Renseigner une séance / Pour une séance faite sans l’app. Elle compte dans ton plan et ta charge comme les autres. / Quelle séance ? / Une séance hors plan / Quel jour ? / Aujourd’hui / Hier / dim. 6 / sam. 5 / ven. 4 / jeu. 3 / mer. 2 / mar. 1 / Seul ou en groupe ? / Seul / En group
+      la séance faite est-elle encore proposée ? non
+      « Précédent » pendant la saisie : Abandonner cette saisie ? / Rien ne sera enregistré. / Rester / Abandonner
+      débrief : MARDI 8 DÉCEMBRE · SEUL · 45 MIN / Débrief / Séance renseignée après coup. / ENREGISTRÉE SUR CET APPAREIL / 45 / minutes / 5/10 / effort / TA SEMAINE / Charge de cette séance / 225 / Charge de la sema
+      retour : Progression / Cette semaine : 2 séances faites sur 3 prévues · charge 225 / Renseigner une séance / SEMAINE DU 7 DÉC. · CHARGE 225 / Doigts découverte + bloc limite / mar. 8 déc. · seul / charge 0 / Séance libre / mar. 8 déc. · libre / charge 225
+      séances enregistrées : ["2026-12-08 solo Doigts découverte + bloc limite plan=oui durete=dure marqueurs=[\"poutre\",\"maximale\",\"bloc_limite\"]","2026-12-08 libre Séance libre plan=non durete=legere marqueurs=[]"]
+ok    Progression → « Renseigner une séance » (U-02), hors plan, puis débrief
+      nouvelle séance : 2026-12-07 « Nouvelle séance » ; message : SÉANCE AJOUTÉE : LUNDI 7 DÉC.
+      lignes de la semaine : LUNDI 7 DÉC. / Cycle / Phase / Semaine / Exercices / 1 / 2 / 3 / 4 / 5 / 6 / 7 / 8 / 9 / 10 / 11 / 12 / Semaine précédente 
+      page de la séance ajoutée : HIVER / Semaine 1 · 7 déc. au 13 déc. / PHASE 1 · DOIGTS / 4 séances · 2 dures / Ajouter une séance / SÉANCE AJOUTÉE : LUNDI 7 DÉC. / Cycle / Phase / Semaine / Exercices / 1 / 2 / 3 / 4 / 5 / 6 / 7 / 8 / 9 / 10 / 11 / 12 / Semaine précédente / Semaine suivante
+      carrefour ensuite : MARDI 8 DÉCEMBRE / SUIVRE MA SÉANCE / Séance faite / Doigts découverte + bloc limite / 0 / minutes / 7/10 / effort / Revoir le débrief / Séance de lundi pas faite. Elle n’est pas rattrapée : on continue le plan. / Je l’ai faite : la renseigner / Forme du jour 
+ok    Plan · Semaine : « Ajouter une séance » (action principale) — où va la séance ?
+erreurs de page : aucune
+bilan : 9 ok, 0 échec(s) []

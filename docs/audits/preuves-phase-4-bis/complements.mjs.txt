@@ -1,0 +1,27 @@
+// Compléments du point 1 : RU-11 (champs à 16 px, replis ouverts), carrefour d'une séance de 5 étapes (repli
+// « Voir les n autres étapes »), Profil (douleurs déclarées visibles sans défiler, § 10).
+// Horloge : mardi 1er décembre 2026, 9 h (Paris). Lancer : node complements.mjs (serveur 5420)
+import { DEV, ouvrir, preparer, pret, releve, journal, ouvrirReplis } from './lib.mjs'
+const log = journal('complements')
+for (const vp of [{ width: 390, height: 844 }, { width: 1280, height: 800 }]) {
+  const { navigateur, page: p } = await ouvrir({ viewport: vp, heure: '2026-12-01T09:00:00+01:00' })
+  await preparer(p, { cycles: [{ nom: 'Hiver', debut: '2026-11-30', etat: 'valide' }], douleurs: [{ zone: 'coude', date: '2026-11-29' }] })
+  await p.goto(DEV); await pret(p)
+  const r = await releve(p)
+  const repli = await p.locator('main .repli-bouton').allInnerTexts()
+  log(`${vp.width} | carrefour, séance de mardi : replis ${JSON.stringify(repli.map((x) => x.replace(/\s+/g, ' ')))} ; lignes d'étapes visibles ${await p.locator('main article.fiche li:visible, main article.fiche .ligne-etape:visible').count()} ; blocs ${r.blocsPremierEcran}`)
+  await p.getByRole('navigation', { name: 'Navigation principale' }).getByRole('button', { name: 'Plan' }).click(); await pret(p)
+  await p.getByRole('group', { name: 'Vue du plan' }).getByRole('button', { name: 'Cycle' }).click(); await pret(p)
+  await ouvrirReplis(p)
+  const champs = await p.evaluate(() => [...document.querySelectorAll('main input, main select, main textarea')].filter((e) => e.getBoundingClientRect().height > 0).map((e) => parseFloat(getComputedStyle(e).fontSize)))
+  log(`${vp.width} | vue Cycle, replis ouverts : ${champs.length} champs, tailles ${JSON.stringify([...new Set(champs)])} px`)
+  await p.getByRole('navigation', { name: 'Navigation principale' }).getByRole('button', { name: 'Profil' }).click(); await pret(p)
+  const prof = await p.evaluate(() => {
+    const t = [...document.querySelectorAll('main h2, main .repli-bouton, main h3')].map((e) => ({ t: e.innerText.replace(/\s+/g, ' ').slice(0, 40), haut: Math.round(e.getBoundingClientRect().top) }))
+    const coude = [...document.querySelectorAll('main *')].find((e) => e.children.length === 0 && /Coude/.test(e.textContent))
+    return { sections: t, coude: coude ? Math.round(coude.getBoundingClientRect().top) : null, hauteur: innerHeight }
+  })
+  log(`${vp.width} | Profil : ${JSON.stringify(prof.sections)} ; « Coude » à ${prof.coude} px (fenêtre ${prof.hauteur})`)
+  await navigateur.close()
+}
+log.ecrire()

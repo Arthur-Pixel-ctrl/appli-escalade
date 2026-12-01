@@ -1,0 +1,153 @@
+// Les points notés par le gérant, vérifiés un par un (à prouver, pas à croire).
+// Serveur : npx vite --port 5420. Fuseau : Europe/Paris. Les heures fixées sont données à chaque cas.
+import { DEV, ouvrir, preparer, pret, releve, journal, lireTable, DOSSIER, ORDI, TEL } from './lib.mjs'
+const log = journal('constats-connus')
+const barre = (p, nom) => p.getByRole('navigation', { name: 'Navigation principale' }).getByRole('button', { name: nom }).click()
+const vuePlan = (p, nom) => p.getByRole('group', { name: 'Vue du plan' }).getByRole('button', { name: nom }).click()
+const titre = async (p) => (await p.locator('main h1, dialog[open] h2').first().innerText().catch(() => '(aucun titre)')).replace(/\n/g, ' ')
+
+// Crée les cycles l'un après l'autre en avançant l'horloge, pour que leurs dates de modification diffèrent.
+async function cyclesSuccessifs(p, liste, heureFinale) {
+  for (const [i, c] of liste.entries()) {
+    await p.clock.setFixedTime(new Date(Date.parse('2026-11-20T10:00:00+01:00') + i * 3600_000))
+    await preparer(p, { cycles: [c] })
+  }
+  await p.clock.setFixedTime(new Date(heureFinale))
+  await p.goto(DEV); await pret(p)
+}
+
+// ——— 1. Deux cycles brouillons : le plus ancien est-il atteignable depuis le Plan ? ———
+for (const avecCycleEnCours of [false, true]) {
+  const { navigateur, page: p } = await ouvrir({ viewport: TEL, heure: '2026-11-20T09:00:00+01:00' })
+  const liste = [
+    ...(avecCycleEnCours ? [{ nom: 'En cours', debut: '2026-11-30', etat: 'valide' }] : []),
+    { nom: 'Brouillon A (ancien)', debut: '2027-02-22', etat: 'brouillon' },
+    { nom: 'Brouillon B (récent)', debut: '2027-03-01', etat: 'brouillon' },
+  ]
+  await cyclesSuccessifs(p, liste, '2026-12-03T09:00:00+01:00')
+  log(`\n# 1. Deux brouillons${avecCycleEnCours ? ' et un cycle validé en cours' : ', aucun cycle en cours'} (horloge : jeudi 3 déc. 2026, 9 h, 390 px)`)
+  log('  cycles en base :', (await lireTable(p, 'cycles')).map((c) => `${c.nom} [${c.etat}] modifieLe=${c.modifieLe}`))
+  await barre(p, 'Plan'); await pret(p)
+  const vus = new Set()
+  for (let i = 0; i < 4; i++) {
+    const t = await p.locator('main').first().innerText()
+    const nom = liste.map((c) => c.nom).find((n) => t.includes(n) && !t.includes(`« ${n} »`)) ?? '(?)'
+    const ligneAutre = await p.locator('.plan-autre-cycle .mention').innerText().catch(() => '(pas de ligne « autre cycle »)')
+    log(`  vue ${i + 1} : cycle montré = ${nom} ; ligne = ${ligneAutre}`)
+    vus.add(nom)
+    const ouvrir = p.locator('.plan-autre-cycle button', { hasText: 'Ouvrir' })
+    if (!(await ouvrir.count())) break
+    await ouvrir.click(); await pret(p)
+  }
+  // Autres chemins : la liste des cycles n'existe pas ; Aujourd'hui (brouillon) ; « Nouveau cycle » crée un 3e cycle.
+  const atteignables = liste.map((c) => c.nom).filter((n) => vus.has(n))
+  log(`  atteignables depuis le Plan : ${JSON.stringify(atteignables)} ; JAMAIS atteint : ${JSON.stringify(liste.map((c) => c.nom).filter((n) => !vus.has(n)))}`)
+  await p.screenshot({ path: `${DOSSIER}captures/connu-1-brouillons-${avecCycleEnCours ? 'encours' : 'seuls'}.png` })
+  await navigateur.close()
+}
+
+// ——— 2. Cycle brouillon : « Faire cette séance maintenant » est-il proposé ? ———
+{
+  const { navigateur, page: p } = await ouvrir({ viewport: TEL, heure: '2026-12-03T09:00:00+01:00' })
+  await preparer(p, { cycles: [{ nom: 'Brouillon qui couvre aujourd’hui', debut: '2026-11-30', etat: 'brouillon' }] })
+  await p.goto(DEV); await pret(p)
+  log('\n# 2. Cycle brouillon qui couvre aujourd’hui (jeudi 3 déc. 2026, 9 h, 390 px)')
+  log('  Aujourd’hui :', await titre(p))
+  await barre(p, 'Plan'); await pret(p)
+  await p.getByRole('button', { name: /Bloc limite \+ tractions/ }).first().click(); await pret(p)
+  const t = (await p.locator('main').first().innerText()).replace(/\n+/g, ' / ')
+  log('  page de la séance du jeudi (brouillon) :', t.slice(0, 260))
+  const lancer = p.getByRole('button', { name: /Faire cette séance maintenant/ })
+  log(`  « Faire cette séance maintenant » proposé : ${(await lancer.count()) > 0} ; « Sauter » : ${(await p.getByRole('button', { name: 'Sauter cette séance' }).count()) > 0} ; « BROUILLON » visible sur la page : ${/BROUILLON/i.test(t)}`)
+  await p.screenshot({ path: `${DOSSIER}captures/connu-2-brouillon-page.png` })
+  if (await lancer.count()) {
+    await lancer.first().click(); await pret(p)
+    log('  après le toucher :', (await p.locator('main').first().innerText()).replace(/\n+/g, ' / ').slice(0, 120))
+    await p.getByRole('button', { name: /^Terminer/ }).first().click(); await pret(p)
+    await p.getByRole('group', { name: /dure comment/ }).getByRole('button', { name: '6', exact: true }).click()
+    await p.getByRole('group', { name: /peau/i }).getByRole('button').first().click()
+    await p.getByRole('button', { name: 'Non, rien' }).click()
+    await p.getByRole('button', { name: /Enregistrer/ }).click(); await pret(p)
+    const r = (await lireTable(p, 'seancesRealisees')).at(-1)
+    const sp = (await lireTable(p, 'seancesPlanifiees')).find((s) => s.id === r.seancePlanifieeId)
+    const cy = (await lireTable(p, 'cycles')).find((c) => c.id === sp?.cycleId)
+    log(`  séance enregistrée : date=${r.date} seancePlanifieeId=${r.seancePlanifieeId ? 'oui' : 'non'} marqueurs=${JSON.stringify(r.marqueurs ?? null)} ; cycle de la séance prévue : ${cy?.nom} [${cy?.etat}]`)
+  }
+  await navigateur.close()
+}
+
+// ——— 3. Vue Phase étroite : « Ajouter une séance » ; sur large, un « + » par case libre ———
+for (const vp of [TEL, ORDI]) {
+  const { navigateur, page: p } = await ouvrir({ viewport: vp, heure: '2026-12-03T09:00:00+01:00' })
+  await preparer(p, { cycles: [{ nom: 'Hiver', debut: '2026-11-30', etat: 'valide' }] })
+  await p.goto(DEV); await pret(p)
+  await barre(p, 'Plan'); await pret(p); await vuePlan(p, 'Phase'); await pret(p)
+  const plus = await p.getByRole('button', { name: /^Ajouter une séance, / }).count()
+  const avant = new Set((await lireTable(p, 'seancesPlanifiees')).map((s) => s.id))
+  await p.getByRole('button', { name: 'Ajouter une séance', exact: true }).first().click(); await pret(p)
+  if (await p.locator('dialog[open]').count()) log(`  ${vp.width} px : une fenêtre s’ouvre : ${await titre(p)}`)
+  await p.waitForTimeout(800)
+  const nouvelle = (await lireTable(p, 'seancesPlanifiees')).find((s) => !avant.has(s.id))
+  log(`\n# 3. Vue Phase à ${vp.width} px (jeudi 3 déc. 2026) : « + » par case libre = ${plus} ; « Ajouter une séance » pose la séance le ${nouvelle?.date ?? '(rien)'}`)
+  if (vp.width < 1024) {
+    // Le seul chemin vers un jour précis : « Ouvrir la semaine n », puis la vue Semaine (jours de repos), ou « Déplacer ».
+    const actionsLigne = await p.getByRole('button', { name: /^Actions pour/ }).count()
+    log(`  étroit : boutons « Actions pour… » (Ouvrir, Déplacer, Copier, Retirer) = ${actionsLigne} ; « Ouvrir la semaine n » = ${await p.getByRole('button', { name: /^Ouvrir la semaine \d/ }).count()}`)
+  }
+  await p.screenshot({ path: `${DOSSIER}captures/connu-3-phase-${vp.width}.png`, fullPage: true })
+  await navigateur.close()
+}
+
+// ——— 4. Carrefour à 1280 × 800 : le bouton de la séance du jour est-il dans le premier écran ? ———
+log('\n# 4. Carrefour à 1280 × 800 (et 1024 × 768) : bas du bouton principal')
+const CAS = [
+  ['mardi 1er déc., séance du jour sans séance manquée', '2026-12-01T09:00:00+01:00', []],
+  ['jeudi 3 déc., avec « Séance de mardi pas faite »', '2026-12-03T09:00:00+01:00', []],
+  ['jeudi 3 déc., douleur aux doigts déclarée lundi (signaux d’arrêt)', '2026-12-03T09:00:00+01:00', [{ zone: 'doigts', date: '2026-11-30' }]],
+]
+for (const vp of [ORDI, { width: 1024, height: 768 }, { width: 1440, height: 900 }]) {
+  for (const [nom, heure, douleurs] of CAS) {
+    const { navigateur, page: p } = await ouvrir({ viewport: vp, heure })
+    await preparer(p, { cycles: [{ nom: 'Hiver', debut: '2026-11-30', etat: 'valide' }], douleurs })
+    await p.goto(DEV); await pret(p)
+    const r = await releve(p)
+    const b = r.principalesDetail[0]
+    log(`  ${vp.width}×${vp.height} · ${nom} : « ${b?.texte.slice(0, 22)} » de ${b?.haut} à ${b?.bas} px ; fenêtre ${vp.height} px → ${b?.visibleSansDefiler ? 'visible sans défiler' : `SOUS LA FLOTTAISON de ${b?.bas - vp.height} px`}`)
+    await p.screenshot({ path: `${DOSSIER}captures/connu-4-carrefour-${vp.width}-${heure.slice(8, 10)}-${douleurs.length}.png` })
+    await navigateur.close()
+  }
+}
+
+// ——— 5. Rechargement avec une feuille ouverte, puis « Précédent » ———
+log('\n# 5. Rechargement avec une feuille ouverte (390 px, jeudi 3 déc. 2026)')
+{
+  const { navigateur, page: p } = await ouvrir({ viewport: TEL, heure: '2026-12-03T09:00:00+01:00', tactile: true })
+  await preparer(p, { cycles: [{ nom: 'Hiver', debut: '2026-11-30', etat: 'valide' }] })
+  await p.goto(DEV); await pret(p)
+  const etat = async (quoi) => log(`  ${quoi} : écran « ${await titre(p)} » ; feuille ouverte : ${(await p.locator('dialog[open]').count()) > 0} ; adresse ${decodeURIComponent(new URL(p.url()).hash)} ; history.length ${await p.evaluate(() => history.length)}`)
+  await barre(p, 'Plan'); await pret(p); await etat('Plan')
+  await p.getByRole('button', { name: /Bloc limite \+ tractions/ }).first().click(); await pret(p); await etat('page de séance')
+  await p.getByRole('button', { name: 'Déplacer' }).first().click(); await pret(p); await etat('feuille « Déplacer »')
+  await p.reload(); await pret(p); await etat('après rechargement')
+  for (let i = 1; i <= 3; i++) {
+    await p.goBack({ waitUntil: 'commit' }).catch(() => {}); await pret(p)
+    await etat(`« Précédent » n° ${i}`)
+    if (!p.url().startsWith(DEV)) break
+  }
+  await navigateur.close()
+}
+// Témoin sans rechargement : un « Précédent » ferme la feuille, un second ferme la page.
+{
+  const { navigateur, page: p } = await ouvrir({ viewport: TEL, heure: '2026-12-03T09:00:00+01:00', tactile: true })
+  await preparer(p, { cycles: [{ nom: 'Hiver', debut: '2026-11-30', etat: 'valide' }] })
+  await p.goto(DEV); await pret(p)
+  await barre(p, 'Plan'); await pret(p)
+  await p.getByRole('button', { name: /Bloc limite \+ tractions/ }).first().click(); await pret(p)
+  await p.getByRole('button', { name: 'Déplacer' }).first().click(); await pret(p)
+  await p.goBack({ waitUntil: 'commit' }); await pret(p)
+  log(`  témoin, « Précédent » n° 1 : feuille ouverte : ${(await p.locator('dialog[open]').count()) > 0} ; écran « ${await titre(p)} »`)
+  await p.goBack({ waitUntil: 'commit' }); await pret(p)
+  log(`  témoin, « Précédent » n° 2 : écran « ${await titre(p)} »`)
+  await navigateur.close()
+}
+log.ecrire()

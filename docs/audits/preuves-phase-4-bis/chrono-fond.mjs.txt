@@ -1,0 +1,29 @@
+// Fond de phase du chrono sur toute la fenêtre à 1280 et 768 (OU § 3, corrigé par PIV-04), « Stop, ça fait mal » visible.
+// Horloge : mardi 1er décembre 2026, 9 h (Paris), puis on laisse courir l'horloge (install) pour que le chrono avance.
+import { DEV, ouvrir, preparer, pret, journal, DOSSIER } from './lib.mjs'
+const log = journal('chrono-fond')
+for (const vp of [{ width: 1280, height: 800 }, { width: 768, height: 1024 }, { width: 390, height: 844 }]) {
+  const { navigateur, page: p } = await ouvrir({ viewport: vp, url: null })
+  await p.clock.install({ time: new Date('2026-12-01T09:00:00+01:00') })
+  await p.goto(DEV)
+  await preparer(p, { cycles: [{ nom: 'Hiver', debut: '2026-11-30', etat: 'valide' }] })
+  await p.goto(DEV); await pret(p)
+  await p.getByRole('button', { name: /Je grimpe seul/ }).first().click(); await pret(p)
+  for (let i = 0; i < 6 && !(await p.getByRole('button', { name: 'Lancer le chrono' }).count()); i++) await p.getByRole('button', { name: 'Passer l’étape' }).first().click()
+  await p.getByRole('button', { name: 'Lancer le chrono' }).first().click()
+  await p.getByRole('button', { name: 'Démarrer' }).click()
+  await p.clock.runFor(2000)
+  const mesure = async () => p.evaluate(() => {
+    const coul = (e) => getComputedStyle(e).backgroundColor
+    const points = [[5, 5], [innerWidth - 5, innerHeight - 5], [innerWidth / 2, innerHeight / 2]].map(([x, y]) => coul(document.elementFromPoint(x, y)))
+    const stop = [...document.querySelectorAll('button')].find((b) => /Stop, ça fait mal/.test(b.innerText))
+    return { coins: points, html: coul(document.documentElement), body: coul(document.body), stop: stop ? Math.round(stop.getBoundingClientRect().height) + ' px' : 'absent' }
+  })
+  log(`${vp.width} préparation :`, await mesure())
+  await p.screenshot({ path: `${DOSSIER}captures/chrono-${vp.width}-prepa.png` })
+  await p.clock.runFor(12000)
+  log(`${vp.width} après 14 s :`, await mesure())
+  await p.screenshot({ path: `${DOSSIER}captures/chrono-${vp.width}-effort.png` })
+  await navigateur.close()
+}
+log.ecrire()

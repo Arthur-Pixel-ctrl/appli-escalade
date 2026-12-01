@@ -1,0 +1,13 @@
+// Risque pour la semaine réelle (hors règles RU) : l'app rechargée ou fermée par le système PENDANT une séance.
+// Horloge : jeudi 3 décembre 2026, 9 h (Paris). 390 px. Lancer : node recharge-seance.mjs (serveur 5420)
+import { DEV, ouvrir, preparer, pret, journal, lireTable } from './lib.mjs'
+const log = journal('recharge-seance')
+const { navigateur, page: p } = await ouvrir({ heure: '2026-12-03T09:00:00+01:00', tactile: true })
+await preparer(p, { cycles: [{ nom: 'Hiver', debut: '2026-11-30', etat: 'valide' }] }); await p.goto(DEV); await pret(p)
+await p.locator('main .bouton.principal').first().tap(); await pret(p)
+await p.getByRole('button', { name: 'C’est fait' }).first().tap().catch(() => {}); await pret(p)
+log('pendant la séance :', (await p.locator('main').first().innerText()).replace(/\n+/g, ' / ').slice(0, 90))
+await p.reload(); await pret(p)
+log('après rechargement :', (await p.locator('main').first().innerText()).replace(/\n+/g, ' / ').slice(0, 140))
+log('séances enregistrées :', (await lireTable(p, 'seancesRealisees')).length, '; brouillon de séance gardé quelque part :', JSON.stringify(await p.evaluate(() => Object.keys(localStorage).concat(Object.keys(sessionStorage)))))
+log.ecrire(); await navigateur.close()

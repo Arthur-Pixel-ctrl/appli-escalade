@@ -1,0 +1,65 @@
+// Point 4 de « Fin de phase 4 bis » : la règle « dernière modification gagne » rejouée sur le cas nouveau du pivot
+// (OU § 14) : deux appareils modifient HORS LIGNE le CONTENU de la même séance (tout appareil écrit le plan).
+// Vrai code de synchronisation (`synchroniser`) et serveur en mémoire (`serveurMemoire`), base IndexedDB simulée.
+// Les écritures passent par `enregistrerSeancePlanifiee`, la fonction qu'appelle la file d'écriture du Plan (§ 7.14).
+// Lancer : node deux-appareils-contenu.mjs
+import '/home/claude/wt/AUDIT-4BIS/node_modules/fake-indexeddb/auto/index.mjs'
+import { writeFileSync } from 'fs'
+const S = '/home/claude/wt/AUDIT-4BIS/src/'
+const { base } = await import(S + 'donnees/base.ts')
+const { serveurMemoire } = await import(S + 'synchro/serveurMemoire.ts')
+const { synchroniser } = await import(S + 'synchro/synchro.ts')
+const { enregistrerSeancePlanifiee, enregistrerCycle, enregistrerPhase } = await import(S + 'donnees/plan.ts')
+const { EXEMPLE_CYCLE, EXEMPLE_PHASES, EXEMPLE_SEANCE_PLANIFIEE } = await import(S + 'donnees/exemplesV2.ts')
+
+const MOI = 'utilisateur-1'
+const pause = () => new Promise((r) => setTimeout(r, 8))
+const sortie = []
+const dire = (t) => { sortie.push(t); console.log(t) }
+async function sauver() { const e = {}; for (const t of base.tables) e[t.name] = structuredClone(await t.toArray()); return e }
+async function charger(e) { for (const t of base.tables) { await t.clear(); if (e?.[t.name]?.length) await t.bulkPut(e[t.name]) } }
+const appareils = { telephone: null, ipad: null }
+let courant = null
+async function sur(nom) { if (courant) appareils[courant] = await sauver(); await charger(appareils[nom]); courant = nom }
+
+const resume = (s) => `nom « ${s.solo.nom} », ${s.solo.durete}, ${s.solo.etapes.length} étapes (${s.solo.etapes.map((e) => e.titre ?? e.id).slice(-1)[0]})`
+
+for (const ordre of ['iPad après le téléphone', 'téléphone après l’iPad']) {
+  for (const t of base.tables) await t.clear()
+  appareils.telephone = null; appareils.ipad = null; courant = null
+  const serveur = serveurMemoire()
+  const s = { ...EXEMPLE_SEANCE_PLANIFIEE }
+  await sur('telephone')
+  await enregistrerCycle(EXEMPLE_CYCLE); for (const p of EXEMPLE_PHASES) await enregistrerPhase(p)
+  await enregistrerSeancePlanifiee(s)
+  await synchroniser(serveur, MOI)
+  await sur('ipad'); await synchroniser(serveur, MOI)
+  dire(`\n# ${ordre}`)
+  dire(`Départ (les deux appareils) : ${resume((await base.seancesPlanifiees.get(s.id)))}`)
+  // Hors ligne : le téléphone ajoute une étape (éditeur, « Ajouter un exercice ») ; l'iPad renomme et passe en légère.
+  const telephone = async () => {
+    await sur('telephone')
+    const l = await base.seancesPlanifiees.get(s.id)
+    const etape = { ...l.solo.etapes[0], id: 'ajout-telephone', titre: 'Étape ajoutée sur le téléphone' }
+    await enregistrerSeancePlanifiee({ ...l, solo: { ...l.solo, etapes: [...l.solo.etapes, etape] } })
+  }
+  const ipad = async () => {
+    await sur('ipad')
+    const l = await base.seancesPlanifiees.get(s.id)
+    await enregistrerSeancePlanifiee({ ...l, solo: { ...l.solo, nom: 'Renommée sur l’iPad', durete: 'legere' } })
+  }
+  if (ordre === 'iPad après le téléphone') { await telephone(); await pause(); await ipad() } else { await ipad(); await pause(); await telephone() }
+  await sur('telephone'); dire(`Téléphone avant le retour du réseau : ${resume(await base.seancesPlanifiees.get(s.id))}`)
+  await sur('ipad'); dire(`iPad avant le retour du réseau : ${resume(await base.seancesPlanifiees.get(s.id))}`)
+  // Retour du réseau : chacun synchronise, puis encore une fois pour recevoir l'autre.
+  await sur('telephone'); const b1 = await synchroniser(serveur, MOI)
+  await sur('ipad'); const b2 = await synchroniser(serveur, MOI)
+  await sur('telephone'); const b3 = await synchroniser(serveur, MOI)
+  const tel = await base.seancesPlanifiees.get(s.id)
+  await sur('ipad'); const ip = await base.seancesPlanifiees.get(s.id)
+  const srv = serveur.lignes.get(`seancesPlanifiees/${s.id}`).contenu
+  dire(`Après synchronisation : téléphone → ${resume(tel)} ; iPad → ${resume(ip)} ; serveur → ${resume(srv)}`)
+  dire(`Identiques partout : ${JSON.stringify(tel.solo) === JSON.stringify(ip.solo) && JSON.stringify(ip.solo) === JSON.stringify(srv.solo)} ; mélange des deux changements : ${tel.solo.nom === 'Renommée sur l’iPad' && tel.solo.etapes.length > s.solo.etapes.length}`)
+  dire(`Bilans de synchronisation : ${JSON.stringify([b1, b2, b3].map((b) => ({ envoyes: b?.envoyes, recus: b?.recus })))}`)
+}
+writeFileSync('/home/claude/audits/phase-4-bis/resultat-deux-appareils-contenu.txt', sortie.join('\n') + '\n')

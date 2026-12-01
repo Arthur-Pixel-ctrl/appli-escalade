@@ -1,0 +1,111 @@
+// Point 1 (suite) : RU-08 (barre), RU-10 (feuilles), RU-14 (focus au clavier), RU-06 (pas de glisser sous 1 024 px),
+// RU-15 (états vides), écrans du premier lancement (T-01, T-05, T-15) et états du carrefour (U-01), aux 5 largeurs.
+// Horloge : jeudi 3 décembre 2026, 9 h (Paris), sauf mention. Lancer : node ru-divers.mjs (serveur 5420)
+import { DEV, ouvrir, preparer, pret, releve, journal, LARGEURS, DOSSIER } from './lib.mjs'
+const log = journal('ru-divers')
+const HEURE = '2026-12-03T09:00:00+01:00'
+const court = (r) => `debordement=${r.debordement} principales=${r.principales} petites=${JSON.stringify(r.ciblesTropPetites)} champs<16=${r.champsSous16px} replis=${r.replis} blocs=${r.blocsPremierEcran} principale visible=${r.principalesDetail.map((x) => x.visibleSansDefiler).join(',') || '—'}`
+
+// ——— T-01, T-05, T-15 : premier lancement ———
+log('# Premier lancement (T-01 Bienvenue, T-05 profil, T-15 mises en garde)')
+for (const vp of LARGEURS) {
+  const { navigateur, page: p } = await ouvrir({ viewport: vp, heure: HEURE })
+  await pret(p)
+  log(`T-01 Bienvenue | ${vp.width} | ${court(await releve(p))}`)
+  const sansCompte = p.getByRole('button', { name: 'Continuer sans compte' }); if (await sansCompte.count()) { await sansCompte.click(); await pret(p) }
+  log(`T-05 Profil (premier lancement) | ${vp.width} | ${court(await releve(p))}`)
+  await p.getByLabel('Prénom').fill('Arthur'); await p.getByRole('button', { name: 'Continuer' }).click(); await pret(p)
+  log(`T-15 Mises en garde | ${vp.width} | ${court(await releve(p))}`)
+  await p.getByRole('button', { name: 'J’ai compris' }).click(); await pret(p)
+  log(`U-01 état « Pas de cycle » | ${vp.width} | ${court(await releve(p))}`)
+  await navigateur.close()
+}
+
+// ——— U-01 : les états du carrefour à 390 et 1280 ———
+log('\n# États du carrefour (U-01)')
+const ETATS = [
+  ['Repos (mercredi 2 déc.)', '2026-12-02T09:00:00+01:00', [{ nom: 'Hiver', debut: '2026-11-30', etat: 'valide' }]],
+  ['Cycle en brouillon', HEURE, [{ nom: 'Brouillon', debut: '2026-12-07', etat: 'brouillon' }]],
+  ['Cycle à venir', HEURE, [{ nom: 'À venir', debut: '2026-12-07', etat: 'valide' }]],
+  ['Cycle terminé', HEURE, [{ nom: 'Fini', debut: '2026-09-07', etat: 'valide' }]],
+]
+for (const vp of [{ width: 390, height: 844 }, { width: 1280, height: 800 }]) {
+  for (const [nom, heure, cycles] of ETATS) {
+    const { navigateur, page: p } = await ouvrir({ viewport: vp, heure })
+    await preparer(p, { cycles }); await p.goto(DEV); await pret(p)
+    const r = await releve(p)
+    const actions = await p.evaluate(() => [...document.querySelectorAll('main button')].filter((b) => b.getBoundingClientRect().height > 0).map((b) => (b.className.includes('principal') ? '[P] ' : '') + b.innerText.replace(/\s+/g, ' ').trim().slice(0, 40)))
+    log(`${nom} | ${vp.width} | titre « ${await p.locator('main h1').first().innerText()} » | ${court(r)} | actions ${JSON.stringify(actions)}`)
+    await navigateur.close()
+  }
+}
+
+// ——— RU-08 : la barre ———
+log('\n# RU-08 : barre de navigation')
+for (const vp of LARGEURS) {
+  const { navigateur, page: p } = await ouvrir({ viewport: vp, heure: HEURE })
+  await preparer(p, { cycles: [{ nom: 'Hiver', debut: '2026-11-30', etat: 'valide' }] }); await p.goto(DEV); await pret(p)
+  const res = []
+  for (const dest of ['Aujourd’hui', 'Plan', 'Progression', 'Profil']) {
+    await p.getByRole('navigation', { name: 'Navigation principale' }).getByRole('button', { name: dest }).click(); await pret(p)
+    res.push(await p.evaluate(() => {
+      const e = [...document.querySelectorAll('.barre-entree')]
+      const b = document.querySelector('header.barre').getBoundingClientRect()
+      return { entrees: e.map((x) => x.innerText.trim()).join('·'), actif: e.filter((x) => x.getAttribute('aria-current') === 'page').map((x) => x.innerText.trim()).join(), position: b.top < 5 ? 'haut' : 'bas', hauteurEntree: Math.round(e[0].getBoundingClientRect().height), longueurHistorique: history.length }
+    }))
+  }
+  log(`${vp.width} | ${JSON.stringify(res[0].entrees)} | barre en ${res[0].position} | entrée ${res[0].hauteurEntree} px | actif : ${res.map((x) => x.actif).join(' → ')} | history.length ${res.map((x) => x.longueurHistorique).join(',')}`)
+  await navigateur.close()
+}
+
+// ——— RU-10 et RU-14 : la feuille « Déplacer » à 390 et 768 ; le focus au clavier à 1280 ———
+log('\n# RU-10 : feuille « Déplacer »')
+for (const vp of [{ width: 390, height: 844 }, { width: 768, height: 1024 }, { width: 1280, height: 800 }]) {
+  const { navigateur, page: p } = await ouvrir({ viewport: vp, heure: HEURE })
+  await preparer(p, { cycles: [{ nom: 'Hiver', debut: '2026-11-30', etat: 'valide' }] }); await p.goto(DEV); await pret(p)
+  await p.getByRole('navigation', { name: 'Navigation principale' }).getByRole('button', { name: 'Plan' }).click(); await pret(p)
+  if (vp.width < 1024) { await p.getByRole('button', { name: /Bloc limite \+ tractions/ }).first().click(); await pret(p) }
+  const declencheur = p.getByRole('button', { name: 'Déplacer', exact: true }).first()
+  await declencheur.focus(); await p.keyboard.press('Enter'); await pret(p)
+  const f = await p.evaluate(() => { const d = document.querySelector('dialog[open]'); const r = d.getBoundingClientRect(); return { forme: `${Math.round(r.width)}×${Math.round(r.height)} à (${Math.round(r.left)},${Math.round(r.top)})`, colleeEnBas: Math.round(r.bottom) === innerHeight, focus: `${document.activeElement.tagName} « ${document.activeElement.innerText?.slice(0, 30)} »`, overscroll: getComputedStyle(d.querySelector('.feuille-corps') ?? d).overscrollBehaviorY } })
+  await p.keyboard.press('Escape'); await pret(p)
+  const apres = await p.evaluate(() => ({ ouverte: !!document.querySelector('dialog[open]'), focus: `${document.activeElement.tagName} « ${document.activeElement.innerText?.slice(0, 20)} »` }))
+  log(`${vp.width} | ${JSON.stringify(f)} | après Échap : ${JSON.stringify(apres)}`)
+  await navigateur.close()
+}
+log('\n# RU-14 : 15 premiers arrêts du clavier sur Aujourd’hui à 1280 (contour visible ?)')
+{
+  const { navigateur, page: p } = await ouvrir({ viewport: { width: 1280, height: 800 }, heure: HEURE })
+  await preparer(p, { cycles: [{ nom: 'Hiver', debut: '2026-11-30', etat: 'valide' }] }); await p.goto(DEV); await pret(p)
+  const arrets = []
+  for (let i = 0; i < 15; i++) {
+    await p.keyboard.press('Tab')
+    arrets.push(await p.evaluate(() => { const e = document.activeElement; const s = getComputedStyle(e); const r = e.getBoundingClientRect(); const barre = document.querySelector('header.barre').getBoundingClientRect(); return `${(e.innerText || e.getAttribute('aria-label') || e.tagName).replace(/\s+/g, ' ').slice(0, 22)} [${s.outlineStyle !== 'none' && parseFloat(s.outlineWidth) > 0 ? `contour ${s.outlineWidth}` : s.boxShadow !== 'none' ? 'ombre' : 'AUCUN'}${r.top < barre.bottom && e.closest('header.barre') === null ? ', SOUS LA BARRE' : ''}]` }))
+  }
+  log(arrets.join(' → '))
+  await navigateur.close()
+}
+
+// ——— RU-06 : glisser sous 1 024 px ———
+log('\n# RU-06 : éléments glissables (draggable, poignées) dans le Plan')
+for (const vp of [{ width: 390, height: 844 }, { width: 768, height: 1024 }, { width: 1280, height: 800 }]) {
+  const { navigateur, page: p } = await ouvrir({ viewport: vp, heure: HEURE })
+  await preparer(p, { cycles: [{ nom: 'Hiver', debut: '2026-11-30', etat: 'valide' }] }); await p.goto(DEV); await pret(p)
+  await p.getByRole('navigation', { name: 'Navigation principale' }).getByRole('button', { name: 'Plan' }).click(); await pret(p)
+  const sem = await p.evaluate(() => document.querySelectorAll('[draggable="true"], [data-glisser], .poignee').length)
+  await p.getByRole('group', { name: 'Vue du plan' }).getByRole('button', { name: 'Phase' }).click(); await pret(p)
+  const ph = await p.evaluate(() => ({ n: document.querySelectorAll('[draggable="true"], [data-glisser], .poignee, .etiquette-glissable').length, touchAction: [...document.querySelectorAll('.case-seance, [class*="etiquette"]')].slice(0, 3).map((e) => getComputedStyle(e).touchAction) }))
+  log(`${vp.width} | Semaine : ${sem} élément(s) glissable(s) | Phase : ${ph.n} ; touch-action des étiquettes ${JSON.stringify(ph.touchAction)}`)
+  await navigateur.close()
+}
+
+// ——— RU-15 : vide ———
+log('\n# RU-15 : Progression vide (aucune séance) à 390 et 1280')
+for (const vp of [{ width: 390, height: 844 }, { width: 1280, height: 800 }]) {
+  const { navigateur, page: p } = await ouvrir({ viewport: vp, heure: HEURE })
+  await preparer(p, {}); await p.goto(DEV); await pret(p)
+  await p.getByRole('navigation', { name: 'Navigation principale' }).getByRole('button', { name: 'Progression' }).click(); await pret(p)
+  log(`${vp.width} | ${(await p.locator('main').innerText()).replace(/\n+/g, ' / ')}`)
+  await navigateur.close()
+}
+log.ecrire()

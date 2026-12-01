@@ -1,0 +1,18 @@
+// Complément du point 3 : les contrôles du jour (J-05 « dure depuis 20 jours », signal « Douleur déclarée »)
+// sont-ils visibles là où l'on lance une séance depuis le Plan ? 390 (page de séance) et 1280 (vue Semaine).
+// Douleur aux doigts déclarée le 13 novembre. Horloge : jeudi 3 décembre 2026, 9 h (Paris).
+import { DEV, ouvrir, preparer, pret, journal } from './lib.mjs'
+const log = journal('securite-j05')
+for (const vp of [{ width: 390, height: 844 }, { width: 1280, height: 800 }]) {
+  const { navigateur, page: p } = await ouvrir({ viewport: vp, heure: '2026-12-03T09:00:00+01:00' })
+  await preparer(p, { cycles: [{ nom: 'Hiver', debut: '2026-11-30', etat: 'valide' }], douleurs: [{ zone: 'doigts', date: '2026-11-13' }] })
+  await p.goto(DEV); await pret(p)
+  const auj = await p.locator('main').innerText()
+  await p.getByRole('navigation', { name: 'Navigation principale' }).getByRole('button', { name: 'Plan' }).click(); await pret(p)
+  if (vp.width < 1024) { await p.getByRole('button', { name: /Bloc limite \+ tractions/ }).first().click(); await pret(p) }
+  const plan = await p.locator('main').innerText()
+  const lancer = await p.getByRole('button', { name: /Faire cette séance maintenant/ }).count()
+  log(`${vp.width} px : Aujourd’hui → J-05 ${/dure depuis 20 jours/.test(auj)}, « Douleur déclarée » ${/Douleur déclarée/.test(auj)} ; ${vp.width < 1024 ? 'page de séance' : 'vue Semaine'} → J-05 ${/dure depuis 20 jours/.test(plan)}, « Douleur déclarée » ${/Douleur déclarée/.test(plan)}, S-04/S-06 ${/sollicite|douleur en cours/.test(plan)} ; boutons « Faire cette séance maintenant » : ${lancer}`)
+  await navigateur.close()
+}
+log.ecrire()

@@ -1,0 +1,51 @@
+## § 15 : fichiers attendus
+présent  src/miseEnPage/MiseEnPage.tsx
+présent  src/miseEnPage/navigation.ts
+présent  src/miseEnPage/espaceAdresse.ts
+présent  src/composants/BarreNavigation.tsx
+présent  src/composants/Repli.tsx
+présent  src/composants/Feuille.tsx
+présent  src/composants/EnTetePage.tsx
+présent  src/ecrans/plan/SemaineEtroite.tsx
+présent  src/ecrans/plan/PageSeance.tsx
+présent  src/ecrans/plan/ActionsSeance.tsx
+présent  src/ecrans/plan/CommentPreparer.tsx
+présent  src/ecrans/exercices/Bibliotheque.tsx
+présent  src/ecrans/Progression.tsx
+supprimé src/miseEnPage/MiseEnPageTelephone.tsx
+supprimé src/miseEnPage/MiseEnPageBureau.tsx
+supprimé src/composants/BarreBureau.tsx
+supprimé src/ecrans/Programme.tsx
+supprimé src/ecrans/bureau
+supprimé src/ecrans/plan/TableauDeBord.tsx
+
+## commits de la phase qui touchent src/index.css (R-10 : seulement PIV-01, PIV-04, PIV-14)
+62d8db0 PIV-14 : plus de « bureau » ni de « téléphone » dans les textes, commentaires et noms
+d0040e5 Repli : le contenu fermé reste dans la page (caché), une saisie en cours survit à la fermeture et à la rotation de l'écran (correction du gérant)
+6ebcf53 Vague 4b.2 : titres focalisés sans anneau et « Nouveau cycle » plein écran sous 600 px, réglés dans le thème (correction du gérant)
+712d6a3 PIV-04 : navigation à quatre espaces, une barre, à toutes les largeurs
+909bda6 PIV-01 : composants communs Repli, Feuille et EnTetePage
+
+## styles/ par zone
+accueil.css
+exercices.css
+navigation.css
+plan-cycle.css
+plan-editeur.css
+plan-phase.css
+plan-semaine.css
+plan.css
+profil.css
+progression.css
+
+## main.tsx : index.css avant App
+1:import '@fontsource-variable/big-shoulders-display/wght'
+2:import '@fontsource-variable/atkinson-hyperlegible-next/wght'
+3:import '@fontsource-variable/atkinson-hyperlegible-mono/wght'
+4:import '@fontsource/gochi-hand/400.css'
+5:import { StrictMode } from 'react'
+6:import { createRoot } from 'react-dom/client'
+7:// Le thème d'abord : le CSS d'un écran (dossier src/styles/), importé par son composant, vient après et peut le préciser (R-10).
+8:import './index.css'
+9:import App from './App.tsx'
+10:import { FiletDeSecurite } from './FiletDeSecurite.tsx'

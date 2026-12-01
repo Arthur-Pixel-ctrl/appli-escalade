@@ -1,0 +1,55 @@
+# Premier lancement (T-01 Bienvenue, T-05 profil, T-15 mises en garde)
+T-01 Bienvenue | 360 | debordement=false principales=1 petites=[] champs<16=0 replis=0 blocs=2 principale visible=false
+T-05 Profil (premier lancement) | 360 | debordement=false principales=1 petites=[] champs<16=0 replis=0 blocs=2 principale visible=false
+T-15 Mises en garde | 360 | debordement=false principales=1 petites=[] champs<16=0 replis=0 blocs=2 principale visible=false
+U-01 état « Pas de cycle » | 360 | debordement=false principales=1 petites=[] champs<16=0 replis=0 blocs=4 principale visible=true
+T-01 Bienvenue | 390 | debordement=false principales=1 petites=[] champs<16=0 replis=0 blocs=2 principale visible=false
+T-05 Profil (premier lancement) | 390 | debordement=false principales=1 petites=[] champs<16=0 replis=0 blocs=2 principale visible=false
+T-15 Mises en garde | 390 | debordement=false principales=1 petites=[] champs<16=0 replis=0 blocs=3 principale visible=false
+U-01 état « Pas de cycle » | 390 | debordement=false principales=1 petites=[] champs<16=0 replis=0 blocs=4 principale visible=true
+T-01 Bienvenue | 768 | debordement=false principales=1 petites=[] champs<16=0 replis=0 blocs=2 principale visible=false
+T-05 Profil (premier lancement) | 768 | debordement=false principales=1 petites=[] champs<16=0 replis=0 blocs=2 principale visible=false
+T-15 Mises en garde | 768 | debordement=false principales=1 petites=[] champs<16=0 replis=0 blocs=3 principale visible=false
+U-01 état « Pas de cycle » | 768 | debordement=false principales=1 petites=[] champs<16=0 replis=0 blocs=3 principale visible=true
+T-01 Bienvenue | 1024 | debordement=false principales=1 petites=[] champs<16=0 replis=0 blocs=2 principale visible=false
+T-05 Profil (premier lancement) | 1024 | debordement=false principales=1 petites=[] champs<16=0 replis=0 blocs=2 principale visible=false
+T-15 Mises en garde | 1024 | debordement=false principales=1 petites=[] champs<16=0 replis=0 blocs=3 principale visible=false
+U-01 état « Pas de cycle » | 1024 | debordement=false principales=1 petites=[] champs<16=0 replis=0 blocs=4 principale visible=true
+T-01 Bienvenue | 1280 | debordement=false principales=1 petites=[] champs<16=0 replis=0 blocs=2 principale visible=false
+T-05 Profil (premier lancement) | 1280 | debordement=false principales=1 petites=[] champs<16=0 replis=0 blocs=2 principale visible=false
+T-15 Mises en garde | 1280 | debordement=false principales=1 petites=[] champs<16=0 replis=0 blocs=3 principale visible=false
+U-01 état « Pas de cycle » | 1280 | debordement=false principales=1 petites=[] champs<16=0 replis=0 blocs=4 principale visible=true
+
+# États du carrefour (U-01)
+Repos (mercredi 2 déc.) | 390 | titre « Repos » | debordement=false principales=1 petites=[] champs<16=0 replis=0 blocs=5 principale visible=true | actions ["Je l’ai faite : la renseigner","[P] Voir la semaine","Faire une séance quand même","Forme du jour À renseigner","Ouvrir la semaine","Voir ma progression"]
+Cycle en brouillon | 390 | titre « Ton cycle est en brouillon » | debordement=false principales=1 petites=[] champs<16=0 replis=0 blocs=4 principale visible=true | actions ["[P] Finir mon cycle","Faire une séance libre Seul : échauffeme","Forme du jour À renseigner","Ouvrir mon plan","Voir ma progression"]
+Cycle à venir | 390 | titre « Ton cycle commence le 7 décembre » | debordement=false principales=1 petites=[] champs<16=0 replis=0 blocs=4 principale visible=true | actions ["[P] Faire une séance libre Seul : échauffeme","Séance libre, en groupe En groupe : tu n","Forme du jour À renseigner","Ouvrir mon plan","Voir ma progression"]
+Cycle terminé | 390 | titre « Ton cycle est fini » | debordement=false principales=1 petites=[] champs<16=0 replis=0 blocs=4 principale visible=true | actions ["[P] Voir ma progression","Préparer le cycle suivant","Forme du jour À renseigner","Voir ma progression"]
+Repos (mercredi 2 déc.) | 1280 | titre « Repos » | debordement=false principales=1 petites=[] champs<16=0 replis=0 blocs=5 principale visible=true | actions ["Je l’ai faite : la renseigner","[P] Voir la semaine","Faire une séance quand même","Forme du jour À renseigner","1","2","3","4","5","6","7","8","9","10","11","12","Ouvrir la semaine","Voir ma progression"]
+Cycle en brouillon | 1280 | titre « Ton cycle est en brouillon » | debordement=false principales=1 petites=[] champs<16=0 replis=0 blocs=4 principale visible=true | actions ["[P] Finir mon cycle","Faire une séance libre Seul : échauffeme","Forme du jour À renseigner","Ouvrir mon plan","Voir ma progression"]
+Cycle à venir | 1280 | titre « Ton cycle commence le 7 décembre » | debordement=false principales=1 petites=[] champs<16=0 replis=0 blocs=4 principale visible=true | actions ["[P] Faire une séance libre Seul : échauffeme","Séance libre, en groupe En groupe : tu n","Forme du jour À renseigner","Ouvrir mon plan","Voir ma progression"]
+Cycle terminé | 1280 | titre « Ton cycle est fini » | debordement=false principales=1 petites=[] champs<16=0 replis=0 blocs=4 principale visible=true | actions ["[P] Voir ma progression","Préparer le cycle suivant","Forme du jour À renseigner","Voir ma progression"]
+
+# RU-08 : barre de navigation
+360 | "Aujourd’hui·Plan·Progression·Profil" | barre en bas | entrée 64 px | actif : Aujourd’hui → Plan → Progression → Profil | history.length 3,3,3,3
+390 | "Aujourd’hui·Plan·Progression·Profil" | barre en bas | entrée 64 px | actif : Aujourd’hui → Plan → Progression → Profil | history.length 3,3,3,3
+768 | "Aujourd’hui·Plan·Progression·Profil" | barre en haut | entrée 48 px | actif : Aujourd’hui → Plan → Progression → Profil | history.length 3,3,3,3
+1024 | "Aujourd’hui·Plan·Progression·Profil" | barre en haut | entrée 48 px | actif : Aujourd’hui → Plan → Progression → Profil | history.length 3,3,3,3
+1280 | "Aujourd’hui·Plan·Progression·Profil" | barre en haut | entrée 48 px | actif : Aujourd’hui → Plan → Progression → Profil | history.length 3,3,3,3
+
+# RU-10 : feuille « Déplacer »
+390 | {"forme":"390×326 à (0,518)","colleeEnBas":true,"focus":"H2 « Déplacer « Bloc limite + tract »","overscroll":"contain"} | après Échap : {"ouverte":false,"focus":"BUTTON « Déplacer »"}
+768 | {"forme":"560×328 à (104,348)","colleeEnBas":false,"focus":"H2 « Déplacer « Bloc limite + tract »","overscroll":"contain"} | après Échap : {"ouverte":false,"focus":"BUTTON « Déplacer »"}
+1280 | {"forme":"560×328 à (360,236)","colleeEnBas":false,"focus":"H2 « Déplacer « Bloc limite + tract »","overscroll":"contain"} | après Échap : {"ouverte":false,"focus":"BUTTON « Déplacer »"}
+
+# RU-14 : 15 premiers arrêts du clavier sur Aujourd’hui à 1280 (contour visible ?)
+Aller au contenu [contour 3px, SOUS LA BARRE] → Aujourd’hui [contour 3px] → Plan [contour 3px] → Progression [contour 3px] → Profil [contour 3px] → Je l’ai faite : la ren [contour 3px] → Je grimpe seul Séance  [contour 3px] → Je grimpe en groupe 1  [contour 3px] → Forme du jour À rensei [contour 3px] → 1 [contour 3px] → 2 [contour 3px] → 3 [contour 3px] → 4 [contour 3px] → 5 [contour 3px] → 6 [contour 3px]
+
+# RU-06 : éléments glissables (draggable, poignées) dans le Plan
+390 | Semaine : 0 élément(s) glissable(s) | Phase : 0 ; touch-action des étiquettes ["auto","auto","auto"]
+768 | Semaine : 0 élément(s) glissable(s) | Phase : 0 ; touch-action des étiquettes ["auto","auto","auto"]
+1280 | Semaine : 101 élément(s) glissable(s) | Phase : 0 ; touch-action des étiquettes ["none","auto","auto"]
+
+# RU-15 : Progression vide (aucune séance) à 390 et 1280
+390 | Progression / Cette semaine : aucune séance / Renseigner une séance / Aucune séance enregistrée pour l’instant. Termine une séance, ou renseigne une séance faite sans l’app.
+1280 | Progression / Cette semaine : aucune séance / Renseigner une séance / Aucune séance enregistrée pour l’instant. Termine une séance, ou renseigne une séance faite sans l’app.

@@ -1,0 +1,12 @@
+390×844 {"ecran":"Aujourd’hui","envLu":"47px/34px","fenetre":"390×844","barre":{"haut":744,"bas":844},"entreesBarre":{"haut":746,"bas":810},"premierContenu":{"texte":"JEUDI 3 DÉCEMBRE","haut":79},"sousEncoche":false,"sousIndicateur":false}
+390×844 {"ecran":"Séance","envLu":"47px/34px","fenetre":"390×844","barre":null,"entreesBarre":null,"premierContenu":{"texte":"Stop, ça fait mal","haut":67},"sousEncoche":false,"sousIndicateur":null}
+390×844 {"ecran":"Feuille Déplacer","envLu":"47px/34px","fenetre":"390×844","barre":{"haut":744,"bas":844},"entreesBarre":{"haut":746,"bas":810},"premierContenu":{"texte":"← Semaine 1","haut":79},"sousEncoche":false,"sousIndicateur":false}
+    feuille : {"feuilleBas":844,"dernierBoutonBas":786,"fenetre":844}
+844×390 {"ecran":"Aujourd’hui","envLu":"47px/34px","fenetre":"844×390","barre":{"haut":0,"bas":111},"entreesBarre":{"haut":54,"bas":102},"premierContenu":{"texte":"JEUDI 3 DÉCEMBRE","haut":143},"sousEncoche":false,"sousIndicateur":false}
+844×390 {"ecran":"Séance","envLu":"47px/34px","fenetre":"844×390","barre":null,"entreesBarre":null,"premierContenu":{"texte":"Stop, ça fait mal","haut":67},"sousEncoche":false,"sousIndicateur":null}
+844×390 {"ecran":"Feuille Déplacer","envLu":"47px/34px","fenetre":"844×390","barre":{"haut":0,"bas":111},"entreesBarre":{"haut":54,"bas":102},"premierContenu":{"texte":"← Semaine 1","haut":-383},"sousEncoche":true,"sousIndicateur":false}
+    feuille : {"feuilleBas":374,"dernierBoutonBas":318,"fenetre":390}
+768×1024 {"ecran":"Aujourd’hui","envLu":"47px/34px","fenetre":"768×1024","barre":{"haut":0,"bas":111},"entreesBarre":{"haut":54,"bas":102},"premierContenu":{"texte":"JEUDI 3 DÉCEMBRE","haut":143},"sousEncoche":false,"sousIndicateur":false}
+768×1024 {"ecran":"Séance","envLu":"47px/34px","fenetre":"768×1024","barre":null,"entreesBarre":null,"premierContenu":{"texte":"Stop, ça fait mal","haut":67},"sousEncoche":false,"sousIndicateur":null}
+768×1024 {"ecran":"Feuille Déplacer","envLu":"47px/34px","fenetre":"768×1024","barre":{"haut":0,"bas":111},"entreesBarre":{"haut":54,"bas":102},"premierContenu":{"texte":"← Semaine 1","haut":143},"sousEncoche":false,"sousIndicateur":false}
+    feuille : {"feuilleBas":693,"dernierBoutonBas":633,"fenetre":1024}

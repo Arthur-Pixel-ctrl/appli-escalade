@@ -1,0 +1,2 @@
+Je grimpe seul : Stop en haut à 67 px ; après défilement de 600 px : 67 px (encoche : 0 à 47 px) → hors encoche
+Je grimpe en groupe : Stop en haut à 67 px ; après défilement de 85 px : 67 px (encoche : 0 à 47 px) → hors encoche

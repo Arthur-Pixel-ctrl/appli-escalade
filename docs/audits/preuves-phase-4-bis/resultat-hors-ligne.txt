@@ -1,0 +1,22 @@
+      la page est contrôlée par le service worker : true
+ok    service worker actif, profil et cycle par l’interface (en ligne)
+      en ligne selon la page : false ; Aujourd’hui : HIVER / Semaine 1 · 7 déc. au 13 déc. / PHASE 1 · DOIGTS / 3 séances · 2 dures / Ajouter une séance / Cycle / Phase / Semaine / Exercices / 1 / 2 / 3 / 4 / 5 / 
+ok    couper le réseau, recharger : l’app s’ouvre
+      séances du vendredi 11 en base : ["Nouvelle séance aEnvoyer=1"]
+ok    hors ligne : créer une séance dans le plan (« Séance vide » le vendredi)
+      « Précédent » : Quitter la séance ? / Elle ne sera pas enregistrée. / Rester / Quitter la séance
+      débrief : JEUDI 10 DÉCEMBRE · SEUL · 0 MIN / Débrief / 0 étape faite sur 6. / Séance prévue : jeudi, Tractions de base et gainage · faite / ENREGISTRÉE SUR CET APPAREIL /
+ok    hors ligne : faire la séance du jour, avec « Précédent » au milieu
+      séances proposées : Quelle séance ? / Mardi 8 · Doigts découverte + bloc limite · Manquée / Une séance hors plan
+      choisie par défaut : Mardi 8 · Doigts découverte + bloc limite · Manquée
+      débrief : MARDI 8 DÉCEMBRE · SEUL · 1 H 32 / Débrief / Séance renseignée après coup. / Séance prévue : mardi, Doigts découverte + bloc limite · faite / ENREGISTRÉE SUR CET APPAREIL / 92 / minutes / 8/10 / effor
+      Progression : Progression / Cette semaine : 2 séances faites sur 4 prévues · charge 736 / Renseigner une séance / SEMAINE DU 7 DÉC. · CHARGE 736 / Tractions de base et gainage / jeu. 10 déc. · seul / charge 0 / Doigts découverte + bloc limite / mar. 8 déc. · seul / charge 7
+      proposées ensuite : Quelle séance ? / Une séance hors plan
+ok    hors ligne : renseigner après coup la séance manquée de mardi (U-02)
+      réalisée : date 2026-12-10, Tractions de base et gainage, prévue le 2026-12-10, marqueurs [], durete dure, creeLe 2026-12-10T08:00:00.000Z, aEnvoyer 1
+      réalisée : date 2026-12-08, Doigts découverte + bloc limite, prévue le 2026-12-08, marqueurs ["poutre","maximale","bloc_limite"], durete dure, creeLe 2026-12-10T08:00:00.000Z, aEnvoyer 1
+      une seule réalisée par séance prévue : true
+      semaine : HIVER / Semaine 1 · 7 déc. au 13 déc. / PHASE 1 · DOIGTS / 4 séances · 2 dures / Ajouter une séance / Cycle / Phase / Semaine / Exercices / 1 / 2 / 3 / 4 / 5 / 6 / 7 / 8 / 9 / 10 / 11 / 12 / Semaine précédente / Semaine suivante / Avertissements de la semaine / 1 information / LUN. / 7 déc. / Repos / Ajouter une séance type / Séance vide / MAR. / 8 déc. / Doigts découverte + bloc limite / Séance dure · 1 h 32 · Faite / MER. / 9 déc. / Repos / Ajouter une séance type / Séance vide / JEU. / 10 déc
+ok    hors ligne : rechargement, tout est là ; statuts dans le plan
+erreurs de page : aucune
+bilan : 6 ok, 0 échec(s) []

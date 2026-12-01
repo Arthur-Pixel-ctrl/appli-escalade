@@ -1,0 +1,21 @@
+// Carrefour à 1280 × 800 quand les comptes sont proposés (version en ligne configurée avec Supabase) mais sans compte :
+// l'invitation « Crée ton compte… » s'ajoute en tête. Serveur de dev sur 5422 avec une configuration fictive
+// (VITE_SUPABASE_URL=https://exemple.invalid, clé sb_publishable_audit) : aucune connexion réelle.
+// Horloge : mardi 1er et jeudi 3 décembre 2026, 9 h (Paris).
+import { ouvrir, preparer, pret, releve, journal, DOSSIER } from './lib.mjs'
+const URL5422 = 'http://localhost:5422/'
+const log = journal('carrefour-comptes')
+for (const vp of [{ width: 1280, height: 800 }, { width: 1440, height: 900 }, { width: 390, height: 844 }]) {
+  for (const heure of ['2026-12-01T09:00:00+01:00', '2026-12-03T09:00:00+01:00']) {
+    const { navigateur, page: p } = await ouvrir({ viewport: vp, heure, url: URL5422 })
+    await preparer(p, { cycles: [{ nom: 'Hiver', debut: '2026-11-30', etat: 'valide' }] })
+    await p.goto(URL5422); await pret(p); await p.waitForTimeout(800)
+    const r = await releve(p)
+    const b = r.principalesDetail[0]
+    const invitation = await p.locator('.invitation-compte').count()
+    log(`${vp.width}×${vp.height} · ${heure.slice(0, 10)} · invitation affichée : ${invitation > 0} · « ${b?.texte.slice(0, 14)} » de ${b?.haut} à ${b?.bas} px → ${b?.visibleSansDefiler ? `visible (marge ${vp.height - b?.bas} px ; avec le bandeau « Nouvelle version » de 48 px : ${vp.height - b?.bas - 48 >= 0 ? 'encore visible' : 'SOUS LA FLOTTAISON'})` : `SOUS LA FLOTTAISON de ${b?.bas - vp.height} px`}`)
+    await p.screenshot({ path: `${DOSSIER}captures/carrefour-comptes-${vp.width}-${heure.slice(8, 10)}.png` })
+    await navigateur.close()
+  }
+}
+log.ecrire()
