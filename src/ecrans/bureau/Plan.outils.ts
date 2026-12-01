@@ -6,7 +6,7 @@ import type {
   AccentPhase, Cycle, DateISO, NiveauDetail, PhaseCycle, SemainePlan, SeancePlanifiee,
 } from '../../donnees/modele.ts'
 import { ETIQUETTES_NIVEAU, dureeVersionSolo, niveauPropose } from '../../donnees/niveaux.ts'
-import { ajouterJours, cycleEnCours, debutSemaine, finCycle } from '../../donnees/plan.ts'
+import { ajouterJours, cycleEnCours, debutPhase, debutSemaine, finCycle } from '../../donnees/plan.ts'
 
 export const ETIQUETTES_ACCENT: Record<AccentPhase, string> = {
   doigts: 'Doigts',
@@ -145,6 +145,27 @@ export function semaineDuJour(cycle: Cycle, aujourdhui: DateISO): PositionSemain
     if (debut <= aujourdhui && aujourdhui <= ajouterJours(debut, 6)) return { phase, semaine, numero: n }
   }
   return null
+}
+
+/** La ligne du repli « Réglages du cycle » : « 4 séances par semaine · niveau grandes lignes ». Sans niveau écrit, le cycle est détaillé. */
+export function resumeReglagesCycle(cycle: Pick<Cycle, 'seancesParSemaine' | 'niveauDetail'>): string {
+  const n = cycle.seancesParSemaine
+  const niveau = ETIQUETTES_NIVEAU[cycle.niveauDetail ?? 'detaille'].toLowerCase()
+  return `${n} séance${n > 1 ? 's' : ''} par semaine · niveau ${niveau}`
+}
+
+/**
+ * La ligne d'un repli de phase : « Phase 1 · doigts · 12 séances · faite » (ou « en cours », « à venir »).
+ * Il faut le cycle : la phase seule ne porte pas ses dates. Sans accent choisi, la ligne le dit.
+ */
+export function resumePhase(cycle: Cycle, phase: Pick<PhaseCycle, 'id' | 'ordre' | 'accent'>, seances: Pick<SeancePlanifiee, 'phaseId'>[], aujourdhui: DateISO): string {
+  const debut = debutPhase(cycle, phase)
+  const fin = ajouterJours(debut, 27)
+  const etat = fin < aujourdhui ? 'faite' : debut <= aujourdhui ? 'en cours' : 'à venir'
+  const nb = seances.filter((s) => s.phaseId === phase.id).length
+  const accent = phase.accent === null ? 'accent à choisir' : ETIQUETTES_ACCENT[phase.accent].toLowerCase()
+  const compte = nb === 0 ? 'aucune séance' : `${nb} séance${nb > 1 ? 's' : ''}`
+  return `Phase ${phase.ordre} · ${accent} · ${compte} · ${etat}`
 }
 
 /** Les 12 semaines à plat, dans l'ordre, pour la bande S1 à S12. */

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import type { Cycle, PhaseCycle } from '../../donnees/modele.ts'
 import {
   chargeRelative, cycleAMontrer, cycleDuPlan, estUnLundi, libelleCaseSemaine, lundiSuivant, nouveauCycleVide,
-  phraseAutreCycle, phraseNiveau, semaineDuJour, seancesAvecNiveauPropre, semainesAPlat, vueParDefaut,
+  phraseAutreCycle, phraseNiveau, resumePhase, resumeReglagesCycle, semaineDuJour, seancesAvecNiveauPropre, semainesAPlat, vueParDefaut,
 } from './Plan.outils.ts'
 
 let compteur = 0
@@ -167,5 +167,35 @@ describe('phraseAutreCycle', () => {
   })
   it('reste neutre pour un cycle validé qui n’est pas en cours', () => {
     expect(phraseAutreCycle(unCycle({ nom: 'Automne', debut: '2026-08-31' }), AUJOURDHUI)).toBe('Autre cycle : « Automne »')
+  })
+})
+
+describe('resumeReglagesCycle', () => {
+  it('écrit le nombre de séances et le niveau', () => {
+    expect(resumeReglagesCycle({ seancesParSemaine: 4, niveauDetail: 'grandes_lignes' })).toBe('4 séances par semaine · niveau grandes lignes')
+    expect(resumeReglagesCycle({ seancesParSemaine: 1, niveauDetail: 'simple' })).toBe('1 séance par semaine · niveau simple')
+  })
+  it('un niveau absent compte comme détaillé', () => {
+    expect(resumeReglagesCycle({ seancesParSemaine: 3 })).toBe('3 séances par semaine · niveau détaillé')
+  })
+})
+
+describe('resumePhase', () => {
+  const cycle = { debut: '2026-11-30' } as Cycle // phase 1 : 30/11 au 27/12 ; phase 2 : 28/12 au 24/01
+  const phase1 = { id: 'p1', ordre: 1 as const, accent: 'doigts' as const }
+  const phase2 = { id: 'p2', ordre: 2 as const, accent: 'puissance' as const }
+  const seances = [...Array(12)].map(() => ({ phaseId: 'p1' })).concat([{ phaseId: 'p2' }])
+  it('dit « faite » une fois la phase passée', () => {
+    expect(resumePhase(cycle, phase1, seances, '2026-12-28')).toBe('Phase 1 · doigts · 12 séances · faite')
+  })
+  it('dit « en cours » du premier au dernier jour de la phase', () => {
+    expect(resumePhase(cycle, phase1, seances, '2026-11-30')).toBe('Phase 1 · doigts · 12 séances · en cours')
+    expect(resumePhase(cycle, phase1, seances, '2026-12-27')).toBe('Phase 1 · doigts · 12 séances · en cours')
+  })
+  it('dit « à venir » avant la phase, au singulier avec une séance', () => {
+    expect(resumePhase(cycle, phase2, seances, '2026-12-02')).toBe('Phase 2 · puissance · 1 séance · à venir')
+  })
+  it('sans accent choisi ni séance, la ligne le dit', () => {
+    expect(resumePhase(cycle, { id: 'p3', ordre: 3, accent: null }, seances, '2026-12-02')).toBe('Phase 3 · accent à choisir · aucune séance · à venir')
   })
 })
