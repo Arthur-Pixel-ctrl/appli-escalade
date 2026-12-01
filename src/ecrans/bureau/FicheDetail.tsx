@@ -61,7 +61,7 @@ export function ApercuChrono({ entree, forme, onFermer }: { entree: EntreeBiblio
 
 // Écran O-07 : tout savoir d'un protocole avant de le poser dans le plan. Rien n'est enregistré : ce n'est pas une séance.
 // Le panneau est plein écran sous 1 024 px (src/styles/exercices.css) ; « Ajouter au plan » est dans son pied, toujours visible.
-// `onAjouter` : posé par la vue Semaine du plan, il active « Ajouter au plan » ; depuis la bibliothèque il reste absent.
+// `onAjouter` : posé par la vue Semaine du plan, il fait apparaître « Ajouter au plan » ; depuis la page Exercices, le bouton n'existe pas.
 export function FicheDetail({ donnees, onFermer, onAjouter }: { donnees: DonneesFiche; onFermer: () => void; onAjouter?: () => void }) {
   const { entree, etat, forme, reference, contexte } = donnees
   const idTitre = useId()
@@ -81,22 +81,18 @@ export function FicheDetail({ donnees, onFermer, onAjouter }: { donnees: Donnees
   const zones = entree.fiche.contreIndications
   const phraseReferenceLivre = phraseReference(reference)
 
-  const pied = (
+  // « Ajouter au plan » n'existe que là où il fait quelque chose (vue Semaine, éditeur de séance) :
+  // pas de bouton désactivé qui encombre l'écran (OU § 7.13, H2). Sans action, pas de pied du tout.
+  const pied = onAjouter || config ? (
     <>
-      {/* Seule action en résine du panneau ; active seulement quand l'éditeur de séance du plan est là (D-16). */}
-      {onAjouter ? (
+      {onAjouter && (
         <button type="button" className="bouton principal" aria-haspopup="dialog" onClick={onAjouter}><strong>Ajouter au plan</strong></button>
-      ) : (
-        <button type="button" className="bouton principal" disabled>
-          <strong>Ajouter au plan</strong>
-          <span>Depuis la vue Semaine du plan</span>
-        </button>
       )}
       {config && (
         <button type="button" className="bouton-second" aria-haspopup="dialog" onClick={() => setApercu(true)}>Essayer le chrono</button>
       )}
     </>
-  )
+  ) : undefined
 
   return (
     <PanneauLateral
