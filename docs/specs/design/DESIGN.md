@@ -440,6 +440,7 @@ Règles :
 - **Base 4 px** : 4, 8, 12, 16, 24, 32, 48, 64 (`--espace-1` à `--espace-8`).
 - **Téléphone** : marges latérales 20 px, colonne max 480 px, 24 px entre blocs d'un écran, 12 px dans un bloc.
 - **Ordinateur** : conteneur max 1280 px centré, marges 32 px, grille de 12 colonnes, gouttière 24 px.
+- (pivot 30/11, H1) Ces deux lignes décrivent des largeurs, pas des usages : « téléphone » = structure étroite (moins de 600 px ; de 600 à 1 023 px, même structure dans une colonne de 720 px), « ordinateur » = structure large (1 024 px et plus). Tout se fait à toutes les largeurs (`docs/specs/design/organisation-par-usage.md` § 3).
 - **Rayons** : 2 px (étiquettes, repères), 4 px (champs, choix, cases), 6 px (cartes, boutons). Rien de plus rond :
   les prises sont rondes, l'interface reste « vissée ».
 - **Bords** : 2 px encre pour ce qui est en relief ou cliquable ; 1 px filet pour les séparateurs.
@@ -451,7 +452,7 @@ Règles :
 
 ## 5. Composants
 
-Chaque composant existe dans `src/index.css` sous une classe en français. Les états sont tous obligatoires :
+Chaque composant existe dans `src/index.css` sous une classe en français. Les états sont tous obligatoires : (pivot 30/11, R-10 du backlog : les composants restent dans `src/index.css` ; le CSS propre à un écran ou à une zone va dans `src/styles/`, avec les seules variables de `index.css`.)
 repos, survol (souris), appuyé, focus clavier, désactivé.
 
 ### Boutons
@@ -514,6 +515,16 @@ Pour la qualité, le matériel, la preuve (« ÉTUDE », « AVIS DE COACH »), �
 - **Téléphone** : barre en bas, fond papier, filet encre 2 px en haut, 4 onglets de 64 px, icône 24 px au-dessus du nom.
   L'onglet actif : nom en gras, icône pleine, trait résine de 4 px au-dessus. `aria-current="page"`.
 - **Ordinateur** : barre en haut de 64 px, liens en `texte-fort`, l'actif souligné résine 3 px.
+- (pivot 30/11, H1) **Une seule barre, quatre destinations** (Aujourd'hui, Plan, Progression, Profil), les mêmes partout : en bas sous 600 px (forme « Téléphone » ci-dessus), en haut à partir de 600 px (forme « Ordinateur », avec l'icône à côté du nom, la marque et l'état de synchronisation). Plus de bouton « Assistant ». Composant `BarreNavigation` (`docs/specs/design/organisation-par-usage.md` § 4.2).
+
+### Repli (pivot 30/11, H2)
+Une ligne de 56 px (filet en haut) : à gauche le libellé de ce qui est caché, en `texte-fort`, suivi de son résumé chiffré en `donnee` (« Réglages du cycle · 4 séances par semaine ») ; à droite un chevron vers le bas qui se retourne quand c'est ouvert. Bouton `aria-expanded`. Un seul niveau (le « Pourquoi ? » d'un avertissement est le seul second niveau). Sur large, la ligne devient le titre d'une section ouverte. Jamais pour un signal d'arrêt, « Stop, ça fait mal », un statut de séance ou « BROUILLON » (RU-04).
+
+### Feuille (pivot 30/11)
+Petite tâche liée à l'écran (choisir un jour, ajouter un exercice, filtres, menu « … »). Sous 600 px : collée en bas, pleine largeur, 85 % de la hauteur au plus, coins du haut arrondis, fond papier, bord encre en haut, voile encre comme la fenêtre de confirmation ; titre et croix (48 px) en haut ; le corps défile seul ; pied d'actions toujours visible. À partir de 600 px : fenêtre centrée de 560 px. Une seule à la fois. Échap, croix ou fond la ferment ; une saisie non enregistrée demande confirmation.
+
+### En-tête de page (pivot 30/11)
+« ← {origine} » en bouton discret (48 px) en haut à gauche, puis une mention facultative, puis le titre de la page, qui reçoit le focus à l'ouverture.
 
 ### Avertissement (rubalise ambre) et signal d'arrêt (rubalise brique)
 Bloc à fond coloré clair, bande rayée de 12 px à gauche (rayures de 6 px à −45°), icône triangle (avertissement) ou main levée (arrêt),
@@ -535,7 +546,7 @@ avec la même rubalise qu'ailleurs. Voir `parcours-et-ecrans.md` pour le détail
 - Case vide : fond creux et texte « Repos » ; case survolée pendant un glisser : bord résine pointillé 2 px.
 
 ### Bandeaux
-- **Hors ligne** : bande encre en haut, texte magnésie « Hors ligne. Tes séances sont gardées sur ce téléphone. »
+- **Hors ligne** : bande encre en haut, texte magnésie « Hors ligne. Tes séances sont gardées sur ce téléphone. » (pivot 30/11, H1) Texte en vigueur, celui du code : « Hors ligne. Tout est gardé sur cet appareil, l’envoi se fera au retour du réseau. »
 - **Synchronisation** : mention discrète dans la barre du haut (« À jour », « Envoi en cours… »).
 - **Mise à jour** : bande résine, texte blanc, toute la largeur, 48 px.
 
@@ -578,9 +589,12 @@ Remplace `window.confirm`. Fiche centrée, fond papier, ombre flottante, titre, 
 | 600 à 1023 px | Tablette : même mise en page que le téléphone, colonne de 560 px centrée. |
 | ≥ 1024 px | Bureau : barre en haut, écrans de planification en plusieurs colonnes, panneau d'assistant à droite. |
 
+(pivot 30/11, H1) **Table amendée** (`docs/specs/design/organisation-par-usage.md` § 3, qui fait foi) : moins de 600 px, structure étroite, colonne de 480 px, barre **en bas** ; de 600 à 1 023 px, structure étroite aussi, colonne de **720 px** (au lieu de 560), barre **en haut** ; 1 024 px et plus, structure large, barre en haut. Toutes les fonctions existent à toutes les largeurs ; seules changent la disposition, la densité (replis fermés sous 1 024 px) et la forme des conteneurs (page, feuille, fenêtre, panneau).
+
 L'écran du chrono, la séance solo et la séance en groupe gardent la mise en page téléphone à toutes les largeurs
 (colonne de 480 px centrée, fond plein écran). Sur ordinateur, les écrans de planification ne sont pas « étirés » :
 ils ont leur propre disposition (voir `parcours-et-ecrans.md`).
+(pivot 30/11, H1) La séance se lance aussi sur l'ordinateur : le fond de phase du chrono couvre alors toute la fenêtre, la colonne reste de 480 px. Sous 1 024 px, les écrans de planification ont leur version étroite (`docs/specs/design/organisation-par-usage.md` § 7).
 
 Zones tactiles : **48 px minimum** partout, 64 px pour les actions de séance (on a de la magnésie sur les doigts).
 `touch-action: manipulation` sur tous les boutons. `env(safe-area-inset-*)` respecté en haut et en bas.

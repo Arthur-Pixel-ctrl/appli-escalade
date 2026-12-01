@@ -25,7 +25,7 @@
 |---|---|---|---|
 | B5 | Modèle par défaut | Haiku, Sonnet en option dans les réglages | Coût par brouillon environ 15 fois plus faible selon l'architecte (estimation à revérifier) |
 | B6 | Coût affiché | Estimation affichée avant chaque demande | Chacun paie avec sa clé |
-| B7 | Où | Ordinateur seulement au début | L'ordinateur organise, le téléphone exécute |
+| B7 | Où | Ordinateur seulement au début (remplacée par H1, 30/11) | L'ordinateur organise, le téléphone exécute |
 
 **Écrans**
 | # | Sujet | Recommandation |
@@ -33,8 +33,8 @@
 | B8 | Fond clair | Oui. Thème sombre du soir reporté après la phase 4 |
 | B9 | « Bloc 1 » ou « Phase 1 » pour les périodes de 4 semaines | « Phase », pour ne pas confondre avec un bloc d'escalade |
 | B10 | « Forme du jour » | Gardée et rendue utile : elle alimente les contrôles du jour (phase 4) |
-| B11 | Ajuster le plan sur téléphone | Petits ajustements seulement : déplacer ou sauter une séance |
-| B12 | Lancer une séance sur ordinateur | Masqué : on lance depuis le téléphone |
+| B11 | Ajuster le plan sur téléphone | Petits ajustements seulement : déplacer ou sauter une séance (remplacée par H1, 30/11) |
+| B12 | Lancer une séance sur ordinateur | Masqué : on lance depuis le téléphone (remplacée par H1, 30/11) |
 
 **Entraînement**
 | # | Sujet | Recommandation |
@@ -70,7 +70,7 @@ Une consolidation (concepteur Opus, effort élevé) fusionne les 56 tâches (F2-
 | F2 | Recherche B21 (`docs/archives/recherche-b21/audit.md`, 15 points) | **Tout oui** : les 15 recommandations de l'audit sont validées (tests jamais placés dans une séance générée et conditions strictes pour les tests maximaux ; réglages des tests maximaux ; repères Lattice affichés comme repères ; tests de fin de cycle pour la courbe seulement ; zones « hanche » et « cheville » ; échauffement court réservé aux séances non maximales ; bidoigts à 8 tenues au départ ; module hanches de 12 min ; école de vol courte en voie ; une seule fiche de chute en bloc, 50-80-100 cm, hors génération ; rappel de sécurité du bloc ; jeux de groupe sans élimination, 4 blocs ; trois séances de résistance en voie, 1 par semaine en profil bloc, pyramide abandonnée ; gainage au sol, front lever et préparation planche en fiches d'essai, objectif « planche complète » retiré ; arqué doux au mur, jamais automatique, après relecture par un kiné) |
 | F3 | Bibliothèque | La bibliothèque est une **banque d'exercices** dans laquelle le générateur de plan, puis l'assistant IA, piochent selon les objectifs, le nombre de séances par semaine, les prérequis et les douleurs du grimpeur |
 | F4 | Niveau de détail des séances | **Trois niveaux**, même structure (cycle de 12 semaines, 3 phases, séances avec type, dureté et durée) : **Simple** (type de séance et une recommandation), **Grandes lignes** (les 3 ou 4 blocs de la séance avec l'exercice principal), **Détaillé** (chaque étape avec chrono, séries, repos, consignes, comme aujourd'hui) |
-| F5 | Où se choisit le niveau | **À la création du programme, sur ordinateur** : un niveau par défaut pour tout le cycle, modifiable séance par séance (sur ordinateur aussi). Le téléphone affiche chaque séance à son niveau et garde le suivi (chrono, trois questions, débrief) |
+| F5 | Où se choisit le niveau | **À la création du programme, sur ordinateur** : un niveau par défaut pour tout le cycle, modifiable séance par séance (sur ordinateur aussi). Le téléphone affiche chaque séance à son niveau et garde le suivi (chrono, trois questions, débrief) (remplacée par H1, 30/11) |
 | F6 | Niveau de détail proposé à la création d'un cycle (question Q1 de `docs/specs/niveaux-de-detail.md`) | **Pas de niveau imposé : l'app pose la question à la création du cycle, et la proposition dépend de l'objectif.** À reporter dans `niveaux-de-detail.md` (Q1), N-01 (`NIVEAU_PAR_DEFAUT` remplacé par une fonction de proposition selon l'objectif) et D-25 / O-13 (la question du niveau vient après le choix de l'objectif) |
 | F7 | Séance « dure » écrite à la main sans exercice de la banque (question Q2) | **Non** : elle compte comme une séance dure ordinaire, pas comme un effort maximal. À reporter dans `niveaux-de-detail.md` (B.2, S-26, Q2) et `moteur-verification.md` (`marqueursVersion` sans `maximale` dans ce cas, S-26 reformulée en information, cas de test 14) |
 

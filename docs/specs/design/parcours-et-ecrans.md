@@ -20,7 +20,9 @@ de l'expert entraînement ; le modèle de données et la navigation technique vi
 
 > **Consolidation du 30/11, audit de fin de phase 4** (`docs/audits/audit-phase-4.md`, points M-1 et M-3) : sur l'ordinateur, la vue Semaine marque une séance faite, sautée ou manquée, avec les mots du tableau de bord et du téléphone (O-05). Le menu « Ajouter une séance type » montre la recommandation de la variante et son nom lisible (M-3). Mention « (consolidation 30/11, audit phase 4) ». Tâche : AUD4-04.
 
-Conventions : identifiant d'écran `T-xx` (téléphone) et `O-xx` (ordinateur). Pour chaque écran : **But**, **Contenu**,
+> **Pivot du 30/11 « par usage »** (décisions **H1 à H3** de `docs/decisions-phase-1.md` ; cadrage `docs/specs/design/organisation-par-usage.md`, qui **fait foi** pour la navigation, la mise en page selon la largeur, la place des écrans et les règles d'UX RU-01 à RU-18) : **tout se fait sur tous les appareils** ; la séparation se fait par intention (Faire, Suivre, Préparer) ; un accueil carrefour (**U-01**) fusionne T-06 et O-02 ; T-07 fusionne avec O-05 (vue Semaine en liste et page de séance **U-03**) ; T-13 et O-11 deviennent « Progression », avec **U-02** « Renseigner une séance » ; T-14 et O-12 un seul Profil ; **U-04** deux chemins pour préparer un cycle ; **U-05** ajouter un exercice depuis une séance. Les identifiants T-xx et O-xx restent des références de contenu. Caducs : le principe 1, la place de l'action principale du principe 2, la table de navigation et le paragraphe B12, et les textes qui renvoient à un appareil. Mention « (pivot 30/11, H1) ». Tâches : phase 4 bis de `docs/backlog-v2.md` (PIV-01 à PIV-14).
+
+Conventions : identifiant d'écran `T-xx` (téléphone) et `O-xx` (ordinateur). Pour chaque écran : **But**, **Contenu**, (pivot 30/11, H1) Ces identifiants restent des références de contenu ; tous les écrans existent à toutes les largeurs ; les écrans nouveaux portent un identifiant `U-xx` (`docs/specs/design/organisation-par-usage.md` § 6).
 **Action principale** (une seule, en résine), **Autres actions**, **États**, **Adaptation**, **Accessibilité**.
 Tous les textes sont au tutoiement, en phrases courtes, sans point d'exclamation ni emoji.
 
@@ -30,8 +32,10 @@ Tous les textes sont au tutoiement, en phrases courtes, sans point d'exclamation
 
 1. **Une seule app, deux usages.** Même adresse, mêmes données. Au-dessus de 1024 px de large, l'app prend la
    mise en page « bureau » faite pour **organiser** ; en dessous, la mise en page « téléphone » faite pour **exécuter**.
+   (pivot 30/11, H1) **Caduc.** Une seule app, une seule mise en page : tout se fait à toutes les largeurs, et la largeur ne décide que de la disposition (structure étroite sous 1 024 px, large au-dessus ; `docs/specs/design/organisation-par-usage.md` § 1 et § 3).
 2. **Un écran, une action principale.** Elle est en résine et toujours au même endroit : en bas de l'écran sur
    téléphone, en haut à droite du contenu sur ordinateur.
+   (pivot 30/11, H1) Place amendée : l'action principale est dans le flux, juste après ce qu'elle concerne, à la même place relative à toutes les largeurs ; à la fin d'un écran de séance ou d'un formulaire (règle RU-01).
 3. **Avertir sans bloquer.** Les avertissements de sécurité apparaissent en direct, avec leur raison et leur source,
    et proposent une correction en un clic. Aucun n'empêche d'enregistrer.
 4. **L'assistant propose, l'utilisateur décide.** Rien de ce que propose l'assistant ne change le plan tant que
@@ -54,6 +58,8 @@ Tous les textes sont au tutoiement, en phrases courtes, sans point d'exclamation
 depuis ton téléphone ». Le débrief et l'aperçu d'un chrono restent consultables, dans une colonne centrée de 480 px. Sur téléphone, les écrans de planification ne sont pas
 proposés : l'onglet Programme montre le plan et dit « Pour modifier ton plan, ouvre l'app sur un ordinateur ».
 
+(pivot 30/11, H1) **Table et paragraphe caducs.** Quatre destinations, les mêmes à toutes les largeurs : **Aujourd'hui** (accueil carrefour U-01), **Plan** (cycle, phase, semaine, page Exercices), **Progression**, **Profil** ; barre en bas sous 600 px, en haut au-dessus ; plus de rubrique Bibliothèque (page du Plan) ni de bouton « Assistant » (l'entraîneur virtuel vit dans le Plan). Les séances se lancent à toutes les largeurs ; le plan se modifie à toutes les largeurs. Voir `docs/specs/design/organisation-par-usage.md` § 4.
+
 ### États communs à tous les écrans
 
 | État | Comportement |
@@ -75,11 +81,11 @@ proposés : l'onglet Programme montre le plan et dit « Pour modifier ton plan, 
 3. **T-03 Code envoyé** : « Saisis le code reçu. » L'utilisateur lit le code à 6 chiffres dans sa messagerie et le
    saisit dans l'app, qui se connecte.
 4. Si le compte est vide : **T-05 Profil** (formulaire actuel, plus les prérequis), puis **T-15 Mises en garde** une fois.
-5. **T-06 Aujourd'hui**. S'il n'y a pas encore de plan : état vide qui renvoie vers l'ordinateur et propose une séance libre.
+5. **T-06 Aujourd'hui**. S'il n'y a pas encore de plan : état vide qui renvoie vers l'ordinateur et propose une séance libre. (pivot 30/11, H1) L'état « Pas de cycle » du carrefour propose « Préparer mon cycle » (principal) et une séance libre ; il ne renvoie plus vers l'ordinateur.
 
 ### P2. Reprise des données d'un téléphone déjà utilisé (les testeurs actuels)
 1. À l'ouverture de la nouvelle version, l'app fonctionne comme avant ; un bandeau discret dans Aujourd'hui propose
-   « Crée ton compte pour retrouver ton plan sur ordinateur ».
+   « Crée ton compte pour retrouver ton plan sur ordinateur ». (pivot 30/11, H1) Texte : « Crée ton compte pour retrouver ton plan sur tous tes appareils ».
 2. **T-02 → T-03** comme en P1.
 3. Au retour connecté : **T-04 Reprise** affiche ce qui a été trouvé sur le téléphone (« 14 séances, ton profil »)
    et ce que le compte contient déjà. Action principale : « Ajouter à mon compte ».
@@ -87,6 +93,7 @@ proposés : l'onglet Programme montre le plan et dit « Pour modifier ton plan, 
 Rien n'est jamais effacé du téléphone pendant la reprise.
 
 ### P3. Construire un cycle à la main sur ordinateur
+(pivot 30/11, H1) À toutes les largeurs : les étapes ci-dessous valent aussi au téléphone (U-04, puis O-13 en plein écran, vues étroites du § 7 de `docs/specs/design/organisation-par-usage.md`).
 1. **O-01 Connexion** (même code par e-mail ; consolidation 17/11), puis **O-02 Tableau de bord** vide : « Crée ton premier cycle ».
 1 bis. (consolidation 18/11) **O-13 Nouveau cycle** : date, séances par semaine, accents proposés, puis **niveau de détail** proposé selon les accents (consolidation 23/11, F6) ; « Proposer un plan » (le générateur remplit les 12 semaines en brouillon, à retoucher ensuite) ou « Commencer vide » (étapes 2 à 4).
 2. **O-03 Vue 12 semaines** : date de début, nombre de séances par semaine (2 à 5), accent de chaque bloc,
@@ -97,7 +104,7 @@ Rien n'est jamais effacé du téléphone pendant la reprise.
 5. Le plan est enregistré au fil de l'eau ; il arrive sur le téléphone à la synchronisation suivante.
 
 ### P4. Construire ou ajuster avec l'assistant
-1. Bouton « Assistant » : le panneau **O-10** s'ouvre à droite, le plan reste visible.
+1. Bouton « Assistant » : le panneau **O-10** s'ouvre à droite, le plan reste visible. (pivot 30/11, H1) Entrée : « Avec l'entraîneur » dans le Plan ; sous 1 024 px, le panneau devient une page plein écran (`docs/specs/design/organisation-par-usage.md` § 13).
 2. L'utilisateur écrit sa demande ou choisit une demande toute faite (« Brouillon de cycle », « Brouillon de cette phase » (consolidation 17/11),
    « Ajuster cette semaine »).
 3. L'assistant répond par un **brouillon** : une liste d'éléments (ajouter, retirer, déplacer, remplacer, régler),
@@ -116,6 +123,7 @@ Rien n'est jamais effacé du téléphone pendant la reprise.
    elle part au compte au retour du réseau.
 
 ### P6. Faire le point en fin de phase (ordinateur)
+(pivot 30/11, H1) À toutes les largeurs, dans l'espace Progression (D-24).
 1. Semaine 4 : le tableau de bord rappelle les tests repères de la phase. (consolidation 17/11)
 2. **O-11 Bilans** : courbes par qualité, comparaison avec le bloc précédent, séances faites et prévues.
 3. Retour au plan pour ajuster le bloc suivant, à la main ou avec l'assistant.
@@ -124,10 +132,13 @@ Rien n'est jamais effacé du téléphone pendant la reprise.
 
 ## 2. Écrans du téléphone
 
+(pivot 30/11, H1) Ces écrans existent à toutes les largeurs ; leur place est dans le tableau du § 6 de `docs/specs/design/organisation-par-usage.md`.
+
 ### T-01 Bienvenue (nouveau, remplace l'actuel `Bienvenue`)
 - **But** : dire en deux phrases ce que fait l'app et lancer la connexion.
 - **Contenu** : surtitre « Get me to 9a » (consolidation 17/11 : nom de l'app), titre `affiche` « Ton carnet d'entraînement », deux phrases (« Tu prépares ton plan sur ordinateur,
   tu le suis ici, à la salle, même sans réseau. Tes séances restent à toi. »), une annotation au trait de topo.
+  (pivot 30/11, H1) Texte des deux phrases : « Prépare ton plan, suis tes séances et ta progression, sur ton téléphone comme sur ton ordinateur, même sans réseau. Tes séances restent à toi. » (PIV-14)
 - **Action principale** : « Recevoir mon code de connexion » (consolidation 17/11).
 - **Autres actions** : bouton discret « Continuer sans compte » (décision B3) ; si choisi, l'app reste locale
   comme aujourd'hui et Profil rappelle l'intérêt du compte.
@@ -196,7 +207,7 @@ Rien n'est jamais effacé du téléphone pendant la reprise.
 - **États** :
   - *pas de plan* : titre « Pas encore de plan », phrase « Prépare ton cycle sur ordinateur. En attendant, fais une
     séance libre. », action principale « Faire une séance libre » (séance en groupe sans objectifs, ou liste
-    d'échauffement + essais), annotation vers l'adresse de l'app à ouvrir sur ordinateur ;
+    d'échauffement + essais), annotation vers l'adresse de l'app à ouvrir sur ordinateur ; (pivot 30/11, H1) remplacé par l'état « Pas de cycle » du carrefour : « Prépare ton cycle ici : l'app peut te le proposer. En attendant, fais une séance libre. », action principale « Préparer mon cycle » ;
   - *jour de repos* : titre « Repos », phrase « Prochaine séance : jeudi, technique. », action principale
     « Voir la semaine » ; bouton discret « Faire une séance quand même » ;
   - *séance déjà faite* : titre « Séance faite », chiffres du débrief, action principale « Revoir le débrief » ;
@@ -204,7 +215,7 @@ Rien n'est jamais effacé du téléphone pendant la reprise.
     (par exemple « La faire aujourd'hui »), sans culpabiliser ;
   - *chargement* : silhouettes de la fiche et des boutons ;
   - *hors ligne* : tout fonctionne, bandeau hors ligne.
-- **Adaptation** : sur tablette, colonne de 560 px ; sur ordinateur, cet écran est remplacé par le tableau de bord.
+- **Adaptation** : sur tablette, colonne de 560 px ; sur ordinateur, cet écran est remplacé par le tableau de bord. (pivot 30/11, H1) **Fusionné avec O-02** dans l'accueil carrefour **U-01**, à toutes les largeurs (`docs/specs/design/organisation-par-usage.md` § 5) : colonne de 480 px sous 600 px, 720 px jusqu'à 1 023 px, grille de 12 colonnes au-dessus.
 - (consolidation 26/11, cadrage phase 4)
   - **Signal de douleur** : le texte « Les exercices à risque sont retirés de ta séance. » est **faux** (le moteur ne retire rien, l'écran ne modifie pas le plan) ; D-22 l'a remplacé par « Ménage cette zone et arrête-toi dès que ça fait mal. », retenu : titre « Douleur déclarée : {zones}. », ce texte, et « Voir les mises en garde ». Avec C-04, les douleurs déclarées et encore ouvertes comptent aussi ; un **signe d'alerte** ouvert donne à la place « Signe d'alerte déclaré : {zones}. » et « Pas de séance dure avant d'avoir consulté un médecin ou un kiné qui connaît l'escalade. » (phrase de S-05).
   - **Contrôles du jour** (C-03) : une seule pile au-dessus de la fiche, sous le signal de douleur, avec la rubalise de la semaine : signaux d'arrêt, puis avertissements, puis informations ; jamais limitée, un arrêt jamais replié ; message du moteur tel quel (première phrase en gras). Les jours sans séance à faire (repos, séance faite, pas de plan), les signaux d'arrêt du jour (J-05) restent affichés.
@@ -212,6 +223,7 @@ Rien n'est jamais effacé du téléphone pendant la reprise.
 - (consolidation 26/11, décision G2) **Signal de douleur** : il ne lit plus que les douleurs déclarées encore ouvertes, puisque le profil n'a plus de zones. Titres et textes inchangés (« Douleur déclarée : {zones}. » ou « Signe d'alerte déclaré : {zones}. »). Une douleur reprise d'un ancien profil y figure comme les autres. Si elle date de 14 jours ou plus, J-05 s'affiche aussi dans les contrôles du jour (signal d'arrêt « Ta douleur ({zone}) dure depuis {n} jours. Consulte un médecin ou un kiné qui connaît l'escalade. »), dès la mise à jour : voulu, par prudence.
 
 ### T-07 Programme (adapté)
+(pivot 30/11, H1) **Fusionné avec O-05** : sous 1 024 px, la vue Semaine en liste de jours et la page de séance **U-03** remplacent Programme (`docs/specs/design/organisation-par-usage.md` § 7.6 et § 7.7) ; « Pour modifier le reste de ton plan, ouvre l'app sur un ordinateur » disparaît ; « Déplacer », « Sauter cette séance » et « Annuler le saut » existent à toutes les largeurs ; « Ce changement sera aussi visible sur tes autres appareils. » remplace « … sur ton ordinateur ».
 - **But** : voir le plan en cours sur le téléphone.
 - **Contenu** : en haut, les 3 phases en bande (consolidation 17/11) (comme la démo du constructeur, version compacte : S1 à S12, semaine
   en cours en encre, semaines allégées hachurées, semaines passées en résine douce) ; dessous, la semaine choisie en
@@ -288,7 +300,7 @@ Rien n'est jamais effacé du téléphone pendant la reprise.
 - **But** : retrouver ses séances.
 - **Contenu** : liste actuelle (séance, date, mode, charge) groupée par semaine avec la charge de la semaine en tête de
   groupe ; filtre « Toutes / Solo / Groupe » en choix encre. Les courbes détaillées sont sur ordinateur (lien
-  « Voir les courbes sur ordinateur »).
+  « Voir les courbes sur ordinateur »). (pivot 30/11, H1) **Fusionné avec O-11** dans l'espace **Progression**, à toutes les largeurs : résumé de la semaine, « Renseigner une séance » (U-02), séances rangées par date de séance ; pas de filtre dans la phase 4 bis ; les courbes arrivent en phase 6, à toutes les largeurs (`docs/specs/design/organisation-par-usage.md` § 8).
 - **États** : vide → « Aucune séance enregistrée pour l'instant. Termine une séance pour la retrouver ici. » avec
   annotation vers l'onglet Aujourd'hui ; erreur de lecture → message actuel, avec « Réessayer ».
 
@@ -297,7 +309,7 @@ Rien n'est jamais effacé du téléphone pendant la reprise.
   majorité, grimpe en tête, avec la date de la dernière mise à jour), « Ta salle », « Compte » (e-mail, état de
   synchronisation, « Se déconnecter »), « À savoir » (mises en garde), « Données » (sauvegarde, reprise, version).
 - **Action principale** : « Enregistrer le profil » (dans la section ouverte).
-- **États** : non connecté → section Compte : « Tu n'as pas de compte. Ton plan d'ordinateur ne peut pas arriver ici. »
+- **États** : non connecté → section Compte : « Tu n'as pas de compte. Ton plan d'ordinateur ne peut pas arriver ici. » (pivot 30/11, H1) Texte : « Tu n'as pas de compte. Ton plan et tes séances restent sur cet appareil. » ; **fusionné avec O-12** : un seul Profil, tous les champs à toutes les largeurs (`docs/specs/design/organisation-par-usage.md` § 10).
   avec « Recevoir mon code de connexion » (consolidation 17/11) ; modification non enregistrée en quittant l'onglet → fenêtre de confirmation.
 - (consolidation 26/11, cadrage phase 4, C-04) Section « Douleurs déclarées » : les douleurs encore ouvertes, « Coude ·
   depuis le 12 novembre » et « Marquer comme résolue » (fenêtre de confirmation « Douleur résolue ? » / « Les règles n'en
@@ -342,6 +354,8 @@ Rien n'est jamais effacé du téléphone pendant la reprise.
 
 ## 3. Écrans de l'ordinateur
 
+(pivot 30/11, H1) Ces écrans existent à toutes les largeurs ; sous 1 024 px, leur version étroite est décrite au § 7 de `docs/specs/design/organisation-par-usage.md`. La barre du haut n'a plus de bouton « Assistant ».
+
 Mise en page commune : barre du haut de 64 px (marque, navigation, état de synchronisation, bouton « Assistant »),
 contenu dans un conteneur de 1280 px max, marges 32 px. Quand le panneau d'assistant est ouvert, il occupe 404 px à
 droite et le contenu se resserre ; en dessous de 1280 px, le panneau passe **par-dessus** le contenu (avec un voile)
@@ -352,6 +366,7 @@ au lieu de le pousser.
   (consolidation 17/11). Après connexion : tableau de bord.
 
 ### O-02 Tableau de bord
+(pivot 30/11, H1) **Supprimé, fusionné dans l'accueil carrefour U-01** (`docs/specs/design/organisation-par-usage.md` § 5) : son contenu devient le bloc « Mon plan » sur large ; « Les séances se lancent depuis ton téléphone » disparaît (la séance du jour se lance du carrefour à toutes les largeurs) ; les fiches de départ désactivées disparaissent (U-04 les remplace).
 - **But** : voir où on en est et aller au bon endroit.
 - **Contenu** (grille de 12 colonnes) :
   - à gauche (8 colonnes) : titre `affiche` « Semaine 6 sur 12 » ; la bande des 12 semaines ; « Cette semaine » en
@@ -379,7 +394,7 @@ au lieu de le pousser.
     « ALLÉGÉE » et un réglage d'allègement (choix encre parmi les valeurs données par l'expert, par défaut la plus prudente) ;
   - chaque semaine est cliquable (ouvre O-05) ; chaque phase a « Ouvrir la phase » (O-04) ;
   - (consolidation 17/11) étiquette « BROUILLON » tant que le cycle n'est pas validé, et bouton second « Valider le cycle »
-    (confirmation : « Ton cycle apparaîtra sur ton téléphone. Tu pourras encore le modifier. »).
+    (confirmation : « Ton cycle apparaîtra sur ton téléphone. Tu pourras encore le modifier. »). (pivot 30/11, H1) Texte : « Tes séances apparaîtront chaque jour dans Aujourd'hui. Tu pourras encore modifier le cycle. » ; libellé de la vue : « Cycle » au lieu de « 12 semaines ».
   - (consolidation 18/11) « Niveau : Grandes lignes » (choix encre Simple / Grandes lignes / Détaillé) ; changer ouvre
     une confirmation : « Les séances suivront ce niveau. Rien n'est effacé. {n} séances gardent leur propre niveau. »,
     action « Changer le niveau », lien « Les passer aussi en {niveau} ».
@@ -463,7 +478,7 @@ au lieu de le pousser.
       et la mention se lit en premier dans la fiche ;
     - **tout reste modifiable** (avertir sans bloquer ; l'ordinateur édite le plan, R-6) : contenu, dureté, niveau,
       « Retirer la séance » (sa confirmation dit déjà « Les séances déjà faites ne bougent pas. »). Pas d'« Annuler le
-      saut » sur l'ordinateur : sauter et annuler restent des ajustements du téléphone (B11, T-07) ;
+      saut » sur l'ordinateur : sauter et annuler restent des ajustements du téléphone (B11, T-07) ; (pivot 30/11, H1) caduc : « l'ordinateur édite le plan, R-6 » se lit « le plan s'édite à toutes les largeurs », et les actions de la séance (« Faire cette séance maintenant », « Déplacer », « Sauter cette séance », « Annuler le saut », « Revoir le débrief », « Je l'ai faite : la renseigner ») sont au pied de chaque fiche (`docs/specs/design/organisation-par-usage.md` § 7.7) ;
     - la vue Phase (O-04) ne change pas : elle sert à répartir les séances, et la semaine en cours s'ouvre en vue
       Semaine depuis le tableau de bord.
   - (consolidation 30/11, audit phase 4, M-3) **« Ajouter une séance type »** : chaque ligne d'une variante montre la
@@ -483,7 +498,7 @@ au lieu de le pousser.
 - **États** : semaine vide → dans la colonne centrale « Semaine vide. Glisse un protocole sur un jour, ou demande un
   brouillon à l'assistant. » ; bibliothèque sans résultat → « Aucun protocole ne correspond. Retire un filtre. »
   avec la liste des filtres actifs à retirer d'un clic ; hors ligne → tout reste modifiable, synchronisation plus tard ;
-  modification venue d'un autre appareil pendant l'édition → bandeau « Ce plan a changé sur ton téléphone. » avec
+  modification venue d'un autre appareil pendant l'édition → bandeau « Ce plan a changé sur ton téléphone. » avec (pivot 30/11, H1 : « Ce plan a changé sur un autre appareil. »)
   « Voir la nouvelle version » (le choix de fusion appartient à l'architecte).
 
 ### O-06 Bibliothèque
@@ -618,9 +633,10 @@ au lieu de le pousser.
   `niveauPropose` sur les accents des phases du brouillon, et sa ligne « pourquoi » (comme O-13). Le cycle est créé à
   ce niveau quand tu gardes son premier élément. Pour les autres demandes, mention « Niveau : celui du cycle
   (grandes lignes) », qui se change dans l'en-tête du cycle.
-- **Téléphone** : l'assistant n'est pas proposé sur téléphone (décision B7).
+- **Téléphone** : l'assistant n'est pas proposé sur téléphone (décision B7). (pivot 30/11, H1) **Caduc** : proposé à toutes les largeurs ; titre à l'écran « Entraîneur virtuel » ; sous 1 024 px, page plein écran, et « Voir dans le plan » remplace le survol (`docs/specs/design/organisation-par-usage.md` § 13).
 
 ### O-11 Bilans (ordinateur)
+(pivot 30/11, H1) Fusionné avec T-13 dans l'espace **Progression**, à toutes les largeurs (vues « Séances · Qualités · Phases » en phase 6 ; `docs/specs/design/organisation-par-usage.md` § 13).
 - **But** : voir sa progression et comparer les phases.
 - **Onglets** (choix encre, état dans l'adresse) : « Qualités », « Phases », « Séances » (consolidation 17/11).
   - **Qualités** : 5 petits graphiques côte à côte (doigts, traction et gainage, puissance, résistance, endurance),
@@ -639,6 +655,7 @@ au lieu de le pousser.
   tableau caché accessible.
 
 ### O-12 Profil et réglages (ordinateur)
+(pivot 30/11, H1) Fusionné avec T-14 : un seul Profil à toutes les largeurs ; sommaire sur large, replis sous 1 024 px ; section « Assistant » titrée « Entraîneur virtuel » ; « sur cet appareil » au lieu de « sur cet ordinateur » (`docs/specs/design/organisation-par-usage.md` § 10).
 - **Disposition** : sommaire à gauche (ancres), sections à droite, une action « Enregistrer » par section.
 - **Sections** :
   1. **Toi** : champs du profil actuel.
@@ -770,7 +787,7 @@ son étape, dans la fiche de séance, avec son « Je garde ce choix ».
 | Reprise faite | 14 séances ajoutées. Elles restent aussi sur ce téléphone. |
 | Hors ligne | Hors ligne. Tout est gardé sur cet appareil, l'envoi se fera au retour du réseau. |
 | Quitter une séance | Quitter la séance ? Elle ne sera pas enregistrée. · Quitter · Rester |
-| Pas de plan (téléphone) | Pas encore de plan. Prépare ton cycle sur ordinateur. En attendant, fais une séance libre. |
+| Pas de plan (téléphone) | Pas encore de plan. Prépare ton cycle sur ordinateur. En attendant, fais une séance libre. (pivot 30/11, H1) Remplacé : « Pas encore de plan · Prépare ton cycle ici : l'app peut te le proposer. En attendant, fais une séance libre. · Préparer mon cycle ». Les autres textes du carrefour : `docs/specs/design/organisation-par-usage.md` § 5.4 ; le lexique commun : § 11.1. |
 | Assistant sans clé | Pour utiliser l'assistant, ajoute ta clé API Claude. Elle reste sur cet appareil. |
 | Brouillon | Rien n'est appliqué tant que tu ne gardes pas. |
 | Prérequis non rempli | Prérequis : 10 tractions strictes demandées. Tu peux l'ajouter quand même. |
@@ -866,6 +883,7 @@ Liste pour l'architecte et l'expert entraînement (le gérant consolide). « Cal
 ## 7. Questions pour Arthur
 
 > (consolidation 17/11) Tranchées le 17/11 (`docs/decisions-phase-1.md`) : Q1 oui (A1) ; Q2 oui, usage sans compte conservé (B3) ; Q3 fond clair, thème sombre reporté après la phase 4 (B8) ; Q4 ordinateur seulement (B7) ; Q5 gardée et rendue utile (B10) ; Q6 oui (B6) ; Q7 déplacer ou sauter une séance (B11) ; Q8 « Get me to 9a » (décision du 18/11) ; Q9 « Phase » (B9).
+> (pivot 30/11, H1) Q4 et Q7 sont remplacées par H1 : l'assistant à toutes les largeurs, le plan modifiable à toutes les largeurs.
 
 - **Q1** : la direction « Topo » (magnésie, résine, étiquettes vissées, pastilles de prise, rubalise) te plaît-elle,
   et la couleur d'action pétrole (résine) te convient-elle ?

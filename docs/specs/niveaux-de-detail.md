@@ -10,6 +10,8 @@ Les amendements correspondants sont marqués « (consolidation 18/11) » dans `d
 
 (consolidation 24/11) Point signalé par le développeur de E-14 : le prompt de l'assistant ne disait pas qu'il ne choisit jamais le niveau. Règle F-10 dans `assistant-ia.md` ; § 1.7 et § 5 ici.
 
+(pivot 30/11, H1) Décision H1 d'Arthur : tout se fait sur tous les appareils. Dans ce document, « ordinateur » se lit « préparer le plan » et « téléphone » se lit « faire la séance », à toutes les largeurs : le niveau se choisit et se change partout (§ 1.1, § 4), et une séance se lance partout. Les règles des niveaux ne changent pas. Navigation et mise en page : `docs/specs/design/organisation-par-usage.md`.
+
 ## 0. En bref
 
 - **Le niveau est un choix d'affichage, pas un autre modèle.** Même cycle, mêmes phases, mêmes séances (date, qualité, dureté, effort, durée). Le niveau dit seulement ce que le téléphone montre de la version solo : une ligne, 3 ou 4 parties, ou toutes les étapes.
@@ -35,8 +37,8 @@ interface Cycle            { /* … */ niveauDetail?: NiveauDetail }  // niveau 
 interface SeancePlanifiee  { /* … */ niveauDetail?: NiveauDetail }  // remplace celui du cycle pour cette séance ; absent = celui du cycle
 ```
 
-- Le niveau du cycle est choisi à la création, sur ordinateur (fenêtre O-13). (consolidation 23/11, F6) L'app y propose un niveau selon les accents des phases, sans l'imposer (§ 1.7). Il reste modifiable dans l'en-tête du cycle.
-- Le niveau d'une séance est modifiable dans sa fiche, sur ordinateur seulement (R-6, B11 : le téléphone ne change pas le niveau).
+- Le niveau du cycle est choisi à la création, sur ordinateur (fenêtre O-13). (consolidation 23/11, F6) L'app y propose un niveau selon les accents des phases, sans l'imposer (§ 1.7). Il reste modifiable dans l'en-tête du cycle. (pivot 30/11, H1 : à toutes les largeurs ; O-13 en plein écran sous 600 px.)
+- Le niveau d'une séance est modifiable dans sa fiche, sur ordinateur seulement (R-6, B11 : le téléphone ne change pas le niveau). (pivot 30/11, H1) **Caduc** : modifiable dans sa fiche à toutes les largeurs (sous 1 024 px, dans l'éditeur de séance en page, repli « Niveau de détail », PIV-12).
 - Les deux champs sont **facultatifs** : les cycles et séances déjà enregistrés (et les sauvegardes par fichier) se lisent comme « détaillé », c'est-à-dire comme aujourd'hui.
 
 ### 1.2 Contenu d'une séance à chaque niveau
@@ -374,6 +376,8 @@ Aucun avertissement fort ne disparaît : les seuls contrôles qui ne tournent pa
 
 ### 4.1 Ordinateur
 
+(pivot 30/11, H1) Lire « Préparer, à toutes les largeurs » : sous 1 024 px, les mêmes choix dans les versions étroites (`docs/specs/design/organisation-par-usage.md` § 7).
+
 - **O-13 Nouveau cycle** (nouvelle fenêtre, depuis le tableau de bord et la vue 12 semaines ; tâches D-14 puis D-25), dans cet ordre (consolidation 23/11, F6 : le niveau vient après les accents) : nom, date de début (un lundi), séances par semaine (2 à 5), jours (rappel du profil), lieux (rappel du profil, « Modifier dans ton profil »), accents proposés des 3 phases (modifiables, D-25), puis **niveau de détail** en choix encre, chacun avec sa ligne d'exemple :
   - « Simple — Jeudi · Doigts · dure · 1 h 30 : Bloc limite sur réglettes, 4 essais max. »
   - « Grandes lignes — Échauffement 30 min · Bloc limite 45 min · Antagonistes 15 min. »
@@ -389,9 +393,11 @@ Aucun avertissement fort ne disparaît : les seuls contrôles qui ne tournent pa
   - *Détaillé* : l'éditeur actuel (D-16).
   - Une séance avec des étapes affichée en simple ou en grandes lignes montre le résumé calculé, avec « Modifier le texte » et « Voir les étapes ».
   - Avertissements : un avertissement qui vise une étape cachée s'affiche en tête de la fiche, avec le nom de l'étape. Aucun ne disparaît. (consolidation 24/11) S-27 propose « Recalculer les grandes lignes » et « Voir les étapes » (§ 3.4). (consolidation 25/11, audit phase 3) Une séance **sans étapes** n'a que des étapes résumées (une par partie qui a un exercice principal, § 3.1) : la ligne au-dessus de l'avertissement dit alors « Partie « {titre de la partie} » », jamais « Étape « inconnue » ».
-- **Aucun lancement de séance sur ordinateur** (R-6, B12), à aucun niveau.
+- **Aucun lancement de séance sur ordinateur** (R-6, B12), à aucun niveau. (pivot 30/11, H1) **Caduc** : une séance se lance à toutes les largeurs, à son niveau, depuis le carrefour ou la page de séance.
 
 ### 4.2 Téléphone
+
+(pivot 30/11, H1) Lire « Faire, à toutes les largeurs » : les écrans de séance gardent leur colonne de 480 px partout.
 
 - **T-06 Aujourd'hui** et **T-07 Programme** (D-22) : la fiche de la séance suit le niveau affiché : étapes numérotées (détaillé), parties avec leur durée (grandes lignes), recommandation en grand (simple). Sous-titre du bouton solo : « Séance guidée, chrono intégré » (détaillé) ; « Grandes lignes, chrono libre » ; « Recommandation, chrono libre » (simple). Le bouton groupe ne change pas.
 - **T-16 Séance en bref** (nouvel écran, D-27), pour le simple et les grandes lignes :
@@ -402,7 +408,7 @@ Aucun avertissement fort ne disparaît : les seuls contrôles qui ne tournent pa
   - **« Stop, ça fait mal »** toujours visible (bouton d'arrêt brique), vers les mises en garde ; le signal d'arrêt d'une douleur déclarée reste en haut d'Aujourd'hui ;
   - action principale « Terminer la séance » → Trois questions → Débrief, comme aujourd'hui. La séance réalisée : `mode: 'solo'`, `dureeMin` = temps écoulé (modifiable dans les trois questions s'il le faut), `etapes` = une entrée par partie (`titre`, `statut`, `refId` = exercice principal), `marqueurs` = ceux de la version planifiée (C-01).
 - **T-08 Séance solo** (détaillé) : inchangée.
-- Le téléphone ne change pas le niveau (B11) ; « Déplacer » et « Sauter » marchent à tous les niveaux.
+- Le téléphone ne change pas le niveau (B11) ; « Déplacer » et « Sauter » marchent à tous les niveaux. (pivot 30/11, H1) Première moitié caduque : le niveau se change à toutes les largeurs.
 - (consolidation 26/11, cadrage phase 4, D-27) Trois précisions, après relecture contre le code : (1) la durée n'est **pas** modifiable dans les trois questions (T-11 inchangé) : c'est le temps du chrono libre, ou, s'il n'a jamais été démarré, le temps depuis l'ouverture de l'écran (même règle qu'en détaillé ; sinon un oubli de « Démarrer » enregistrerait 0 min et fausserait la charge) ; (2) « comme en détaillé » pour le rappel de sécurité du bloc était faux : rien ne l'affichait, ni en détaillé ni en groupe ; D-27 l'affiche en tête des trois écrans de séance (T-08, T-09, T-16) pour une séance de bloc limite ; (3) « Stop, ça fait mal » est collé en haut, comme en T-08 et T-09.
 
 ---

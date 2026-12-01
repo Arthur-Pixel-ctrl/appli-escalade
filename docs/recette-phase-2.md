@@ -141,7 +141,7 @@ Refais une séance solo et réponds **Oui** à la question sur la douleur.
 
 Cette partie demande d'avoir suivi `docs/supabase.md` jusqu'à l'étape 9 (premier essai). Si ce n'est pas fait, passe à la partie C et reviens-y plus tard.
 
-Les pages « Compte » se trouvent dans **Profil** > **Compte**, ou sur l'accueil avec **Crée ton compte pour retrouver ton plan sur ordinateur**.
+Les pages « Compte » se trouvent dans **Profil** > **Compte**, ou sur l'accueil avec **Crée ton compte pour retrouver ton plan sur ordinateur**. (pivot 30/11, H1 : le texte devient « Crée ton compte pour retrouver ton plan sur tous tes appareils ».)
 
 ### B1. Connexion par code
 
@@ -224,6 +224,8 @@ Cette vérification est déjà faite en B2. Coche-la ici seulement si B2 a bien 
 
 Ouvre la même adresse dans le navigateur de l'ordinateur. Pour cette partie, la fenêtre doit être large.
 
+> (pivot 30/11, H1) **C1 à C3 sont caducs** (décision H1 : tout sur tous les appareils). Cette recette n'a jamais été faite (F1) ; ces trois cas sont remplacés par la vérification de fin de phase 4 bis (`docs/backlog-v2.md`, « Fin de phase 4 bis » : une seule barre de quatre destinations, la même à toutes les largeurs, en bas sous 600 px et en haut au-dessus ; une séance se lance aussi sur l'ordinateur). C4 et la suite restent valables.
+
 ### C1. Mise en page ordinateur
 
 - [ ] Une barre du haut avec cinq rubriques : **Tableau de bord**, **Plan**, **Bibliothèque**, **Bilans**, **Profil**.
@@ -239,7 +241,7 @@ Ouvre la même adresse dans le navigateur de l'ordinateur. Pour cette partie, la
 
 ### C3. Aucun lancement de séance sur ordinateur
 
-- [ ] Sur ordinateur, aucun bouton ne lance une séance (ni **Je grimpe seul**, ni **Je grimpe en groupe**, ni « Faire la séance ici »).
+- [ ] Sur ordinateur, aucun bouton ne lance une séance (ni **Je grimpe seul**, ni **Je grimpe en groupe**, ni « Faire la séance ici »). (pivot 30/11, H1 : caduc, ne pas cocher.)
 
 ### C4. Même compte, même historique
 

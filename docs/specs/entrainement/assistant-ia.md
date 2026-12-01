@@ -4,6 +4,8 @@ Expert entraînement, 17 novembre 2026. Ce document fixe ce que l'assistant fait
 
 > **(consolidation 17/11)** Décisions appliquées : l'assistant tourne en **Haiku par défaut**, Sonnet en option, avec le **coût estimé affiché avant chaque demande**, et **sur ordinateur seulement** (B5 à B7 ; tâche C-06). À l'écran, la période de 4 semaines s'appelle « phase » (B9) : le prompt le demande ; les clés du JSON (`blocs`, `type: 'bloc'`) restent. Une phase peut avoir la technique pour accent (B13). Les livres ne sont **jamais** la source d'une règle ou d'un chiffre (décision C du 17/11). L'écran trie la réponse élément par élément (C-07, D-23).
 
+> **(pivot 30/11, H1)** « Sur ordinateur seulement » (B7) est **caduc** : l'assistant, appelé « Entraîneur virtuel » à l'écran, est proposé à toutes les largeurs (page plein écran sous 1 024 px, panneau de 404 px au-dessus) ; la clé reste sur l'appareil où elle est saisie, jamais synchronisée ni exportée. Le format, la validation, le prompt et la chaîne (D.3 à D.9) ne changent pas. Écran : `docs/specs/design/organisation-par-usage.md` § 13 ; tâche D-23 amendée dans `docs/backlog-v2.md`. L'import d'un plan en fichier (H1, H3) sera cadré avec la phase 5 (même document, § 12).
+
 > **(consolidation 23/11, décisions F6 et F7)** L'assistant ne choisit pas le niveau de détail d'un nouveau cycle : l'app le propose selon les accents du brouillon et l'utilisateur le choisit (`docs/specs/niveaux-de-detail.md` § 1.7). Une séance dure sans fiche compte pour le moteur comme une séance dure ordinaire (F7) : la règle F-9 garde donc une fiche dans chaque séance dure résumée.
 
 > **(consolidation 24/11)** Deux trous signalés par le développeur de E-14, qui a recopié le prompt mot pour mot.
