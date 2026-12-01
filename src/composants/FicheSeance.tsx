@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState, type PointerEvent } from 'react'
+import { useEffect, useId, useRef, useState, type PointerEvent, type ReactNode } from 'react'
 import { Avertissement } from './Avertissement.tsx'
 import { PastillePrise } from './PastillePrise.tsx'
 import { idZone, type ListeEtapesNom } from './glisser.ts'
@@ -88,6 +88,8 @@ interface Props {
   onVoirFiche: (ficheId: string) => void
   onRemplacer: (index: number) => void
   onAnnulerRemplacement: () => void
+  /** Actions de la séance (U-03 sur large, organisation-par-usage.md § 7.7). */
+  pied?: ReactNode
 }
 
 // Menu « … » d'une étape : un bouton, une liste ; Échap ferme et rend le focus au bouton.
@@ -282,7 +284,7 @@ function NomEditable({ nom, onChanger }: { nom: string; onChanger: (nom: string)
 
 // La fiche d'une séance (O-05) : en-tête, réglages choisis, puis la version solo ou la version groupe.
 // Le niveau choisi décide de l'éditeur de la version solo ; changer de niveau n'efface rien (R-9).
-export function FicheSeance({ seance, cycle, fiches, entrees, contexte, couleurs, remplacement, glisse, statut, avertissements, persos, onGlisserEtape, onAnnoncer, onChanger, onSupprimer, onVoirFiche, onRemplacer, onAnnulerRemplacement }: Props) {
+export function FicheSeance({ seance, cycle, fiches, entrees, contexte, couleurs, remplacement, glisse, statut, avertissements, persos, onGlisserEtape, onAnnoncer, onChanger, onSupprimer, onVoirFiche, onRemplacer, onAnnulerRemplacement, pied }: Props) {
   const [version, setVersion] = useState<'solo' | 'groupe'>('solo')
   // « Voir les étapes » ouvre l'éditeur détaillé sans changer le niveau choisi (rien n'est écrit).
   const [etapesOuvertes, setEtapesOuvertes] = useState(false)
@@ -547,6 +549,7 @@ export function FicheSeance({ seance, cycle, fiches, entrees, contexte, couleurs
       )}
 
       <button type="button" className="bouton-texte fiche-seance-retirer" onClick={onSupprimer}>Retirer la séance</button>
+      {pied}
     </article>
   )
 }

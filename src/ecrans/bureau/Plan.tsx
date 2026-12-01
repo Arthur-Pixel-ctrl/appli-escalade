@@ -4,9 +4,14 @@ import { Icone } from '../../composants/Icone.tsx'
 import { jourLocal, lireProfil } from '../../donnees/base.ts'
 import type { AccentPhase, Cycle, DouleurDeclaree, ExercicePerso, FormeDuJour, NiveauDetail, ObjectifSpecifique, PhaseCycle, Profil, Reglages, SeancePlanifiee, SeanceRealisee } from '../../donnees/modele.ts'
 import { PROFIL_VIDE } from '../../donnees/profil.ts'
-import { enregistrerCycle, enregistrerPhase, enregistrerSeancePlanifiee, lireCycles, lireExercicesPerso, lirePlanDuCycle, supprimerCycle } from '../../donnees/plan.ts'
+import { niveauAffiche } from '../../donnees/niveaux.ts'
+import { avecDate, avecSaut, enregistrerCycle, enregistrerPhase, enregistrerSeancePlanifiee, lireCycles, lireExercicesPerso, lirePlanDuCycle, sansSaut, statutSeance, supprimerCycle } from '../../donnees/plan.ts'
 import { ecrire, lireTous, lireUn, supprimer, surDonneesChangees } from '../../donnees/stockage.ts'
-import { genererCycle } from '../../regles/index.ts'
+import { genererCycle, toutesLesFiches } from '../../regles/index.ts'
+import { useEcranLarge } from '../../miseEnPage/useEcranLarge.ts'
+import type { Demande } from '../../miseEnPage/navigation.ts'
+import { useCompteLie } from '../donneesTelephone.ts'
+import type { DemandeLancement } from '../lancement.ts'
 import { AUCUN_AVERTISSEMENT, avecGarde, calculerAvertissements, decalerAuLendemain, ranger } from './avertissementsPlan.ts'
 import { CommentPreparer, type CheminDePreparation } from '../plan/CommentPreparer.tsx'
 import '../../styles/plan.css'
@@ -18,6 +23,10 @@ import { positionDeLaSemaine, semaineAChange } from './VueSemaine.outils.ts'
 import { VueCycle, type ObjectifChoisi } from './VueCycle.tsx'
 import { VuePhase, type ChangementSeances } from './VuePhase.tsx'
 import { VueSemaine } from './VueSemaine.tsx'
+import type { RetourSeance } from '../plan/ActionsSeance.tsx'
+import { PageSeance } from '../plan/PageSeance.tsx'
+import { SemaineEtroite } from '../plan/SemaineEtroite.tsx'
+import { phraseSeanceDeplacee } from '../plan/semaine.outils.ts'
 
 const DELAI_NOUVEL_ESSAI_MS = 5000
 
@@ -80,11 +89,32 @@ async function lireDonneesMoteur(): Promise<DonneesMoteur> {
 // `onOuvrirProfil` : ouvre la rubrique Profil (donné par la mise en page) ; sans lui, la fenêtre n'affiche pas le lien.
 // `semaineInitiale` : ouvre le Plan en vue Semaine sur ce numéro (borné au cycle) ; sans elle, la vue vient de `vueParDefaut`.
 // `preparerInitial` : ouvre le Plan sur U-04 « Comment préparer » (demande venue d'un autre espace).
-export function Plan({ onOuvrirProfil, semaineInitiale, preparerInitial }: {
+// `seanceInitialeId` : ouvre une séance (page U-03 sous 1 024 px ; sur large, sa semaine avec la fiche focalisée).
+// `onLancer`, `onOuvrirDebrief`, `onAller` : lancer une séance, revoir un débrief, aller renseigner une séance manquée.
+export function Plan({ onOuvrirProfil, semaineInitiale, preparerInitial, seanceInitialeId, onLancer, onOuvrirDebrief, onAller }: {
   onOuvrirProfil?: () => void
   semaineInitiale?: number
   preparerInitial?: boolean
-} = {}) {
+  seanceInitialeId?: string
+  onLancer: (demande: DemandeLancement) => void
+  onOuvrirDebrief: (realiseeId: string) => void
+  onAller: (demande: Demande) => void
+}) {
+  const large = useEcranLarge()
+  const compteLie = useCompteLie()
+  // La page de séance (U-03), sous 1 024 px seulement : l'identifiant de la séance ouverte.
+  const [pageSeance, setPageSeance] = useState<string | null>(null)
+  // Ce qui s'est passé après « Déplacer », « Sauter »… : porte sur une séance, comme le message l'indique.
+  const [retour, setRetour] = useState<(RetourSeance & { seanceId: string }) | null>(null)
+  // Séance à ouvrir dès que le plan est lu (demande d'un autre espace).
+  const [seanceDemandee, setSeanceDemandee] = useState(seanceInitialeId)
+  const [seanceVue, setSeanceVue] = useState(seanceInitialeId)
+  if (seanceInitialeId !== seanceVue) {
+    setSeanceVue(seanceInitialeId)
+    if (seanceInitialeId !== undefined) setSeanceDemandee(seanceInitialeId)
+  }
+  // La séance qui doit recevoir le focus quand elle est à l'écran : sa ligne (étroit) ou sa fiche (large), RU-14.
+  const focusSeance = useRef<string | undefined>(undefined)
   const [donnees, setDonnees] = useState<Donnees | null | undefined>(undefined) // undefined = chargement
   const [echecLecture, setEchecLecture] = useState(false)
   const [echecEcriture, setEchecEcriture] = useState(false)
@@ -317,6 +347,80 @@ export function Plan({ onOuvrirProfil, semaineInitiale, preparerInitial }: {
     return true
   }
 
+  const ouvrirSemaine = (numero: number) => { setNumeroSemaine(numero); setOrdrePhase(positionDeLaSemaine(numero).ordre); setVue('semaine') }
+  // Le numéro (1 à 12) de la semaine d'une séance du cycle montré.
+  const numeroDeLaSeance = (s: SeancePlanifiee) => {
+    const phase = donnees?.phases.find((p) => p.id === s.phaseId)
+    return phase ? (phase.ordre - 1) * 4 + s.semaine : null
+  }
+  // Ouvrir une séance du plan : sa page sous 1 024 px ; sur large, sa semaine, avec sa fiche focalisée (OU § 4.5, § 7.13).
+  const ouvrirSeance = (id: string) => {
+    setRetour(null)
+    if (!large) { setPageSeance(id); return }
+    const s = donnees?.seances.find((x) => x.id === id)
+    const numero = s ? numeroDeLaSeance(s) : null
+    if (numero === null) return
+    ouvrirSemaine(numero)
+    focusSeance.current = id
+    setPageSeance(null)
+  }
+  // À la fermeture de la page, on revient à la liste, sur la semaine de la séance, et le focus va à sa ligne.
+  const fermerPage = () => {
+    const s = donnees?.seances.find((x) => x.id === pageSeance)
+    const numero = s ? numeroDeLaSeance(s) : null
+    if (numero !== null && numero !== numeroSemaine) ouvrirSemaine(numero)
+    focusSeance.current = pageSeance ?? undefined
+    setPageSeance(null)
+    setRetour(null)
+  }
+
+  // Une séance demandée par un autre espace s'ouvre dès que le plan est lu.
+  useEffect(() => {
+    if (seanceDemandee === undefined || !donnees) return
+    setSeanceDemandee(undefined)
+    ouvrirSeance(seanceDemandee)
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- seule la demande et la lecture du plan la déclenchent
+  }, [seanceDemandee, donnees])
+  // Passage à une structure large avec la page ouverte : elle se ferme, la fiche de la semaine est focalisée.
+  useEffect(() => {
+    if (large && pageSeance !== null) ouvrirSeance(pageSeance)
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- seul le changement de largeur la déclenche
+  }, [large, pageSeance])
+  // Le focus rejoint la ligne ou la fiche de la séance dès qu'elle est à l'écran (les vues lisent d'abord leurs données).
+  useEffect(() => {
+    if (focusSeance.current === undefined || pageSeance !== null || page !== 'plan') return
+    let essais = 0
+    const minuteurFocus = window.setInterval(() => {
+      const cible = document.querySelector<HTMLElement>(`[data-seance="${focusSeance.current}"]`)
+      if (cible) cible.focus()
+      if (cible || ++essais >= 40) { focusSeance.current = undefined; window.clearInterval(minuteurFocus) }
+    }, 50)
+    return () => window.clearInterval(minuteurFocus)
+  }, [pageSeance, page, vue, numeroSemaine, donnees])
+
+  // Déplacer, sauter, annuler le saut : une seule façon d'écrire le plan, la file d'écriture (OU § 7.14).
+  // Les règles (jours possibles, pas de rattrapage) viennent des fonctions pures de `src/donnees/plan.ts`.
+  const modifierSeance = (id: string, changer: (s: SeancePlanifiee) => SeancePlanifiee, texteOk: string) => {
+    const s = donnees?.seances.find((x) => x.id === id)
+    if (!s) return
+    try {
+      changerSeances({ ecrites: [changer(s)], retirees: [] })
+      setRetour({ seanceId: id, type: 'ok', texte: texteOk })
+    } catch {
+      setRetour({ seanceId: id, type: 'echec', texte: 'Le changement n’a pas été enregistré. Réessaie.' })
+    }
+  }
+  const deplacerSeanceDuPlan = (id: string, jour: string) => modifierSeance(id, (s) => avecDate(s, jour, jourLocal()), phraseSeanceDeplacee(jour))
+  const sauterSeanceDuPlan = (id: string) => modifierSeance(id, (s) => avecSaut(s, instantMaintenant()), 'Séance sautée.')
+  const annulerSautDuPlan = (id: string) => modifierSeance(id, sansSaut, 'Saut annulé.')
+  const habituel = profil?.grimpeSouventEnGroupe ? 'groupe' : 'solo'
+  const actionsSeance = {
+    habituel: habituel as 'solo' | 'groupe', compteLie, retour,
+    onLancer, onRevoirDebrief: onOuvrirDebrief,
+    onRenseigner: (seancePlanifieeId: string) => onAller({ espace: 'Progression', renseigner: { seancePlanifieeId } }),
+    onDeplacer: deplacerSeanceDuPlan, onSauter: sauterSeanceDuPlan, onAnnulerSaut: annulerSautDuPlan,
+  }
+
   const fenetre = chemin !== null && (
     <NouveauCycle chemin={chemin} profil={profil} onProposer={proposer} onCommencerVide={creer} onAnnuler={() => setChemin(null)} onOuvrirProfil={onOuvrirProfil} />
   )
@@ -370,7 +474,34 @@ export function Plan({ onOuvrirProfil, semaineInitiale, preparerInitial }: {
       </div>
     </div>
   )
-  const ouvrirSemaine = (numero: number) => { setNumeroSemaine(numero); setOrdrePhase(positionDeLaSemaine(numero).ordre); setVue('semaine') }
+  const aujourdhui = jourLocal()
+  // La page de séance (U-03) remplace la vue sous 1 024 px ; si la séance a disparu entre-temps, on garde la liste.
+  const seancePage = !large && pageSeance !== null ? donnees.seances.find((s) => s.id === pageSeance) : undefined
+  const attenteMoteur = <div className="chargement-forme"><div className="silhouette titre-silhouette" /></div>
+  const contenuSeance = () => {
+    if (!seancePage) return null
+    if (!moteur) return attenteMoteur
+    const realisee = moteur.realisees.find((r) => !r.supprimeLe && r.seancePlanifieeId === seancePage.id)
+    return (
+      <PageSeance
+        seance={seancePage} statut={statutSeance(seancePage, moteur.realisees, aujourdhui)} cycle={donnees.cycle} phases={donnees.phases}
+        numeroSemaine={numeroDeLaSeance(seancePage) ?? numeroSemaine} niveau={niveauAffiche(seancePage, donnees.cycle)}
+        fiches={toutesLesFiches(moteur.exercicesPerso)} avertissements={avertissements} aujourdhui={aujourdhui}
+        habituel={actionsSeance.habituel} compteLie={compteLie} {...(realisee ? { realiseeId: realisee.id } : {})}
+        retour={retour?.seanceId === seancePage.id ? retour : null}
+        onRetour={fermerPage} onLancer={onLancer} onRevoirDebrief={onOuvrirDebrief}
+        onRenseigner={() => actionsSeance.onRenseigner(seancePage.id)}
+        onDeplacer={(jour) => deplacerSeanceDuPlan(seancePage.id, jour)} onSauter={() => sauterSeanceDuPlan(seancePage.id)}
+        onAnnulerSaut={() => annulerSautDuPlan(seancePage.id)}
+        onDecaler={() => {
+          const ok = decalerSeance(seancePage.id)
+          if (ok) setRetour({ seanceId: seancePage.id, type: 'ok', texte: 'Séance décalée au lendemain.' })
+          return ok
+        }}
+        onGarder={garderAvertissement}
+      />
+    )
+  }
   return (
     <main className="ecran plan-ecran">
       {echecEcriture && (
@@ -382,7 +513,27 @@ export function Plan({ onOuvrirProfil, semaineInitiale, preparerInitial }: {
           {planPropose.manques.map((m) => <Avertissement key={m} niveau="information" titre={m} />)}
         </div>
       )}
-      {vue === 'semaine' ? (
+      {seancePage ? contenuSeance() : vue === 'semaine' && !large ? (
+        moteur ? (
+          <SemaineEtroite
+            cycle={donnees.cycle}
+            phases={donnees.phases}
+            seances={donnees.seances}
+            realisees={moteur.realisees}
+            aujourdhui={aujourdhui}
+            numero={borner(numeroSemaine, donnees.cycle.nbSemaines)}
+            selecteurVue={selecteurVue}
+            avertissements={avertissements}
+            changeAilleurs={changeAilleurs}
+            onVoirNouvelle={recharger}
+            onChoisirSemaine={ouvrirSemaine}
+            onChangerSeances={changerSeances}
+            onOuvrirSeance={ouvrirSeance}
+            onGarder={garderAvertissement}
+            onOuvrirProfil={onOuvrirProfil}
+          />
+        ) : attenteMoteur
+      ) : vue === 'semaine' ? (
         <VueSemaine
           cycle={donnees.cycle}
           phases={donnees.phases}
@@ -399,6 +550,7 @@ export function Plan({ onOuvrirProfil, semaineInitiale, preparerInitial }: {
           onDecaler={decalerSeance}
           onGarder={garderAvertissement}
           onOuvrirProfil={onOuvrirProfil}
+          actionsSeance={actionsSeance}
         />
       ) : vue === 'phase' ? (
         <VuePhase

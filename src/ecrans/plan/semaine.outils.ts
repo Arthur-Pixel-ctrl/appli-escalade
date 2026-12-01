@@ -1,0 +1,117 @@
+// Fonctions pures de la vue Semaine à toutes les largeurs : les 7 jours, la mention, et ce qu'on peut faire d'une séance.
+import type { Cycle, DateISO, PhaseCycle, SeancePlanifiee, SeanceRealisee } from '../../donnees/modele.ts'
+import { jourLocal, lireProfil } from '../../donnees/base.ts'
+import type { ContexteFiltre } from '../../donnees/bibliotheque/filtres.ts'
+import { douleursOuvertes } from '../../donnees/douleurs.ts'
+import type { DouleurDeclaree, ExercicePerso, SallePerso } from '../../donnees/modele.ts'
+import { ajouterJours, debutSemaine, joursPossibles, lireExercicesPerso, lireSallesPerso, type StatutSeance } from '../../donnees/plan.ts'
+import { PROFIL_VIDE } from '../../donnees/profil.ts'
+import { lireTous } from '../../donnees/stockage.ts'
+import { profilVersVerif, type DouleurVerif, type ZoneDouleur } from '../../regles/index.ts'
+import { nomDuJour } from '../bureau/avertissementsPlan.ts'
+import { ETIQUETTES_ACCENT } from '../bureau/Plan.outils.ts'
+import { seancesDeLaSemaine, type LigneJour } from '../bureau/TableauDeBord.outils.ts'
+import { positionDeLaSemaine } from '../bureau/VueSemaine.outils.ts'
+
+const JOURS = ['lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi', 'dimanche']
+
+export interface JourDeLaSemaine {
+  date: DateISO
+  /** « lun. » : trois lettres. */
+  nom: string
+  lignes: LigneJour[]
+}
+
+/** Les 7 jours de la semaine `numero` du cycle (1 à 12), avec les séances de chaque jour et leur statut. */
+export function joursDeLaSemaineOuverte(
+  cycle: Cycle, phases: PhaseCycle[], seances: SeancePlanifiee[], realisees: SeanceRealisee[], numero: number, aujourdhui: DateISO,
+): JourDeLaSemaine[] {
+  const { ordre, semaine } = positionDeLaSemaine(numero)
+  const phase = phases.find((p) => p.ordre === ordre)
+  if (!phase) return []
+  const lundi = debutSemaine(cycle, phase, semaine)
+  const lignes = seancesDeLaSemaine(numero, phases, seances, realisees, aujourdhui)
+  return JOURS.map((nom, i) => {
+    const date = ajouterJours(lundi, i)
+    return { date, nom: `${nom.slice(0, 3)}.`, lignes: lignes.filter((l) => l.seance.date === date) }
+  })
+}
+
+/** « Phase 2 · puissance · semaine allégée » : la mention sous le titre de la semaine. */
+export function mentionSemaine(phases: PhaseCycle[], numero: number): string {
+  const { ordre, semaine } = positionDeLaSemaine(numero)
+  const phase = phases.find((p) => p.ordre === ordre)
+  if (!phase) return ''
+  const accent = phase.accent ? ` · ${ETIQUETTES_ACCENT[phase.accent].toLowerCase()}` : ''
+  const type = phase.semaines.find((s) => s.numero === semaine)?.type
+  const suite = type === 'allegee' ? ' · semaine allégée' : type === 'affutage' ? ' · affûtage' : type === 'transition' ? ' · transition' : ''
+  return `Phase ${ordre}${accent}${suite}`
+}
+
+export interface ActionsPossibles {
+  lancer: boolean
+  deplacer: boolean
+  sauter: boolean
+  annulerSaut: boolean
+  revoirDebrief: boolean
+  renseigner: boolean
+}
+
+/**
+ * Ce qu'on propose pour une séance selon son statut (organisation-par-usage.md § 7.7), à toutes les largeurs.
+ * Une séance manquée ne se déplace ni ne se saute jamais : pas de rattrapage (A3-6).
+ */
+export function actionsDeSeance(statut: StatutSeance, s: SeancePlanifiee, aujourdhui: DateISO): ActionsPossibles {
+  const aVenir = statut === 'aujourdhui' || statut === 'a_venir'
+  return {
+    lancer: aVenir,
+    // Le dernier jour de la semaine n'a plus de jour libre : « Déplacer » disparaît plutôt que d'ouvrir une feuille vide.
+    deplacer: aVenir && joursPossibles(s, aujourdhui).length > 0,
+    sauter: aVenir,
+    annulerSaut: statut === 'sautee' && s.date >= aujourdhui,
+    revoirDebrief: statut === 'faite',
+    renseigner: statut === 'manquee',
+  }
+}
+
+// ——— Les mots des actions (mêmes à toutes les largeurs) ———
+
+/** « jeudi 4 » : le jour d'un bouton de la feuille « Déplacer ». */
+export const libelleDuJour = (date: DateISO) => `${nomDuJour(date)} ${Number(date.slice(8, 10))}`
+
+export const phraseSeanceDeplacee = (date: DateISO) => `Séance déplacée à ${libelleDuJour(date)}.`
+
+// ——— Ajouter une séance (mêmes phrases dans la vue large et dans la liste étroite) ———
+
+/** Pas de second point quand la date courte (« 2 déc. ») en porte déjà un. */
+export const finDePhrase = (texte: string) => (texte.endsWith('.') ? texte : `${texte}.`)
+
+export const phraseSeanceAjoutee = (nomDuJour: string) => finDePhrase(`Séance ajoutée : ${nomDuJour}`)
+
+export const phraseSeanceTypeAjoutee = (libelle: string, nomDuJour: string) =>
+  finDePhrase(`Séance type ajoutée : « ${libelle} », ${nomDuJour}`)
+
+// ——— Ce qu'il faut lire pour proposer les séances types ———
+
+export interface ContexteSemaine {
+  persos: ExercicePerso[]
+  sallesPerso: SallePerso[]
+  filtre: ContexteFiltre
+  salleId: string | undefined
+  zones: ZoneDouleur[]
+}
+
+/** Seule fonction de ce fichier qui lit la base : profil, exercices et salles perso, douleurs ouvertes. */
+export async function lireContexte(): Promise<ContexteSemaine> {
+  const [profil, persos, douleurs, sallesPerso] = await Promise.all([
+    lireProfil(), lireExercicesPerso(), lireTous<DouleurDeclaree>('douleurs'), lireSallesPerso(),
+  ])
+  const vues: DouleurVerif[] = douleurs.filter((d) => !d.supprimeLe).map((d) => ({
+    date: d.date, zone: d.zone, niveau: d.niveau, signes: [...d.signes], ...(d.resolueLe !== undefined ? { resolueLe: d.resolueLe } : {}),
+  }))
+  const verif = profilVersVerif(profil ?? PROFIL_VIDE)
+  const aujourdhui = jourLocal()
+  // Mêmes zones que le moteur : les douleurs déclarées ouvertes aujourd'hui (décision G2).
+  const zones = [...new Set<ZoneDouleur>(douleursOuvertes(douleurs, aujourdhui).map((d) => d.zone))]
+  return { persos, sallesPerso, filtre: { profil: verif, douleurs: vues, aujourdhui }, salleId: profil?.salleHabituelleId, zones }
+}
