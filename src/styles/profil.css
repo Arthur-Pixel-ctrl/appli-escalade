@@ -1,0 +1,29 @@
+/* L'espace Profil : sections sous 1 024 px, sommaire et sections ouvertes au-dessus (R-10).
+   Variables de index.css uniquement. */
+
+.profil { min-width: 0; }
+.profil-corps { min-width: 0; }
+
+/* Les sections se suivent à la même distance, repliées ou ouvertes. */
+.profil-sections { display: flex; flex-direction: column; gap: var(--espace-5); min-width: 0; }
+/* Le contenu d'un repli ouvert : ses blocs ne se touchent pas. */
+.profil-sections .repli-zone { display: flex; flex-direction: column; gap: var(--espace-4); padding-top: var(--espace-3); }
+/* Le sommaire fait défiler jusqu'au titre : on garde un peu d'air au-dessus. */
+.profil-sections h2 { scroll-margin-top: var(--espace-5); }
+
+/* Constat de PIV-04 : la case à cocher gardait la taille du navigateur (13 px) au lieu de celle du texte (RU-11).
+   Pour toutes les `.case` : celles de « Mémoriser la clé » et celles de « Préciser la douleur » (signaux d'arrêt). */
+.case input { font-size: 16px; }
+
+/* Les textes d'aide ne dépassent pas la largeur de la colonne. */
+.profil-sections p { overflow-wrap: anywhere; }
+
+/* Sommaire : seulement sur large (RU-07, exception d), à gauche, collé en haut pendant le défilement. */
+@media (min-width: 1024px) {
+  .profil-corps { display: grid; grid-template-columns: 180px minmax(0, 640px); gap: var(--espace-6); align-items: start; }
+  .profil-sommaire { position: sticky; top: var(--espace-5); display: flex; flex-direction: column; align-items: flex-start; }
+  .profil-sommaire .bouton-texte { width: auto; text-align: left; padding: 0; text-decoration: none; color: var(--texte-2); }
+}
+@media (hover: hover) and (min-width: 1024px) {
+  .profil-sommaire .bouton-texte:hover { color: var(--texte); text-decoration: underline; }
+}
