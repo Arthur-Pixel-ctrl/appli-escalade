@@ -96,7 +96,7 @@ export function objectifsDeLaPhase(phases: PhaseCycle[], objectifs: ObjectifSpec
 }
 
 export const ETIQUETTES_STATUT: Record<StatutSeance, string> = {
-  faite: 'Faite', sautee: 'Sautée', manquee: 'Manquée', aujourdhui: 'Aujourd’hui', a_venir: 'Prévue',
+  faite: 'Faite', sautee: 'Sautée', manquee: 'Manquée', aujourdhui: 'Aujourd’hui', a_venir: 'À venir',
 }
 
 // Vue Semaine de l'ordinateur (O-05, audit de fin de phase 4, M-1) : mêmes mots que le tableau de bord et le téléphone.
