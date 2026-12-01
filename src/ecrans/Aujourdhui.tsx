@@ -14,6 +14,7 @@ import { itemsRouges, toutesLesFiches } from '../regles/index.ts'
 import { etatSynchroCourt, surEtatSynchro, synchroEnCours } from '../synchro/automatique.ts'
 import { compterEnAttente } from '../synchro/synchro.ts'
 import { nomDuJour, scinderMessage } from './bureau/avertissementsPlan.ts'
+import { TableauDeBord } from './bureau/TableauDeBord.tsx'
 import { contenuDeLaSeance } from './bureau/TableauDeBord.outils.ts'
 import {
   avertissementsDeLaSeance, dateDuPlanConnu, formaterDuree, joursDeLaSemaine, libelleDurete, majuscule, mentionPhase,
@@ -25,6 +26,8 @@ import { useDonneesTelephone, useSynchroEnCours } from './donneesTelephone.ts'
 import { BoutonMode, Chargement, ContenuFiche, SansPlan } from './ElementsTelephone.tsx'
 import { FormeDuJour } from './FormeDuJour.tsx'
 import type { DemandeLancement } from './lancement.ts'
+import { useEcranLarge } from '../miseEnPage/useEcranLarge.ts'
+import type { Demande } from '../miseEnPage/navigation.ts'
 
 // Le bandeau « crée ton compte » masqué par le « × » le reste jusqu'à la fermeture de l'app (pas d'un onglet à l'autre).
 let invitationMasquee = false
@@ -59,7 +62,8 @@ interface Props {
   /** Revoir le débrief d'une séance déjà faite. */
   onOuvrirSeance: (seanceId: string) => void
   onMisesEnGarde: () => void
-  onVoirProgramme: () => void
+  /** Ouvre un autre espace, à un endroit précis. */
+  onAller: (demande: Demande) => void
 }
 
 const dateCourte = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'long' })
@@ -67,8 +71,23 @@ const MARQUES: Record<EtatJour, string> = {
   fait: 'coche', aujourdhui: 'point', prevu: 'carre', repos: 'tiret', manque: 'pointille', saute: 'tiret',
 }
 
+// Transition jusqu'au carrefour (PIV-07) : sur large, Aujourd'hui montre encore le tableau de bord.
+export function Aujourdhui(props: Props) {
+  const large = useEcranLarge()
+  const { onAller } = props
+  if (!large) return <AujourdhuiEtroit {...props} />
+  return (
+    <TableauDeBord
+      onOuvrirSemaine={(numero) => onAller({ espace: 'Plan', semaine: numero })}
+      onOuvrirPlan={() => onAller({ espace: 'Plan' })}
+      onOuvrirBilans={() => onAller({ espace: 'Progression' })}
+      onOuvrirProfil={() => onAller({ espace: 'Profil' })}
+    />
+  )
+}
+
 // Aujourd'hui : la séance prévue par le plan en cours, ou le repos, ou une séance libre s'il n'y a pas de plan.
-export function Aujourdhui({ profil, onCompte, onLancer, onOuvrirSeance, onMisesEnGarde, onVoirProgramme }: Props) {
+function AujourdhuiEtroit({ profil, onCompte, onLancer, onOuvrirSeance, onMisesEnGarde, onAller }: Props) {
   const session = useSession()
   const mentionSynchro = useMentionSynchro(session.userId)
   const [invitationVisible, setInvitationVisible] = useState(!invitationMasquee)
@@ -268,7 +287,7 @@ export function Aujourdhui({ profil, onCompte, onLancer, onOuvrirSeance, onMises
           {prochaine ? `Prochaine séance : ${nomDuJour(prochaine.date)}, ${prochaine.solo.nom}.` : 'Aucune autre séance prévue dans ce cycle.'}
         </p>
         <div className="pile">
-          <button className="bouton principal centre" onClick={onVoirProgramme}><strong>Voir la semaine</strong></button>
+          <button className="bouton principal centre" onClick={() => onAller({ espace: 'Plan' })}><strong>Voir la semaine</strong></button>
           <button className="bouton-texte" onClick={libre}>Faire une séance quand même</button>
         </div>
         {ligneForme}

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { estEcranLarge, LARGEUR_BUREAU_PX } from './useEcranLarge.ts'
-import { ONGLETS, ongletPourRubrique, RUBRIQUES_BUREAU, rubriquePourOnglet } from './navigation.ts'
+import { ESPACES } from './navigation.ts'
 
 describe('estEcranLarge', () => {
   it('bascule au seuil de 1024 px', () => {
@@ -12,12 +12,11 @@ describe('estEcranLarge', () => {
 })
 
 describe('navigation', () => {
-  it('propose les rubriques du bureau, sans « Mes exercices » ni « Assistant »', () => {
-    expect([...RUBRIQUES_BUREAU]).toEqual(['Tableau de bord', 'Plan', 'Bibliothèque', 'Bilans', 'Profil'])
-  })
-  it('garde l’écran courant quand on passe d’une mise en page à l’autre', () => {
-    for (const { nom } of ONGLETS) expect(ongletPourRubrique(rubriquePourOnglet(nom))).toBe(nom)
-    expect(ongletPourRubrique('Bibliothèque')).toBe('Aujourd’hui')
+  it('propose les quatre espaces dans l’ordre, sans « Bibliothèque » ni « Assistant »', () => {
+    const noms = ESPACES.map((e) => e.nom)
+    expect(noms).toEqual(['Aujourd’hui', 'Plan', 'Progression', 'Profil'])
+    expect(noms).not.toContain('Bibliothèque')
+    expect(noms).not.toContain('Assistant')
   })
 })
 

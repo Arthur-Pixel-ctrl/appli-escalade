@@ -27,16 +27,15 @@ import { SeanceEnBref } from './ecrans/SeanceEnBref.tsx'
 import { SeanceGroupe } from './ecrans/SeanceGroupe.tsx'
 import { SeanceSolo, type StatutEtape } from './ecrans/SeanceSolo.tsx'
 import type { BlocGrimpe } from './moteur/types.ts'
-import { MiseEnPageBureau } from './miseEnPage/MiseEnPageBureau.tsx'
-import { MiseEnPageTelephone } from './miseEnPage/MiseEnPageTelephone.tsx'
-import { ongletPourRubrique, rubriquePourOnglet, type Onglet, type RubriqueBureau } from './miseEnPage/navigation.ts'
-import { hashAvecRubrique, rubriqueDepuisAdresse } from './miseEnPage/rubriqueAdresse.ts'
+import { MiseEnPage } from './miseEnPage/MiseEnPage.tsx'
+import type { Demande, Espace } from './miseEnPage/navigation.ts'
+import { espaceDepuisAdresse, hashAvecEspace } from './miseEnPage/espaceAdresse.ts'
 import { useEcranLarge } from './miseEnPage/useEcranLarge.ts'
 
 // Ce qui occupe l'écran. Une séance suit toujours le même chemin :
 // séance → trois questions → (mises en garde si douleur) → débrief.
 type Vue =
-  | { nom: 'onglets' }
+  | { nom: 'espaces' }
   | { nom: 'seance_solo'; lancement: Extract<Lancement, { mode: 'solo' }> }
   // `miniAvant` : ce qu'a donné le mini-bloc joué avant le groupe (statuts de ses étapes, minutes).
   | { nom: 'seance_groupe'; lancement: Extract<Lancement, { mode: 'groupe' }>; miniAvant?: { statuts: StatutEtape[]; minutes: number } }
@@ -48,26 +47,21 @@ type Vue =
   | { nom: 'debrief'; seanceId: string }
   | { nom: 'compte' }
 
-// Ordinateur pour organiser, téléphone pour exécuter : les séances se lancent depuis le téléphone.
+// Une seule app à toutes les largeurs (H1) : la largeur ne décide que de la mise en page.
 export default function App() {
-  // Au rechargement, on revient à la rubrique gardée dans l'adresse (l'onglet jumeau suit).
-  const [rubrique, setRubrique] = useState<RubriqueBureau>(() => rubriqueDepuisAdresse(window.location.hash) ?? 'Tableau de bord')
-  const [onglet, setOnglet] = useState<Onglet>(() => ongletPourRubrique(rubrique))
+  // Au rechargement, on revient à l'espace gardé dans l'adresse.
+  const [espace, setEspace] = useState<Espace>(() => espaceDepuisAdresse(window.location.hash) ?? 'Aujourd’hui')
+  // Une demande d'un espace à un autre (§ 4.5) : oubliée dès qu'on choisit un espace par la barre.
+  const [demande, setDemande] = useState<Demande | null>(null)
   const large = useEcranLarge()
-  // Sur ordinateur seulement, l'adresse suit la rubrique ; sans nouvelle entrée d'historique, sans toucher au « ? » des filtres.
+  // L'adresse suit l'espace, à toutes les largeurs ; sans nouvelle entrée d'historique, sans toucher au « ? » des filtres.
   useEffect(() => {
-    if (!large) return
-    const url = `${window.location.pathname}${window.location.search}${hashAvecRubrique(window.location.hash, rubrique)}`
+    const url = `${window.location.pathname}${window.location.search}${hashAvecEspace(window.location.hash, espace)}`
     window.history.replaceState(window.history.state, '', url)
-  }, [large, rubrique])
-  // Les deux mises en page partagent l'écran courant : changer de l'une met l'autre à jour,
-  // pour qu'un redimensionnement ou une rotation retombe sur le même écran.
-  const choisirOnglet = (o: Onglet) => { setOnglet(o); setRubrique(rubriquePourOnglet(o)) }
-  const choisirRubrique = (r: RubriqueBureau) => {
-    setRubrique(r)
-    if (r !== 'Bibliothèque') setOnglet(ongletPourRubrique(r))
-  }
-  const [vue, setVue] = useState<Vue>({ nom: 'onglets' })
+  }, [espace])
+  const aller = (d: Demande) => { setEspace(d.espace); setDemande(d) }
+  const choisirEspace = (e: Espace) => { setEspace(e); setDemande(null) }
+  const [vue, setVue] = useState<Vue>({ nom: 'espaces' })
   // undefined = lecture en cours ; null = pas encore de profil (premier lancement)
   const [profil, setProfil] = useState<TypeProfil | null | undefined>(undefined)
   const [erreurDemarrage, setErreurDemarrage] = useState<string | null>(null)
@@ -101,7 +95,7 @@ export default function App() {
   // Lecteur d'écran : quand l'écran change, le focus va sur son titre pour qu'il soit annoncé.
   // Pas au premier affichage, pas si une fenêtre de confirmation est ouverte, pas si le focus
   // est déjà dans la page (le chrono, lui, ne change pas de vue : il ne passe jamais ici).
-  const cleEcran = `${vue.nom}|${onglet}|${rubrique}|${profil === null ? 'accueil' : 'profil'}`
+  const cleEcran = `${vue.nom}|${espace}|${profil === null ? 'accueil' : 'profil'}`
   const cleAvant = useRef(cleEcran)
   useEffect(() => {
     if (cleAvant.current === cleEcran) return
@@ -116,7 +110,7 @@ export default function App() {
   useEffect(() => surMiseAJourDisponible(() => setMajPrete(true)), [])
   // Erreur d'enregistrement, affichée dans l'écran Questions (les réponses restent gardées).
   const [erreurEnregistrement, setErreurEnregistrement] = useState<string | undefined>(undefined)
-  const accueil = () => { setErreurEnregistrement(undefined); setVue({ nom: 'onglets' }) }
+  const accueil = () => { setErreurEnregistrement(undefined); setVue({ nom: 'espaces' }) }
   // Une séance du plan relit les exercices personnels pour calculer ses marqueurs (instantané gardé dans la séance réalisée).
   // Si la lecture échoue, on lance quand même : mieux vaut une séance sans marqueurs qu'une séance bloquée.
   const lancer = async (demande: DemandeLancement) => {
@@ -179,7 +173,7 @@ export default function App() {
   }
   const salle = salleParId(profil.salleHabituelleId)
 
-  // Pendant une séance, tout l'écran lui est réservé : pas de barre d'onglets.
+  // Pendant une séance, tout l'écran lui est réservé : pas de barre de navigation.
   if (vue.nom === 'seance_solo') {
     const { lancement } = vue
     return (
@@ -327,24 +321,22 @@ export default function App() {
     return <div className="app"><Debrief seanceId={vue.seanceId} salle={salle} onFermer={accueil} /></div>
   }
 
-  const actions = {
-    profil, majPrete,
-    onOuvrirSeance: (seanceId: string) => setVue({ nom: 'debrief', seanceId }),
-    onEnregistrerProfil: async (p: TypeProfil) => { await enregistrerProfil(p); setProfil(p) },
-    onMisesEnGarde: () => setVue({ nom: 'mises_en_garde' }),
-    onCompte: () => setVue({ nom: 'compte' }),
-    onDonneesImportees: () => void lireProfil().then((p) => p && setProfil(p)).catch(() => {}),
-  }
-
-  if (large) {
-    return <MiseEnPageBureau {...actions} rubrique={rubrique} onChoisirRubrique={choisirRubrique} avecCompte={session.userId !== null} />
-  }
   return (
-    <MiseEnPageTelephone
-      {...actions}
-      onglet={onglet}
-      onChoisirOnglet={choisirOnglet}
-      onLancer={(demande) => { void lancer(demande) }}
+    <MiseEnPage
+      espace={espace}
+      onChoisirEspace={choisirEspace}
+      demande={demande}
+      large={large}
+      avecCompte={session.userId !== null}
+      profil={profil}
+      majPrete={majPrete}
+      onLancer={(demandeLancement) => { void lancer(demandeLancement) }}
+      onAller={aller}
+      onOuvrirSeance={(seanceId) => setVue({ nom: 'debrief', seanceId })}
+      onEnregistrerProfil={async (p) => { await enregistrerProfil(p); setProfil(p) }}
+      onMisesEnGarde={() => setVue({ nom: 'mises_en_garde' })}
+      onCompte={() => setVue({ nom: 'compte' })}
+      onDonneesImportees={() => void lireProfil().then((p) => p && setProfil(p)).catch(() => {})}
     />
   )
 }

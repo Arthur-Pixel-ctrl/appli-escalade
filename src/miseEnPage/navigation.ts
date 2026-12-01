@@ -1,30 +1,18 @@
-// Les entrées de navigation des deux mises en page, et le lien entre elles.
+// Les quatre espaces de l'app, les mêmes à toutes les largeurs (H1, organisation-par-usage.md § 4).
 // Dans un fichier à part : les fichiers de composants ne doivent exporter que des composants.
 
-// Les quatre onglets de la barre du bas (téléphone).
-export const ONGLETS = [
+export const ESPACES = [
   { nom: 'Aujourd’hui', icone: 'aujourdhui' },
-  { nom: 'Programme', icone: 'programme' },
-  { nom: 'Bilans', icone: 'bilans' },
+  { nom: 'Plan', icone: 'programme' },
+  { nom: 'Progression', icone: 'bilans' },
   { nom: 'Profil', icone: 'profil' },
 ] as const
-export type Onglet = (typeof ONGLETS)[number]['nom']
+export type Espace = (typeof ESPACES)[number]['nom']
 
-// Les rubriques de la barre du haut (ordinateur).
-export const RUBRIQUES_BUREAU = ['Tableau de bord', 'Plan', 'Bibliothèque', 'Bilans', 'Profil'] as const
-export type RubriqueBureau = (typeof RUBRIQUES_BUREAU)[number]
-
-// Quand l'écran change de taille, on garde l'écran courant : chaque onglet a sa rubrique jumelle.
-export function rubriquePourOnglet(onglet: Onglet): RubriqueBureau {
-  const jumelles: Record<Onglet, RubriqueBureau> = {
-    'Aujourd’hui': 'Tableau de bord', Programme: 'Plan', Bilans: 'Bilans', Profil: 'Profil',
-  }
-  return jumelles[onglet]
-}
-// La Bibliothèque n'existe pas sur téléphone : on retombe sur Aujourd'hui.
-export function ongletPourRubrique(rubrique: RubriqueBureau): Onglet {
-  const jumelles: Record<RubriqueBureau, Onglet> = {
-    'Tableau de bord': 'Aujourd’hui', Plan: 'Programme', 'Bibliothèque': 'Aujourd’hui', Bilans: 'Bilans', Profil: 'Profil',
-  }
-  return jumelles[rubrique]
-}
+// Une demande : un espace qui en ouvre un autre à un endroit précis (§ 4.5).
+// Elle est oubliée dès qu'on choisit un espace par la barre, et ne modifie jamais de donnée.
+export type Demande =
+  | { espace: 'Aujourd’hui' }
+  | { espace: 'Plan'; semaine?: number; seanceId?: string; preparer?: boolean }
+  | { espace: 'Progression'; renseigner?: { seancePlanifieeId?: string } }
+  | { espace: 'Profil' }

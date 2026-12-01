@@ -1,0 +1,86 @@
+/* Navigation et mise en page commune (PIV-04, organisation-par-usage.md § 3 et § 4).
+   Une seule mise en page à toutes les largeurs : la barre, les bandeaux, puis l'espace ouvert.
+   Seuils : 600 px (place de la barre, largeur de la colonne) et 1 024 px (structure large, aussi connue du JavaScript).
+   Tout est écrit pour l'écran étroit d'abord ; les media queries ajoutent les largeurs plus grandes.
+   Variables de index.css seulement. */
+
+.mise-en-page { position: relative; height: 100%; display: flex; flex-direction: column; }
+
+/* ——— La barre : en bas sous 600 px (entrées de 64 px, icône au-dessus du nom) ——— */
+.barre {
+  order: 2; flex: none; display: flex; background: var(--surface); border-top: 2px solid var(--texte);
+  padding: 0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+}
+.barre-entrees { flex: 1; display: flex; }
+.barre-entree {
+  flex: 1; position: relative; min-width: 0; min-height: 64px; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 3px; font-size: 14px; font-weight: 500; color: var(--texte-2);
+}
+.barre-entree[aria-current='page'] { font-weight: 700; color: var(--texte); }
+/* L'entrée ouverte : un trait résine de 4 px en haut. */
+.barre-entree[aria-current='page']::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 4px; background: var(--accent); }
+
+/* ——— La zone de contenu : seule à défiler, la barre ne bouge pas ——— */
+.zone-contenu { flex: 1; min-height: 0; display: flex; flex-direction: column; overflow-y: auto; overscroll-behavior: contain; }
+.zone-contenu:focus-visible { outline-offset: -3px; }
+/* Le cadre centre la colonne : 480 px sous 600 px, 720 px jusqu'à 1 023 px, 1 280 px au-delà. */
+.cadre { flex: 1 0 auto; width: 100%; max-width: 480px; margin: 0 auto; padding: 0 20px; display: flex; flex-direction: column; }
+.espace { flex: 1 0 auto; display: flex; flex-direction: column; }
+/* Les écrans gardent leur classe « ecran » : c'est la zone qui défile, pas eux, et le cadre donne les marges. */
+.espace .ecran { overflow: visible; padding-left: 0; padding-right: 0; }
+
+/* Bandeaux « Hors ligne » et « Nouvelle version » : en haut du contenu, bord à bord sous 600 px. */
+.cadre > .bandeau { width: calc(100% + 40px); margin: 0 -20px; }
+.cadre > .bandeau + .espace > .ecran { padding-top: 24px; }
+
+/* ——— À partir de 600 px : la barre passe en haut ——— */
+@media (min-width: 600px) {
+  .cadre { max-width: 720px; }
+
+  .barre {
+    order: 0; align-items: center; gap: var(--espace-4); min-height: calc(64px + env(safe-area-inset-top));
+    padding: env(safe-area-inset-top) max(20px, env(safe-area-inset-right)) 0 max(20px, env(safe-area-inset-left));
+    background: var(--fond); border-top: 0; border-bottom: 2px solid var(--texte);
+  }
+  .barre-marque { display: flex; align-items: center; gap: var(--espace-2); font-family: var(--police-titre); font-size: 26px; font-weight: 900; line-height: 1; white-space: nowrap; }
+  .barre-entrees { gap: var(--espace-2); align-items: center; }
+  .barre-entree { flex: none; flex-direction: row; gap: var(--espace-2); min-height: 48px; padding: 0 var(--espace-3); font-size: 16px; font-weight: 700; }
+  .barre-entree[aria-current='page']::before { content: none; }
+  /* L'entrée ouverte : soulignée d'un trait résine de 3 px. */
+  .barre-entree[aria-current='page']::after { content: ''; position: absolute; left: var(--espace-3); right: var(--espace-3); bottom: 2px; height: 3px; background: var(--accent); }
+  @media (hover: hover) { .barre-entree:hover { color: var(--texte); } }
+  .barre-synchro { white-space: nowrap; }
+
+  .espace .ecran { padding-top: var(--espace-6); padding-bottom: var(--espace-6); }
+  .cadre > .bandeau { width: 100%; margin: var(--espace-4) 0 0; padding-top: var(--espace-2); border-radius: var(--rayon-bouton); }
+
+  /* Un écran de séance garde sa colonne de 480 px, mais son fond de phase couvre toute la fenêtre.
+     Une ombre pleine de la couleur de la phase déborde de chaque côté ; le clip-path la coupe en hauteur. */
+  .app .chrono.preparation, .app .chrono.effort, .app .chrono.repos { box-shadow: 0 0 0 100vmax var(--phase-fond); clip-path: inset(0 -100vmax); }
+}
+
+/* Entre 600 et 899 px, la place manque : la marque garde son icône, son nom reste pour les lecteurs d'écran.
+   Rien d'autre ne disparaît : les quatre entrées et la mention de synchronisation restent entières. */
+@media (min-width: 600px) and (max-width: 899px) {
+  .barre-marque { gap: 0; }
+  .barre-marque-nom { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+}
+/* Entre 600 et 739 px (un téléphone couché), même l'icône de la marque cède sa place ; les entrées se resserrent un peu. */
+@media (min-width: 600px) and (max-width: 739px) {
+  .barre { gap: var(--espace-2); padding-left: max(12px, env(safe-area-inset-left)); padding-right: max(12px, env(safe-area-inset-right)); }
+  .barre-marque { display: none; }
+  .barre-entrees { flex: 1; }
+  .barre-entree { padding: 0 var(--espace-1); gap: 6px; }
+  .barre-entree[aria-current='page']::after { left: var(--espace-1); right: var(--espace-1); }
+}
+
+/* ——— À partir de 1 024 px : structure large ——— */
+@media (min-width: 1024px) {
+  .cadre { max-width: 1280px; padding: 0 var(--espace-6); }
+  .barre { gap: var(--espace-6); padding-left: max(var(--espace-6), env(safe-area-inset-left)); padding-right: max(var(--espace-6), env(safe-area-inset-right)); }
+  .barre-entrees { flex: 1; gap: var(--espace-3); }
+  /* Progression et le Profil gardent une colonne lisible, collée à gauche. */
+  .espace-progression { max-width: 640px; }
+}
+/* Le profil de la structure large (sommaire + sections) a besoin de plus de place. */
+.espace-profil { max-width: 920px; }
