@@ -1,13 +1,13 @@
 import { useEffect, useState } from 'react'
 import { Icone } from './Icone.tsx'
+import { ESPACES, type Espace } from '../miseEnPage/navigation.ts'
 import { surDonneesChangees, surEcriture } from '../donnees/stockage.ts'
 import { etatSynchroCourt, surEtatSynchro, synchroEnCours } from '../synchro/automatique.ts'
 import { compterEnAttente } from '../synchro/synchro.ts'
 
 interface Props {
-  rubriques: readonly string[]
-  rubrique: string
-  onChoisir: (rubrique: string) => void
+  espace: Espace
+  onChoisir: (espace: Espace) => void
   /** Vrai si un compte est connecté : sinon la mention dit « PAS DE COMPTE ». */
   avecCompte: boolean
   /** Identifiant de la zone de contenu, cible du lien d'évitement. */
@@ -40,8 +40,9 @@ function useEtatSynchroCourt(actif: boolean): string {
   return etatSynchroCourt({ enLigne, enCours, enAttente })
 }
 
-// Barre du haut de la mise en page ordinateur : marque, rubriques, état de synchro, assistant.
-export function BarreBureau({ rubriques, rubrique, onChoisir, avecCompte, idContenu }: Props) {
+// La barre de navigation, la même à toutes les largeurs : en bas sous 600 px, en haut au-dessus (le CSS la place).
+// Les quatre espaces ne sont jamais désactivés ni cachés ; le bouton « Assistant » n'existe plus (il vivra dans le Plan).
+export function BarreNavigation({ espace, onChoisir, avecCompte, idContenu }: Props) {
   const mention = useEtatSynchroCourt(avecCompte)
   return (
     <>
@@ -53,20 +54,18 @@ export function BarreBureau({ rubriques, rubrique, onChoisir, avecCompte, idCont
       >
         Aller au contenu
       </a>
-      <header className="bureau-barre">
-        <p className="bureau-marque"><Icone nom="prise" taille={28} />Get me to 9a</p>
-        <nav className="bureau-liens" aria-label="Navigation principale">
-          {rubriques.map((nom) => (
-            <button key={nom} className="bureau-lien" aria-current={nom === rubrique ? 'page' : undefined} onClick={() => onChoisir(nom)}>
+      <header className="barre">
+        {/* Sous 600 px, la marque et la mention n'ont pas de place : la mention est dans la ligne de date d'Aujourd'hui. */}
+        <p className="barre-marque sauf-etroit"><Icone nom="prise" taille={28} /><span className="barre-marque-nom">Get me to 9a</span></p>
+        <nav className="barre-entrees" aria-label="Navigation principale">
+          {ESPACES.map(({ nom, icone }) => (
+            <button key={nom} className="barre-entree" aria-current={nom === espace ? 'page' : undefined} onClick={() => onChoisir(nom)}>
+              <Icone nom={icone} />
               {nom}
             </button>
           ))}
         </nav>
-        <div className="bureau-droite">
-          <span className="mention" role="status">{avecCompte ? mention : 'PAS DE COMPTE'}</span>
-          {/* L'assistant arrive en phase 5. */}
-          <button className="bouton-second" disabled title="Arrive en phase 5">Assistant</button>
-        </div>
+        <span className="mention barre-synchro sauf-etroit" role="status">{avecCompte ? mention : 'PAS DE COMPTE'}</span>
       </header>
     </>
   )

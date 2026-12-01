@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from 'react'
 
-// Au-dessus de ce seuil, l'app prend la mise en page « ordinateur » (un iPad en paysage y entre).
+// Au-dessus de ce seuil, l'app prend la structure large (plusieurs colonnes) ; en dessous, la structure étroite.
+// La largeur ne décide que de la mise en page (H1).
 export const LARGEUR_BUREAU_PX = 1024
 
 export function estEcranLarge(largeurPx: number): boolean {

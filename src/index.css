@@ -81,18 +81,13 @@ button {
 
 .chiffres { font-family: var(--police-fixe); font-variant-numeric: tabular-nums; }
 
-/* Structure générale : contenu qui défile + barre d'onglets en bas */
+/* Structure générale. `.app` (480 px) ne sert plus qu'aux écrans de séance, au compte et au premier lancement ;
+   la barre, la zone de contenu et les espaces sont dans src/styles/navigation.css (PIV-04). */
 .app { height: 100%; max-width: 480px; margin: 0 auto; display: flex; flex-direction: column; }
 .ecran { flex: 1; overflow-y: auto; padding: calc(32px + env(safe-area-inset-top)) 20px 20px; display: flex; flex-direction: column; gap: 28px; }
 /* Focus visible partout : anneau résine de 3 px décalé de 2 px */
 button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible,
 textarea:focus-visible, [tabindex]:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
-
-/* Barre d'onglets : papier, filet encre en haut, trait résine sur l'onglet actif */
-.onglets { display: flex; background: var(--surface); border-top: 2px solid var(--texte); padding-bottom: env(safe-area-inset-bottom); }
-.onglet { flex: 1; position: relative; min-height: 64px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 14px; font-weight: 500; color: var(--texte-2); }
-.onglet[aria-current='page'] { font-weight: 700; color: var(--texte); }
-.onglet[aria-current='page']::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 4px; background: var(--accent); }
 
 /* Titres et mentions */
 .titre { font-family: var(--police-titre); font-size: 44px; font-weight: 800; line-height: 0.95; }
@@ -383,31 +378,11 @@ form.pile-large { gap: 24px; }
 .ligne > span:first-child { min-width: 7em; }
 .ligne > span:last-child { text-align: right; text-wrap: balance; }
 
-/* Mise en page bureau (F2-14 + D-10) : barre du haut, contenu de 1 280 px au plus. Écran large seulement (≥ 1024 px, voir useEcranLarge). */
-.bureau { height: 100%; display: flex; flex-direction: column; }
-.bureau-barre { flex: none; min-height: 64px; display: flex; align-items: center; gap: var(--espace-6); padding: 0 var(--espace-6); background: var(--fond); border-bottom: 2px solid var(--texte); }
-.bureau-marque { display: flex; align-items: center; gap: var(--espace-2); font-family: var(--police-titre); font-size: 26px; font-weight: 900; line-height: 1; white-space: nowrap; }
-.bureau-liens { flex: 1; display: flex; align-self: stretch; gap: var(--espace-5); }
-.bureau-lien { position: relative; min-height: 48px; align-self: center; padding: 0 var(--espace-1); font-weight: 700; color: var(--texte-2); }
-.bureau-lien[aria-current='page'] { color: var(--texte); }
-.bureau-lien[aria-current='page']::after { content: ''; position: absolute; left: 0; right: 0; bottom: 4px; height: 3px; background: var(--accent); }
-@media (hover: hover) { .bureau-lien:hover { color: var(--texte); } }
-.bureau-droite { display: flex; align-items: center; gap: var(--espace-4); }
-.bureau-droite .bouton-second { flex: none; width: auto; min-height: 48px; padding: 0 var(--espace-4); }
-.bureau-contenu { flex: 1; overflow-y: auto; overscroll-behavior: contain; }
-.bureau-contenu:focus-visible { outline-offset: -3px; }
-.bureau-conteneur { max-width: 1280px; margin: 0 auto; padding: 0 var(--espace-6); }
-.bureau-conteneur .bandeau { margin-top: var(--espace-4); padding-top: var(--espace-2); border-radius: var(--rayon-bouton); }
-/* Écrans de lecture (profil, bilans, en construction) : colonne lisible, collée à gauche du contenu. */
-.bureau-lecture { max-width: 640px; }
-.bureau-lecture .ecran { overflow: visible; padding: var(--espace-6) 0; }
-.bureau-lecture .bandeau + .ecran { padding-top: var(--espace-6); }
 /* Lien d'évitement : caché hors écran, visible au focus. */
 .lien-evitement { position: absolute; left: var(--espace-4); top: -100px; z-index: 10; min-height: 48px; display: flex; align-items: center; padding: 0 var(--espace-4); background: var(--surface); color: var(--texte); border: 2px solid var(--texte); border-radius: var(--rayon-bouton); font-weight: 700; }
 .lien-evitement:focus-visible { top: var(--espace-2); }
 
 /* Profil et réglages sur ordinateur (D-20) : sommaire à gauche qui reste en vue, sections à droite. */
-.bureau-reglages { max-width: 920px; }
 .reglages { display: grid; grid-template-columns: 180px minmax(0, 640px); gap: var(--espace-6); align-items: start; }
 .reglages-sommaire { position: sticky; top: var(--espace-5); display: flex; flex-direction: column; align-items: flex-start; padding-top: var(--espace-6); }
 .reglages-sommaire .bouton-texte { width: auto; text-align: left; padding: 0; text-decoration: none; color: var(--texte-2); }
@@ -418,7 +393,6 @@ form.pile-large { gap: 24px; }
 .case input { flex: none; width: 24px; height: 24px; accent-color: var(--texte); }
 
 /* Plan sur ordinateur : vue 12 semaines (D-14), bande S1 à S12 et fenêtre « Nouveau cycle ». */
-.bureau-plan .ecran { overflow: visible; padding: var(--espace-6) 0; }
 .plan-vue { display: flex; flex-direction: column; gap: var(--espace-5); }
 .plan-entete-ligne { display: flex; align-items: center; flex-wrap: wrap; gap: var(--espace-3); }
 .plan-nom { flex: 1; min-width: 240px; min-height: 56px; padding: 0 var(--espace-2); border: 0; border-bottom: 2px dashed var(--filet-fort); background: transparent; color: var(--texte); font-family: var(--police-titre); font-size: 44px; font-weight: 800; line-height: 1; }
@@ -501,7 +475,6 @@ form.pile-large { gap: 24px; }
 .phase-recopier { width: auto; align-self: flex-start; padding: 0 var(--espace-4); }
 
 /* Bibliothèque sur ordinateur (D-11) : colonne de filtres de 280 px, grille de fiches (3 colonnes dès 1280 px, 2 en dessous). */
-.bureau-bibliotheque .ecran { overflow: visible; padding: var(--espace-6) 0; }
 .biblio-entete { display: flex; align-items: flex-end; justify-content: space-between; gap: var(--espace-5); }
 .biblio-creer { width: auto; flex: none; min-width: 280px; }
 .biblio-corps { display: grid; grid-template-columns: 280px minmax(0, 1fr); gap: var(--espace-5); align-items: start; }
@@ -697,7 +670,6 @@ body.glisse-en-cours, body.glisse-en-cours * { user-select: none; -webkit-user-s
 .repere-lie { margin: 0; }
 
 /* Tableau de bord sur ordinateur (D-19) : grille 8/4, trois fiches de départ. */
-.bureau-tableau .ecran { overflow: visible; padding: var(--espace-6) 0; }
 .tableau-bord { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: var(--espace-6); align-items: start; }
 .tableau-gauche { grid-column: span 8; }
 .tableau-droite { grid-column: span 4; }
