@@ -1,0 +1,47 @@
+/* L'accueil carrefour (U-01, Aujourd'hui) : disposition seulement, selon la largeur (OU § 5.1, R-10).
+   Variables de index.css seulement. Les composants Topo (.fiche, .bouton, .ligne…) restent dans index.css. */
+
+/* Sous 1 024 px, les deux colonnes n'existent pas : leurs enfants se rangent dans la colonne unique de l'écran,
+   dans l'ordre de lecture (signaux, en-tête, séance, forme, Mon plan, Ma progression). */
+.accueil-principal, .accueil-cote { display: contents; }
+
+.accueil-bloc { display: flex; flex-direction: column; gap: var(--espace-3); min-width: 0; }
+.accueil-bloc .sous-titre, .accueil-bloc .mention { margin: 0; }
+
+/* Les lignes de la liste « Cette semaine » et des dernières séances : un seul filet entre deux lignes. */
+.accueil-bloc li + li > .ligne.haute { border-top: 0; }
+.accueil-bloc li:not(:last-child) > .ligne.haute { border-bottom: 0; }
+.accueil-bloc .liste-lignes > li { min-width: 0; }
+
+/* Une ligne-bouton qui n'a que son libellé (« Ouvrir la semaine ») : en texte courant, pas en chiffres gris. */
+.accueil-bloc button.ligne > span:only-child { font-family: var(--police); font-size: 16px; font-weight: 600; color: var(--texte); }
+
+/* « 2 avertissements cette semaine » : l'icône prend la couleur du rôle (ambre, ou brique s'il y a un arrêt). */
+.accueil-compte { display: flex; align-items: center; gap: var(--espace-2); margin: 0; font-size: 15px; font-weight: 600; color: var(--avertissement); }
+.accueil-compte.arret { color: var(--arret); }
+.accueil-compte svg { flex: none; }
+
+/* La fiche de la séance ne s'étire pas sur une colonne large. */
+.accueil .fiche, .accueil-principal > * { max-width: 640px; }
+
+/* Séance faite : deux chiffres seulement (minutes, effort), jamais « 0/0 ». */
+.chiffres-cles.deux { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+/* Annotation du premier lancement : au trait de topo, sous le bouton qu'elle pointe. */
+.accueil-annotation { display: flex; align-items: center; gap: var(--espace-3); padding: 0 var(--espace-2); color: var(--annotation); }
+.accueil-annotation svg { flex: none; }
+.accueil-annotation .annotation { margin: 0; }
+
+/* De 600 à 1 023 px : une colonne de 720 px (le cadre), « Mon plan » et « Ma progression » côte à côte. */
+@media (min-width: 600px) and (max-width: 1023px) {
+  .accueil-cote { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--espace-5); align-items: start; }
+}
+
+/* À partir de 1 024 px : grille de 12 colonnes, séance et signaux à gauche (7), plan et progression à droite (5). */
+@media (min-width: 1024px) {
+  .accueil { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--espace-6); align-items: start; }
+  .accueil-principal, .accueil-cote { display: flex; flex-direction: column; gap: 28px; min-width: 0; }
+  /* La colonne de gauche ne dépasse pas 640 px : la fiche, ses boutons et les signaux restent alignés. */
+  .accueil-principal { grid-column: 1 / span 7; max-width: 640px; }
+  .accueil-cote { grid-column: 8 / span 5; }
+}

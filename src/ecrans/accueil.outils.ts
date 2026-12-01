@@ -2,9 +2,10 @@
 // Fonctions pures : la date et l'état de la synchronisation arrivent en paramètres, rien n'est stocké (R-8).
 import type { Cycle, DateISO, PhaseCycle, SeancePlanifiee, SeanceRealisee } from '../donnees/modele.ts'
 import { cycleTermine, finCycle } from '../donnees/plan.ts'
-import { vueDuJour } from './Aujourdhui.outils.ts'
+import { NOMS_QUALITES } from '../regles/reglesParDefaut.ts'
+import { prochaineAVenir, vueDuJour } from './Aujourdhui.outils.ts'
 import { cycleAMontrer, ETIQUETTES_ACCENT, semaineDuJour } from './bureau/Plan.outils.ts'
-import type { EntreeAvertissement } from './bureau/avertissementsPlan.ts'
+import { nomDuJour, type EntreeAvertissement } from './bureau/avertissementsPlan.ts'
 
 export type EtatAccueil =
   | { type: 'seance'; seance: SeancePlanifiee }
@@ -83,6 +84,21 @@ export function resumeMonPlan(cycle: Cycle, phases: PhaseCycle[], aujourdhui: Da
   return accent ? `${semaine} · ${ETIQUETTES_ACCENT[accent].toLowerCase()}` : semaine
 }
 
+/** « Prochaine séance : jeudi, technique. » ; sans séance à venir, on le dit (état « Repos »). */
+export function phraseProchaineSeance(seances: SeancePlanifiee[], realisees: SeanceRealisee[], aujourdhui: DateISO): string {
+  const prochaine = prochaineAVenir(seances, realisees, aujourdhui)
+  if (!prochaine) return TEXTES_ACCUEIL.repos.aucune
+  return TEXTES_ACCUEIL.repos.prochaine(nomDuJour(prochaine.date), NOMS_QUALITES[prochaine.qualite])
+}
+
+/** Les `n` dernières séances faites, la plus récente d'abord (« Ma progression » sur large). Les supprimées ne comptent pas. */
+export function dernieresSeances(realisees: SeanceRealisee[], n: number): SeanceRealisee[] {
+  return realisees
+    .filter((r) => !r.supprimeLe)
+    .sort((a, b) => b.date.localeCompare(a.date) || b.creeLe.localeCompare(a.creeLe))
+    .slice(0, n)
+}
+
 /** Les mots de l'accueil (OU § 5.2 et § 5.4), partagés par l'écran et les tests. Les `{date}` se remplissent avec `jourMois`. */
 export const TEXTES_ACCUEIL = {
   invitationCompte: 'Crée ton compte pour retrouver ton plan sur tous tes appareils',
@@ -107,6 +123,7 @@ export const TEXTES_ACCUEIL = {
     titre: 'Repos',
     sautee: 'Séance sautée.',
     prochaine: (jour: string, qualite: string) => `Prochaine séance : ${jour}, ${qualite}.`,
+    aucune: 'Aucune autre séance prévue dans ce cycle.',
   },
   brouillon: {
     titre: 'Ton cycle est en brouillon',
