@@ -1,0 +1,28 @@
+/* Vue Cycle : ce qui manque à `index.css` pour la tenir sous 1 024 px (R-10). Variables de index.css uniquement. */
+
+/* RU-11 : sous 16 px, Safari agrandit la page au toucher. Vaut à toutes les largeurs. */
+.semaine-type select { font-size: 16px; }
+
+/* Sous 600 px : un nom de 44 px ne tient pas, et le bouton principal ne garde plus sa largeur minimale de 280 px. */
+@media (max-width: 599px) {
+  .plan-nom { font-size: 32px; min-width: 0; }
+  .plan-actions .bouton { min-width: 0; }
+}
+
+/* Sous 1 024 px (`.cycle-etroit` est posé par `VueCycle`) : une seule colonne, les actions l'une sous l'autre. */
+.cycle-etroit { gap: var(--espace-3); }
+/* Le résumé d'un repli passe à la ligne : on le garde petit pour que la ligne reste basse. */
+.cycle-etroit .repli-bouton .donnee { font-size: 13px; }
+.plan-nom-lecture { margin: 0; flex: 1 1 0; min-width: 0; overflow-wrap: anywhere; }
+@media (max-width: 599px) { .plan-nom-lecture { font-size: 32px; } }
+.cycle-etroit .plan-actions { flex-direction: column; align-items: stretch; justify-content: flex-start; }
+.cycle-etroit .plan-actions .bouton-second, .cycle-etroit .plan-actions .bouton { width: 100%; min-width: 0; }
+.cycle-etroit .plan-objectif { grid-template-columns: minmax(0, 1fr); }
+.cycle-etroit .plan-nom { width: 100%; min-width: 0; }
+.cycle-etroit .plan-phases { gap: 0; }
+.cycle-etroit .semaine-ouvrir { min-height: 48px; }
+.cycle-etroit .semaine-type select { width: 100%; }
+
+/* Les 12 semaines sur deux rangées de 6, comme dans la vue Semaine : des cases de 48 px au moins (RU-02). */
+.cycle-etroit .bande-cycle .bande-semaines { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: var(--espace-1); }
+.cycle-etroit .bande-cycle .case-semaine { width: 100%; }
