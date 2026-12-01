@@ -4,9 +4,9 @@ import { Icone } from '../composants/Icone.tsx'
 import type { Profil as TypeProfil } from '../donnees/profil.ts'
 import { appliquerMiseAJour } from '../miseAJour.ts'
 import { Aujourdhui } from '../ecrans/Aujourdhui.tsx'
-import { Historique } from '../ecrans/Historique.tsx'
 import { Profil } from '../ecrans/Profil.tsx'
 import { Programme } from '../ecrans/Programme.tsx'
+import { Progression } from '../ecrans/Progression.tsx'
 import type { DemandeLancement } from '../ecrans/lancement.ts'
 import { ONGLETS, type Onglet } from './navigation.ts'
 
@@ -54,7 +54,7 @@ export function MiseEnPageTelephone({
           onVoirProgramme={() => onChoisirOnglet('Programme')}
         />
       )}
-      {onglet === 'Bilans' && <Historique onOuvrir={onOuvrirSeance} />}
+      {onglet === 'Bilans' && <Progression profil={profil} onOuvrir={onOuvrirSeance} />}
       {onglet === 'Programme' && <Programme profil={profil} onLancer={onLancer} onOuvrirSeance={onOuvrirSeance} />}
       {onglet === 'Profil' && (
         <Profil

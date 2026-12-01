@@ -20,12 +20,15 @@ function duree(min: number) {
   return min >= 60 ? `${Math.floor(min / 60)} h ${String(min % 60).padStart(2, '0')}` : `${min} min`
 }
 
-// Où en est la séance : toujours gardée sur ce téléphone ; envoyée seulement si l'appareil est lié à un compte (`aEnvoyer`).
+// Où en est la séance : toujours gardée sur cet appareil ; envoyée seulement si l'appareil est lié à un compte (`aEnvoyer`).
 function mentionEnvoi(s: SeanceRealisee, compteLie: boolean): string {
-  const base = 'Enregistrée sur ce téléphone'
+  const base = 'Enregistrée sur cet appareil'
   if (!compteLie) return base
   return (s as { aEnvoyer?: number }).aEnvoyer === 1 ? `${base} · envoi au retour du réseau` : `${base} · envoyée`
 }
+
+// Une séance renseignée après coup (U-02) n'a ni étapes ni blocs : on n'affiche alors ni « 0/0 » ni liste vide.
+const sansDetail = (s: Pick<SeanceRealisee, 'etapes' | 'blocs'>) => s.etapes.length === 0 && s.blocs.length === 0
 
 // Fin de séance, second temps : le débrief complet. Tout est calculé à partir des séances enregistrées.
 export function Debrief({ seanceId, salle, onFermer }: { seanceId: string; salle: Salle; onFermer: () => void }) {
@@ -89,15 +92,16 @@ export function Debrief({ seanceId, salle, onFermer }: { seanceId: string; salle
   const dures = semaine.filter((x) => x.durete === 'dure').length
   const avant = precedente(s, toutes)
   const etapesFaites = s.etapes.filter((e) => e.statut === 'faite').length
+  const renseignee = sansDetail(s)
   const couleurs = parCouleur(s, salle.couleurs.map((c) => c.nom))
   const hex = (nom: string) => salle.couleurs.find((c) => c.nom === nom)?.hex
 
   return (
     <main className="ecran">
       <div className="pile">
-        <p className="surtitre">{dateLongue.format(new Date(s.creeLe))} · {s.mode === 'groupe' ? 'en groupe' : 'seul'} · {duree(s.dureeMin)}</p>
+        <p className="surtitre">{dateLongue.format(new Date(`${s.date}T12:00:00`))} · {s.mode === 'groupe' ? 'en groupe' : 'seul'} · {duree(s.dureeMin)}</p>
         <h1 className="titre">Débrief</h1>
-        <p className="texte-2">{resume(s)}</p>
+        <p className="texte-2">{renseignee ? 'Séance renseignée après coup.' : resume(s)}</p>
         {s.seancePlanifieeId !== undefined && (
           <p className="texte-2">Séance prévue : {prevue ? `${nomDuJour(prevue.date)}, ${prevue.solo.nom}` : 'séance du plan'} · faite</p>
         )}
@@ -112,11 +116,13 @@ export function Debrief({ seanceId, salle, onFermer }: { seanceId: string; salle
 
       {/* Le total est dans le chiffre (« 1/6 ») : la légende tient sur une ligne. */}
       <div className="chiffres-cles chiffres">
-        {s.mode === 'groupe'
-          ? <><div><b className="accent">{blocs.enchaines}/{blocs.tentes}</b><span>blocs enchaînés</span></div>
-              <div><b>{blocs.essais}</b><span>essais</span></div></>
-          : <><div><b className="accent">{etapesFaites}/{s.etapes.length}</b><span>étapes faites</span></div>
-              <div><b>{s.dureeMin}</b><span>minutes</span></div></>}
+        {renseignee
+          ? <><div><b>{s.dureeMin}</b><span>minutes</span></div></>
+          : s.mode === 'groupe'
+            ? <><div><b className="accent">{blocs.enchaines}/{blocs.tentes}</b><span>blocs enchaînés</span></div>
+                <div><b>{blocs.essais}</b><span>essais</span></div></>
+            : <><div><b className="accent">{etapesFaites}/{s.etapes.length}</b><span>étapes faites</span></div>
+                <div><b>{s.dureeMin}</b><span>minutes</span></div></>}
         <div><b>{s.effortPercu}/10</b><span>effort</span></div>
       </div>
       {/* Groupe avec mini-bloc (D-28) : ses étapes comptent aussi, sur une ligne à part. */}
@@ -137,7 +143,7 @@ export function Debrief({ seanceId, salle, onFermer }: { seanceId: string; salle
         </section>
       )}
 
-      {(s.mode !== 'groupe' || s.etapes.length > 0) && (
+      {!renseignee && (s.mode !== 'groupe' || s.etapes.length > 0) && (
         <section className="pile">
           <h2 className="sous-titre">Étapes</h2>
           <div>
@@ -174,9 +180,11 @@ export function Debrief({ seanceId, salle, onFermer }: { seanceId: string; salle
         </div>
         <p className="texte-3">
           {avant
-            ? s.mode === 'groupe'
-              ? `Séance en groupe précédente : ${chiffresBlocs(avant).enchaines} blocs enchaînés sur ${chiffresBlocs(avant).tentes}, ${chiffresBlocs(avant).essais} essais, charge ${nombre.format(chargeSeance(avant))}.`
-              : `Séance solo précédente : ${avant.etapes.filter((e) => e.statut === 'faite').length} étapes faites sur ${avant.etapes.length}, charge ${nombre.format(chargeSeance(avant))}.`
+            ? sansDetail(avant)
+              ? `Séance précédente : charge ${nombre.format(chargeSeance(avant))}.`
+              : s.mode === 'groupe'
+                ? `Séance en groupe précédente : ${chiffresBlocs(avant).enchaines} blocs enchaînés sur ${chiffresBlocs(avant).tentes}, ${chiffresBlocs(avant).essais} essais, charge ${nombre.format(chargeSeance(avant))}.`
+                : `Séance solo précédente : ${avant.etapes.filter((e) => e.statut === 'faite').length} étapes faites sur ${avant.etapes.length}, charge ${nombre.format(chargeSeance(avant))}.`
             : 'Première séance de ce type : la comparaison apparaîtra dès la prochaine.'}
           {' '}La charge est l’effort ressenti multiplié par la durée en minutes.
         </p>
