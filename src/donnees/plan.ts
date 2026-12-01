@@ -5,7 +5,7 @@
 import { avecReprise, base, jourLocal } from './base.ts'
 import { lundiDe } from './debrief.ts'
 import type {
-  Cycle, DateISO, ExercicePerso, PhaseCycle, SallePerso, SeancePlanifiee, SeanceRealisee,
+  Cycle, DateISO, ExercicePerso, Horodatage, PhaseCycle, SallePerso, SeancePlanifiee, SeanceRealisee,
 } from './modele.ts'
 import { salleParId, type Salle } from './salles.ts'
 import { ecrire, lireTous, lireUn, supprimer } from './stockage.ts'
@@ -72,7 +72,7 @@ export function statutSeance(s: SeancePlanifiee, realisees: SeanceRealisee[], au
 }
 
 /**
- * Les jours où on peut déplacer une séance depuis le téléphone : ceux de sa semaine (du lundi au dimanche)
+ * Les jours où on peut déplacer une séance depuis la page de séance ou la fiche : ceux de sa semaine (du lundi au dimanche)
  * qui ne sont pas passés, sauf son jour actuel. Une séance manquée ou sautée n'en a aucun : pas de rattrapage (A3-6).
  * Un jour qui a déjà une séance reste possible : les avertissements le diront, rien n'est bloqué.
  */
@@ -109,9 +109,9 @@ export async function lirePlanDuCycle(cycleId: string): Promise<{ phases: PhaseC
 }
 
 /**
- * Le plan à montrer sur le téléphone : le cycle validé qui couvre la date du jour, ses phases et ses séances.
+ * Le plan en cours (Aujourd'hui, Progression) : le cycle validé qui couvre la date du jour, ses phases et ses séances.
  * `null` s'il n'y en a pas (aucun cycle, brouillon seulement, cycle terminé, supprimé ou abandonné).
- * Aujourd'hui et Programme ne lisent que le cycle validé en cours (amendement 7 de D-22) :
+ * Aujourd'hui et Progression ne lisent que le cycle validé en cours (amendement 7 de D-22) :
  * une séance dont la phase n'est pas une phase non supprimée de ce cycle est orpheline et n'est jamais rendue.
  */
 export async function lirePlanEnCours(
@@ -130,7 +130,7 @@ export async function lireSeancePlanifiee(id: string): Promise<SeancePlanifiee |
 }
 
 /**
- * Ne regarde ni le cycle ni son état : ne pas s'en servir pour afficher le plan (Aujourd'hui, Programme).
+ * Ne regarde ni le cycle ni son état : ne pas s'en servir pour afficher le plan (Aujourd'hui, Progression).
  * Les séances planifiées dont la date est comprise entre `debut` et `fin` (inclus), sans les supprimées.
  */
 export async function lireSeancesEntre(debut: DateISO, fin: DateISO): Promise<SeancePlanifiee[]> {
@@ -181,8 +181,31 @@ export async function supprimerCycle(id: string): Promise<void> {
   await supprimer('cycles', id)
 }
 
-// Petits ajustements du téléphone (B11, architecture § 2.5) : le document entier est réécrit ;
-// si l'ordinateur modifie la même séance sans réseau, la modification la plus récente gagne.
+// Déplacer, sauter, annuler le saut (C-05, organisation-par-usage.md § 7.14) : le document entier est réécrit ;
+// si un autre appareil modifie la même séance sans réseau, la modification la plus récente gagne.
+
+// Les trois changements sont des fonctions pures : l'écran du Plan les passe à sa file d'écriture,
+// et `deplacerSeance`, `sauterSeance` et `annulerSaut` s'en servent aussi. Les règles restent donc au même endroit.
+
+/** La séance au nouveau jour. `aujourdhui` vient de l'appelant : pas d'horloge cachée. */
+export function avecDate(s: SeancePlanifiee, jour: DateISO, aujourdhui: DateISO): SeancePlanifiee {
+  if (!joursPossibles(s, aujourdhui).includes(jour)) {
+    throw new Error('Ce jour n’est pas possible : même semaine, pas avant aujourd’hui.')
+  }
+  // `semaine` et `phaseId` ne changent pas : le jour reste dans la même semaine.
+  return { ...s, date: jour }
+}
+
+/** La séance sautée : on garde l'instant du choix, le statut « sautée » se calcule (§ 3.5). */
+export function avecSaut(s: SeancePlanifiee, maintenant: Horodatage): SeancePlanifiee {
+  return { ...s, sauteeLe: maintenant }
+}
+
+/** La séance sans son saut : le champ disparaît du document. */
+export function sansSaut(s: SeancePlanifiee): SeancePlanifiee {
+  const { sauteeLe: _sauteeLe, ...reste } = s
+  return reste
+}
 
 async function lireOuErreur(id: string): Promise<SeancePlanifiee> {
   const s = await lireSeancePlanifiee(id)
@@ -190,25 +213,17 @@ async function lireOuErreur(id: string): Promise<SeancePlanifiee> {
   return s
 }
 
-/** Déplace une séance à un autre jour de sa semaine. `aujourdhui` vient de l'appelant : pas d'horloge cachée. */
+/** Déplace une séance à un autre jour de sa semaine. */
 export async function deplacerSeance(id: string, nouvelleDate: DateISO, aujourdhui: DateISO): Promise<void> {
-  const s = await lireOuErreur(id)
-  if (!joursPossibles(s, aujourdhui).includes(nouvelleDate)) {
-    throw new Error('Ce jour n’est pas possible : même semaine, pas avant aujourd’hui.')
-  }
-  // `semaine` et `phaseId` ne changent pas : le jour reste dans la même semaine.
-  await ecrire('seancesPlanifiees', { ...s, date: nouvelleDate })
+  await ecrire('seancesPlanifiees', avecDate(await lireOuErreur(id), nouvelleDate, aujourdhui))
 }
 
-/** Saute une séance : on garde l'instant du choix, le statut « sautée » se calcule (§ 3.5). */
+/** Saute une séance. */
 export async function sauterSeance(id: string): Promise<void> {
-  const s = await lireOuErreur(id)
-  await ecrire('seancesPlanifiees', { ...s, sauteeLe: new Date().toISOString() })
+  await ecrire('seancesPlanifiees', avecSaut(await lireOuErreur(id), new Date().toISOString()))
 }
 
-/** Annule le saut : le champ disparaît du document. */
+/** Annule le saut. */
 export async function annulerSaut(id: string): Promise<void> {
-  const s = await lireOuErreur(id)
-  const { sauteeLe: _sauteeLe, ...reste } = s
-  await ecrire('seancesPlanifiees', reste)
+  await ecrire('seancesPlanifiees', sansSaut(await lireOuErreur(id)))
 }

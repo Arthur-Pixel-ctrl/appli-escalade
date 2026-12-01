@@ -1,0 +1,38 @@
+/* La séance du plan : semaine en liste sous 1 024 px, page de séance, actions de séance (R-10).
+   Variables de index.css uniquement. */
+
+/* La bande des 12 semaines sous 1 024 px : deux rangées de 6, pour garder des cases de 48 px au moins.
+   (Les deux règles de l'ancienne `.bande-telephone`, qui reste à Aujourd'hui jusqu'à PIV-07.) */
+.bande-etroite .bande-semaines { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: var(--espace-1); }
+.bande-etroite .case-semaine { width: 100%; }
+
+/* Une séance de la semaine : un bouton de 64 px au moins, le texte se coupe, le repère reste à droite. */
+.ligne-seance { flex-direction: row; align-items: center; justify-content: space-between; gap: var(--espace-3); min-height: 64px; overflow-wrap: anywhere; }
+.ligne-seance-texte { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.ligne-seance .repere-avertissements { flex: none; font-size: 14px; color: var(--avertissement); }
+.ligne-seance .repere-avertissements.repere-arret { color: var(--arret); }
+.semaine-etroite .jour-ligne { min-width: 0; }
+.semaine-etroite .jour-ligne > * { min-width: 0; }
+.semaine-etroite .jour-actions .bouton-texte { min-height: 48px; }
+
+/* Les actions d'une séance : à la suite sur la page, côte à côte (et à la ligne) au pied d'une fiche large. */
+.actions-seance { display: flex; flex-direction: column; gap: var(--espace-3); }
+.actions-seance-lancer, .actions-seance-ajuster { display: flex; flex-direction: column; gap: var(--espace-3); }
+/* Actions de séance : 64 px de haut (RU-02). */
+.actions-seance .bouton, .actions-seance .bouton-second { min-height: 64px; }
+.actions-seance [role='status'] { overflow-wrap: anywhere; }
+.actions-seance [role='status']:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+.fiche-seance > .actions-seance { padding-top: var(--espace-4); border-top: 1px solid var(--filet); }
+@media (min-width: 1024px) {
+  .fiche-seance .actions-seance { flex-direction: row; flex-wrap: wrap; align-items: stretch; }
+  .fiche-seance .actions-seance > [role='status'], .fiche-seance .actions-seance > .avertissement { flex: 1 1 100%; }
+  /* Les groupes disparaissent : tous les boutons se rangent dans la même ligne, qui passe à la ligne si la place manque. */
+  .fiche-seance .actions-seance-lancer, .fiche-seance .actions-seance-ajuster { display: contents; }
+  .fiche-seance .actions-seance .bouton { width: auto; flex: 1 1 240px; }
+  .fiche-seance .actions-seance .bouton-second { width: auto; flex: 0 0 auto; padding: 0 var(--espace-5); }
+}
+
+/* `.bouton span` colore tout span d'un bouton : on rend au bloc de texte et au repère leur couleur. */
+.bouton.ligne-seance > .ligne-seance-texte { color: var(--texte); font-size: inherit; font-weight: inherit; }
+.ligne-seance .repere-avertissements span { color: inherit; font-size: inherit; }

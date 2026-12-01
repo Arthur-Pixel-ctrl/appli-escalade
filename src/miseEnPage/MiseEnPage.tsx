@@ -10,7 +10,6 @@ import { Aujourdhui } from '../ecrans/Aujourdhui.tsx'
 import { Plan } from '../ecrans/bureau/Plan.tsx'
 import { Reglages } from '../ecrans/bureau/Reglages.tsx'
 import { Profil } from '../ecrans/Profil.tsx'
-import { Programme } from '../ecrans/Programme.tsx'
 import { Progression } from '../ecrans/Progression.tsx'
 import type { DemandeLancement } from '../ecrans/lancement.ts'
 import type { Demande, Espace } from './navigation.ts'
@@ -76,17 +75,17 @@ export function MiseEnPage({
               />
             </div>
           )}
-          {/* Transition (phase 4 bis) : le Plan passe à toutes les largeurs avec PIV-06, le Profil avec PIV-13. */}
           {espace === 'Plan' && (
             <div className="espace espace-plan">
-              {large ? (
-                <Plan
-                  onOuvrirProfil={() => onAller({ espace: 'Profil' })}
-                  semaineInitiale={demande?.espace === 'Plan' ? demande.semaine : undefined}
-                />
-              ) : (
-                <Programme profil={profil} onLancer={onLancer} onOuvrirSeance={onOuvrirSeance} />
-              )}
+              <Plan
+                onOuvrirProfil={() => onAller({ espace: 'Profil' })}
+                onLancer={onLancer}
+                onOuvrirDebrief={onOuvrirSeance}
+                onAller={onAller}
+                semaineInitiale={demande?.espace === 'Plan' ? demande.semaine : undefined}
+                seanceInitialeId={demande?.espace === 'Plan' ? demande.seanceId : undefined}
+                preparerInitial={demande?.espace === 'Plan' ? demande.preparer : undefined}
+              />
             </div>
           )}
           {espace === 'Progression' && (

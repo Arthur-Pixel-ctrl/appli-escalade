@@ -6,7 +6,7 @@ import { base } from './base.ts'
 import { EXEMPLE_CYCLE, EXEMPLE_PHASES, EXEMPLE_SEANCE_PLANIFIEE } from './exemplesV2.ts'
 import type { Cycle, SallePerso, SeancePlanifiee, SeanceRealisee } from './modele.ts'
 import {
-  ajouterJours, annulerSaut, cycleEnCours, deplacerSeance, joursPossibles, sauterSeance, cycleTermine, debutPhase, debutSemaine, dureeEtapes, enregistrerCycle,
+  ajouterJours, annulerSaut, avecDate, avecSaut, sansSaut, cycleEnCours, deplacerSeance, joursPossibles, sauterSeance, cycleTermine, debutPhase, debutSemaine, dureeEtapes, enregistrerCycle,
   enregistrerExercicePerso, enregistrerPhase, enregistrerSallePerso, enregistrerSeancePlanifiee, finCycle,
   lireCycles, lireExercicesPerso, lirePlanDuCycle, lirePlanEnCours, lireSeancePlanifiee, lireSallesPerso, lireSeancesEntre, salleEffective,
   statutSeance, supprimerCycle,
@@ -264,6 +264,27 @@ describe('petits ajustements du téléphone (B11)', () => {
     })
     it('un jour qui a déjà une séance reste possible', () => {
       expect(joursPossibles(seance, '2026-11-16')).toContain('2026-11-19') // même s'il en porte déjà une
+    })
+  })
+
+  describe('avecDate, avecSaut, sansSaut (fonctions pures)', () => {
+    it('avecDate change la date seulement, sans toucher à l’original', () => {
+      const deplacee = avecDate(seance, '2026-11-19', '2026-11-16')
+      expect(deplacee).toEqual({ ...seance, date: '2026-11-19' })
+      expect(seance.date).toBe('2026-11-17')
+    })
+    it('avecDate refuse un jour passé, d’une autre semaine ou une séance manquée', () => {
+      expect(() => avecDate(seance, '2026-11-15', '2026-11-16')).toThrow('Ce jour n’est pas possible')
+      expect(() => avecDate(seance, '2026-11-23', '2026-11-16')).toThrow('Ce jour n’est pas possible')
+      expect(() => avecDate(seance, '2026-11-20', '2026-11-18')).toThrow('Ce jour n’est pas possible')
+    })
+    it('avecSaut pose l’instant du choix ; sansSaut retire le champ', () => {
+      const sautee = avecSaut(seance, '2026-11-16T08:00:00.000Z')
+      expect(sautee.sauteeLe).toBe('2026-11-16T08:00:00.000Z')
+      expect(seance.sauteeLe).toBeUndefined()
+      const reprise = sansSaut(sautee)
+      expect('sauteeLe' in reprise).toBe(false)
+      expect(reprise).toEqual(seance)
     })
   })
 

@@ -9,22 +9,23 @@ import { RailBibliotheque } from '../../composants/RailBibliotheque.tsx'
 import { Avertissement } from '../../composants/Avertissement.tsx'
 import { Icone } from '../../composants/Icone.tsx'
 import { BIBLIOTHEQUE } from '../../donnees/bibliotheque/index.ts'
-import { entreesDepuis, etatDe, nomQualite, type ContexteFiltre, type EntreeBibliotheque } from '../../donnees/bibliotheque/filtres.ts'
-import { jourLocal, lireProfil } from '../../donnees/base.ts'
-import { douleursOuvertes } from '../../donnees/douleurs.ts'
-import type { Cycle, DateISO, DouleurDeclaree, ExercicePerso, PhaseCycle, SallePerso, SeancePlanifiee, SeanceRealisee } from '../../donnees/modele.ts'
-import { ajouterJours, debutSemaine, lireExercicesPerso, lireSallesPerso, salleEffective } from '../../donnees/plan.ts'
-import { PROFIL_VIDE } from '../../donnees/profil.ts'
-import { dureeSeanceType, libelleSeanceType, recommandationSeanceType } from '../../donnees/seancesTypes.ts'
-import { lireTous, surDonneesChangees } from '../../donnees/stockage.ts'
-import { profilVersVerif, seanceDepuisType, toutesLesFiches, type DouleurVerif, type ZoneDouleur } from '../../regles/index.ts'
+import { entreesDepuis, etatDe, type EntreeBibliotheque } from '../../donnees/bibliotheque/filtres.ts'
+import type { Cycle, DateISO, PhaseCycle, SeancePlanifiee, SeanceRealisee } from '../../donnees/modele.ts'
+import { ajouterJours, debutSemaine, salleEffective, statutSeance } from '../../donnees/plan.ts'
+import { niveauAffiche } from '../../donnees/niveaux.ts'
+import { libelleSeanceType } from '../../donnees/seancesTypes.ts'
+import { surDonneesChangees } from '../../donnees/stockage.ts'
+import { seanceDepuisType, toutesLesFiches } from '../../regles/index.ts'
 import { compter, joursDuGroupe, nombreDuRepere, nonRenseignesDe, phraseCompte, phraseProfilIncomplet, regrouperS03, scinderMessage, type AvertissementsDuPlan, type EntreeAvertissement } from './avertissementsPlan.ts'
 import { decalerAuLendemain } from './avertissementsPlan.ts'
 import { FicheDetail, type DonneesFiche } from './FicheDetail.tsx'
 import { statutAMarquer } from './TableauDeBord.outils.ts'
 import { ETIQUETTES_ACCENT, ETIQUETTES_TYPE_SEMAINE, dateCourte, resumeSemaine, semaineDuJour, semainesAPlat } from './Plan.outils.ts'
-import { JOURS_LONGS, dateDeLaCase, formatDuree, nouvelleSeanceVide, seancesDeLaCase } from './VuePhase.outils.ts'
+import { JOURS_LONGS, dateDeLaCase, nouvelleSeanceVide, seancesDeLaCase } from './VuePhase.outils.ts'
 import type { ChangementSeances } from './VuePhase.tsx'
+import { ActionsSeance, type ActionsDeLaSemaine } from '../plan/ActionsSeance.tsx'
+import { AjouterSeanceType } from '../plan/AjouterSeanceType.tsx'
+import { finDePhrase, lireContexte, phraseSeanceAjoutee, phraseSeanceTypeAjoutee, type ContexteSemaine } from '../plan/semaine.outils.ts'
 import {
   ajouterEtape, choixSeancesTypes, duretePropose, etapeDepuisFiche, positionDeLaSemaine, remplacerEtape, type ChoixSeanceType,
 } from './VueSemaine.outils.ts'
@@ -51,28 +52,8 @@ interface Props {
   onGarder: (cle: string, garder: boolean) => void
   /** Ouvre la rubrique Profil ; sans lui, la ligne « profil non renseigné » n'a pas de bouton. */
   onOuvrirProfil?: () => void
-}
-
-interface Contexte {
-  persos: ExercicePerso[]
-  sallesPerso: SallePerso[]
-  filtre: ContexteFiltre
-  salleId: string | undefined
-  zones: ZoneDouleur[]
-}
-
-async function lireContexte(): Promise<Contexte> {
-  const [profil, persos, douleurs, sallesPerso] = await Promise.all([
-    lireProfil(), lireExercicesPerso(), lireTous<DouleurDeclaree>('douleurs'), lireSallesPerso(),
-  ])
-  const vues: DouleurVerif[] = douleurs.filter((d) => !d.supprimeLe).map((d) => ({
-    date: d.date, zone: d.zone, niveau: d.niveau, signes: [...d.signes], ...(d.resolueLe !== undefined ? { resolueLe: d.resolueLe } : {}),
-  }))
-  const verif = profilVersVerif(profil ?? PROFIL_VIDE)
-  const aujourdhui = jourLocal()
-  // Mêmes zones que le moteur : les douleurs déclarées ouvertes aujourd'hui (décision G2).
-  const zones = [...new Set<ZoneDouleur>(douleursOuvertes(douleurs, aujourdhui).map((d) => d.zone))]
-  return { persos, sallesPerso, filtre: { profil: verif, douleurs: vues, aujourdhui }, salleId: profil?.salleHabituelleId, zones }
+  /** Les actions de séance (lancer, déplacer, sauter…) au pied de chaque fiche, en boutons seconds (OU § 7.7). */
+  actionsSeance: ActionsDeLaSemaine
 }
 
 const horodatage = () => new Date().toISOString()
@@ -146,46 +127,27 @@ function AjouterA({ entree, jours, onAnnuler, onValider }: {
   )
 }
 
-// « Ajouter une séance type » : d'abord celles que le moteur propose, puis les autres en pointillé avec leur raison.
-function AjouterSeanceType({ jour, choix, onAnnuler, onChoisir }: {
-  jour: string; choix: ChoixSeanceType[]; onAnnuler: () => void; onChoisir: (c: ChoixSeanceType) => void
+// Les actions de la séance au pied de sa fiche : les mêmes qu'à la page de séance, sans le bouton en résine (RU-01).
+function PiedDeFiche({ seance, cycle, realisees, aujourdhui, actions }: {
+  seance: SeancePlanifiee; cycle: Cycle; realisees: SeanceRealisee[]; aujourdhui: DateISO; actions: ActionsDeLaSemaine
 }) {
-  const bons = choix.filter((c) => c.disponible)
-  const autres = choix.filter((c) => !c.disponible)
-  const ligne = (c: ChoixSeanceType) => (
-    <li key={`${c.seanceType.id}-${c.variante ?? ''}`}>
-      <button type="button" className={`choix-seance-type${c.disponible ? '' : ' pointille'}`} onClick={() => onChoisir(c)}>
-        <strong>{libelleSeanceType(c.seanceType, c.variante)}</strong>
-        <span className="donnee">{nomQualite(c.seanceType.qualite)} · {c.seanceType.durete === 'dure' ? 'dure' : 'légère'} · {formatDuree(dureeSeanceType(c.seanceType, c.variante)) ?? '—'}</span>
-        {c.disponible
-          ? <span className="texte-3">{recommandationSeanceType(c.seanceType, c.variante)}</span>
-          : <span className="texte-3">{c.raison} Tu peux l’ajouter quand même.</span>}
-      </button>
-    </li>
-  )
+  const realisee = realisees.find((r) => !r.supprimeLe && r.seancePlanifieeId === seance.id)
   return (
-    <Fenetre titre={`Ajouter une séance type, ${jour}`} onFermer={onAnnuler}>
-      <section className="pile" aria-label="Séances types proposées">
-        <h3 className="surtitre">Proposées pour toi</h3>
-        {bons.length === 0 ? <p className="texte-2">Aucune ne passe tous tes prérequis : les autres restent ajoutables à la main.</p> : <ul className="liste-choix">{bons.map(ligne)}</ul>}
-      </section>
-      {autres.length > 0 && (
-        <section className="pile" aria-label="Autres séances types">
-          <h3 className="surtitre">À la main seulement</h3>
-          <p className="texte-3">Une fiche manque ou ne convient pas encore. L’app te le dit, elle ne bloque rien.</p>
-          <ul className="liste-choix">{autres.map(ligne)}</ul>
-        </section>
-      )}
-      <button type="button" className="bouton-second" onClick={onAnnuler}>Annuler</button>
-    </Fenetre>
+    <ActionsSeance
+      seance={seance} statut={statutSeance(seance, realisees, aujourdhui)} habituel={actions.habituel} niveau={niveauAffiche(seance, cycle)}
+      aujourdhui={aujourdhui} compteLie={actions.compteLie} principal={false} {...(realisee ? { realiseeId: realisee.id } : {})}
+      onLancer={actions.onLancer} onRevoirDebrief={actions.onRevoirDebrief} onRenseigner={() => actions.onRenseigner(seance.id)}
+      onDeplacer={(jour) => actions.onDeplacer(seance.id, jour)} onSauter={() => actions.onSauter(seance.id)} onAnnulerSaut={() => actions.onAnnulerSaut(seance.id)}
+      retour={actions.retour?.seanceId === seance.id ? actions.retour : null}
+    />
   )
 }
 
 // Écran O-05 : composer les séances de la semaine.
-export function VueSemaine({ cycle, phases, seances, realisees, aujourdhui, numero, selecteurVue, changeAilleurs, onVoirNouvelle, onChoisirSemaine, onChangerSeances, avertissements, onDecaler, onGarder, onOuvrirProfil }: Props) {
+export function VueSemaine({ cycle, phases, seances, realisees, aujourdhui, numero, selecteurVue, changeAilleurs, onVoirNouvelle, onChoisirSemaine, onChangerSeances, avertissements, onDecaler, onGarder, onOuvrirProfil, actionsSeance }: Props) {
   const { ordre, semaine } = positionDeLaSemaine(numero)
   const phase = phases.find((p) => p.ordre === ordre) ?? phases[0]
-  const [contexte, setContexte] = useState<Contexte | undefined>(undefined)
+  const [contexte, setContexte] = useState<ContexteSemaine | undefined>(undefined)
   const [ficheOuverte, setFicheOuverte] = useState<string | undefined>(undefined)
   const [aAjouter, setAAjouter] = useState<EntreeBibliotheque | null>(null)
   const [jourSeanceType, setJourSeanceType] = useState<number | null>(null)
@@ -231,12 +193,11 @@ export function VueSemaine({ cycle, phases, seances, realisees, aujourdhui, nume
   const premierLibre = jours.find((j) => j.seances.length === 0)
   const nomJour = (j: Jour) => `${JOURS_LONGS[j.index]} ${dateCourte(j.date)}`
   // La date courte finit souvent par un point (« 2 déc. ») : on n'en ajoute pas un second.
-  const finDePhrase = (texte: string) => (texte.endsWith('.') ? texte : `${texte}.`)
 
   const ecrire = (s: SeancePlanifiee) => onChangerSeances({ ecrites: [s], retirees: [] })
   const vide = (j: Jour) => nouvelleSeanceVide(cycle, phase, semaine, j.index, horodatage(), crypto.randomUUID())
 
-  const ajouterVide = (j: Jour) => { ecrire(vide(j)); setMessage(finDePhrase(`Séance ajoutée : ${nomJour(j)}`)) }
+  const ajouterVide = (j: Jour) => { ecrire(vide(j)); setMessage(phraseSeanceAjoutee(nomJour(j))) }
 
   const ajouterSeanceType = (c: ChoixSeanceType) => {
     if (jourSeanceType === null) return
@@ -244,7 +205,7 @@ export function VueSemaine({ cycle, phases, seances, realisees, aujourdhui, nume
     ecrire(seanceDepuisType(c.seanceType, c.variante, {
       id: crypto.randomUUID(), cycleId: cycle.id, phaseId: phase.id, semaine, date: j.date, maintenant: horodatage(),
     }))
-    setMessage(finDePhrase(`Séance type ajoutée : « ${libelleSeanceType(c.seanceType, c.variante)} », ${nomJour(j)}`))
+    setMessage(phraseSeanceTypeAjoutee(libelleSeanceType(c.seanceType, c.variante), nomJour(j)))
     setJourSeanceType(null)
   }
 
@@ -367,7 +328,7 @@ export function VueSemaine({ cycle, phases, seances, realisees, aujourdhui, nume
   return (
     <div className="plan-vue">
       <header className="plan-entete pile-large">
-        <p className="mention">{cycle.nom}</p>
+        <p className="mention">{cycle.nom}{cycle.etat === 'brouillon' && <> <span className="etiquette contour">Brouillon</span></>}</p>
         <h1 className="titre moyen">
           Phase {phase.ordre}{phase.accent ? ` · ${ETIQUETTES_ACCENT[phase.accent]}` : ''} · semaine {semaine} sur 4
         </h1>
@@ -486,6 +447,7 @@ export function VueSemaine({ cycle, phases, seances, realisees, aujourdhui, nume
                       <FicheSeance key={s.id} persos={persos} seance={s} cycle={cycle} fiches={fiches} entrees={parId} contexte={contexte.filtre} couleurs={couleurs}
                         remplacement={remplacement?.seanceId === s.id ? remplacement.index : null}
                         glisse={glisseDe(s)} statut={statutAMarquer(s, realisees, aujourdhui)} onAnnoncer={setMessage}
+                        pied={realisees && <PiedDeFiche seance={s} cycle={cycle} realisees={realisees} aujourdhui={aujourdhui} actions={actionsSeance} />}
                         avertissements={actionsFiche(s)}
                         onGlisserEtape={(e, liste, index, titre) => glisse.demarrer(e, { type: 'etape', seanceId: s.id, liste, index, titre }, titre, rappelsGlisser)}
                         onChanger={ecrire} onSupprimer={() => setARetirer(s)} onVoirFiche={setFicheOuverte}
