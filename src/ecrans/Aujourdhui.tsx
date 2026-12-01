@@ -1,10 +1,9 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { comptesDisponibles } from '../compte/client.ts'
 import { useSession } from '../compte/session.ts'
 import { useEnLigne } from '../compte/useEnLigne.ts'
 import { Avertissement } from '../composants/Avertissement.tsx'
 import { jourLocal } from '../donnees/base.ts'
-import { chiffresBlocs } from '../donnees/debrief.ts'
 import { resumeForme } from '../donnees/formes.ts'
 import { dureeVersionSolo, niveauAffiche } from '../donnees/niveaux.ts'
 import { douleursOuvertes, signalDouleur as calculerSignal } from '../donnees/douleurs.ts'
@@ -13,21 +12,26 @@ import { lireEtat, surDonneesChangees, surEcriture } from '../donnees/stockage.t
 import { itemsRouges, toutesLesFiches } from '../regles/index.ts'
 import { etatSynchroCourt, surEtatSynchro, synchroEnCours } from '../synchro/automatique.ts'
 import { compterEnAttente } from '../synchro/synchro.ts'
-import { nomDuJour, scinderMessage } from './bureau/avertissementsPlan.ts'
-import { TableauDeBord } from './bureau/TableauDeBord.tsx'
-import { contenuDeLaSeance } from './bureau/TableauDeBord.outils.ts'
 import {
-  avertissementsDeLaSeance, dateDuPlanConnu, formaterDuree, joursDeLaSemaine, libelleDurete, majuscule, mentionPhase,
-  peutLancerGroupe, peutLancerSolo, prochaineAVenir, seanceManquee, sousTitreGroupe, sousTitreSolo, vueDuJour,
-  type EtatJour,
+  AUCUN_AVERTISSEMENT, calculerAvertissements, ranger, scinderMessage, type EntreeAvertissement,
+} from './bureau/avertissementsPlan.ts'
+import { semaineDuJour } from './bureau/Plan.outils.ts'
+import { contenuDeLaSeance } from './bureau/TableauDeBord.outils.ts'
+import { arretsHorsPile, etatAccueil, jourMois, phraseProchaineSeance, TEXTES_ACCUEIL as T } from './accueil.outils.ts'
+import {
+  avertissementsDeLaSeance, dateDuPlanConnu, formaterDuree, libelleDurete, majuscule, peutLancerGroupe, peutLancerSolo,
+  seanceManquee, sousTitreGroupe, sousTitreSolo,
 } from './Aujourdhui.outils.ts'
 import { controlesDuJour } from './controlesDuJour.ts'
 import { useDonneesTelephone, useSynchroEnCours } from './donneesTelephone.ts'
-import { BoutonMode, Chargement, ContenuFiche, SansPlan } from './ElementsTelephone.tsx'
+import { BlocMaProgression } from './BlocMaProgression.tsx'
+import { BlocMonPlan } from './BlocMonPlan.tsx'
+import { BoutonMode, Chargement, ContenuFiche } from './ElementsTelephone.tsx'
 import { FormeDuJour } from './FormeDuJour.tsx'
 import type { DemandeLancement } from './lancement.ts'
 import { useEcranLarge } from '../miseEnPage/useEcranLarge.ts'
 import type { Demande } from '../miseEnPage/navigation.ts'
+import '../styles/accueil.css'
 
 // Le bandeau « crée ton compte » masqué par le « × » le reste jusqu'à la fermeture de l'app (pas d'un onglet à l'autre).
 let invitationMasquee = false
@@ -66,28 +70,25 @@ interface Props {
   onAller: (demande: Demande) => void
 }
 
+interface Props {
+  profil: Profil
+  onCompte: () => void
+  onLancer: (demande: DemandeLancement) => void
+  /** Revoir le débrief d'une séance déjà faite. */
+  onOuvrirSeance: (seanceId: string) => void
+  onMisesEnGarde: () => void
+  /** Ouvre un autre espace, à un endroit précis. */
+  onAller: (demande: Demande) => void
+}
+
 const dateCourte = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'long' })
-const MARQUES: Record<EtatJour, string> = {
-  fait: 'coche', aujourdhui: 'point', prevu: 'carre', repos: 'tiret', manque: 'pointille', saute: 'tiret',
-}
+const SOUS_TITRE_LIBRE = { solo: 'Seul : échauffement, puis essais', groupe: 'En groupe : tu notes tes blocs' } as const
+const RANG = { arret: 0, avertissement: 1, information: 2 } as const
 
-// Transition jusqu'au carrefour (PIV-07) : sur large, Aujourd'hui montre encore le tableau de bord.
-export function Aujourdhui(props: Props) {
+// L'accueil carrefour (U-01) : la séance du jour à un toucher, puis un chemin vers le plan et la progression.
+// Un seul écran à toutes les largeurs : seule la disposition change (OU § 5).
+export function Aujourdhui({ profil, onCompte, onLancer, onOuvrirSeance, onMisesEnGarde, onAller }: Props) {
   const large = useEcranLarge()
-  const { onAller } = props
-  if (!large) return <AujourdhuiEtroit {...props} />
-  return (
-    <TableauDeBord
-      onOuvrirSemaine={(numero) => onAller({ espace: 'Plan', semaine: numero })}
-      onOuvrirPlan={() => onAller({ espace: 'Plan' })}
-      onOuvrirBilans={() => onAller({ espace: 'Progression' })}
-      onOuvrirProfil={() => onAller({ espace: 'Profil' })}
-    />
-  )
-}
-
-// Aujourd'hui : la séance prévue par le plan en cours, ou le repos, ou une séance libre s'il n'y a pas de plan.
-function AujourdhuiEtroit({ profil, onCompte, onLancer, onOuvrirSeance, onMisesEnGarde, onAller }: Props) {
   const session = useSession()
   const mentionSynchro = useMentionSynchro(session.userId)
   const [invitationVisible, setInvitationVisible] = useState(!invitationMasquee)
@@ -101,17 +102,31 @@ function AujourdhuiEtroit({ profil, onCompte, onLancer, onOuvrirSeance, onMisesE
   const { donnees, echec } = useDonneesTelephone(aujourdhui)
 
   const plan = donnees?.plan ?? null
-  const vue = useMemo(() => (donnees && plan ? vueDuJour(plan.seances, donnees.realisees, aujourdhui) : null), [donnees, plan, aujourdhui])
+  // L'état de l'écran se calcule, il n'est jamais stocké (R-8).
+  const etat = useMemo(
+    () => (donnees ? etatAccueil({ cycles: donnees.cycles, plan, realisees: donnees.realisees, aujourdhui, synchroEnCours: synchroTourne }) : null),
+    [donnees, plan, aujourdhui, synchroTourne],
+  )
   // Ce que le moteur dit de la semaine, gardé pour la séance du jour : on avertit, on ne bloque rien.
   const avertissements = useMemo(() => {
-    if (!donnees || !plan || vue?.type !== 'seance') return []
+    if (!donnees || !plan || etat?.type !== 'seance') return []
     return avertissementsDeLaSeance({
       cycle: plan.cycle, phases: plan.phases, seances: plan.seances, objectifs: donnees.objectifs, profil,
       ...(donnees.reglages ? { reglages: { reglesSecurite: donnees.reglages.reglesSecurite } } : {}),
       exercicesPerso: donnees.exercicesPerso, douleurs: donnees.douleurs, formes: donnees.formes, realisees: donnees.realisees,
       aujourdhui, maintenant: maintenant.toISOString(),
-    }, vue.seance.id)
-  }, [donnees, plan, vue, profil, aujourdhui, maintenant])
+    }, etat.seance.id)
+  }, [donnees, plan, etat, profil, aujourdhui, maintenant])
+  // Tout le plan en cours passe par le moteur, comme dans le Plan : « Mon plan » compte la même chose que la vue Semaine.
+  const avertissementsDuPlan = useMemo(() => {
+    if (!donnees || !plan) return AUCUN_AVERTISSEMENT
+    return ranger(calculerAvertissements({
+      cycle: plan.cycle, phases: plan.phases, seances: plan.seances, objectifs: donnees.objectifs, profil,
+      ...(donnees.reglages ? { reglages: { reglesSecurite: donnees.reglages.reglesSecurite } } : {}),
+      exercicesPerso: donnees.exercicesPerso, douleurs: donnees.douleurs, formes: donnees.formes, realisees: donnees.realisees,
+      aujourdhui, maintenant: maintenant.toISOString(),
+    }), plan.cycle.avertissementsGardes, plan)
+  }, [donnees, plan, profil, aujourdhui, maintenant])
   // Les contrôles du jour (J-01 à J-07, S-04 à S-06). Séance du jour seulement si elle est encore à faire ;
   // sinon (repos, faite, sautée, pas de plan), seuls J-05 et J-06 peuvent sortir : un signal d'arrêt reste visible.
   const controles = useMemo(() => {
@@ -120,11 +135,11 @@ function AujourdhuiEtroit({ profil, onCompte, onLancer, onOuvrirSeance, onMisesE
       profil, ...(donnees.reglages ? { reglages: { reglesSecurite: donnees.reglages.reglesSecurite } } : {}),
       exercicesPerso: donnees.exercicesPerso, douleurs: donnees.douleurs, formes: donnees.formes, objectifs: donnees.objectifs,
       aujourdhui, maintenant: maintenant.toISOString(),
-    }, donnees.realisees, plan && vue?.type === 'seance' ? { seance: vue.seance, cycle: plan.cycle } : undefined)
-  }, [donnees, plan, vue, profil, aujourdhui, maintenant])
+    }, donnees.realisees, plan && etat?.type === 'seance' ? { seance: etat.seance, cycle: plan.cycle } : undefined)
+  }, [donnees, plan, etat, profil, aujourdhui, maintenant])
   const [formeOuverte, setFormeOuverte] = useState(false)
 
-  if (!donnees) {
+  if (!donnees || !etat) {
     if (!echec) return <Chargement titre="Chargement de ton plan…" />
     return (
       <main className="ecran">
@@ -138,16 +153,22 @@ function AujourdhuiEtroit({ profil, onCompte, onLancer, onOuvrirSeance, onMisesE
     return <FormeDuJour date={aujourdhui} {...(formeDuJour ? { initiale: formeDuJour } : {})} onFini={() => setFormeOuverte(false)} />
   }
 
+  const { realisees } = donnees
+  const habituel = profil.grimpeSouventEnGroupe ? 'groupe' : 'solo'
+  const autre = habituel === 'groupe' ? 'solo' : 'groupe'
+  const libre = (mode: 'solo' | 'groupe') => onLancer({ type: 'libre', mode })
+
   const invitation = afficherInvitation && (
     <div className="invitation-compte">
-      <button className="invitation-texte" onClick={onCompte}>Crée ton compte pour retrouver ton plan sur ordinateur</button>
+      <button className="invitation-texte" onClick={onCompte}>{T.invitationCompte}</button>
       <button className="invitation-fermer" aria-label="Masquer cette invitation" onClick={() => { invitationMasquee = true; setInvitationVisible(false) }}>×</button>
     </div>
   )
+  // À partir de 600 px, la mention de synchronisation est déjà dans la barre : on ne la répète pas ici.
   const ligneDate = (
     <div className="ligne-date">
       <p className="mention">{majuscule(date)}</p>
-      {mentionSynchro && <p className="mention" role="status" aria-live="polite">{mentionSynchro}</p>}
+      {mentionSynchro && <p className="mention seulement-etroit" role="status" aria-live="polite">{mentionSynchro}</p>}
     </div>
   )
   // Une douleur déclarée (profil ou table `douleurs`) : signal d'arrêt tout en haut, quel que soit l'état de l'écran.
@@ -162,19 +183,37 @@ function AujourdhuiEtroit({ profil, onCompte, onLancer, onOuvrirSeance, onMisesE
     </Avertissement>
   )
 
-  // Une seule pile : arrêts, avertissements, informations ; contrôles du jour d'abord, puis rubalise de la semaine.
-  const RANG = { arret: 0, avertissement: 1, information: 2 } as const
-  const pile = [
+  // Une seule pile : arrêts, avertissements, informations. Les arrêts de la semaine qui ne sont pas déjà dans la pile
+  // du jour s'y ajoutent, juste après ceux du jour et avant les avertissements : un arrêt n'est jamais en retrait (RU-04).
+  interface LigneDePile {
+    cle: string
+    a: { code: string; message: string; source: string }
+    forme: 'avertissement' | 'arret' | 'information'
+    garde: boolean
+    controle: boolean
+    /** Présent pour un arrêt de la semaine : mène à la séance (ou à la semaine) concernée. */
+    entree?: EntreeAvertissement
+  }
+  const duJour: LigneDePile[] = [
     ...controles.map(({ avertissement: a, forme }) => ({ cle: `jour|${a.code}|${a.message}`, a, forme, garde: false, controle: true })),
     ...avertissements.map(({ avertissement: a, forme, garde }) => ({ cle: `semaine|${a.code}|${a.message}`, a, forme, garde, controle: false })),
   ]
     // Le moteur dit S-04 une fois par version (solo, groupe) : le même message deux fois n'apprend rien.
     .filter((x, i, tous) => tous.findIndex((y) => y.cle === x.cle) === i)
-    .sort((x, y) => RANG[x.forme] - RANG[y.forme])
-  const pileControles = pile.length > 0 && (
+  const position = plan ? semaineDuJour(plan.cycle, aujourdhui) : null
+  const entreesDeLaSemaine = position ? avertissementsDuPlan.parSemaine.get(position.numero) ?? [] : []
+  const arretsDeLaSemaine: LigneDePile[] = arretsHorsPile(entreesDeLaSemaine, duJour.map((x) => x.a))
+    .map((entree) => ({ cle: `arret-semaine|${entree.cle}`, a: entree.avertissement, forme: 'arret', garde: false, controle: false, entree }))
+  const pile = [...duJour, ...arretsDeLaSemaine].sort((x, y) => RANG[x.forme] - RANG[y.forme])
+  const pileSignaux = pile.length > 0 && (
     <div className="pile">
-      {pile.map(({ cle, a, forme, garde, controle }) => {
+      {pile.map(({ cle, a, forme, garde, controle, entree }) => {
         const { titre, suite } = scinderMessage(a.message)
+        const correction = entree
+          ? entree.seanceId !== undefined
+            ? { libelle: 'Voir la séance', action: () => onAller({ espace: 'Plan', seanceId: entree.seanceId }) }
+            : { libelle: T.boutons.voirSemaine, action: () => onAller({ espace: 'Plan', ...(entree.semaine !== null ? { semaine: entree.semaine } : {}) }) }
+          : controle && forme === 'arret' ? { libelle: 'Voir les mises en garde', action: onMisesEnGarde } : undefined
         return (
           <Avertissement
             key={cle}
@@ -182,12 +221,13 @@ function AujourdhuiEtroit({ profil, onCompte, onLancer, onOuvrirSeance, onMisesE
             titre={titre}
             replie={garde}
             {...(controle && forme !== 'information' ? { pourquoi: `Source : ${a.source}` } : {})}
-            {...(controle && forme === 'arret' ? { correction: { libelle: 'Voir les mises en garde', action: onMisesEnGarde } } : {})}
+            {...(correction ? { correction } : {})}
           >{suite || undefined}</Avertissement>
         )
       })}
     </div>
   )
+
   const ligneForme = (
     <button className="ligne" onClick={() => setFormeOuverte(true)}>
       <span>Forme du jour</span>
@@ -195,154 +235,203 @@ function AujourdhuiEtroit({ profil, onCompte, onLancer, onOuvrirSeance, onMisesE
     </button>
   )
 
-  if (!plan || !vue) {
-    return (
-      <main className="ecran" aria-labelledby="titre-jour">
-        {invitation}
-        {ligneDate}
-        {signalDouleur}
-        {pileControles}
-        <SansPlan grimpeSouventEnGroupe={profil.grimpeSouventEnGroupe} enAttente={synchroTourne} onLancer={onLancer} />
-        {ligneForme}
-      </main>
-    )
-  }
-
-  const { cycle, phases, seances } = plan
-  const { realisees } = donnees
-  const mention = mentionPhase(cycle, phases, aujourdhui)
-  const manquee = seanceManquee(seances, realisees, aujourdhui)
-  const prochaine = prochaineAVenir(seances, realisees, aujourdhui)
-  const habituel = profil.grimpeSouventEnGroupe ? 'groupe' : 'solo'
-  const libre = () => onLancer({ type: 'libre', mode: habituel })
-
   const entete = (titre: string) => (
     <div className="pile">
       {ligneDate}
-      {mention && <p className="mention">{mention.phase}{mention.type && <> · <b>{mention.type}</b></>}</p>}
-      {!enLigne && <p className="mention">Plan à jour au {dateCourte.format(new Date(dateDuPlanConnu(cycle, seances)))}</p>}
+      {plan && !enLigne && <p className="mention">Plan à jour au {dateCourte.format(new Date(dateDuPlanConnu(plan.cycle, plan.seances)))}</p>}
+      <p className="mention">Suivre ma séance</p>
       <h1 className="titre" id="titre-jour">{titre}</h1>
     </div>
   )
-  const infoManquee = manquee && (
-    <Avertissement niveau="information" titre={`Séance de ${manquee.jour} pas faite.`}>Elle n’est pas rattrapée : on continue le plan.</Avertissement>
-  )
 
-  const semaine = (
-    <section className="pile" aria-labelledby="titre-semaine">
-      <h2 className="mention" id="titre-semaine">Cette semaine</h2>
-      <ul className="semaine" aria-label="Séances de la semaine">
-        {joursDeLaSemaine(seances, realisees, aujourdhui).map((c) => (
-          <li key={c.date} className={`jour ${c.etat}`} aria-label={c.libelle}>
-            <b aria-hidden="true">{c.initiale}</b>
-            <i className={`marque ${MARQUES[c.etat]}`} aria-hidden="true" />
-          </li>
-        ))}
-      </ul>
-      {/* Au repos, la phrase du haut dit déjà la prochaine séance. */}
-      {prochaine && vue.type !== 'repos' && (
-        <p className="texte-2">Prochaine : {nomDuJour(prochaine.date)}, {prochaine.solo.nom} ({prochaine.solo.durete === 'dure' ? 'dure' : 'légère'})</p>
+  // « Faire une séance libre » avec le mode habituel du profil, et l'autre mode en second.
+  const boutonsSeanceLibre = (principal: boolean, avecAutreMode: boolean) => (
+    <div className="pile">
+      <BoutonMode mode={habituel} principal={principal} titre={T.boutons.seanceLibre} sousTitre={SOUS_TITRE_LIBRE[habituel]} onClick={() => libre(habituel)} />
+      {avecAutreMode && (
+        <BoutonMode
+          mode={autre} principal={false} titre={autre === 'solo' ? 'Séance libre, seul' : 'Séance libre, en groupe'}
+          sousTitre={SOUS_TITRE_LIBRE[autre]} onClick={() => libre(autre)}
+        />
       )}
-    </section>
+    </div>
+  )
+  const boutonSecond = (libelle: string, onClick: () => void) => (
+    <button className="bouton centre" onClick={onClick}><strong>{libelle}</strong></button>
   )
 
-  // ——— Séance déjà faite ———
-  if (vue.type === 'faite') {
-    const r = vue.realisee
-    const groupe = r.mode === 'groupe'
-    const blocs = chiffresBlocs(r)
-    return (
-      <main className="ecran" aria-labelledby="titre-jour">
+  // « Mon plan » : le plan en cours, ou la ligne d'un cycle en brouillon ou à venir ; rien dans les autres états.
+  const blocMonPlan = (() => {
+    const commun = { large, realisees, objectifs: donnees.objectifs, avertissements: avertissementsDuPlan, aujourdhui, onAller }
+    if (plan && (etat.type === 'seance' || etat.type === 'faite' || etat.type === 'repos')) {
+      return <BlocMonPlan {...commun} cycle={plan.cycle} phases={plan.phases} seances={plan.seances} />
+    }
+    if (etat.type === 'brouillon' || etat.type === 'a_venir') return <BlocMonPlan {...commun} cycle={etat.cycle} phases={[]} seances={[]} />
+    return null
+  })()
+  const colonneDeDroite = (
+    <div className="accueil-cote">
+      {blocMonPlan}
+      <BlocMaProgression
+        large={large} seancesDuPlan={plan?.seances ?? null} realisees={realisees} aujourdhui={aujourdhui}
+        onAller={onAller} onOuvrirSeance={onOuvrirSeance}
+      />
+    </div>
+  )
+  const page = (titre: string, corps: ReactNode) => (
+    <main className="ecran accueil" aria-labelledby="titre-jour">
+      <div className="accueil-principal">
         {invitation}
         {signalDouleur}
-        {pileControles}
-        {entete('Séance faite')}
-        <p className="texte-2">{vue.seance.solo.nom}</p>
-        <div className="chiffres-cles chiffres">
-          {groupe
-            ? <div><b className="accent">{blocs.enchaines}/{blocs.tentes}</b><span>blocs enchaînés</span></div>
-            : <div><b className="accent">{r.etapes.filter((e) => e.statut === 'faite').length}/{r.etapes.length}</b><span>étapes faites</span></div>}
-          <div><b>{r.dureeMin}</b><span>minutes</span></div>
-          <div><b>{r.effortPercu}/10</b><span>effort</span></div>
-        </div>
-        <button className="bouton principal centre" onClick={() => onOuvrirSeance(r.id)}><strong>Revoir le débrief</strong></button>
-        {infoManquee}
+        {pileSignaux}
+        {entete(titre)}
+        {corps}
         {ligneForme}
-        {semaine}
-      </main>
-    )
-  }
-
-  // ——— Repos ———
-  if (vue.type === 'repos') {
-    return (
-      <main className="ecran" aria-labelledby="titre-jour">
-        {invitation}
-        {signalDouleur}
-        {pileControles}
-        {entete('Repos')}
-        {vue.sautee && <Avertissement niveau="information" titre="Séance sautée." />}
-        {infoManquee}
-        <p className="texte-2">
-          {prochaine ? `Prochaine séance : ${nomDuJour(prochaine.date)}, ${prochaine.solo.nom}.` : 'Aucune autre séance prévue dans ce cycle.'}
-        </p>
-        <div className="pile">
-          <button className="bouton principal centre" onClick={() => onAller({ espace: 'Plan' })}><strong>Voir la semaine</strong></button>
-          <button className="bouton-texte" onClick={libre}>Faire une séance quand même</button>
-        </div>
-        {ligneForme}
-        {semaine}
-      </main>
-    )
-  }
-
-  // ——— Séance du jour ———
-  const seance = vue.seance
-  const contenu = contenuDeLaSeance(seance, cycle, toutesLesFiches(donnees.exercicesPerso))
-  const duree = dureeVersionSolo(seance.solo)
-  const niveau = niveauAffiche(seance, cycle)
-  const disponibles = { solo: peutLancerSolo(seance), groupe: peutLancerGroupe(seance) }
-  // Le mode habituel du profil est le bouton principal (le seul en résine) s'il existe pour cette séance.
-  const modes = ([habituel, habituel === 'groupe' ? 'solo' : 'groupe'] as const).filter((m) => disponibles[m])
-  return (
-    <main className="ecran" aria-labelledby="titre-jour">
-      {invitation}
-      {signalDouleur}
-      {pileControles}
-      {entete(seance.solo.nom)}
-      {infoManquee}
-
-      <article className="fiche" aria-label="Séance du jour">
-        <span className="vis g" aria-hidden="true" />
-        <span className="vis d" aria-hidden="true" />
-        <div className="fiche-tete">
-          <span className="etiquette">{libelleDurete(seance.solo.durete)}</span>
-          {duree > 0 && <span className="donnee">{formaterDuree(duree)}</span>}
-        </div>
-        <ContenuFiche contenu={contenu} />
-      </article>
-
-      <div className="pile">
-        {modes.map((mode, i) => (
-          <BoutonMode
-            key={mode}
-            mode={mode}
-            principal={i === 0}
-            sousTitre={mode === 'solo' ? sousTitreSolo(niveau) : sousTitreGroupe(seance.groupe!)}
-            onClick={() => onLancer({ type: 'plan', seance, mode })}
-          />
-        ))}
-        {modes.length === 0 && (
-          <>
-            <p className="texte-2">Cette séance n’a pas encore d’étapes. Complète-la sur ordinateur, ou fais une séance libre.</p>
-            <button className="bouton-texte" onClick={libre}>Faire une séance libre</button>
-          </>
-        )}
       </div>
-
-      {ligneForme}
-
-      {semaine}
+      {colonneDeDroite}
     </main>
   )
+
+  // ——— États avec un plan en cours ———
+  if (plan && (etat.type === 'seance' || etat.type === 'faite' || etat.type === 'repos')) {
+    const { cycle, seances } = plan
+    const manquee = seanceManquee(seances, realisees, aujourdhui)
+    const infoManquee = manquee && (
+      <div className="pile">
+        <Avertissement niveau="information" titre={scinderMessage(T.seanceManquee(manquee.jour)).titre}>{scinderMessage(T.seanceManquee(manquee.jour)).suite}</Avertissement>
+        <button className="bouton-texte" onClick={() => onAller({ espace: 'Progression', renseigner: { seancePlanifieeId: manquee.seance.id } })}>{T.jeLAiFaite}</button>
+      </div>
+    )
+
+    // Séance déjà faite : le nom, les minutes et l'effort (jamais « 0/0 » : une séance rattrapée n'a ni étapes ni blocs).
+    if (etat.type === 'faite') {
+      const r = etat.realisee
+      return page(T.faite.titre, (
+        <>
+          <p className="texte-2">{etat.seance.solo.nom}</p>
+          <div className="chiffres-cles deux chiffres">
+            <div><b>{r.dureeMin}</b><span>minutes</span></div>
+            <div><b>{r.effortPercu}/10</b><span>effort</span></div>
+          </div>
+          <button className="bouton principal centre" onClick={() => onOuvrirSeance(r.id)}><strong>{T.boutons.revoirDebrief}</strong></button>
+          {infoManquee}
+        </>
+      ))
+    }
+
+    // Repos (ou séance sautée) : la prochaine séance, et la semaine à un toucher.
+    if (etat.type === 'repos') {
+      return page(T.repos.titre, (
+        <>
+          {etat.sautee && <Avertissement niveau="information" titre={T.repos.sautee} />}
+          {infoManquee}
+          <p className="texte-2">{phraseProchaineSeance(seances, realisees, aujourdhui)}</p>
+          <div className="pile">
+            <button className="bouton principal centre" onClick={() => onAller({ espace: 'Plan', ...(position ? { semaine: position.numero } : {}) })}>
+              <strong>{T.boutons.voirSemaine}</strong>
+            </button>
+            <button className="bouton-texte" onClick={() => libre(habituel)}>{T.boutons.seanceQuandMeme}</button>
+          </div>
+        </>
+      ))
+    }
+
+    // Séance du jour : la fiche à son niveau, puis les boutons de mode.
+    const seance = etat.seance
+    const contenu = contenuDeLaSeance(seance, cycle, toutesLesFiches(donnees.exercicesPerso))
+    const duree = dureeVersionSolo(seance.solo)
+    const niveau = niveauAffiche(seance, cycle)
+    const disponibles = { solo: peutLancerSolo(seance), groupe: peutLancerGroupe(seance) }
+    // Le mode habituel du profil est le bouton principal (le seul en résine) s'il existe pour cette séance.
+    const modes = ([habituel, autre] as const).filter((m) => disponibles[m])
+    return page(seance.solo.nom, (
+      <>
+        {infoManquee}
+        <article className="fiche" aria-label="Séance du jour">
+          <span className="vis g" aria-hidden="true" />
+          <span className="vis d" aria-hidden="true" />
+          <div className="fiche-tete">
+            <span className="etiquette">{libelleDurete(seance.solo.durete)}</span>
+            {duree > 0 && <span className="donnee">{formaterDuree(duree)}</span>}
+          </div>
+          {/* Sous 1 024 px, 4 lignes au plus : le reste est dans un repli qui dit son nombre (RU-03). */}
+          <ContenuFiche contenu={contenu} {...(large ? {} : { limite: 4 })} />
+        </article>
+        <div className="pile">
+          {modes.map((mode, i) => (
+            <BoutonMode
+              key={mode}
+              mode={mode}
+              principal={i === 0}
+              sousTitre={mode === 'solo' ? sousTitreSolo(niveau) : sousTitreGroupe(seance.groupe!)}
+              onClick={() => onLancer({ type: 'plan', seance, mode })}
+            />
+          ))}
+          {modes.length === 0 && (
+            <>
+              <p className="texte-2">{T.seanceSansMode}</p>
+              <button className="bouton-texte" onClick={() => libre(habituel)}>{T.boutons.seanceLibre}</button>
+            </>
+          )}
+        </div>
+      </>
+    ))
+  }
+
+  // ——— États sans plan en cours ———
+  if (etat.type === 'brouillon') {
+    return page(T.brouillon.titre, (
+      <>
+        <p className="texte-2">{T.brouillon.phrase}</p>
+        <div className="pile">
+          <button className="bouton principal centre" onClick={() => onAller({ espace: 'Plan' })}><strong>{T.boutons.finirCycle}</strong></button>
+          <BoutonMode mode={habituel} principal={false} titre={T.boutons.seanceLibre} sousTitre={SOUS_TITRE_LIBRE[habituel]} onClick={() => libre(habituel)} />
+        </div>
+      </>
+    ))
+  }
+  if (etat.type === 'a_venir') {
+    return page(T.aVenir.titre(jourMois(etat.cycle.debut)), (
+      <>
+        <p className="texte-2">{T.aVenir.phrase}</p>
+        {boutonsSeanceLibre(true, true)}
+      </>
+    ))
+  }
+  if (etat.type === 'termine') {
+    return page(T.termine.titre, (
+      <>
+        <p className="texte-2">{T.termine.phrase(jourMois(etat.fin))}</p>
+        <div className="pile">
+          <button className="bouton principal centre" onClick={() => onAller({ espace: 'Progression' })}><strong>{T.boutons.voirProgression}</strong></button>
+          {boutonSecond(T.boutons.preparerSuivant, () => onAller({ espace: 'Plan', preparer: true }))}
+        </div>
+      </>
+    ))
+  }
+  if (etat.type === 'reception') {
+    return page(T.reception.titre, (
+      <>
+        <p className="texte-2" role="status">{T.reception.phrase}</p>
+        {boutonsSeanceLibre(true, true)}
+      </>
+    ))
+  }
+  // Pas de cycle : « Préparer mon cycle » d'abord, la séance libre à un toucher en second.
+  return page(T.aucun.titre, (
+    <>
+      <p className="texte-2">{T.aucun.phrase}</p>
+      <div className="pile">
+        <button className="bouton principal centre" onClick={() => onAller({ espace: 'Plan' })}><strong>{T.boutons.preparerCycle}</strong></button>
+        {/* Premier lancement : une seule annotation, qui pointe le bouton. Décorative, la phrase au-dessus dit déjà la même chose. */}
+        <div className="accueil-annotation" aria-hidden="true">
+          <svg viewBox="0 0 40 30" width="40" height="30" focusable="false">
+            <path d="M20 28C19 20 21 11 20 3M13 10L20 3L27 10" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
+          <p className="annotation">{T.annotationPremierLancement}</p>
+        </div>
+        <BoutonMode mode={habituel} principal={false} titre={T.boutons.seanceLibre} sousTitre={SOUS_TITRE_LIBRE[habituel]} onClick={() => libre(habituel)} />
+      </div>
+    </>
+  ))
 }

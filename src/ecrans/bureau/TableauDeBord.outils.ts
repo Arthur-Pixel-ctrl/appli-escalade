@@ -1,4 +1,4 @@
-// Fonctions pures du Tableau de bord (O-02, D-19).
+// Fonctions pures du plan, partagées par le carrefour et la vue Semaine.
 // Rien ici n'écrit ni ne lit la base : l'écran lit, ces fonctions calculent (R-8, rien de calculable n'est stocké).
 import type {
   Cycle, DateISO, NiveauDetail, ObjectifSpecifique, PartieSeance, PhaseCycle, SeancePlanifiee, SeanceRealisee,

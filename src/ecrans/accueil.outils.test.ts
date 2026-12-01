@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { EXEMPLE_CYCLE, EXEMPLE_PHASES, EXEMPLE_SEANCE_PLANIFIEE } from '../donnees/exemplesV2.ts'
 import type { Cycle, PhaseCycle, SeancePlanifiee, SeanceRealisee } from '../donnees/modele.ts'
 import type { EntreeAvertissement } from './bureau/avertissementsPlan.ts'
-import { arretsHorsPile, etatAccueil, jourMois, resumeMonPlan, TEXTES_ACCUEIL } from './accueil.outils.ts'
+import { arretsHorsPile, dernieresSeances, etatAccueil, jourMois, phraseProchaineSeance, resumeMonPlan, TEXTES_ACCUEIL } from './accueil.outils.ts'
 
 // Le cycle d'exemple commence le lundi 2026-11-16 et finit le dimanche 2027-02-07 (12 semaines).
 const cycle = (extra: Partial<Cycle> = {}): Cycle => ({ ...EXEMPLE_CYCLE, ...extra })
@@ -111,5 +111,23 @@ describe('jourMois et textes', () => {
     expect(TEXTES_ACCUEIL.aVenir.titre('20 novembre')).toBe('Ton cycle commence le 20 novembre')
     expect(TEXTES_ACCUEIL.termine.phrase('15 novembre')).toBe('Il s’est terminé le 15 novembre.')
     expect(TEXTES_ACCUEIL.seanceManquee('lundi')).toBe('Séance de lundi pas faite. Elle n’est pas rattrapée : on continue le plan.')
+  })
+})
+
+describe('phraseProchaineSeance', () => {
+  it('dit le jour et la qualité de la prochaine séance à venir', () => {
+    const jeudi = seance('jeu', '2026-11-19', { qualite: 'technique' })
+    expect(phraseProchaineSeance([seance('mar', '2026-11-17'), jeudi], [], '2026-11-17')).toBe('Prochaine séance : jeudi, technique.')
+  })
+  it('sans séance à venir, le dit', () => {
+    expect(phraseProchaineSeance([seance('lun', '2026-11-16')], [], '2026-11-17')).toBe(TEXTES_ACCUEIL.repos.aucune)
+  })
+})
+
+describe('dernieresSeances', () => {
+  const faite = (id: string, date: string, extra: Partial<SeanceRealisee> = {}): SeanceRealisee => ({ ...realisee('x'), id, date, ...extra })
+  it('les trois plus récentes, la plus récente d’abord, sans les supprimées', () => {
+    const liste = [faite('a', '2026-11-10'), faite('b', '2026-11-14'), faite('c', '2026-11-16', { supprimeLe: 'x' }), faite('d', '2026-11-12'), faite('e', '2026-11-13')]
+    expect(dernieresSeances(liste, 3).map((r) => r.id)).toEqual(['b', 'e', 'd'])
   })
 })

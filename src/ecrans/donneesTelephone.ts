@@ -7,11 +7,13 @@ import type {
 } from '../donnees/modele.ts'
 import { comptesDisponibles } from '../compte/client.ts'
 import { useSession } from '../compte/session.ts'
-import { lireExercicesPerso, lirePlanEnCours } from '../donnees/plan.ts'
+import { lireCycles, lireExercicesPerso, lirePlanEnCours } from '../donnees/plan.ts'
 import { lireEtat, lireTous, lireUn, surDonneesChangees, surEcriture } from '../donnees/stockage.ts'
 import { surEtatSynchro, synchroEnCours } from '../synchro/automatique.ts'
 
 export interface DonneesTelephone {
+  /** Tous les cycles non supprimés : l'accueil en tire son état quand aucun plan ne couvre aujourd'hui. */
+  cycles: Cycle[]
   plan: { cycle: Cycle; phases: PhaseCycle[]; seances: SeancePlanifiee[] } | null
   realisees: SeanceRealisee[]
   exercicesPerso: ExercicePerso[]
@@ -23,12 +25,13 @@ export interface DonneesTelephone {
 
 async function lire(aujourdhui: DateISO): Promise<DonneesTelephone> {
   const plan = await lirePlanEnCours(aujourdhui)
+  const cycles = (await lireCycles()).filter((c) => !c.supprimeLe)
   const [realisees, exercicesPerso, douleurs, formes, objectifs, reglages] = await Promise.all([
     lireTous<SeanceRealisee>('seancesRealisees'), lireExercicesPerso(), lireTous<DouleurDeclaree>('douleurs'),
     lireTous<FormeDuJour>('formes'), lireTous<ObjectifSpecifique>('objectifsSpecifiques'), lireUn<Reglages>('reglages', 'reglages'),
   ])
   const idsPhases = new Set(plan?.phases.map((p) => p.id))
-  return { plan, realisees, exercicesPerso, douleurs, formes, objectifs: objectifs.filter((o) => idsPhases.has(o.phaseId)), reglages }
+  return { cycles, plan, realisees, exercicesPerso, douleurs, formes, objectifs: objectifs.filter((o) => idsPhases.has(o.phaseId)), reglages }
 }
 
 /** Les données du plan en cours ; `donnees` reste `undefined` pendant la première lecture. Relues après chaque écriture ou arrivée du serveur. */
