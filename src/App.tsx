@@ -31,6 +31,7 @@ import { MiseEnPage } from './miseEnPage/MiseEnPage.tsx'
 import type { Demande, Espace } from './miseEnPage/navigation.ts'
 import { espaceDepuisAdresse, hashAvecEspace } from './miseEnPage/espaceAdresse.ts'
 import { useEcranLarge } from './miseEnPage/useEcranLarge.ts'
+import { useRetourSysteme } from './miseEnPage/retour.ts'
 
 // Ce qui occupe l'écran. Une séance suit toujours le même chemin :
 // séance → trois questions → (mises en garde si douleur) → débrief.
@@ -147,6 +148,22 @@ export default function App() {
       onAction={() => { setConfirmeQuitter(false); accueil() }}
     />
   )
+
+  // Le retour du système ne quitte jamais une séance sans confirmation (RU-09).
+  // Une seule entrée d'historique couvre toute la séance (chrono, questions), jusqu'au retour à l'accueil.
+  const vueDeSeance = ['seance_solo', 'seance_en_bref', 'mini_bloc', 'seance_groupe'].includes(vue.nom)
+  useRetourSysteme(() => {
+    if (vueDeSeance) {
+      // Un second retour, fenêtre ouverte, vaut « Rester ». Dans les deux cas la séance reste affichée, intacte.
+      setConfirmeQuitter((ouverte) => !ouverte)
+      return false
+    }
+    // Les trois questions : rien d'autre qu'« Enregistrer » ne les quitte, sinon les réponses seraient perdues.
+    if (vue.nom === 'questions') return false
+    // Débrief, mises en garde, compte : une page comme les autres, ses données sont déjà enregistrées.
+    if (vue.nom === 'mises_en_garde' && vue.puisDebrief) setVue({ nom: 'debrief', seanceId: vue.puisDebrief })
+    else accueil()
+  }, vue.nom !== 'espaces')
 
   if (erreurDemarrage) return <Erreur message={erreurDemarrage} />
   if (profil === undefined) return <Chargement />

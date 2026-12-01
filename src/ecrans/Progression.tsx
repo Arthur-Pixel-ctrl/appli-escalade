@@ -10,6 +10,7 @@ import { MisesEnGarde } from './MisesEnGarde.tsx'
 import { groupesParSemaine, libelleMode, phraseResume, resumeDeLaSemaine } from './Progression.outils.ts'
 import { RenseignerSeance } from './RenseignerSeance.tsx'
 import { seancesARenseigner } from './RenseignerSeance.outils.ts'
+import { useRetourSysteme } from '../miseEnPage/retour.ts'
 import '../styles/progression.css'
 
 const dateCourte = new Intl.DateTimeFormat('fr-FR', { weekday: 'short', day: 'numeric', month: 'short' })
@@ -68,6 +69,10 @@ export function Progression({ profil, onOuvrir, renseigner }: {
   useEffect(() => {
     if (saisie === null && retourAuBouton.current) { retourAuBouton.current = false; boutonRenseigner.current?.focus() }
   }, [saisie])
+
+  // Les mises en garde sont une page : le retour du système fait comme « Voir le débrief ».
+  // (Page ouverte depuis RenseignerSeance, dont l'entrée d'historique est reprise dans le même tour.)
+  useRetourSysteme(() => { if (apresDouleur !== null) onOuvrir(apresDouleur) }, apresDouleur !== null)
 
   if (apresDouleur !== null) {
     return <MisesEnGarde libelleFermer="Voir le débrief" onFermer={() => onOuvrir(apresDouleur)} />
