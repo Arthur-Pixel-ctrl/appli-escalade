@@ -4,6 +4,8 @@ import { PastillePrise } from './PastillePrise.tsx'
 import { idZone, type ListeEtapesNom } from './glisser.ts'
 import { Icone } from './Icone.tsx'
 import { Confirmation } from './Confirmation.tsx'
+import { Feuille } from './Feuille.tsx'
+import { Repli } from './Repli.tsx'
 import { ChoixExercice, EditeurResume } from './EditeurResume.tsx'
 import {
   ajouterEtapeDepuisFiche, changerNiveau, etapesDepuisSeanceType, nomCibleCachee, poserPrincipal, recalculerGrandesLignes,
@@ -90,6 +92,11 @@ interface Props {
   onAnnulerRemplacement: () => void
   /** Actions de la séance (U-03 sur large, organisation-par-usage.md § 7.7). */
   pied?: ReactNode
+  /**
+   * Éditeur de séance en page (sous 1 024 px, § 7.8) : ni poignée ni glisser, « Niveau de détail » et « Réglages de la séance »
+   * dans des replis, menu d'une étape en feuille. Sans cette prop, la fiche est celle de la vue Semaine, inchangée.
+   */
+  etroit?: boolean
 }
 
 // Menu « … » d'une étape : un bouton, une liste ; Échap ferme et rend le focus au bouton.
@@ -122,14 +129,47 @@ function MenuActions({ nom, actions }: { nom: string; actions: { libelle: string
   )
 }
 
-function ListeEtapes({ seanceId, liste, etapes, entrees, contexte, remplacement, glisse, avertissements, onGlisserEtape, onAnnoncer, onChanger, onVoirFiche, onRemplacer }: {
+type ActionEtape = { libelle: string; action: () => void; inactif?: boolean }
+
+// Menu « … » d'une étape sous 1 024 px : le bouton ouvre une feuille avec les mêmes actions (§ 7.8).
+// On ne montre que les actions possibles : un bouton grisé ne dit pas pourquoi, au toucher.
+function MenuFeuille({ nom, actions }: { nom: string; actions: ActionEtape[] }) {
+  const [ouvert, setOuvert] = useState(false)
+  return (
+    <>
+      <button type="button" className="menu-case-bouton menu-etape-bouton" aria-haspopup="dialog" aria-label={`Actions pour « ${nom} »`}
+        onClick={() => setOuvert(true)}>…</button>
+      {ouvert && (
+        <Feuille titre={nom} onFermer={() => setOuvert(false)}>
+          <div className="pile" role="group" aria-label="Actions de l’étape">
+            {actions.filter((a) => !a.inactif).map((a) => (
+              <button key={a.libelle} type="button" className="bouton-second" onClick={() => { setOuvert(false); a.action() }}>{a.libelle}</button>
+            ))}
+          </div>
+        </Feuille>
+      )}
+    </>
+  )
+}
+
+function ListeEtapes({ seanceId, liste, etapes, entrees, contexte, remplacement, glisse, avertissements, etroit, onGlisserEtape, onAnnoncer, onChanger, onVoirFiche, onRemplacer }: {
   seanceId: string; liste: ListeEtapesNom; avertissements?: { de: (index: number) => EntreeAvertissement[]; actions: AvertissementsFiche }
   etapes: EtapeSeance[]; entrees: Map<string, EntreeBibliotheque>; contexte: ContexteFiltre; remplacement: number | null
-  glisse?: GlisseFiche | null; onGlisserEtape?: Props['onGlisserEtape']; onAnnoncer?: (texte: string) => void
+  glisse?: GlisseFiche | null; etroit?: boolean; onGlisserEtape?: Props['onGlisserEtape']; onAnnoncer?: (texte: string) => void
   onChanger: (e: EtapeSeance[]) => void; onVoirFiche: (id: string) => void; onRemplacer: (i: number) => void
 }) {
+  const listeOl = useRef<HTMLOListElement>(null)
+  // Après « Retirer », le bouton touché a disparu : le focus va au « … » de l'étape qui prend sa place, sinon à la zone des étapes (RU-14).
+  const retirer = (i: number) => {
+    const zone = listeOl.current?.closest<HTMLElement>('section') ?? null
+    onChanger(retirerDe(etapes, i))
+    setTimeout(() => {
+      const boutons = listeOl.current?.querySelectorAll<HTMLElement>('.menu-etape-bouton')
+      ;(boutons?.[Math.min(i, boutons.length - 1)] ?? zone)?.focus()
+    }, 0)
+  }
   return (
-    <ol className="etapes-liste">
+    <ol className="etapes-liste" ref={listeOl}>
       {etapes.map((e, i) => {
         const entree = e.origine ? entrees.get(e.origine.refId) : undefined
         const etat = entree ? etatDe(entree, contexte) : undefined
@@ -142,7 +182,7 @@ function ListeEtapes({ seanceId, liste, etapes, entrees, contexte, remplacement,
             className={`etape-ligne${duMoteur.length > 0 ? ' fautive' : ''}${remplacement === i ? ' a-remplacer' : ''}${texteDepot !== null ? ' zone-valable' : ''}${glisse?.zoneActive === zone ? ' zone-survolee' : ''}${saisie ? ' glisse-source' : ''}`}>
             {/* La poignée s'ajoute au numéro sans le remplacer : l'ordre des étapes reste lisible. */}
             <span className="etape-tete">
-              {onGlisserEtape && etapes.length > 1 && (
+              {!etroit && onGlisserEtape && etapes.length > 1 && (
                 <span className="poignee" aria-hidden="true" title="Glisser pour changer l’ordre" onContextMenu={(ev) => ev.preventDefault()}
                   onPointerDown={(ev) => onGlisserEtape(ev, liste, i, e.titre)}>⠿</span>
               )}
@@ -165,13 +205,17 @@ function ListeEtapes({ seanceId, liste, etapes, entrees, contexte, remplacement,
               )}
             </div>
             <span className="donnee">{formatDuree(e.dureeMin) ?? '—'}</span>
-            <MenuActions nom={e.titre} actions={[
-              { libelle: 'Voir la fiche', action: () => e.origine && onVoirFiche(e.origine.refId), inactif: !e.origine },
-              { libelle: 'Remplacer', action: () => onRemplacer(i) },
-              { libelle: 'Monter', action: () => { onChanger(monterOuDescendre(etapes, i, -1)); onAnnoncer?.(`« ${e.titre} » déplacée en position ${i}.`) }, inactif: i === 0 },
-              { libelle: 'Descendre', action: () => { onChanger(monterOuDescendre(etapes, i, 1)); onAnnoncer?.(`« ${e.titre} » déplacée en position ${i + 2}.`) }, inactif: i === etapes.length - 1 },
-              { libelle: 'Retirer', action: () => onChanger(retirerDe(etapes, i)) },
-            ]} />
+            {(() => {
+              const actions: ActionEtape[] = [
+                { libelle: 'Voir la fiche', action: () => e.origine && onVoirFiche(e.origine.refId), inactif: !e.origine },
+                // Le remplacement ne vaut que pour la version solo : dans le mini-bloc, rien ne se passerait (seul l'éditeur en page le cache).
+                ...(etroit && liste === 'minibloc' ? [] : [{ libelle: 'Remplacer', action: () => onRemplacer(i) }]),
+                { libelle: 'Monter', action: () => { onChanger(monterOuDescendre(etapes, i, -1)); onAnnoncer?.(`« ${e.titre} » déplacée en position ${i}.`) }, inactif: i === 0 },
+                { libelle: 'Descendre', action: () => { onChanger(monterOuDescendre(etapes, i, 1)); onAnnoncer?.(`« ${e.titre} » déplacée en position ${i + 2}.`) }, inactif: i === etapes.length - 1 },
+                { libelle: 'Retirer', action: () => (etroit ? retirer(i) : onChanger(retirerDe(etapes, i))) },
+              ]
+              return etroit ? <MenuFeuille nom={e.titre} actions={actions} /> : <MenuActions nom={e.titre} actions={actions} />
+            })()}
           </li>
         )
       })}
@@ -284,7 +328,7 @@ function NomEditable({ nom, onChanger }: { nom: string; onChanger: (nom: string)
 
 // La fiche d'une séance (O-05) : en-tête, réglages choisis, puis la version solo ou la version groupe.
 // Le niveau choisi décide de l'éditeur de la version solo ; changer de niveau n'efface rien (R-9).
-export function FicheSeance({ seance, cycle, fiches, entrees, contexte, couleurs, remplacement, glisse, statut, avertissements, persos, onGlisserEtape, onAnnoncer, onChanger, onSupprimer, onVoirFiche, onRemplacer, onAnnulerRemplacement, pied }: Props) {
+export function FicheSeance({ seance, cycle, fiches, entrees, contexte, couleurs, remplacement, glisse, statut, avertissements, persos, onGlisserEtape, onAnnoncer, onChanger, onSupprimer, onVoirFiche, onRemplacer, onAnnulerRemplacement, pied, etroit = false }: Props) {
   const [version, setVersion] = useState<'solo' | 'groupe'>('solo')
   // « Voir les étapes » ouvre l'éditeur détaillé sans changer le niveau choisi (rien n'est écrit).
   const [etapesOuvertes, setEtapesOuvertes] = useState(false)
@@ -340,6 +384,53 @@ export function FicheSeance({ seance, cycle, fiches, entrees, contexte, couleurs
   const etapesAvert = (liste: ListeEtapesNom) => (avertissements ? { de: deEtape(liste), actions: avertissements } : undefined)
   const nbRepere = nombreDuRepere([...propres, ...(avertissements?.liees ?? [])])
 
+  // Le choix du niveau : à plat dans la vue Semaine, dans un repli de l'éditeur en page.
+  const choixNiveau = (
+    <fieldset className="question fiche-seance-niveau">
+      <legend className="libelle">Niveau</legend>
+      <div className="choix quatre">
+        <button type="button" aria-pressed={seance.niveauDetail === undefined} onClick={() => choisirNiveau(null)}>
+          Comme le cycle ({ETIQUETTES_NIVEAU[cycle.niveauDetail ?? 'detaille']})
+        </button>
+        {(['simple', 'grandes_lignes', 'detaille'] as const).map((n) => (
+          <button key={n} type="button" aria-pressed={seance.niveauDetail === n} onClick={() => choisirNiveau(n)}>{ETIQUETTES_NIVEAU[n]}</button>
+        ))}
+      </div>
+    </fieldset>
+  )
+
+  const reglages = (
+    <section className="fiche-seance-reglages" aria-label="Réglages de la séance">
+      <fieldset className="question">
+        <legend className="libelle">Dureté</legend>
+        <div className="choix deux">
+          <button type="button" aria-pressed={actuelle.durete === 'dure'} onClick={() => changerVersion({ durete: 'dure' })}>Dure</button>
+          <button type="button" aria-pressed={actuelle.durete === 'legere'} onClick={() => changerVersion({ durete: 'legere' })}>Légère</button>
+        </div>
+        {!surGroupe && proposeeDurete !== seance.solo.durete && (
+          <p className="texte-3">
+            Les étapes proposent « {proposeeDurete === 'dure' ? 'dure' : 'légère'} ».{' '}
+            <button type="button" className="bouton-texte bouton-en-ligne" onClick={() => changerVersion({ durete: proposeeDurete })}>La prendre</button>
+          </p>
+        )}
+      </fieldset>
+      <div className="champ">
+        <label htmlFor={idQualite}>Qualité dominante</label>
+        <select id={idQualite} value={seance.qualite} onChange={(e) => onChanger({ ...seance, qualite: e.target.value as SeancePlanifiee['qualite'] })}>
+          {QUALITES.map((q) => <option key={q} value={q}>{nomQualite(q)}</option>)}
+        </select>
+        {proposeeQualite !== undefined && proposeeQualite !== seance.qualite && (
+          <span className="texte-3">
+            La première étape travaille « {nomQualite(proposeeQualite).toLowerCase()} ».{' '}
+            <button type="button" className="bouton-texte bouton-en-ligne" onClick={() => onChanger({ ...seance, qualite: proposeeQualite })}>La prendre</button>
+          </span>
+        )}
+      </div>
+      <ChampNombre libelle="Effort prévu" valeur={actuelle.effortPrevu} options={[1, 2, 3, 4, 5, 6, 7, 8, 9, 10]} formate={(n) => `${n} sur 10`}
+        vide={`Par défaut (${effortParDefaut(actuelle.durete)})`} onChoisir={(n) => changerVersion({ effortPrevu: n })} />
+    </section>
+  )
+
   return (
     <article className={`fiche fiche-seance${nbRepere > 0 ? ' avertie' : ''}${glisse?.texteSeance != null ? ' zone-valable' : ''}${glisse?.zoneActive === idZone('seance', seance.id) ? ' zone-survolee' : ''}`}
       data-zone={idZone('seance', seance.id)} data-seance={seance.id} tabIndex={-1} aria-label={`Séance : ${seance.solo.nom}${statut ? `, ${ETIQUETTES_STATUT[statut].toLowerCase()}` : ''}`}>
@@ -365,19 +456,9 @@ export function FicheSeance({ seance, cycle, fiches, entrees, contexte, couleurs
         </div>
       </header>
 
-      {!surGroupe && (
-        <fieldset className="question fiche-seance-niveau">
-          <legend className="libelle">Niveau</legend>
-          <div className="choix quatre">
-            <button type="button" aria-pressed={seance.niveauDetail === undefined} onClick={() => choisirNiveau(null)}>
-              Comme le cycle ({ETIQUETTES_NIVEAU[cycle.niveauDetail ?? 'detaille']})
-            </button>
-            {(['simple', 'grandes_lignes', 'detaille'] as const).map((n) => (
-              <button key={n} type="button" aria-pressed={seance.niveauDetail === n} onClick={() => choisirNiveau(n)}>{ETIQUETTES_NIVEAU[n]}</button>
-            ))}
-          </div>
-        </fieldset>
-      )}
+      {!surGroupe && (etroit
+        ? <Repli titre={`Niveau de détail : ${ETIQUETTES_NIVEAU[choisi].toLowerCase()}`}>{choixNiveau}</Repli>
+        : choixNiveau)}
 
       {avertissements && (deSeance.length > 0 || surEtapeCachee.length > 0 || avertissements.liees.length > 0) && (
         <section className="pile" aria-label="Avertissements de la séance">
@@ -417,38 +498,12 @@ export function FicheSeance({ seance, cycle, fiches, entrees, contexte, couleurs
         </section>
       )}
 
-      <section className="fiche-seance-reglages" aria-label="Réglages de la séance">
-        <fieldset className="question">
-          <legend className="libelle">Dureté</legend>
-          <div className="choix deux">
-            <button type="button" aria-pressed={actuelle.durete === 'dure'} onClick={() => changerVersion({ durete: 'dure' })}>Dure</button>
-            <button type="button" aria-pressed={actuelle.durete === 'legere'} onClick={() => changerVersion({ durete: 'legere' })}>Légère</button>
-          </div>
-          {!surGroupe && proposeeDurete !== seance.solo.durete && (
-            <p className="texte-3">
-              Les étapes proposent « {proposeeDurete === 'dure' ? 'dure' : 'légère'} ».{' '}
-              <button type="button" className="bouton-texte bouton-en-ligne" onClick={() => changerVersion({ durete: proposeeDurete })}>La prendre</button>
-            </p>
-          )}
-        </fieldset>
-        <div className="champ">
-          <label htmlFor={idQualite}>Qualité dominante</label>
-          <select id={idQualite} value={seance.qualite} onChange={(e) => onChanger({ ...seance, qualite: e.target.value as SeancePlanifiee['qualite'] })}>
-            {QUALITES.map((q) => <option key={q} value={q}>{nomQualite(q)}</option>)}
-          </select>
-          {proposeeQualite !== undefined && proposeeQualite !== seance.qualite && (
-            <span className="texte-3">
-              La première étape travaille « {nomQualite(proposeeQualite).toLowerCase()} ».{' '}
-              <button type="button" className="bouton-texte bouton-en-ligne" onClick={() => onChanger({ ...seance, qualite: proposeeQualite })}>La prendre</button>
-            </span>
-          )}
-        </div>
-        <ChampNombre libelle="Effort prévu" valeur={actuelle.effortPrevu} options={[1, 2, 3, 4, 5, 6, 7, 8, 9, 10]} formate={(n) => `${n} sur 10`}
-          vide={`Par défaut (${effortParDefaut(actuelle.durete)})`} onChoisir={(n) => changerVersion({ effortPrevu: n })} />
-      </section>
+      {etroit
+        ? <Repli titre="Réglages de la séance" resume={`${actuelle.durete === 'dure' ? 'Dure' : 'Légère'} · effort ${actuelle.effortPrevu ?? effortParDefaut(actuelle.durete)}`}>{reglages}</Repli>
+        : reglages}
 
       {!surGroupe && choisi === 'detaille' && niveau !== 'detaille' && (
-        <p className="texte-3">Sur le téléphone, cette séance s’affiche en {ETIQUETTES_NIVEAU[niveau].toLowerCase()} tant qu’elle n’a pas d’étapes.</p>
+        <p className="texte-3">Pendant la séance, elle s’affiche en {ETIQUETTES_NIVEAU[niveau].toLowerCase()} tant qu’elle n’a pas d’étapes.</p>
       )}
 
       {!surGroupe && !etapesVisibles && (
@@ -471,13 +526,13 @@ export function FicheSeance({ seance, cycle, fiches, entrees, contexte, couleurs
                       Remplir depuis la séance type
                     </button>
                   )}
-                  <button type="button" className="bouton-second" onClick={() => setAjoutEtape(true)}>Ajouter une étape</button>
+                  {!etroit && <button type="button" className="bouton-second" onClick={() => setAjoutEtape(true)}>Ajouter une étape</button>}
                 </div>
               </div>
             )
-            : <ListeEtapes seanceId={seance.id} liste="solo" glisse={glisse} avertissements={etapesAvert('solo')} onGlisserEtape={onGlisserEtape} onAnnoncer={onAnnoncer} etapes={seance.solo.etapes} entrees={entrees} contexte={contexte} remplacement={remplacement}
+            : <ListeEtapes seanceId={seance.id} liste="solo" etroit={etroit} glisse={glisse} avertissements={etapesAvert('solo')} onGlisserEtape={onGlisserEtape} onAnnoncer={onAnnoncer} etapes={seance.solo.etapes} entrees={entrees} contexte={contexte} remplacement={remplacement}
                 onChanger={(etapes) => changerSolo({ etapes })} onVoirFiche={onVoirFiche} onRemplacer={onRemplacer} />}
-          {seance.solo.etapes.length > 0 && (
+          {!etroit && seance.solo.etapes.length > 0 && (
             <button type="button" className="bouton-texte" onClick={() => setAjoutEtape(true)}>Ajouter une étape</button>
           )}
           {ajoutEtape && (
@@ -519,7 +574,7 @@ export function FicheSeance({ seance, cycle, fiches, entrees, contexte, couleurs
             </fieldset>
             {groupe.miniBloc && (groupe.miniBloc.etapes.length === 0
               ? <p className="texte-3">Mini-bloc vide : « Ajouter à… » dans la bibliothèque propose « mini-bloc de la version groupe ».</p>
-              : <ListeEtapes seanceId={seance.id} liste="minibloc" glisse={glisse} avertissements={etapesAvert('minibloc')} onGlisserEtape={onGlisserEtape} onAnnoncer={onAnnoncer} etapes={groupe.miniBloc.etapes} entrees={entrees} contexte={contexte} remplacement={null}
+              : <ListeEtapes seanceId={seance.id} liste="minibloc" etroit={etroit} glisse={glisse} avertissements={etapesAvert('minibloc')} onGlisserEtape={onGlisserEtape} onAnnoncer={onAnnoncer} etapes={groupe.miniBloc.etapes} entrees={entrees} contexte={contexte} remplacement={null}
                   onChanger={(etapes) => changerGroupe({ ...groupe, miniBloc: { moment: groupe.miniBloc!.moment, etapes } })}
                   onVoirFiche={onVoirFiche} onRemplacer={() => {}} />)}
           </div>
@@ -548,8 +603,10 @@ export function FicheSeance({ seance, cycle, fiches, entrees, contexte, couleurs
         </footer>
       )}
 
+      {/* Dans l'éditeur en page, l'action principale passe avant « Retirer la séance » : elle suit le contenu qu'elle complète. */}
+      {etroit && pied}
       <button type="button" className="bouton-texte fiche-seance-retirer" onClick={onSupprimer}>Retirer la séance</button>
-      {pied}
+      {!etroit && pied}
     </article>
   )
 }

@@ -24,6 +24,7 @@ import { VueCycle, type ObjectifChoisi } from './VueCycle.tsx'
 import { VuePhase, type ChangementSeances } from './VuePhase.tsx'
 import { VueSemaine } from './VueSemaine.tsx'
 import type { RetourSeance } from '../plan/ActionsSeance.tsx'
+import { EditeurSeance } from '../plan/EditeurSeance.tsx'
 import { PageSeance } from '../plan/PageSeance.tsx'
 import { PhaseEtroite } from '../plan/PhaseEtroite.tsx'
 import { SemaineEtroite } from '../plan/SemaineEtroite.tsx'
@@ -105,6 +106,10 @@ export function Plan({ onOuvrirProfil, semaineInitiale, preparerInitial, seanceI
   const compteLie = useCompteLie()
   // La page de séance (U-03), sous 1 024 px seulement : l'identifiant de la séance ouverte.
   const [pageSeance, setPageSeance] = useState<string | null>(null)
+  // L'éditeur de séance (§ 7.8) : l'identifiant de la séance qu'il modifie ; il remplace la page de cette séance.
+  const [editeurId, setEditeurId] = useState<string | null>(null)
+  // Au retour de l'éditeur, le focus va sur « Modifier la séance » (RU-14).
+  const focusModifier = useRef(false)
   // Ce qui s'est passé après « Déplacer », « Sauter »… : porte sur une séance, comme le message l'indique.
   const [retour, setRetour] = useState<(RetourSeance & { seanceId: string }) | null>(null)
   // Séance à ouvrir dès que le plan est lu (demande d'un autre espace).
@@ -359,6 +364,7 @@ export function Plan({ onOuvrirProfil, semaineInitiale, preparerInitial, seanceI
   // Ouvrir une séance du plan : sa page sous 1 024 px ; sur large, sa semaine, avec sa fiche focalisée (OU § 4.5, § 7.13).
   const ouvrirSeance = (id: string) => {
     setRetour(null)
+    setEditeurId(null)
     if (!large) { setPageSeance(id); return }
     const s = donnees?.seances.find((x) => x.id === id)
     const numero = s ? numeroDeLaSeance(s) : null
@@ -374,8 +380,25 @@ export function Plan({ onOuvrirProfil, semaineInitiale, preparerInitial, seanceI
     if (numero !== null && numero !== numeroSemaine) ouvrirSemaine(numero)
     focusSeance.current = pageSeance ?? undefined
     setPageSeance(null)
+    setEditeurId(null)
     setRetour(null)
   }
+  // Après « Retirer la séance » dans l'éditeur : elle n'existe plus, on revient à la liste, le focus sur le titre de la vue.
+  const fermerApresRetrait = () => {
+    const s = donnees?.seances.find((x) => x.id === pageSeance)
+    const numero = s ? numeroDeLaSeance(s) : null
+    if (numero !== null && numero !== numeroSemaine) ouvrirSemaine(numero)
+    setPageSeance(null)
+    setEditeurId(null)
+    setRetour(null)
+    window.setTimeout(() => document.querySelector<HTMLElement>('main h1[tabindex="-1"]')?.focus({ preventScroll: true }), 100)
+  }
+  const fermerEditeur = () => { focusModifier.current = true; setEditeurId(null) }
+  useEffect(() => {
+    if (editeurId !== null || !focusModifier.current) return
+    focusModifier.current = false
+    document.getElementById('seance-modifier')?.focus({ preventScroll: true })
+  }, [editeurId])
 
   // Une séance demandée par un autre espace s'ouvre dès que le plan est lu.
   useEffect(() => {
@@ -484,6 +507,15 @@ export function Plan({ onOuvrirProfil, semaineInitiale, preparerInitial, seanceI
   const contenuSeance = () => {
     if (!seancePage) return null
     if (!moteur) return attenteMoteur
+    if (editeurId === seancePage.id) {
+      return (
+        <EditeurSeance
+          seance={seancePage} cycle={donnees.cycle} phases={donnees.phases} realisees={moteur.realisees} aujourdhui={aujourdhui}
+          avertissements={avertissements} onChangerSeances={changerSeances} onGarder={garderAvertissement} onDecaler={decalerSeance}
+          onRetour={fermerEditeur} onSeanceRetiree={fermerApresRetrait}
+        />
+      )
+    }
     const realisee = moteur.realisees.find((r) => !r.supprimeLe && r.seancePlanifieeId === seancePage.id)
     return (
       <PageSeance
@@ -496,6 +528,7 @@ export function Plan({ onOuvrirProfil, semaineInitiale, preparerInitial, seanceI
         onRenseigner={() => actionsSeance.onRenseigner(seancePage.id)}
         onDeplacer={(jour) => deplacerSeanceDuPlan(seancePage.id, jour)} onSauter={() => sauterSeanceDuPlan(seancePage.id)}
         onAnnulerSaut={() => annulerSautDuPlan(seancePage.id)}
+        onModifier={() => setEditeurId(seancePage.id)}
         onDecaler={() => {
           const ok = decalerSeance(seancePage.id)
           if (ok) setRetour({ seanceId: seancePage.id, type: 'ok', texte: 'Séance décalée au lendemain.' })

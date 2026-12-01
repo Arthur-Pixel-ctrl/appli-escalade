@@ -1,4 +1,6 @@
 import { useEffect } from 'react'
+// « Modifier la séance » et sa phrase : le CSS de la zone, après le thème (R-10).
+import '../../styles/plan-editeur.css'
 import { EnTetePage } from '../../composants/EnTetePage.tsx'
 import { AvertissementDuMoteur, type AvertissementsFiche } from '../../composants/FicheSeance.tsx'
 import { Repli } from '../../composants/Repli.tsx'
@@ -15,10 +17,11 @@ import type { DemandeLancement } from '../lancement.ts'
 import { ActionsSeance, type RetourSeance } from './ActionsSeance.tsx'
 
 // Page de séance du plan (U-03), sous 1 024 px (organisation-par-usage.md § 7.7). Sur large, la fiche de la semaine
-// montre les mêmes actions : la page n'y existe pas (RU-07, exception c). Pas encore « Modifier la séance » (PIV-12).
+// montre les mêmes actions : la page n'y existe pas (RU-07, exception c). « Modifier la séance » ouvre l'éditeur en page ; sur large,
+// la fiche de la semaine est déjà éditable.
 export function PageSeance({
   seance, statut, cycle, phases, numeroSemaine, niveau, fiches, avertissements, aujourdhui, habituel, compteLie, realiseeId, retour,
-  onRetour, onLancer, onRevoirDebrief, onRenseigner, onDeplacer, onSauter, onAnnulerSaut, onDecaler, onGarder,
+  onRetour, onLancer, onRevoirDebrief, onRenseigner, onDeplacer, onSauter, onAnnulerSaut, onModifier, onDecaler, onGarder,
 }: {
   seance: SeancePlanifiee
   statut: StatutSeance
@@ -40,6 +43,8 @@ export function PageSeance({
   onDeplacer: (jour: DateISO) => void
   onSauter: () => void
   onAnnulerSaut: () => void
+  /** « Modifier la séance » : ouvre l'éditeur de séance. */
+  onModifier: () => void
   /** « Décaler au lendemain » (W-01) : `Plan` écrit ; `false` si le lendemain sort du cycle. */
   onDecaler: () => boolean
   onGarder: (cle: string, garder: boolean) => void
@@ -95,13 +100,18 @@ export function PageSeance({
         <ContenuFiche contenu={contenu} limite={4} />
       </article>
 
-      <ActionsSeance
-        seance={seance} statut={statut} habituel={habituel} niveau={niveau} aujourdhui={aujourdhui} compteLie={compteLie} principal
-        {...(realiseeId !== undefined ? { realiseeId } : {})}
-        retour={retour}
-        onLancer={onLancer} onRevoirDebrief={onRevoirDebrief} onRenseigner={onRenseigner}
-        onDeplacer={onDeplacer} onSauter={onSauter} onAnnulerSaut={onAnnulerSaut}
-      />
+      <div className="actions-page">
+        <ActionsSeance
+          seance={seance} statut={statut} habituel={habituel} niveau={niveau} aujourdhui={aujourdhui} compteLie={compteLie} principal
+          {...(realiseeId !== undefined ? { realiseeId } : {})}
+          retour={retour}
+          onLancer={onLancer} onRevoirDebrief={onRevoirDebrief} onRenseigner={onRenseigner}
+          onDeplacer={onDeplacer} onSauter={onSauter} onAnnulerSaut={onAnnulerSaut}
+        />
+        {/* Pour une séance faite, sa phrase (« La modifier ne change pas la séance enregistrée. ») est déjà en tête de page.
+            Toujours second (RU-01) ; l'id sert à lui rendre le focus quand l'éditeur se ferme (RU-14). */}
+        <button type="button" id="seance-modifier" className="bouton-second" onClick={onModifier}>Modifier la séance</button>
+      </div>
 
       {seance.groupe && (
         <Repli titre="Version en groupe" resume={`${objectifs.length} objectif${objectifs.length > 1 ? 's' : ''}`}>
