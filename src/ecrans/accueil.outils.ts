@@ -86,10 +86,10 @@ export function resumeMonPlan(cycle: Cycle, phases: PhaseCycle[], aujourdhui: Da
 /** Les mots de l'accueil (OU § 5.2 et § 5.4), partagés par l'écran et les tests. Les `{date}` se remplissent avec `jourMois`. */
 export const TEXTES_ACCUEIL = {
   invitationCompte: 'Crée ton compte pour retrouver ton plan sur tous tes appareils',
-  annotationPremierLancement: 'Commence par ton cycle : l\'app peut te le proposer.',
-  seanceSansMode: 'Cette séance n\'a pas encore d\'étapes. Complète-la dans ton plan, ou fais une séance libre.',
-  seanceManquee: (jour: string) => `Séance de ${jour} pas faite. Elle n'est pas rattrapée : on continue le plan.`,
-  jeLAiFaite: 'Je l\'ai faite : la renseigner',
+  annotationPremierLancement: 'Commence par ton cycle : l’app peut te le proposer.',
+  seanceSansMode: 'Cette séance n’a pas encore d’étapes. Complète-la dans ton plan, ou fais une séance libre.',
+  seanceManquee: (jour: string) => `Séance de ${jour} pas faite. Elle n’est pas rattrapée : on continue le plan.`,
+  jeLAiFaite: 'Je l’ai faite : la renseigner',
   boutons: {
     grimpeSeul: 'Je grimpe seul',
     grimpeEnGroupe: 'Je grimpe en groupe',
@@ -119,11 +119,11 @@ export const TEXTES_ACCUEIL = {
   },
   termine: {
     titre: 'Ton cycle est fini',
-    phrase: (date: string) => `Il s'est terminé le ${date}.`,
+    phrase: (date: string) => `Il s’est terminé le ${date}.`,
   },
   aucun: {
     titre: 'Pas encore de plan',
-    phrase: 'Prépare ton cycle ici : l\'app peut te le proposer. En attendant, fais une séance libre.',
+    phrase: 'Prépare ton cycle ici : l’app peut te le proposer. En attendant, fais une séance libre.',
   },
   reception: {
     titre: 'Ton plan arrive…',
