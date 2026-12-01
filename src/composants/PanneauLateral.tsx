@@ -18,6 +18,9 @@ export function PanneauLateral({ idTitre, onFermer, onFermeture, children, pied,
   superposition?: ReactNode
 }) {
   const dialogue = useRef<HTMLDialogElement>(null)
+  // Vrai quand c'est nous qui fermons le <dialog> (démontage) : l'événement `close` qui suit ne doit pas être pris
+  // pour une fermeture par le navigateur. Sinon, en développement (StrictMode monte deux fois), le panneau se refermait seul.
+  const fermeParNous = useRef(false)
 
   useEffect(() => {
     const d = dialogue.current
@@ -26,6 +29,7 @@ export function PanneauLateral({ idTitre, onFermer, onFermeture, children, pied,
     if (!d.open) d.showModal()
     document.getElementById(idTitre)?.focus({ preventScroll: true })
     return () => {
+      fermeParNous.current = true
       d.close()
       if (origine?.isConnected) origine.focus({ preventScroll: true })
     }
@@ -46,7 +50,10 @@ export function PanneauLateral({ idTitre, onFermer, onFermeture, children, pied,
       // Échap : le parent démonte le panneau, pas le navigateur.
       onCancel={(e) => { e.preventDefault(); onFermer() }}
       // Un clic sur le fond (le ::backdrop désigne le <dialog> lui-même) ferme aussi.
-      onClose={() => (onFermeture ?? onFermer)()}
+      onClose={() => {
+        if (fermeParNous.current) { fermeParNous.current = false; return }
+        ;(onFermeture ?? onFermer)()
+      }}
       onClick={(e) => { if (e.target === e.currentTarget) onFermer() }}
     >
       <div className="panneau-contenu" inert={superposition ? true : undefined}>
