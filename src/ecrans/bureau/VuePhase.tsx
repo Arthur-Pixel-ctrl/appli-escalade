@@ -39,7 +39,7 @@ function jourDeLaSeance(cycle: Cycle, phase: PhaseCycle, seance: SeancePlanifiee
   return Math.max(0, JOURS_COURTS.findIndex((_, j) => dateDeLaCase(cycle, phase, seance.semaine, j) === seance.date))
 }
 
-// Écran O-04 : les 4 semaines d'une phase, jour par jour. Aucun lancement de séance ici (R-6).
+// Écran O-04 : les 4 semaines d'une phase, jour par jour.
 export function VuePhase({ cycle, phases, seances, aujourdhui, ordre, selecteurVue, onChoisirPhase, onChangerSeances, avertissements }: Props) {
   const phase = phases.find((p) => p.ordre === ordre) ?? phases[0]
   const [presse, setPresse] = useState<SeancePlanifiee | null>(null) // presse-papiers : une séance copiée
@@ -121,14 +121,13 @@ export function VuePhase({ cycle, phases, seances, aujourdhui, ordre, selecteurV
           </h1>
           <span className="donnee">{dateCourte(debutPhaseDate)} → {dateCourte(ajouterJours(debutPhaseDate, 27))}</span>
         </div>
-        {phase.accent === null && <p className="annotation">Choisis l’accent de la phase dans la vue 12 semaines</p>}
+        {phase.accent === null && <p className="annotation">Choisis l’accent de la phase dans la vue Cycle</p>}
         <div className="plan-actions">
           <button type="button" className="bouton principal centre" disabled={libre === null} onClick={() => libre && ajouter(libre)}>
             <strong>Ajouter une séance</strong>
           </button>
         </div>
         {libre === null && <p className="texte-3">Toutes les cases de la phase sont prises.</p>}
-        <p className="texte-3">Les séances se lancent depuis ton téléphone.</p>
       </header>
 
       <div className="plan-selecteur pile">{selecteurVue}</div>

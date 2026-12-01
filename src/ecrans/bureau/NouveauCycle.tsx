@@ -6,12 +6,16 @@ import {
   ACCENTS, ETIQUETTES_ACCENT, estUnLundi, lundiSuivant, phraseNiveau, type DemandeCycle,
 } from './Plan.outils.ts'
 import { accentsPreselectionnes, rappelJours, rappelLieux } from './NouveauCycle.outils.ts'
+import type { CheminDePreparation } from '../plan/CommentPreparer.tsx'
 
 // Fenêtre O-13 « Nouveau cycle », bâtie comme la fenêtre de Confirmation (<dialog> natif, focus piégé, Échap annule).
 // Ordre : nom, début, séances par semaine, rappel du profil, accents des 3 phases, puis le niveau de détail EN DERNIER
 // (décision F6) : il est présélectionné d'après les accents, avec la phrase qui dit pourquoi, et jamais imposé.
-// Action principale « Proposer un plan » (le générateur remplit le cycle) ; « Commencer vide » crée le cycle sans séance.
-export function NouveauCycle({ profil, onProposer, onCommencerVide, onAnnuler, onOuvrirProfil }: {
+// Le chemin choisi dans U-04 décide de l'action principale : « Proposer un plan » (le générateur remplit le cycle)
+// avec l'entraîneur, « Commencer vide » (cycle sans séance) sur mesure. L'autre reste là, en second.
+// Sous 600 px, la fenêtre occupe tout l'écran (parcours de création, RU-10).
+export function NouveauCycle({ chemin, profil, onProposer, onCommencerVide, onAnnuler, onOuvrirProfil }: {
+  chemin: CheminDePreparation
   profil: Profil | null
   onProposer: (demande: DemandeCycle) => Promise<void>
   onCommencerVide: (demande: DemandeCycle) => Promise<void>
@@ -40,6 +44,11 @@ export function NouveauCycle({ profil, onProposer, onCommencerVide, onAnnuler, o
   const [enCours, setEnCours] = useState(false)
 
   const niveauAffiche = niveauChoisi ?? niveauPropose(accents).niveau
+  const avecEntraineur = chemin === 'entraineur'
+  const actionPrincipale = avecEntraineur ? onProposer : onCommencerVide
+  const actionSeconde = avecEntraineur ? onCommencerVide : onProposer
+  const libellePrincipal = avecEntraineur ? 'Proposer un plan' : 'Commencer vide'
+  const libelleSecond = avecEntraineur ? 'Commencer vide' : 'Proposer un plan'
 
   // Ouverture à l'affichage ; le focus revient à l'élément d'origine à la fermeture.
   useEffect(() => {
@@ -72,11 +81,11 @@ export function NouveauCycle({ profil, onProposer, onCommencerVide, onAnnuler, o
   return (
     <dialog
       ref={dialogue}
-      className="confirmation fenetre-large"
+      className="confirmation fenetre-large plein-ecran-etroit"
       aria-labelledby={idTitre}
       onCancel={(e) => { e.preventDefault(); if (!enCours) onAnnuler() }}
     >
-      <form className="fiche pile-large" noValidate onSubmit={(e) => { e.preventDefault(); void lancer(onProposer) }}>
+      <form className="fiche pile-large" noValidate onSubmit={(e) => { e.preventDefault(); void lancer(actionPrincipale) }}>
         <h2 id={idTitre} className="titre moyen">Nouveau cycle</h2>
 
         <div className={erreurNom ? 'champ erreur' : 'champ'}>
@@ -144,8 +153,8 @@ export function NouveauCycle({ profil, onProposer, onCommencerVide, onAnnuler, o
         {echec && <p className="message-erreur" role="alert">Le plan n’a pas pu être enregistré. Réessaie.</p>}
 
         <div className="confirmation-actions">
-          <button type="submit" className="bouton principal centre" disabled={enCours}><strong>{enCours ? 'Un instant…' : 'Proposer un plan'}</strong></button>
-          <button type="button" className="bouton-second" onClick={() => void lancer(onCommencerVide)} disabled={enCours}>Commencer vide</button>
+          <button type="submit" className="bouton principal centre" disabled={enCours}><strong>{enCours ? 'Un instant…' : libellePrincipal}</strong></button>
+          <button type="button" className="bouton-second" onClick={() => void lancer(actionSeconde)} disabled={enCours}>{libelleSecond}</button>
           <button type="button" className="bouton-texte" onClick={onAnnuler} disabled={enCours}>Annuler</button>
         </div>
       </form>

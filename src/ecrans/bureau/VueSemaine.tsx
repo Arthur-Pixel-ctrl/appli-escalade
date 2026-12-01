@@ -39,7 +39,7 @@ interface Props {
   numero: number // 1 à 12
   selecteurVue: ReactNode
   /** Un autre appareil a modifié le plan pendant l'édition (règle : la dernière modification gagne). */
-  changeSurTelephone: boolean
+  changeAilleurs: boolean
   onVoirNouvelle: () => void
   onChoisirSemaine: (numero: number) => void
   onChangerSeances: (changement: ChangementSeances) => void
@@ -181,8 +181,8 @@ function AjouterSeanceType({ jour, choix, onAnnuler, onChoisir }: {
   )
 }
 
-// Écran O-05 : composer les séances de la semaine. Aucun lancement de séance ici (R-6).
-export function VueSemaine({ cycle, phases, seances, realisees, aujourdhui, numero, selecteurVue, changeSurTelephone, onVoirNouvelle, onChoisirSemaine, onChangerSeances, avertissements, onDecaler, onGarder, onOuvrirProfil }: Props) {
+// Écran O-05 : composer les séances de la semaine.
+export function VueSemaine({ cycle, phases, seances, realisees, aujourdhui, numero, selecteurVue, changeAilleurs, onVoirNouvelle, onChoisirSemaine, onChangerSeances, avertissements, onDecaler, onGarder, onOuvrirProfil }: Props) {
   const { ordre, semaine } = positionDeLaSemaine(numero)
   const phase = phases.find((p) => p.ordre === ordre) ?? phases[0]
   const [contexte, setContexte] = useState<Contexte | undefined>(undefined)
@@ -371,12 +371,11 @@ export function VueSemaine({ cycle, phases, seances, realisees, aujourdhui, nume
         <h1 className="titre moyen">
           Phase {phase.ordre}{phase.accent ? ` · ${ETIQUETTES_ACCENT[phase.accent]}` : ''} · semaine {semaine} sur 4
         </h1>
-        <p className="texte-3">Les séances se lancent depuis ton téléphone.</p>
       </header>
 
-      {changeSurTelephone && (
+      {changeAilleurs && (
         <div className="avertissement-ligne">
-          <Avertissement niveau="information" titre="Ce plan a changé sur ton téléphone.">
+          <Avertissement niveau="information" titre="Ce plan a changé sur un autre appareil.">
             <button type="button" className="bouton-texte bouton-en-ligne" onClick={onVoirNouvelle}>Voir la nouvelle version</button>
           </Avertissement>
         </div>

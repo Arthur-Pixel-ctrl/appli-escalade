@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Avertissement } from '../../composants/Avertissement.tsx'
+import { Icone } from '../../composants/Icone.tsx'
 import { jourLocal, lireProfil } from '../../donnees/base.ts'
 import type { AccentPhase, Cycle, DouleurDeclaree, ExercicePerso, FormeDuJour, NiveauDetail, ObjectifSpecifique, PhaseCycle, Profil, Reglages, SeancePlanifiee, SeanceRealisee } from '../../donnees/modele.ts'
 import { PROFIL_VIDE } from '../../donnees/profil.ts'
@@ -7,9 +8,12 @@ import { enregistrerCycle, enregistrerPhase, enregistrerSeancePlanifiee, lireCyc
 import { ecrire, lireTous, lireUn, supprimer, surDonneesChangees } from '../../donnees/stockage.ts'
 import { genererCycle } from '../../regles/index.ts'
 import { AUCUN_AVERTISSEMENT, avecGarde, calculerAvertissements, decalerAuLendemain, ranger } from './avertissementsPlan.ts'
+import { CommentPreparer, type CheminDePreparation } from '../plan/CommentPreparer.tsx'
+import '../../styles/plan.css'
+import { Bibliotheque } from './Bibliotheque.tsx'
 import { NouveauCycle } from './NouveauCycle.tsx'
 import { phraseBandeauPlanPropose } from './NouveauCycle.outils.ts'
-import { cycleAMontrer, nouveauCycleVide, type DemandeCycle } from './Plan.outils.ts'
+import { cycleDuPlan, nouveauCycleVide, phraseAutreCycle, vueParDefaut, type DemandeCycle } from './Plan.outils.ts'
 import { positionDeLaSemaine, semaineAChange } from './VueSemaine.outils.ts'
 import { VueCycle, type ObjectifChoisi } from './VueCycle.tsx'
 import { VuePhase, type ChangementSeances } from './VuePhase.tsx'
@@ -18,6 +22,11 @@ import { VueSemaine } from './VueSemaine.tsx'
 const DELAI_NOUVEL_ESSAI_MS = 5000
 
 type Vue = 'cycle' | 'phase' | 'semaine'
+// Ce que l'espace Plan montre : le cycle et ses vues, la page U-04 « Comment préparer », ou la page Exercices.
+type Page = 'plan' | 'preparer' | 'exercices'
+
+// L'horloge hors du rendu : « maintenant » ne se lit que dans une action (clic), jamais en affichant.
+const instantMaintenant = () => new Date().toISOString()
 
 const borner = (numero: number, max: number) => Math.min(Math.max(1, Math.round(numero)), max)
 
@@ -25,7 +34,7 @@ const borner = (numero: number, max: number) => Math.min(Math.max(1, Math.round(
 function SelecteurVue({ vue, onChoisir }: { vue: Vue; onChoisir: (v: Vue) => void }) {
   return (
     <div className="choix trois" role="group" aria-label="Vue du plan">
-      <button type="button" aria-pressed={vue === 'cycle'} onClick={() => onChoisir('cycle')}>12 semaines</button>
+      <button type="button" aria-pressed={vue === 'cycle'} onClick={() => onChoisir('cycle')}>Cycle</button>
       <button type="button" aria-pressed={vue === 'phase'} onClick={() => onChoisir('phase')}>Phase</button>
       <button type="button" aria-pressed={vue === 'semaine'} onClick={() => onChoisir('semaine')}>Semaine</button>
     </div>
@@ -34,18 +43,19 @@ function SelecteurVue({ vue, onChoisir }: { vue: Vue; onChoisir: (v: Vue) => voi
 
 interface Donnees {
   cycle: Cycle
+  autre: Cycle | undefined // l'autre cycle utile, proposé en une ligne (cycle en cours ou brouillon)
   phases: PhaseCycle[]
   seances: SeancePlanifiee[]
   objectifs: ObjectifSpecifique[]
 }
 
-async function lireDonnees(): Promise<Donnees | null> {
-  const cycle = cycleAMontrer(await lireCycles())
+async function lireDonnees(choisiId: string | undefined): Promise<Donnees | null> {
+  const { montre: cycle, autre } = cycleDuPlan(await lireCycles(), jourLocal(), choisiId)
   if (!cycle) return null
   const { phases, seances } = await lirePlanDuCycle(cycle.id)
   const ids = new Set(phases.map((p) => p.id))
   const objectifs = (await lireTous<ObjectifSpecifique>('objectifsSpecifiques')).filter((o) => ids.has(o.phaseId))
-  return { cycle, phases, seances, objectifs }
+  return { cycle, autre, phases, seances, objectifs }
 }
 
 // Ce que le moteur a besoin de savoir en plus du plan : douleurs, forme du jour, séances faites, réglages, exercices perso.
@@ -66,18 +76,31 @@ async function lireDonneesMoteur(): Promise<DonneesMoteur> {
   return { exercicesPerso, douleurs, formes, realisees, reglages, maintenant: new Date().toISOString() }
 }
 
-// Rubrique Plan (ordinateur) : le cycle de 12 semaines. Les écritures passent par `src/donnees/plan.ts`.
+// Espace Plan (Préparer) : le cycle et ses trois vues, à toutes les largeurs. Les écritures passent par `src/donnees/plan.ts`.
 // `onOuvrirProfil` : ouvre la rubrique Profil (donné par la mise en page) ; sans lui, la fenêtre n'affiche pas le lien.
-// `semaineInitiale` : ouvre le Plan en vue Semaine sur ce numéro (borné au cycle) ; sans elle, rien ne change.
-export function Plan({ onOuvrirProfil, semaineInitiale }: { onOuvrirProfil?: () => void; semaineInitiale?: number } = {}) {
+// `semaineInitiale` : ouvre le Plan en vue Semaine sur ce numéro (borné au cycle) ; sans elle, la vue vient de `vueParDefaut`.
+// `preparerInitial` : ouvre le Plan sur U-04 « Comment préparer » (demande venue d'un autre espace).
+export function Plan({ onOuvrirProfil, semaineInitiale, preparerInitial }: {
+  onOuvrirProfil?: () => void
+  semaineInitiale?: number
+  preparerInitial?: boolean
+} = {}) {
   const [donnees, setDonnees] = useState<Donnees | null | undefined>(undefined) // undefined = chargement
   const [echecLecture, setEchecLecture] = useState(false)
   const [echecEcriture, setEchecEcriture] = useState(false)
-  const [nouveau, setNouveau] = useState(false)
+  const [page, setPage] = useState<Page>(preparerInitial ? 'preparer' : 'plan')
+  // Le chemin choisi dans U-04 : il ouvre la fenêtre « Nouveau cycle » (null = fermée).
+  const [chemin, setChemin] = useState<CheminDePreparation | null>(null)
+  // Le cycle choisi dans cette visite (après une création, ou par « Ouvrir ») : une ref suffit, rien ne s'affiche avec lui.
+  const choisiId = useRef<string | undefined>(undefined)
+  // Vrai tant que la vue d'ouverture reste à choisir : au premier chargement, puis quand on change de cycle.
+  const vueAChoisir = useRef(semaineInitiale === undefined)
+  // D'où l'on est parti vers U-04 ou Exercices : le focus y revient au retour (RU-14).
+  const retourFocus = useRef<string | undefined>(undefined)
   const [vue, setVue] = useState<Vue>(semaineInitiale !== undefined ? 'semaine' : 'cycle')
   const [ordrePhase, setOrdrePhase] = useState<1 | 2 | 3>(semaineInitiale !== undefined ? positionDeLaSemaine(borner(semaineInitiale, 12)).ordre : 1)
   const [numeroSemaine, setNumeroSemaine] = useState(semaineInitiale !== undefined ? borner(semaineInitiale, 12) : 1)
-  const [changeSurTelephone, setChangeSurTelephone] = useState(false)
+  const [changeAilleurs, setChangeAilleurs] = useState(false)
   // La demande du Tableau de bord change alors que le Plan est déjà là : il suit. On compare pendant l'affichage
   // (et non dans un effet) pour ne pas faire un second affichage.
   const [semaineVue, setSemaineVue] = useState(semaineInitiale)
@@ -88,6 +111,11 @@ export function Plan({ onOuvrirProfil, semaineInitiale }: { onOuvrirProfil?: () 
       setOrdrePhase(positionDeLaSemaine(borner(semaineInitiale, 12)).ordre)
       setVue('semaine')
     }
+  }
+  const [preparerVu, setPreparerVu] = useState(preparerInitial)
+  if (preparerInitial !== preparerVu) {
+    setPreparerVu(preparerInitial)
+    if (preparerInitial) setPage('preparer')
   }
   const vueRef = useRef<Vue>(semaineInitiale !== undefined ? 'semaine' : 'cycle')
   const numeroRef = useRef(semaineInitiale !== undefined ? borner(semaineInitiale, 12) : 1)
@@ -100,7 +128,19 @@ export function Plan({ onOuvrirProfil, semaineInitiale }: { onOuvrirProfil?: () 
   const minuteur = useRef<number | undefined>(undefined)
 
   const recharger = useCallback(() => {
-    lireDonnees().then((d) => { setDonnees(d); setEchecLecture(false); setChangeSurTelephone(false) }).catch(() => setEchecLecture(true))
+    lireDonnees(choisiId.current).then((d) => {
+      // La vue d'ouverture dépend du cycle montré : la semaine du jour s'il couvre aujourd'hui, sinon la vue Cycle.
+      if (d && vueAChoisir.current) {
+        vueAChoisir.current = false
+        const ouverture = vueParDefaut(d.cycle, jourLocal())
+        if (ouverture.vue === 'semaine') {
+          setNumeroSemaine(ouverture.numero)
+          setOrdrePhase(positionDeLaSemaine(ouverture.numero).ordre)
+        }
+        setVue(ouverture.vue)
+      }
+      setDonnees(d); setEchecLecture(false); setChangeAilleurs(false)
+    }).catch(() => setEchecLecture(true))
   }, [])
   useEffect(() => {
     recharger()
@@ -112,11 +152,11 @@ export function Plan({ onOuvrirProfil, semaineInitiale }: { onOuvrirProfil?: () 
     // on le signale si la semaine affichée a changé (la dernière modification gagne).
     const arreterPlan = surDonneesChangees(() => {
       if (enAttente.current.size > 0) return
-      lireDonnees().then((d) => {
+      lireDonnees(choisiId.current).then((d) => {
         setEchecLecture(false)
         setDonnees((ancien) => {
           if (vueRef.current === 'semaine' && ancien && d && semaineAChange(ancien, d, numeroRef.current)) {
-            setChangeSurTelephone(true)
+            setChangeAilleurs(true)
             return ancien
           }
           return d
@@ -127,6 +167,18 @@ export function Plan({ onOuvrirProfil, semaineInitiale }: { onOuvrirProfil?: () 
   }, [recharger])
   useEffect(() => { vueRef.current = vue; numeroRef.current = numeroSemaine }, [vue, numeroSemaine])
   useEffect(() => () => window.clearTimeout(minuteur.current), [])
+  // Au retour sur le plan, le focus revient au bouton qui a ouvert U-04 ou Exercices (RU-14).
+  // La vue Semaine lit d'abord ses données (silhouette) : on réessaie un instant avant d'abandonner.
+  useEffect(() => {
+    if (page !== 'plan' || retourFocus.current === undefined) return
+    let essais = 0
+    const minuteurFocus = window.setInterval(() => {
+      const bouton = document.getElementById(retourFocus.current ?? '')
+      if (bouton) bouton.focus({ preventScroll: true })
+      if (bouton || ++essais >= 20) { retourFocus.current = undefined; window.clearInterval(minuteurFocus) }
+    }, 50)
+    return () => window.clearInterval(minuteurFocus)
+  }, [page])
 
   const viderLaFile = useCallback(async function vider() {
     for (const [cle, ecriture] of [...enAttente.current]) {
@@ -189,12 +241,23 @@ export function Plan({ onOuvrirProfil, semaineInitiale }: { onOuvrirProfil?: () 
   }
 
   const creer = async (demande: DemandeCycle) => {
-    const { cycle, phases } = nouveauCycleVide(demande, new Date().toISOString(), () => crypto.randomUUID())
+    const { cycle, phases } = nouveauCycleVide(demande, instantMaintenant(), () => crypto.randomUUID())
     await enregistrerCycle(cycle)
     for (const p of phases) await enregistrerPhase(p)
-    setNouveau(false)
+    montrerLeNouveau(cycle.id, true)
+  }
+
+  // Le cycle qu'on vient de créer devient le cycle montré, sur le plan (et non sur U-04).
+  // `vueDuJour` : ouvrir la vue que la date du jour désigne (OU § 7.13) ; faux quand l'appelant a déjà choisi la vue.
+  const montrerLeNouveau = (cycleId: string, vueDuJour: boolean) => {
+    choisiId.current = cycleId
+    vueAChoisir.current = vueDuJour
+    setChemin(null)
+    setPage('plan')
     recharger()
   }
+  // « Ouvrir » de la ligne « autre cycle » : il devient le cycle montré, avec sa vue d'ouverture.
+  const ouvrirAutreCycle = (cycleId: string) => { montrerLeNouveau(cycleId, true) }
 
   // « Proposer un plan » : le générateur compose, puis on enregistre tout. Rien n'est écrit tant qu'il n'a pas fini.
   const proposer = async (demande: DemandeCycle) => {
@@ -222,9 +285,9 @@ export function Plan({ onOuvrirProfil, semaineInitiale }: { onOuvrirProfil?: () 
       throw erreur
     }
     setPlanPropose({ cycleId: plan.cycle.id, phrase: phraseBandeauPlanPropose(plan), manques: plan.manques })
+    // Après « Proposer un plan », toujours la vue Cycle avec le bandeau du générateur, même si le cycle couvre aujourd'hui.
     setVue('cycle')
-    setNouveau(false)
-    recharger()
+    montrerLeNouveau(plan.cycle.id, false)
   }
 
   // D-18 : les avertissements sont calculés ici, une seule fois, et passés aux trois vues.
@@ -254,9 +317,13 @@ export function Plan({ onOuvrirProfil, semaineInitiale }: { onOuvrirProfil?: () 
     return true
   }
 
-  const fenetre = nouveau && (
-    <NouveauCycle profil={profil} onProposer={proposer} onCommencerVide={creer} onAnnuler={() => setNouveau(false)} onOuvrirProfil={onOuvrirProfil} />
+  const fenetre = chemin !== null && (
+    <NouveauCycle chemin={chemin} profil={profil} onProposer={proposer} onCommencerVide={creer} onAnnuler={() => setChemin(null)} onOuvrirProfil={onOuvrirProfil} />
   )
+  // Aller sur U-04 ou sur Exercices, en retenant le bouton d'où l'on part pour lui rendre le focus au retour.
+  const aller = (suite: Page, origine: string) => { retourFocus.current = origine; setPage(suite) }
+  const revenir = () => { setPage('plan') }
+  const aUnCycle = donnees !== null
 
   if (donnees === undefined) {
     return (
@@ -268,22 +335,41 @@ export function Plan({ onOuvrirProfil, semaineInitiale }: { onOuvrirProfil?: () 
     )
   }
 
-  if (donnees === null) {
+  if (page === 'exercices') return <Bibliotheque onRetour={revenir} />
+
+  // U-04 : sans cycle, c'est l'écran du Plan ; avec un cycle, on y vient par « Nouveau cycle » et « ← Plan » en revient.
+  if (page === 'preparer' || donnees === null) {
     return (
-      <main className="ecran">
-        <div className="pile-large">
-          <p className="surtitre">Plan</p>
-          <h1 className="titre">Ton cycle de 12 semaines</h1>
-          <p className="texte-2">Trois phases de 4 semaines, chacune avec son accent. Crée ton premier cycle, puis remplis-le séance par séance.</p>
-          <p className="annotation">Laisse l’app proposer un plan, ou commence par un cycle vide</p>
-          <button type="button" className="bouton principal centre" onClick={() => setNouveau(true)}><strong>Crée ton premier cycle</strong></button>
-        </div>
+      <>
+        <CommentPreparer
+          aUnCycle={aUnCycle}
+          onRetour={revenir}
+          onChoisir={setChemin}
+          onExercices={() => aller('exercices', aUnCycle ? 'plan-exercices' : 'plan-parcourir-exercices')}
+        />
         {fenetre}
-      </main>
+      </>
     )
   }
 
-  const selecteurVue = <SelecteurVue vue={vue} onChoisir={setVue} />
+  // L'en-tête commun des trois vues, bâti une fois ici et posé par chaque vue sous son titre (OU § 7.3) :
+  // la ligne « autre cycle », le choix de vue, le bouton « Exercices ».
+  const selecteurVue = (
+    <div className="plan-commun">
+      {donnees.autre && (
+        <div className="plan-autre-cycle">
+          <p className="mention">{phraseAutreCycle(donnees.autre, jourLocal())}</p>
+          <button type="button" className="bouton-texte" onClick={() => ouvrirAutreCycle(donnees.autre!.id)}>Ouvrir</button>
+        </div>
+      )}
+      <div className="plan-commun-vues">
+        <SelecteurVue vue={vue} onChoisir={setVue} />
+        <button type="button" id="plan-exercices" className="bouton-second" onClick={() => aller('exercices', 'plan-exercices')}>
+          <Icone nom="bibliotheque" taille={20} /> Exercices
+        </button>
+      </div>
+    </div>
+  )
   const ouvrirSemaine = (numero: number) => { setNumeroSemaine(numero); setOrdrePhase(positionDeLaSemaine(numero).ordre); setVue('semaine') }
   return (
     <main className="ecran plan-ecran">
@@ -305,7 +391,7 @@ export function Plan({ onOuvrirProfil, semaineInitiale }: { onOuvrirProfil?: () 
           aujourdhui={jourLocal()}
           numero={borner(numeroSemaine, donnees.cycle.nbSemaines)}
           selecteurVue={selecteurVue}
-          changeSurTelephone={changeSurTelephone}
+          changeAilleurs={changeAilleurs}
           onVoirNouvelle={recharger}
           onChoisirSemaine={ouvrirSemaine}
           onChangerSeances={changerSeances}
@@ -337,7 +423,7 @@ export function Plan({ onOuvrirProfil, semaineInitiale }: { onOuvrirProfil?: () 
           onPhase={changerPhase}
           onObjectifs={changerObjectifs}
           onNiveau={changerNiveau}
-          onNouveauCycle={() => setNouveau(true)}
+          onNouveauCycle={() => aller('preparer', 'plan-nouveau-cycle')}
           onOuvrirSemaine={ouvrirSemaine}
           selecteurVue={selecteurVue}
           avertissements={avertissements}
@@ -345,7 +431,6 @@ export function Plan({ onOuvrirProfil, semaineInitiale }: { onOuvrirProfil?: () 
           onOuvrirProfil={onOuvrirProfil}
         />
       )}
-      {fenetre}
     </main>
   )
 }

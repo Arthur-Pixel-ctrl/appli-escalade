@@ -2,6 +2,7 @@ import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react'
 import { FicheProtocole } from '../../composants/FicheProtocole.tsx'
 import { Icone } from '../../composants/Icone.tsx'
 import { Avertissement } from '../../composants/Avertissement.tsx'
+import { EnTetePage } from '../../composants/EnTetePage.tsx'
 import { FicheDetail, type DonneesFiche } from './FicheDetail.tsx'
 import { ExercicePerso as FormulaireExercicePerso } from './ExercicePerso.tsx'
 import { BIBLIOTHEQUE } from '../../donnees/bibliotheque/index.ts'
@@ -44,9 +45,10 @@ function Choix({ actif, onClic, children }: { actif: boolean; onClic: () => void
 
 const bascule = <T,>(liste: T[], v: T): T[] => (liste.includes(v) ? liste.filter((x) => x !== v) : [...liste, v])
 
-// Écran O-06 : la banque d'exercices. Rien ne se lance d'ici (R-6) ; le plan et l'assistant y piochent.
+// Écran O-06 : la banque d'exercices, page de l'espace Plan ; le plan, puis l'entraîneur virtuel, y piochent.
 // Les filtres vivent dans l'adresse (?qualite=doigts&duree=20) pour retrouver la même vue.
-export function Bibliotheque() {
+// `onRetour` : ouverte depuis le Plan, la page a son « ← Plan » (RU-09) ; sans lui (rubrique de l'ordinateur), rien ne change.
+export function Bibliotheque({ onRetour }: { onRetour?: () => void } = {}) {
   const [donnees, setDonnees] = useState<Donnees | undefined>(undefined)
   const [echec, setEchec] = useState(false)
   const [filtres, setFiltres] = useState<Filtres>(() => filtresDepuisRecherche(window.location.search))
@@ -124,9 +126,13 @@ export function Bibliotheque() {
     <main className="ecran biblio">
       <header className="biblio-entete">
         <div className="pile">
-          <p className="surtitre">Bibliothèque</p>
-          <h1 className="titre">Les exercices</h1>
-          <p className="texte-2">La banque dans laquelle ton plan puis l’assistant piochent. Les séances se lancent depuis ton téléphone.</p>
+          {onRetour ? <EnTetePage origine="Plan" onRetour={onRetour} titre="Les exercices" /> : (
+            <>
+              <p className="surtitre">Bibliothèque</p>
+              <h1 className="titre">Les exercices</h1>
+            </>
+          )}
+          <p className="texte-2">La banque dans laquelle ton plan pioche.</p>
         </div>
         {/* Seule action en résine de l'écran. */}
         <button type="button" className="bouton principal biblio-creer" onClick={() => { setCreeNom(undefined); setCreation(true) }}>

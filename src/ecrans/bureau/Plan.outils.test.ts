@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import type { Cycle, PhaseCycle } from '../../donnees/modele.ts'
 import {
-  chargeRelative, cycleAMontrer, estUnLundi, libelleCaseSemaine, lundiSuivant, nouveauCycleVide,
-  phraseNiveau, semaineDuJour, seancesAvecNiveauPropre, semainesAPlat,
+  chargeRelative, cycleAMontrer, cycleDuPlan, estUnLundi, libelleCaseSemaine, lundiSuivant, nouveauCycleVide,
+  phraseAutreCycle, phraseNiveau, semaineDuJour, seancesAvecNiveauPropre, semainesAPlat, vueParDefaut,
 } from './Plan.outils.ts'
 
 let compteur = 0
@@ -90,5 +90,82 @@ describe('lecture du plan', () => {
     const c = { id: 'c', modifieLe: '2026-11-20', abandonneLe: '2026-11-21' } as Cycle
     expect(cycleAMontrer([a, b, c])?.id).toBe('b')
     expect(cycleAMontrer([])).toBeUndefined()
+  })
+})
+
+// Aujourd'hui : mercredi 2 décembre 2026. Un cycle de 12 semaines commencé le lundi 30 novembre couvre ce jour.
+const AUJOURDHUI = '2026-12-02'
+const unCycle = (surcharge: Partial<Cycle>): Cycle => ({
+  id: 'x', nom: 'Cycle', debut: '2026-11-30', nbSemaines: 12, etat: 'valide', modifieLe: '2026-11-20T10:00:00.000Z', ...surcharge,
+} as Cycle)
+
+describe('cycleDuPlan', () => {
+  const enCours = unCycle({ id: 'en-cours', nom: 'Hiver', modifieLe: '2026-11-20T10:00:00.000Z' })
+  const brouillon = unCycle({ id: 'brouillon', nom: 'Printemps', etat: 'brouillon', debut: '2027-02-22', modifieLe: '2026-11-28T10:00:00.000Z' })
+
+  it('montre le cycle en cours, même quand un brouillon plus récent existe', () => {
+    const { montre, autre } = cycleDuPlan([enCours, brouillon], AUJOURDHUI)
+    expect(montre?.id).toBe('en-cours')
+    expect(autre?.id).toBe('brouillon')
+  })
+  it('montre le cycle choisi, et propose l’autre', () => {
+    const { montre, autre } = cycleDuPlan([enCours, brouillon], AUJOURDHUI, 'brouillon')
+    expect(montre?.id).toBe('brouillon')
+    expect(autre?.id).toBe('en-cours')
+  })
+  it('oublie un cycle choisi qui a été supprimé ou abandonné', () => {
+    const supprime = { ...brouillon, supprimeLe: '2026-11-29T10:00:00.000Z' }
+    expect(cycleDuPlan([enCours, supprime], AUJOURDHUI, 'brouillon').montre?.id).toBe('en-cours')
+    const abandonne = { ...brouillon, abandonneLe: '2026-11-29T10:00:00.000Z' }
+    expect(cycleDuPlan([enCours, abandonne], AUJOURDHUI, 'brouillon').montre?.id).toBe('en-cours')
+  })
+  it('un choix inconnu est ignoré', () => {
+    expect(cycleDuPlan([enCours], AUJOURDHUI, 'inconnu').montre?.id).toBe('en-cours')
+  })
+  it('sans cycle en cours, montre le plus récent', () => {
+    const { montre, autre } = cycleDuPlan([brouillon], AUJOURDHUI)
+    expect(montre?.id).toBe('brouillon')
+    expect(autre).toBeUndefined()
+  })
+  it('un seul cycle : pas d’autre', () => {
+    expect(cycleDuPlan([enCours], AUJOURDHUI).autre).toBeUndefined()
+  })
+  it('aucun cycle : rien à montrer', () => {
+    expect(cycleDuPlan([], AUJOURDHUI)).toEqual({ montre: undefined, autre: undefined })
+  })
+  it('un cycle abandonné n’est jamais montré ni proposé', () => {
+    const abandonne = unCycle({ id: 'a', abandonneLe: '2026-11-25T10:00:00.000Z', modifieLe: '2026-11-30T10:00:00.000Z' })
+    const resultat = cycleDuPlan([abandonne, brouillon], AUJOURDHUI)
+    expect(resultat.montre?.id).toBe('brouillon')
+    expect(resultat.autre).toBeUndefined()
+    expect(cycleDuPlan([abandonne], AUJOURDHUI).montre).toBeUndefined()
+  })
+})
+
+describe('vueParDefaut', () => {
+  it('ouvre la semaine du jour quand le cycle couvre aujourd’hui, validé ou brouillon', () => {
+    expect(vueParDefaut(unCycle({}), AUJOURDHUI)).toEqual({ vue: 'semaine', numero: 1 })
+    expect(vueParDefaut(unCycle({ etat: 'brouillon' }), '2026-12-28')).toEqual({ vue: 'semaine', numero: 5 })
+  })
+  it('couvre aussi le premier et le dernier jour', () => {
+    expect(vueParDefaut(unCycle({}), '2026-11-30')).toEqual({ vue: 'semaine', numero: 1 })
+    expect(vueParDefaut(unCycle({}), '2027-02-21')).toEqual({ vue: 'semaine', numero: 12 })
+  })
+  it('ouvre la vue Cycle avant le début et après la fin', () => {
+    expect(vueParDefaut(unCycle({}), '2026-11-29')).toEqual({ vue: 'cycle' })
+    expect(vueParDefaut(unCycle({}), '2027-02-22')).toEqual({ vue: 'cycle' })
+    expect(vueParDefaut(unCycle({ etat: 'brouillon', debut: '2027-02-22' }), AUJOURDHUI)).toEqual({ vue: 'cycle' })
+  })
+})
+
+describe('phraseAutreCycle', () => {
+  it('dit « Cycle en cours » pour un cycle validé qui couvre aujourd’hui', () => {
+    expect(phraseAutreCycle(unCycle({ nom: 'Hiver' }), AUJOURDHUI)).toBe('Cycle en cours : « Hiver »')
+  })
+  it('dit « Tu prépares aussi » pour un brouillon', () => {
+    expect(phraseAutreCycle(unCycle({ nom: 'Printemps', etat: 'brouillon', debut: '2027-02-22' }), AUJOURDHUI)).toBe('Tu prépares aussi « Printemps » (brouillon)')
+  })
+  it('reste neutre pour un cycle validé qui n’est pas en cours', () => {
+    expect(phraseAutreCycle(unCycle({ nom: 'Automne', debut: '2026-08-31' }), AUJOURDHUI)).toBe('Autre cycle : « Automne »')
   })
 })
