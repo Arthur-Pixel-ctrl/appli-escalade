@@ -129,7 +129,7 @@ export const SEANCES_TYPES: SeanceType[] = [
   },
   {
     id: 'ST-DOI-05', nom: 'Doigts légers à la maison', qualite: 'doigts', role: 'L', durete: 'legere',
-    recommandation: 'Suspensions légères pieds au sol, puis étirements. 6 h d\'écart avec toute autre séance.',
+    recommandation: 'Suspensions légères pieds au sol, puis étirements. 6 h d’écart avec toute autre séance.',
     solo: [e('doigts-abrahangs'), e('mobilite-etirements-du-soir')],
     groupe: null,
     variantes: {},
@@ -174,13 +174,13 @@ export const SEANCES_TYPES: SeanceType[] = [
   },
   {
     id: 'ST-PUI-02', nom: 'Planche', qualite: 'puissance', role: 'N', durete: 'dure',
-    recommandation: 'Bloc limite sur planche d\'escalade : 4 essais max par bloc, 4 min de repos.',
+    recommandation: 'Bloc limite sur planche d’escalade : 4 essais max par bloc, 4 min de repos.',
     solo: [ECHAUFFEMENT, e('puissance-planche'), ANTAGONISTES_LATTICE],
     groupe: { objectifIds: ['OG-13'] },
     variantes: {
       // S1 d'un bloc puissance : la poutre d'entretien se glisse avant la planche (prérequis de ST-DOI-02).
       poutre_entretien: {
-        libelle: 'avec poutre d\'entretien',
+        libelle: 'avec poutre d’entretien',
         solo: [
           ECHAUFFEMENT, e('echauffement-doigts-poutre'), e('doigts-reglette-minimale-lopez'),
           e('puissance-planche'), ANTAGONISTES_LATTICE,
@@ -192,7 +192,7 @@ export const SEANCES_TYPES: SeanceType[] = [
   },
   {
     id: 'ST-PUI-03', nom: 'Pan Güllich (initiation) + bloc limite', qualite: 'puissance', role: 'N', durete: 'dure',
-    recommandation: 'Pan Güllich d\'initiation en début de séance, puis bloc à ta limite : 4 essais max par bloc.',
+    recommandation: 'Pan Güllich d’initiation en début de séance, puis bloc à ta limite : 4 essais max par bloc.',
     solo: [ECHAUFFEMENT, e('puissance-pan-gullich-initiation'), e('puissance-bloc-limite'), ANTAGONISTES_LEGERS],
     groupe: { objectifIds: ['OG-01'], miniBloc: { moment: 'avant', etapes: [e('puissance-pan-gullich-initiation')] } },
     variantes: {},
@@ -300,7 +300,7 @@ export const SEANCES_TYPES: SeanceType[] = [
   },
   {
     id: 'ST-TEC-02', nom: 'Technique en voie', qualite: 'technique', role: 'L', durete: 'legere',
-    recommandation: 'Lecture avant l\'à-vue, puis faire la course sur une voie connue, 5 passages.',
+    recommandation: 'Lecture avant l’à-vue, puis faire la course sur une voie connue, 5 passages.',
     solo: [
       ECHAUFFEMENT, e('technique-lecture-a-vue'), e('technique-faire-la-course'),
       e('mental-bilan-a-vue'), e('mobilite-etirements-du-soir'),

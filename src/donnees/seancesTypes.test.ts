@@ -250,7 +250,7 @@ describe('noms lisibles des variantes', () => {
   it('libelleSeanceType donne le nom de la séance, puis celui de la variante', () => {
     expect(libelleSeanceType(seance('ST-DOI-02'))).toBe('Suspensions max + bloc limite')
     expect(libelleSeanceType(seance('ST-DOI-02'), 'lestee')).toBe('Suspensions max + bloc limite · lestée')
-    expect(libelleSeanceType(seance('ST-PUI-02'), 'poutre_entretien')).toBe('Planche · avec poutre d\'entretien')
+    expect(libelleSeanceType(seance('ST-PUI-02'), 'poutre_entretien')).toBe('Planche · avec poutre d’entretien')
     expect(() => libelleSeanceType(seance('ST-DOI-02'), 'inconnue')).toThrow()
   })
 })
