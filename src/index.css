@@ -745,6 +745,10 @@ body.glisse-en-cours, body.glisse-en-cours * { user-select: none; -webkit-user-s
 .repli-chevron { margin-left: auto; flex: none; display: inline-flex; transition: transform var(--duree-etat) var(--courbe); }
 .repli-bouton[aria-expanded='true'] .repli-chevron { transform: rotate(180deg); }
 .repli-zone { padding-bottom: var(--espace-3); }
+/* Une zone fermée reste dans la page (pour garder une saisie en cours) : `hidden` doit l'emporter sur tout `display`. */
+.repli-zone[hidden] { display: none !important; }
+/* Sur large, la zone ne compte pas comme une boîte : ses enfants gardent l'espacement de la section. */
+.repli-contenu-large { display: contents; }
 .repli h2, .repli h3 { font-size: inherit; font-weight: inherit; }
 
 /* Feuille : collée en bas sous 600 px, fenêtre centrée de 560 px au-dessus. */

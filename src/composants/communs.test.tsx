@@ -11,12 +11,12 @@ import type { ContenuSeance } from '../ecrans/bureau/TableauDeBord.outils.ts'
 const compte = (html: string, motif: RegExp) => (html.match(motif) ?? []).length
 
 describe('Repli', () => {
-  it('fermé : titre et résumé visibles, enfants absents', () => {
+  it('fermé : titre et résumé visibles, enfants cachés mais gardés (hidden)', () => {
     const html = renderToStaticMarkup(<Repli titre="Réglages du cycle" resume="4 séances par semaine"><p>Contenu caché</p></Repli>)
     expect(html).toContain('aria-expanded="false"')
     expect(html).toContain('Réglages du cycle')
     expect(html).toContain('4 séances par semaine')
-    expect(html).not.toContain('Contenu caché')
+    expect(html).toMatch(/<div id="[^"]+" class="repli-zone" hidden="">\s*<p>Contenu caché<\/p>/)
   })
   it('ouvert au départ : enfants présents, aria-controls égal à l’id de la zone', () => {
     const html = renderToStaticMarkup(<Repli titre="T" ouvertAuDepart><p>Contenu visible</p></Repli>)
@@ -69,7 +69,10 @@ describe('ContenuFiche avec limite', () => {
     expect(html).toContain('Voir les 5 autres étapes')
     expect(html).toContain('50 min')
     expect(html).toContain('aria-expanded="false"')
-    expect(compte(html, /<li/g)).toBe(4)
+    // Les 4 premières lignes sont visibles ; les 5 autres sont gardées dans la zone fermée du repli.
+    const [visible, replie] = html.split('class="repli-zone" hidden=""')
+    expect(compte(visible, /<li/g)).toBe(4)
+    expect(compte(replie, /<li/g)).toBe(5)
   })
   it('sans limite : tout est rendu, aucun repli', () => {
     const html = renderToStaticMarkup(<ContenuFiche contenu={detaille} />)
