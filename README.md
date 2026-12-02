@@ -127,6 +127,7 @@ Phase 2 (fondations) : la base de données est passée à la version 3, avec éc
 | AUD4B-04 | « Avant de commencer » : une séance lancée depuis le Plan montre d’abord les contrôles du jour (douleur, forme, 48 h), sans jamais bloquer ; rien à dire, elle part au premier toucher (I-3) | Fait |
 | AUD4B-02 | Vue Semaine : « Ajouter une séance » part d’aujourd’hui, plus d’ajout sur un jour passé ; une séance d’un cycle en brouillon ne se lance plus et affiche « Brouillon » (I-2, M-4) | Fait |
 | AUD4B-01 | Vue Cycle : signaux d’arrêt regroupés (nombre en tête, repère sur chaque semaine, « Ouvrir la semaine »), en entier dans la semaine et sur la séance (décision H8) ; texte de « Valider le cycle » ; « Précédent » ferme ses fenêtres (I-1, M-9, M-1, I-4) | Fait |
+| AUD4B-03 | Vue Phase : « Ajouter une séance » part d’aujourd’hui ; sur téléphone, un bouton par jour libre à venir dans chaque semaine, comme les « + » du grand écran (I-2, M-2) | Fait |
 | Phase 4 bis | Organisation par usage : corrections de l’audit (AUD4B-01 à AUD4B-07), puis semaine réelle sur le téléphone seul | En cours |
 
 ## Ouvrir l'app
