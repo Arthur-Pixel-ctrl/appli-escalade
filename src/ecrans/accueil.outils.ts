@@ -1,7 +1,7 @@
 // Calculs de l'accueil carrefour (U-01) : quel état montrer, quels arrêts de la semaine ajouter, que dire de « Mon plan ».
 // Fonctions pures : la date et l'état de la synchronisation arrivent en paramètres, rien n'est stocké (R-8).
 import type { Cycle, DateISO, PhaseCycle, SeancePlanifiee, SeanceRealisee } from '../donnees/modele.ts'
-import { cycleTermine, finCycle } from '../donnees/plan.ts'
+import { cycleTermine, finCycle, statutSeance } from '../donnees/plan.ts'
 import { NOMS_QUALITES } from '../regles/reglesParDefaut.ts'
 import { prochaineAVenir, vueDuJour } from './Aujourdhui.outils.ts'
 import { cycleAMontrer, ETIQUETTES_ACCENT, semaineDuJour } from './plan/Plan.outils.ts'
@@ -63,6 +63,26 @@ export function arretsHorsPile(
     resultat.push(entree)
   }
   return resultat
+}
+
+/**
+ * (consolidation 02/12, audit phase 4 bis, M-7) Au carrefour, seulement les arrêts de ce qui reste à faire cette semaine :
+ * ceux d'une séance faite, sautée ou manquée restent en entier dans la vue Semaine et sur sa page.
+ * Une entrée sans séance (portée semaine) reste ; une séance introuvable est écartée.
+ */
+export function arretsAVenir(
+  entrees: readonly EntreeAvertissement[],
+  seances: readonly SeancePlanifiee[],
+  realisees: readonly SeanceRealisee[],
+  aujourdhui: DateISO,
+): EntreeAvertissement[] {
+  return entrees.filter((entree) => {
+    if (entree.seanceId === undefined) return true
+    const s = seances.find((x) => x.id === entree.seanceId)
+    if (!s) return false
+    const statut = statutSeance(s, [...realisees], aujourdhui)
+    return statut === 'aujourdhui' || statut === 'a_venir'
+  })
 }
 
 const FORMAT_JOUR_MOIS = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'long' })
