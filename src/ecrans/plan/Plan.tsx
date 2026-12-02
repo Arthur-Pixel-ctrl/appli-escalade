@@ -11,7 +11,9 @@ import { genererCycle, toutesLesFiches } from '../../regles/index.ts'
 import { useEcranLarge } from '../../miseEnPage/useEcranLarge.ts'
 import type { Demande } from '../../miseEnPage/navigation.ts'
 import { useCompteLie } from '../donneesDuJour.ts'
+import { avantDeCommencer, rienAVoir, type ContenuAvantDeCommencer } from '../controlesDuJour.ts'
 import type { DemandeLancement } from '../lancement.ts'
+import { AvantDeCommencer } from './AvantDeCommencer.tsx'
 import { AUCUN_AVERTISSEMENT, avecGarde, calculerAvertissements, decalerAuLendemain, ranger } from './avertissementsPlan.ts'
 import { CommentPreparer, type CheminDePreparation } from './CommentPreparer.tsx'
 import '../../styles/plan.css'
@@ -159,6 +161,8 @@ export function Plan({ onOuvrirProfil, semaineInitiale, preparerInitial, seanceI
   const numeroRef = useRef(semaineInitiale !== undefined ? borner(semaineInitiale, 12) : 1)
   const [profil, setProfil] = useState<Profil | null>(null)
   const [moteur, setMoteur] = useState<DonneesMoteur | null>(null)
+  // La feuille « Avant de commencer » : la séance qu'on veut lancer et ce qu'il y a à lire avant.
+  const [avant, setAvant] = useState<{ demande: Extract<DemandeLancement, { type: 'plan' }>; contenu: ContenuAvantDeCommencer } | null>(null)
   // Ce que le générateur vient de proposer : montré en tête de la vue 12 semaines (jamais bloquant).
   const [planPropose, setPlanPropose] = useState<{ cycleId: string; phrase: string; manques: string[] } | null>(null)
   // Les écritures en attente, une par document : un changement n'est jamais perdu, il est retenté.
@@ -443,10 +447,27 @@ export function Plan({ onOuvrirProfil, semaineInitiale, preparerInitial, seanceI
   const deplacerSeanceDuPlan = (id: string, jour: string) => modifierSeance(id, (s) => avecDate(s, jour, jourLocal()), phraseSeanceDeplacee(jour))
   const sauterSeanceDuPlan = (id: string) => modifierSeance(id, (s) => avecSaut(s, instantMaintenant()), 'Séance sautée.')
   const annulerSautDuPlan = (id: string) => modifierSeance(id, sansSaut, 'Saut annulé.')
+  // (consolidation 02/12, audit phase 4 bis, I-3) Une séance lancée depuis le Plan passe par les contrôles du jour du carrefour ;
+  // s'il n'y a rien à dire, elle part au premier toucher. On ne lance jamais sans avoir calculé les contrôles.
+  const lancerDepuisLePlan = (d: DemandeLancement) => {
+    if (d.type !== 'plan' || !donnees) { onLancer(d); return }
+    const calculer = (m: DonneesMoteur) => {
+      const contenu = avantDeCommencer({
+        profil: profil ?? PROFIL_VIDE, ...(m.reglages ? { reglages: { reglesSecurite: m.reglages.reglesSecurite } } : {}),
+        exercicesPerso: m.exercicesPerso, douleurs: m.douleurs, formes: m.formes, objectifs: donnees.objectifs,
+        aujourdhui: jourLocal(), maintenant: instantMaintenant(),
+      }, m.realisees, d.seance, donnees.cycle)
+      if (rienAVoir(contenu)) onLancer(d)
+      else setAvant({ demande: d, contenu })
+    }
+    if (moteur) calculer(moteur)
+    // Pas encore lu : on le lit d'abord. Si la lecture échoue, on lance quand même (on avertit sans bloquer).
+    else lireDonneesMoteur().then(calculer).catch(() => onLancer(d))
+  }
   const habituel = profil?.grimpeSouventEnGroupe ? 'groupe' : 'solo'
   const actionsSeance = {
     habituel: habituel as 'solo' | 'groupe', compteLie, retour,
-    onLancer, onRevoirDebrief: onOuvrirDebrief,
+    onLancer: lancerDepuisLePlan, onRevoirDebrief: onOuvrirDebrief,
     onRenseigner: (seancePlanifieeId: string) => onAller({ espace: 'Progression', renseigner: { seancePlanifieeId } }),
     onDeplacer: deplacerSeanceDuPlan, onSauter: sauterSeanceDuPlan, onAnnulerSaut: annulerSautDuPlan,
   }
@@ -528,7 +549,7 @@ export function Plan({ onOuvrirProfil, semaineInitiale, preparerInitial, seanceI
         fiches={toutesLesFiches(moteur.exercicesPerso)} avertissements={avertissements} aujourdhui={aujourdhui}
         habituel={actionsSeance.habituel} compteLie={compteLie} {...(realisee ? { realiseeId: realisee.id } : {})}
         retour={retour?.seanceId === seancePage.id ? retour : null}
-        onRetour={fermerPage} onLancer={onLancer} onRevoirDebrief={onOuvrirDebrief}
+        onRetour={fermerPage} onLancer={lancerDepuisLePlan} onRevoirDebrief={onOuvrirDebrief}
         onRenseigner={() => actionsSeance.onRenseigner(seancePage.id)}
         onDeplacer={(jour) => deplacerSeanceDuPlan(seancePage.id, jour)} onSauter={() => sauterSeanceDuPlan(seancePage.id)}
         onAnnulerSaut={() => annulerSautDuPlan(seancePage.id)}
@@ -542,8 +563,15 @@ export function Plan({ onOuvrirProfil, semaineInitiale, preparerInitial, seanceI
       />
     )
   }
+  const feuilleAvant = avant && (
+    <AvantDeCommencer
+      nomSeance={avant.demande.seance.solo.nom} contenu={avant.contenu} onFermer={() => setAvant(null)}
+      onCommencer={() => { const d = avant.demande; setAvant(null); onLancer(d) }}
+    />
+  )
   return (
     <main className="ecran plan-ecran">
+      {feuilleAvant}
       {echecEcriture && (
         <Avertissement niveau="avertissement" titre="Changement pas encore enregistré">Nouvel essai dans quelques secondes. Tes changements restent à l’écran.</Avertissement>
       )}
