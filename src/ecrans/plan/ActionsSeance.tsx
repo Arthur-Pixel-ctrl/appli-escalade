@@ -7,7 +7,7 @@ import { joursPossibles, type StatutSeance } from '../../donnees/plan.ts'
 import { peutLancerGroupe, peutLancerSolo, sousTitreGroupe, sousTitreSolo } from '../Aujourdhui.outils.ts'
 import { BoutonMode } from '../ElementsSeance.tsx'
 import type { DemandeLancement } from '../lancement.ts'
-import { actionsDeSeance, libelleDuJour } from './semaine.outils.ts'
+import { actionsDeSeance, libelleDuJour, PHRASE_SEANCE_BROUILLON } from './semaine.outils.ts'
 
 /** Ce qui est arrivé après une action : un message neutre, ou l'échec d'un enregistrement. */
 export interface RetourSeance { type: 'ok' | 'echec'; texte: string }
@@ -32,7 +32,7 @@ export interface ActionsDeLaSemaine {
 // en bas de la page de séance sous 1 024 px (`principal`), au pied de chaque fiche au-dessus (tout en boutons seconds).
 // Le composant ne lit ni n'écrit rien : le Plan reçoit les demandes et les passe à sa file d'écriture (§ 7.14).
 export function ActionsSeance({
-  seance, statut, habituel, niveau, aujourdhui, compteLie, principal, realiseeId, retour,
+  seance, statut, habituel, niveau, aujourdhui, compteLie, principal, brouillon = false, realiseeId, retour,
   onLancer, onRevoirDebrief, onRenseigner, onDeplacer, onSauter, onAnnulerSaut,
 }: {
   seance: SeancePlanifiee
@@ -43,6 +43,8 @@ export function ActionsSeance({
   compteLie: boolean
   /** Vrai sur la page de séance : le bouton en résine est le lancement (ou le débrief). Sinon, aucune résine (RU-01). */
   principal: boolean
+  /** Séance d'un cycle en brouillon : elle se prépare, elle ne se fait pas (§ 7.12). */
+  brouillon?: boolean
   realiseeId?: string
   onLancer: (demande: DemandeLancement) => void
   onRevoirDebrief: (realiseeId: string) => void
@@ -55,7 +57,7 @@ export function ActionsSeance({
   const [choixDuJour, setChoixDuJour] = useState(false)
   const [confirmerSaut, setConfirmerSaut] = useState(false)
   const zoneRetour = useRef<HTMLParagraphElement>(null)
-  const possibles = actionsDeSeance(statut, seance, aujourdhui)
+  const possibles = actionsDeSeance(statut, seance, aujourdhui, brouillon)
   const jours = joursPossibles(seance, aujourdhui)
 
   // Après une action, le bouton touché a souvent disparu : le focus va sur le message pour ne pas perdre le clavier.
@@ -72,6 +74,8 @@ export function ActionsSeance({
           {retour.texte}{compteLie ? ' Ce changement sera aussi visible sur tes autres appareils.' : ''}
         </p>
       )}
+
+      {brouillon && <p className="texte-3">{PHRASE_SEANCE_BROUILLON}</p>}
 
       {possibles.lancer && modes.length > 0 && (
         <div className="actions-seance-lancer">

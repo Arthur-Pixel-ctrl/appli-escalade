@@ -79,6 +79,11 @@ export function PageSeance({
         titre={seance.solo.nom}
       />
 
+      {cycle.etat === 'brouillon' && (
+        // Jamais caché : un brouillon se reconnaît d'un coup d'œil (RU-04, § 7.12).
+        <p><span className="etiquette contour">Brouillon</span></p>
+      )}
+
       {marque && (
         // Le statut est déjà dit dans la mention de l'en-tête ; ici, sa phrase (jamais repliée, RU-04).
         <p className="texte-2">{PHRASES_STATUT_SEMAINE[marque]}</p>
@@ -102,7 +107,7 @@ export function PageSeance({
 
       <div className="actions-page">
         <ActionsSeance
-          seance={seance} statut={statut} habituel={habituel} niveau={niveau} aujourdhui={aujourdhui} compteLie={compteLie} principal
+          seance={seance} statut={statut} habituel={habituel} niveau={niveau} aujourdhui={aujourdhui} compteLie={compteLie} principal brouillon={cycle.etat === 'brouillon'}
           {...(realiseeId !== undefined ? { realiseeId } : {})}
           retour={retour}
           onLancer={onLancer} onRevoirDebrief={onRevoirDebrief} onRenseigner={onRenseigner}

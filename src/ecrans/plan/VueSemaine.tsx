@@ -25,7 +25,7 @@ import { JOURS_LONGS, dateDeLaCase, nouvelleSeanceVide, seancesDeLaCase } from '
 import type { ChangementSeances } from './VuePhase.tsx'
 import { ActionsSeance, type ActionsDeLaSemaine } from './ActionsSeance.tsx'
 import { AjouterSeanceType } from './AjouterSeanceType.tsx'
-import { finDePhrase, lireContexte, phraseSeanceAjoutee, phraseSeanceTypeAjoutee, type ContexteSemaine } from './semaine.outils.ts'
+import { finDePhrase, lireContexte, peutAjouterCeJour, phraseSeanceAjoutee, PHRASES_SANS_JOUR_LIBRE, premierJourLibre, phraseSeanceTypeAjoutee, type ContexteSemaine } from './semaine.outils.ts'
 import {
   ajouterEtape, choixSeancesTypes, duretePropose, etapeDepuisFiche, positionDeLaSemaine, remplacerEtape, type ChoixSeanceType,
 } from './VueSemaine.outils.ts'
@@ -135,7 +135,7 @@ function PiedDeFiche({ seance, cycle, realisees, aujourdhui, actions }: {
   return (
     <ActionsSeance
       seance={seance} statut={statutSeance(seance, realisees, aujourdhui)} habituel={actions.habituel} niveau={niveauAffiche(seance, cycle)}
-      aujourdhui={aujourdhui} compteLie={actions.compteLie} principal={false} {...(realisee ? { realiseeId: realisee.id } : {})}
+      aujourdhui={aujourdhui} compteLie={actions.compteLie} principal={false} brouillon={cycle.etat === 'brouillon'} {...(realisee ? { realiseeId: realisee.id } : {})}
       onLancer={actions.onLancer} onRevoirDebrief={actions.onRevoirDebrief} onRenseigner={() => actions.onRenseigner(seance.id)}
       onDeplacer={(jour) => actions.onDeplacer(seance.id, jour)} onSauter={() => actions.onSauter(seance.id)} onAnnulerSaut={() => actions.onAnnulerSaut(seance.id)}
       retour={actions.retour?.seanceId === seance.id ? actions.retour : null}
@@ -190,7 +190,8 @@ export function VueSemaine({ cycle, phases, seances, realisees, aujourdhui, nume
   const jours: Jour[] = Array.from({ length: 7 }, (_, index) => ({
     index, date: dateDeLaCase(cycle, phase, semaine, index), seances: seancesDeLaCase(seances, phase, cycle, semaine, index),
   }))
-  const premierLibre = jours.find((j) => j.seances.length === 0)
+  // Jamais sur un jour passé (I-2) : voir semaine.outils.ts.
+  const libre = premierJourLibre(jours.map((j) => ({ date: j.date, nbSeances: j.seances.length })), aujourdhui)
   const nomJour = (j: Jour) => `${JOURS_LONGS[j.index]} ${dateCourte(j.date)}`
   // La date courte finit souvent par un point (« 2 déc. ») : on n'en ajoute pas un second.
 
@@ -367,11 +368,11 @@ export function VueSemaine({ cycle, phases, seances, realisees, aujourdhui, nume
                 {typeSemaine !== 'charge' && <> <span className="etiquette contour">{ETIQUETTES_TYPE_SEMAINE[typeSemaine]}</span></>}
               </p>
             </div>
-            <button type="button" className="bouton principal centre semaine-ajouter" disabled={!premierLibre} onClick={() => premierLibre && ajouterVide(premierLibre)}>
+            <button type="button" className="bouton principal centre semaine-ajouter" disabled={'raison' in libre} onClick={() => 'index' in libre && ajouterVide(jours[libre.index])}>
               <strong>Ajouter une séance</strong>
             </button>
           </div>
-          {!premierLibre && <p className="texte-3">Tous les jours de la semaine ont une séance.</p>}
+          {'raison' in libre && <p className="texte-3">{PHRASES_SANS_JOUR_LIBRE[libre.raison]}</p>}
           <div className="semaine-navigation">
             <button type="button" className="bouton-second" disabled={numero <= 1} onClick={() => onChoisirSemaine(numero - 1)}>Semaine précédente</button>
             <button type="button" className="bouton-second" disabled={numero >= cycle.nbSemaines} onClick={() => onChoisirSemaine(numero + 1)}>Semaine suivante</button>
@@ -436,10 +437,12 @@ export function VueSemaine({ cycle, phases, seances, realisees, aujourdhui, nume
                     data-zone={idZone('jour', j.index)}>
                     <span className="texte-2">Repos</span>
                     {enMain && textePour(enMain, idZone('jour', j.index)) && <p className="zone-texte">{textePour(enMain, idZone('jour', j.index))}</p>}
-                    <div className="jour-actions">
-                      <button type="button" className="bouton-texte" aria-label={`Ajouter une séance type, ${nomJour(j)}`} onClick={() => setJourSeanceType(j.index)}>Ajouter une séance type</button>
-                      <button type="button" className="bouton-texte" aria-label={`Ajouter une séance vide, ${nomJour(j)}`} onClick={() => ajouterVide(j)}>Séance vide</button>
-                    </div>
+                    {peutAjouterCeJour(j.date, aujourdhui) && (
+                      <div className="jour-actions">
+                        <button type="button" className="bouton-texte" aria-label={`Ajouter une séance type, ${nomJour(j)}`} onClick={() => setJourSeanceType(j.index)}>Ajouter une séance type</button>
+                        <button type="button" className="bouton-texte" aria-label={`Ajouter une séance vide, ${nomJour(j)}`} onClick={() => ajouterVide(j)}>Séance vide</button>
+                      </div>
+                    )}
                   </div>
                 ) : (
                   <div className="pile-large jour-seances">
