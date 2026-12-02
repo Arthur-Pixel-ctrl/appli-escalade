@@ -17,7 +17,7 @@ import {
 } from './plan/avertissementsPlan.ts'
 import { semaineDuJour } from './plan/Plan.outils.ts'
 import { contenuDeLaSeance } from './plan/seances.outils.ts'
-import { arretsHorsPile, etatAccueil, jourMois, phraseProchaineSeance, TEXTES_ACCUEIL as T } from './accueil.outils.ts'
+import { arretsAVenir, arretsHorsPile, etatAccueil, jourMois, phraseProchaineSeance, TEXTES_ACCUEIL as T } from './accueil.outils.ts'
 import {
   avertissementsDeLaSeance, dateDuPlanConnu, formaterDuree, libelleDurete, majuscule, peutLancerGroupe, peutLancerSolo,
   seanceManquee, sousTitreGroupe, sousTitreSolo,
@@ -202,7 +202,11 @@ export function Aujourdhui({ profil, onCompte, onLancer, onOuvrirSeance, onMises
     .filter((x, i, tous) => tous.findIndex((y) => y.cle === x.cle) === i)
   const position = plan ? semaineDuJour(plan.cycle, aujourdhui) : null
   const entreesDeLaSemaine = position ? avertissementsDuPlan.parSemaine.get(position.numero) ?? [] : []
-  const arretsDeLaSemaine: LigneDePile[] = arretsHorsPile(entreesDeLaSemaine, duJour.map((x) => x.a))
+  // Seulement les séances d'aujourd'hui et à venir : un arrêt d'une séance passée ne peut plus se suivre (M-7).
+  const arretsDeLaSemaine: LigneDePile[] = arretsHorsPile(
+    plan ? arretsAVenir(entreesDeLaSemaine, plan.seances, donnees.realisees, aujourdhui) : entreesDeLaSemaine,
+    duJour.map((x) => x.a),
+  )
     .map((entree) => ({ cle: `arret-semaine|${entree.cle}`, a: entree.avertissement, forme: 'arret', garde: false, controle: false, entree }))
   const pile = [...duJour, ...arretsDeLaSemaine].sort((x, y) => RANG[x.forme] - RANG[y.forme])
   const pileSignaux = pile.length > 0 && (
@@ -281,12 +285,14 @@ export function Aujourdhui({ profil, onCompte, onLancer, onOuvrirSeance, onMises
   const page = (titre: string, corps: ReactNode) => (
     <main className="ecran accueil" aria-labelledby="titre-jour">
       <div className="accueil-principal">
-        {invitation}
         {signalDouleur}
         {pileSignaux}
         {entete(titre)}
         {corps}
         {ligneForme}
+        {/* (consolidation 02/12, audit phase 4 bis, M-5) L'invitation et la séance manquée viennent après la séance du jour :
+            en tête, elles la poussaient sous la barre du bas. */}
+        {invitation}
       </div>
       {colonneDeDroite}
     </main>
@@ -324,7 +330,6 @@ export function Aujourdhui({ profil, onCompte, onLancer, onOuvrirSeance, onMises
       return page(T.repos.titre, (
         <>
           {etat.sautee && <Avertissement niveau="information" titre={T.repos.sautee} />}
-          {infoManquee}
           <p className="texte-2">{phraseProchaineSeance(seances, realisees, aujourdhui)}</p>
           <div className="pile">
             <button className="bouton principal centre" onClick={() => onAller({ espace: 'Plan', ...(position ? { semaine: position.numero } : {}) })}>
@@ -332,6 +337,7 @@ export function Aujourdhui({ profil, onCompte, onLancer, onOuvrirSeance, onMises
             </button>
             <button className="bouton-texte" onClick={() => libre(habituel)}>{T.boutons.seanceQuandMeme}</button>
           </div>
+          {infoManquee}
         </>
       ))
     }
@@ -346,7 +352,6 @@ export function Aujourdhui({ profil, onCompte, onLancer, onOuvrirSeance, onMises
     const modes = ([habituel, autre] as const).filter((m) => disponibles[m])
     return page(seance.solo.nom, (
       <>
-        {infoManquee}
         <article className="fiche" aria-label="Séance du jour">
           <span className="vis g" aria-hidden="true" />
           <span className="vis d" aria-hidden="true" />
@@ -374,6 +379,7 @@ export function Aujourdhui({ profil, onCompte, onLancer, onOuvrirSeance, onMises
             </>
           )}
         </div>
+        {infoManquee}
       </>
     ))
   }
