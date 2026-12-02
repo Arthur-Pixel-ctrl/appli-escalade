@@ -34,6 +34,8 @@ Principe : **avertir, jamais bloquer** [PLAN], [MOD], CLAUDE.md.
 
 > **(consolidation 30/11, audit de fin de phase 4, M-2)** Trou de B.5 : dans la version groupe, S-01 à S-09 ne lisaient que les étapes du mini-bloc. Une version groupe sans mini-bloc n'était donc jamais vérifiée contre une douleur, même avec l'objectif « 3 blocs à ta limite » (OG-01, effort maximal). Les séances types n'étaient pas touchées (la même fiche est dans leur version solo), mais une séance écrite à la main l'était (`docs/audits/audit-phase-4.md`, M-2). Règle : **S-04 et S-06 lisent aussi chaque objectif de groupe** : S-04 par les contre-indications de sa fiche de référence, S-06 par ses marqueurs (qui viennent déjà de cette fiche), comme la banque le fait depuis M-9 (audit de fin de phase 3). Nouveau champ de vue `ObjectifGroupeVerif.ficheReference` (B.1), cible et `sujet` (B.3), messages propres à un objectif (B.5), cas 21 (B.11). Aucune vérification ajoutée ni retirée, aucun code ni niveau ne change ; les alertes d'étape gardent leur message et leur clé. Tâche de code : AUD4-02.
 
+> **(consolidation 02/12, audit de fin de phase 4 bis, I-3)** Une séance lancée depuis le Plan (page de séance ou fiche, `docs/specs/design/organisation-par-usage.md` § 7.7, « Avant de commencer ») passe par `verifierJour`, comme la séance du jour au carrefour : la séance lancée est vérifiée **comme si elle était faite aujourd'hui** (sa date remplacée par le jour local, `maintenant` = l'heure du toucher), quelle que soit sa date prévue (B.8). Aucun point d'entrée, aucune vérification, aucun message, niveau ni clé ne change. Tâche de code : AUD4B-04.
+
 Sources : mêmes codes que `regles-planification.md` (`[SYN]`, `[VER n]`, `[AUD x]`, `[PLAN]`, `[MOD]`, `[CDC]`).
 
 ---
@@ -433,7 +435,7 @@ Pourquoi les deux chemins : les marqueurs d'un objectif sont déjà dans la vue 
 
 ## B.8 Vérifications du jour (J)
 
-Appliquées sur la séance prévue aujourd'hui, au moment de l'ouvrir sur le téléphone. (consolidation 26/11, cadrage phase 4) « Séance prévue aujourd'hui » = une séance du jour encore à faire (statut `aujourdhui`) ; un jour de repos, après la séance du jour ou sans plan, l'écran appelle `verifierJourSansSeance` (B.4) : seules J-05 et J-06 peuvent sortir.
+Appliquées sur la séance prévue aujourd'hui, au moment de l'ouvrir sur le téléphone. (consolidation 02/12, audit de fin de phase 4 bis, I-3) Aussi au moment de lancer une séance depuis le Plan, à toutes les largeurs : la séance lancée, quelle que soit sa date prévue, est vérifiée comme la séance d'aujourd'hui (sa date devient le jour local) ; l'écran montre le résultat dans « Avant de commencer » (`organisation-par-usage.md` § 7.7). (consolidation 26/11, cadrage phase 4) « Séance prévue aujourd'hui » = une séance du jour encore à faire (statut `aujourdhui`) ; un jour de repos, après la séance du jour ou sans plan, l'écran appelle `verifierJourSansSeance` (B.4) : seules J-05 et J-06 peuvent sortir.
 
 | Code | Condition | Niveau | Message | Source |
 |---|---|---|---|---|

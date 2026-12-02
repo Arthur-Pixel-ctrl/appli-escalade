@@ -461,7 +461,7 @@ repos, survol (souris), appuyé, focus clavier, désactivé.
   Survol : fond `--accent-presse`. **Un seul par écran.**
 - **Second** (`.bouton.second`) : papier, texte encre, même bord et même ombre. 56 px de haut.
 - **Discret** (`.bouton-discret`) : texte souligné 2 px, 48 px de zone tactile.
-- **Arrêt** (`.bouton.arret`) : fond `--arret-fond`, texte et bord brique, ombre brique. Pour « Stop, ça fait mal » seulement.
+- **Arrêt** (`.bouton.arret`) : fond `--arret-fond`, texte et bord brique, ombre brique. Pour « Stop, ça fait mal » seulement. (consolidation 02/12, audit phase 4 bis, M-10) 64 px de haut au moins, aussi quand il est collé en haut d'une séance (`.stop-seance`, qui le ramenait à 48 px) : c'est une action de séance (« Zones tactiles », plus bas).
 - **Désactivé** : fond creux, bord pointillé, pas d'ombre, texte `--texte-3`, avec en dessous une phrase qui dit ce qui manque.
 - Libellé = verbe + objet (« Lancer le chrono », « Garder cette séance »), jamais « OK » ni « Continuer » seul.
 

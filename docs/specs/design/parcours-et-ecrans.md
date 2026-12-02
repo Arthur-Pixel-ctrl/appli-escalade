@@ -22,6 +22,8 @@ de l'expert entraînement ; le modèle de données et la navigation technique vi
 
 > **Pivot du 30/11 « par usage »** (décisions **H1 à H3** de `docs/decisions-phase-1.md` ; cadrage `docs/specs/design/organisation-par-usage.md`, qui **fait foi** pour la navigation, la mise en page selon la largeur, la place des écrans et les règles d'UX RU-01 à RU-18) : **tout se fait sur tous les appareils** ; la séparation se fait par intention (Faire, Suivre, Préparer) ; un accueil carrefour (**U-01**) fusionne T-06 et O-02 ; T-07 fusionne avec O-05 (vue Semaine en liste et page de séance **U-03**) ; T-13 et O-11 deviennent « Progression », avec **U-02** « Renseigner une séance » ; T-14 et O-12 un seul Profil ; **U-04** deux chemins pour préparer un cycle ; **U-05** ajouter un exercice depuis une séance. Les identifiants T-xx et O-xx restent des références de contenu. Caducs : le principe 1, la place de l'action principale du principe 2, la table de navigation et le paragraphe B12, et les textes qui renvoient à un appareil. Mention « (pivot 30/11, H1) ». Tâches : phase 4 bis de `docs/backlog-v2.md` (PIV-01 à PIV-14).
 
+> **Consolidation du 02/12, audit de fin de phase 4 bis** (`docs/audits/audit-phase-4-bis.md`) : les décisions sont dans `docs/specs/design/organisation-par-usage.md` (encadré du 02/12), qui fait foi. Ici, seulement O-03 (signaux d'arrêt regroupés dans la vue Cycle, I-1). Mention « (consolidation 02/12, audit phase 4 bis) ». Tâches : vague 4b.7 de `docs/backlog-v2.md`.
+
 Conventions : identifiant d'écran `T-xx` (téléphone) et `O-xx` (ordinateur). Pour chaque écran : **But**, **Contenu**, (pivot 30/11, H1) Ces identifiants restent des références de contenu ; tous les écrans existent à toutes les largeurs ; les écrans nouveaux portent un identifiant `U-xx` (`docs/specs/design/organisation-par-usage.md` § 6).
 **Action principale** (une seule, en résine), **Autres actions**, **États**, **Adaptation**, **Accessibilité**.
 Tous les textes sont au tutoiement, en phrases courtes, sans point d'exclamation ni emoji.
@@ -405,6 +407,9 @@ au lieu de le pousser.
 - **Avertissements** : un repère ambre sur la case d'une semaine qui en contient ; un résumé en haut
   (« 2 avertissements dans la phase 1 »). (consolidation 25/11, audit phase 3) Sous ce résumé, la ligne « Ton profil ne
   dit pas encore : … » si un S-03 du plan vient d'un profil non rempli (§ 4). Les comptes et les repères ne changent pas.
+  (consolidation 02/12, audit phase 4 bis, I-1) Les signaux d'arrêt du plan y sont **regroupés** : nombre en brique dans
+  le résumé, repère brique sur chaque semaine concernée, « Ouvrir la semaine {n} » ; chacun reste en entier dans sa
+  semaine (O-05), sur sa séance et au carrefour (`organisation-par-usage.md` RU-04 et § 7.4, amendés le 02/12).
 - **États** : création → les phases sont vides avec, dans chacune, « Choisis l'accent de la phase » et une annotation
   au trait de topo ; erreur d'enregistrement → bandeau « Changement pas encore enregistré, nouvel essai dans
   quelques secondes » (les changements restent à l'écran).
