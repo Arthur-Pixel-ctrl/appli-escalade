@@ -124,6 +124,7 @@ Phase 2 (fondations) : la base de données est passée à la version 3, avec éc
 | PIV-14 | Textes, commentaires et noms : plus de « bureau » ni de « téléphone » (dossiers `plan/` et `exercices/`), styles inutiles retirés, apostrophes typographiques partout, mêmes mots et mêmes retours à toutes les largeurs | Fait |
 | AUDIT-4BIS | Audit de fin de phase 4 bis (Opus, effort élevé ; Fable sans crédits) : prêt pour la semaine réelle, avec réserves ; 0 bloquant, 4 importants, 11 mineurs (`docs/audits/audit-phase-4-bis.md`) | Fait |
 | SPEC-AUDIT4BIS | Conception des corrections (Opus, effort extra-élevé) : vague 4b.7, 7 tâches AUD4B-01 à AUD4B-07 ; M-3, M-11 et la reprise d’une séance interrompue reportés | Fait |
+| AUD4B-04 | « Avant de commencer » : une séance lancée depuis le Plan montre d’abord les contrôles du jour (douleur, forme, 48 h), sans jamais bloquer ; rien à dire, elle part au premier toucher (I-3) | Fait |
 | Phase 4 bis | Organisation par usage : corrections de l’audit (AUD4B-01 à AUD4B-07), puis semaine réelle sur le téléphone seul | En cours |
 
 ## Ouvrir l'app
