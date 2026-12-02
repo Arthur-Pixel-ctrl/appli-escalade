@@ -53,6 +53,17 @@ describe('ActionsSeance', () => {
     expect(rendre('faite', false, { realiseeId: 'r1' })).toContain('Revoir le débrief')
     expect(principaux(rendre('faite', false, { realiseeId: 'r1' }))).toBe(0)
   })
+  it('cycle en brouillon : la phrase seule, ni lancer, ni déplacer, ni sauter, ni renseigner', () => {
+    for (const statut of ['aujourdhui', 'a_venir', 'manquee'] as const) {
+      const html = rendre(statut, true, { brouillon: true })
+      expect(html).toContain('Cycle en brouillon : valide-le dans la vue Cycle pour faire cette séance.')
+      expect(html).not.toContain('Faire cette séance maintenant')
+      expect(html).not.toContain('Déplacer')
+      expect(html).not.toContain('Sauter cette séance')
+      expect(html).not.toContain('Je l’ai faite : la renseigner')
+      expect(principaux(html)).toBe(0)
+    }
+  })
   it('le message de retour s’annonce ; sur un compte lié, il le dit', () => {
     const sans = rendre('a_venir', false, { retour: { type: 'ok', texte: 'Séance déplacée à jeudi 19.' } })
     expect(sans).toContain('role="status"')

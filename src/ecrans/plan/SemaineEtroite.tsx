@@ -26,7 +26,7 @@ import type { ChangementSeances } from './VuePhase.tsx'
 import { choixSeancesTypes, positionDeLaSemaine, type ChoixSeanceType } from './VueSemaine.outils.ts'
 import { AjouterSeanceType } from './AjouterSeanceType.tsx'
 import {
-  joursDeLaSemaineOuverte, lireContexte, mentionSemaine, phraseSeanceAjoutee, phraseSeanceTypeAjoutee, type ContexteSemaine,
+  joursDeLaSemaineOuverte, lireContexte, mentionSemaine, peutAjouterCeJour, phraseSeanceAjoutee, phraseSeanceTypeAjoutee, PHRASES_SANS_JOUR_LIBRE, premierJourLibre, type ContexteSemaine,
 } from './semaine.outils.ts'
 
 const horodatage = () => new Date().toISOString()
@@ -81,7 +81,8 @@ export function SemaineEtroite({
   const typeSemaine = phase.semaines.find((s) => s.numero === semaine)?.type ?? 'charge'
   const resume = resumeSemaine(seances, phase.id, semaine)
   const jours = joursDeLaSemaineOuverte(cycle, phases, seances, realisees, numero, aujourdhui)
-  const premierLibre = jours.findIndex((j) => j.lignes.length === 0)
+  // Jamais sur un jour passé (I-2) : voir semaine.outils.ts.
+  const libre = premierJourLibre(jours.map((j) => ({ date: j.date, nbSeances: j.lignes.length })), aujourdhui)
   const nomJour = (index: number) => `${JOURS_LONGS[index]} ${dateCourte(jours[index].date)}`
 
   const nouvelle = (index: number) => nouvelleSeanceVide(cycle, phase, semaine, index, horodatage(), crypto.randomUUID())
@@ -123,10 +124,10 @@ export function SemaineEtroite({
           {resume.nb === 0 ? 'Aucune séance' : `${resume.nb} séance${resume.nb > 1 ? 's' : ''} · ${resume.dures} dure${resume.dures > 1 ? 's' : ''}`}
           {typeSemaine !== 'charge' && <> <span className="etiquette contour">{ETIQUETTES_TYPE_SEMAINE[typeSemaine]}</span></>}
         </p>
-        <button type="button" className="bouton principal centre" disabled={premierLibre < 0} onClick={() => premierLibre >= 0 && ajouterVide(premierLibre)}>
+        <button type="button" className="bouton principal centre" disabled={'raison' in libre} onClick={() => 'index' in libre && ajouterVide(libre.index)}>
           <strong>Ajouter une séance</strong>
         </button>
-        {premierLibre < 0 && <p className="texte-3">Tous les jours de la semaine ont une séance.</p>}
+        {'raison' in libre && <p className="texte-3">{PHRASES_SANS_JOUR_LIBRE[libre.raison]}</p>}
         <p className="mention" role="status" aria-live="polite">{message}</p>
       </header>
 
@@ -225,10 +226,12 @@ export function SemaineEtroite({
             {j.lignes.length === 0 ? (
               <div className="jour-repos">
                 <span className="texte-2">Repos</span>
-                <div className="jour-actions">
-                  <button type="button" className="bouton-texte" aria-label={`Ajouter une séance type, ${nomJour(index)}`} onClick={() => setJourSeanceType(index)}>Ajouter une séance type</button>
-                  <button type="button" className="bouton-texte" aria-label={`Ajouter une séance vide, ${nomJour(index)}`} onClick={() => ajouterVide(index)}>Séance vide</button>
-                </div>
+                {peutAjouterCeJour(j.date, aujourdhui) && (
+                  <div className="jour-actions">
+                    <button type="button" className="bouton-texte" aria-label={`Ajouter une séance type, ${nomJour(index)}`} onClick={() => setJourSeanceType(index)}>Ajouter une séance type</button>
+                    <button type="button" className="bouton-texte" aria-label={`Ajouter une séance vide, ${nomJour(index)}`} onClick={() => ajouterVide(index)}>Séance vide</button>
+                  </div>
+                )}
               </div>
             ) : (
               <div className="pile">

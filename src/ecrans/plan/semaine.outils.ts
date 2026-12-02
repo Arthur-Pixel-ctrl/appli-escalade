@@ -61,7 +61,11 @@ export interface ActionsPossibles {
  * Ce qu'on propose pour une séance selon son statut (organisation-par-usage.md § 7.7), à toutes les largeurs.
  * Une séance manquée ne se déplace ni ne se saute jamais : pas de rattrapage (A3-6).
  */
-export function actionsDeSeance(statut: StatutSeance, s: SeancePlanifiee, aujourdhui: DateISO): ActionsPossibles {
+export function actionsDeSeance(statut: StatutSeance, s: SeancePlanifiee, aujourdhui: DateISO, brouillon = false): ActionsPossibles {
+  // (consolidation 02/12, audit phase 4 bis, M-4) une séance de brouillon se prépare seulement : un brouillon n'apparaît jamais dans une séance (organisation-par-usage.md § 7.12).
+  if (brouillon) {
+    return { lancer: false, deplacer: false, sauter: false, annulerSaut: false, revoirDebrief: statut === 'faite', renseigner: false }
+  }
   const aVenir = statut === 'aujourdhui' || statut === 'a_venir'
   return {
     lancer: aVenir,
@@ -73,6 +77,33 @@ export function actionsDeSeance(statut: StatutSeance, s: SeancePlanifiee, aujour
     renseigner: statut === 'manquee',
   }
 }
+
+/** Dite à la place des actions d'une séance de brouillon. */
+export const PHRASE_SEANCE_BROUILLON = 'Cycle en brouillon : valide-le dans la vue Cycle pour faire cette séance.'
+
+// ——— Ajouter une séance : jamais sur un jour passé ———
+// (consolidation 02/12, audit phase 4 bis, I-2) On ne pose jamais une séance sur un jour passé : elle y naîtrait « Manquée »,
+// ne se déplacerait plus (A3-6) et fausserait le carrefour. Une séance faite sans l'app se renseigne (U-02).
+
+export type SansJourLibre = 'semaine_passee' | 'pas_de_jour_libre'
+
+/** Le premier jour, du lundi au dimanche, qui est aujourd'hui ou après et sans séance ; sinon la raison. */
+export function premierJourLibre(
+  jours: readonly { date: DateISO; nbSeances: number }[], aujourdhui: DateISO,
+): { index: number } | { raison: SansJourLibre } {
+  const index = jours.findIndex((j) => j.date >= aujourdhui && j.nbSeances === 0)
+  if (index >= 0) return { index }
+  const dernier = jours[jours.length - 1]
+  return { raison: dernier !== undefined && dernier.date < aujourdhui ? 'semaine_passee' : 'pas_de_jour_libre' }
+}
+
+export const PHRASES_SANS_JOUR_LIBRE: Record<SansJourLibre, string> = {
+  semaine_passee: 'Semaine passée : on n’y ajoute plus de séance.',
+  pas_de_jour_libre: 'Tous les jours restants de la semaine ont une séance.',
+}
+
+/** Un jour de repos passé montre « Repos » seul : pas de bouton d'ajout. */
+export const peutAjouterCeJour = (date: DateISO, aujourdhui: DateISO): boolean => date >= aujourdhui
 
 // ——— Les mots des actions (mêmes à toutes les largeurs) ———
 
