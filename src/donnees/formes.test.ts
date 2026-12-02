@@ -1,5 +1,5 @@
 import 'fake-indexeddb/auto'
-import { beforeEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { base } from './base.ts'
 import { enregistrerForme, lireForme, lireFormesEntre, resumeForme } from './formes.ts'
 import type { FormeDuJour } from './modele.ts'
@@ -8,6 +8,8 @@ import { supprimer } from './stockage.ts'
 const reponses = { sommeil: 2, fatigue: 3, courbatures: 4, douleur: 5, peau: 1, heuresSommeil: 5.5 } as const
 
 beforeEach(async () => { await base.formes.clear() })
+// Horloge fixée : le test ne dépend plus de la finesse de l'horloge (audit de fin de phase 4 bis, M-8).
+afterEach(() => { vi.useRealTimers() })
 
 describe('formes du jour', () => {
   it('enregistre puis relit les mêmes valeurs, identifiant = date, à envoyer', async () => {
@@ -18,9 +20,12 @@ describe('formes du jour', () => {
   })
 
   it('deux enregistrements le même jour : un seul document, le second gagne, creeLe du premier gardé', async () => {
+    // Seul Date est simulé : fake-indexeddb garde ses vraies minuteries.
+    vi.useFakeTimers({ toFake: ['Date'] })
+    vi.setSystemTime(new Date('2026-11-26T08:00:00.000Z'))
     await enregistrerForme({ date: '2026-11-26', ...reponses })
     const premier = await lireForme('2026-11-26') as FormeDuJour
-    await new Promise((r) => setTimeout(r, 5))
+    vi.setSystemTime(new Date('2026-11-26T08:00:05.000Z'))
     await enregistrerForme({ date: '2026-11-26', sommeil: 5, fatigue: 5, courbatures: 5, douleur: 5, peau: 5 })
     expect(await base.formes.count()).toBe(1)
     const second = await lireForme('2026-11-26') as FormeDuJour

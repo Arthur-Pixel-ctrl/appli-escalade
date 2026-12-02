@@ -1,5 +1,5 @@
 import 'fake-indexeddb/auto'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { base } from '../donnees/base.ts'
 import { ecrire, ecrireAppareil, lireEtat, supprimer, surDonneesChangees } from '../donnees/stockage.ts'
 import { serveurMemoire } from './serveurMemoire.ts'
@@ -13,6 +13,8 @@ beforeEach(async () => {
   for (const t of base.tables) await t.clear()
   serveur = serveurMemoire()
 })
+// Rend l'horloge réelle après chaque test, pour ne pas gêner les autres.
+afterEach(() => { vi.useRealTimers() })
 
 /** Met un document directement sur le serveur, comme s'il venait d'un autre appareil. */
 async function depuisUnAutreAppareil(type: string, id: string, modifieLe: string, plus: Record<string, unknown> = {}) {
@@ -35,9 +37,12 @@ describe('synchroniser : pousser', () => {
   })
 
   it('laisse « à envoyer » un document modifié pendant l’envoi', async () => {
+    // Horloge fixée : le test ne dépend plus de la finesse de l'horloge (audit de fin de phase 4 bis, M-8).
+    vi.useFakeTimers({ toFake: ['Date'] })
+    vi.setSystemTime(new Date('2026-06-01T08:00:00.000Z'))
     await ecrire('salles', { id: 's1', nom: 'Avant' })
     serveur.avantEnvoi = async () => {
-      await new Promise((r) => setTimeout(r, 5))
+      vi.setSystemTime(new Date('2026-06-01T08:00:05.000Z'))
       await ecrire('salles', { id: 's1', nom: 'Pendant' })
     }
     await synchroniser(serveur, MOI)

@@ -1,5 +1,5 @@
 import 'fake-indexeddb/auto'
-import { beforeEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { serveurMemoire } from '../synchro/serveurMemoire.ts'
 import { synchroniser } from '../synchro/synchro.ts'
 import { base } from './base.ts'
@@ -247,6 +247,8 @@ describe('petits ajustements faits sur un appareil (B11)', () => {
   beforeEach(async () => {
     for (const t of base.tables) await t.clear()
   })
+  // Rend l'horloge réelle après chaque test, pour ne pas gêner les autres.
+  afterEach(() => { vi.useRealTimers() })
 
   describe('joursPossibles', () => {
     it('les jours restants de la semaine, sauf le jour de la séance', () => {
@@ -290,9 +292,12 @@ describe('petits ajustements faits sur un appareil (B11)', () => {
 
   describe('deplacerSeance', () => {
     it('change la date seulement, et marque le document à envoyer', async () => {
+      // Horloge fixée : le test ne dépend plus de la finesse de l'horloge (audit de fin de phase 4 bis, M-8).
+      vi.useFakeTimers({ toFake: ['Date'] })
+      vi.setSystemTime(new Date('2026-11-16T08:00:00.000Z'))
       await enregistrerSeancePlanifiee(seance)
       const avant = (await base.seancesPlanifiees.get(seance.id))!
-      await new Promise((r) => setTimeout(r, 5))
+      vi.setSystemTime(new Date('2026-11-16T08:00:05.000Z'))
       await deplacerSeance(seance.id, '2026-11-19', '2026-11-16')
       const apres = (await base.seancesPlanifiees.get(seance.id))!
       expect(apres.date).toBe('2026-11-19')
