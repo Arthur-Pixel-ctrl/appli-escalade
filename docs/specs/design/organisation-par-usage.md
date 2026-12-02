@@ -8,6 +8,18 @@ d'UX (RU-01 à RU-18). Le style reste celui de `DESIGN.md` (identité « Topo »
 dans `parcours-et-ecrans.md` (T-xx, O-xx), sauf ce que ce document change ; les écrans nouveaux portent un identifiant
 **U-xx** (« usage »). Les tâches de code sont dans `docs/backlog-v2.md`, phase **4 bis** (PIV-01 à PIV-14).
 
+> **Consolidation du 02/12, audit de fin de phase 4 bis** (`docs/audits/audit-phase-4-bis.md` : prêt pour la semaine
+> réelle avec réserves ; 0 bloquant, 4 importants, 11 mineurs). Amendements marqués « (consolidation 02/12, audit phase
+> 4 bis) » : **RU-03** (compter les blocs d'un en-tête et d'un formulaire : la spécification se contredisait, M-1) ;
+> **RU-04** (signaux d'arrêt regroupés dans une vue d'ensemble de plusieurs semaines, I-1) ; **RU-09** et **§ 4.4**
+> (retour du système sur les saisies et les fenêtres, entrées d'historique orphelines après un rechargement, I-4 et M-6) ;
+> **§ 4.3** ; **§ 5.1** (ordre du carrefour, arrêts des seules séances à venir, M-5 et M-7) ; **§ 7.4** (I-1) ; **§ 7.5** et
+> **§ 7.6** (« Ajouter une séance » à partir d'aujourd'hui, un bouton par jour libre dans la vue Phase étroite, I-2 et
+> M-2) ; **§ 7.7** (« Avant de commencer » quand on lance depuis le Plan, séance d'un cycle en brouillon, I-3 et M-4) ;
+> **§ 7.12** (M-4, M-9) ; **§ 9** (I-3, M-10) ; **§ 16**. Tâches : vague **4b.7** de `docs/backlog-v2.md` (AUD4B-01 à
+> AUD4B-07, Sonnet). Reportés, avec leur raison : M-3 (plusieurs brouillons) et la reprise d'une séance interrompue
+> (fonctions nouvelles), M-11 (outils de développement) ; voir la vague 4b.7.
+
 ---
 
 ## 0. En bref
@@ -95,13 +107,13 @@ visible sans défiler, barre comprise.
 |---|---|---|---|
 | **RU-01** | **Une action principale** (résine) par écran, au plus. Elle est dans le flux, juste après ce qu'elle concerne (la fiche de la séance du jour, le résumé de la semaine, le titre d'une liste longue), **à la même place relative à toutes les largeurs**. Sur un écran de séance ou un formulaire, elle est à la fin (comme aujourd'hui). Jamais dans la barre, jamais collée en bas de l'écran par-dessus le contenu. | Protocole § 2.1, compte `principales` : 0 ou 1, à 390 et à 1280. | `DESIGN.md` § 9 ; `parcours-et-ecrans.md` principe 2 (amendé le 30/11) |
 | **RU-02** | **Cibles de 48 × 48 px** au moins, **64 px** pour les actions de séance, **8 px** au moins entre deux cibles voisines. Deux exceptions : les cases de la bande des 12 semaines (24 px de large au moins, 48 px de haut), parce que « Semaine précédente » et « Semaine suivante » (48 px) font la même chose ; un bouton en ligne dans une phrase (`bouton-en-ligne`, par exemple « Compléter mon profil »), 24 px de haut au moins. | Protocole § 2.1, liste `ciblesTropPetites` vide à 390. | Google : 48 × 48 dp et 8 dp d'écart ; Apple : 44 × 44 pt ; WCAG 2.2, critère 2.5.8 (24 px ; exceptions d'un contrôle équivalent et d'une cible dans une phrase) |
-| **RU-03** | **Divulgation progressive** sous 1 024 px : au plus **5 blocs** dans le premier écran (un bloc = un enfant direct du contenu : en-tête, fiche, groupe de boutons, ligne ; les signaux d'arrêt ne comptent pas) ; au plus **7 replis** par écran. Un repli a un libellé qui dit ce qu'il montre (« Réglages du cycle », « Voir les 5 autres étapes »). **Un seul niveau** : pas de repli dans un repli ; le « Pourquoi ? » d'un avertissement est le seul second niveau admis. À 1 024 px et plus, les replis sont des sections ouvertes, sans bouton. | À 390 : compter les blocs du premier écran ; protocole § 2.1, compte `replis`. | Apple, *Disclosure controls* (l'essentiel visible, libellé descriptif) ; Nielsen Norman Group, *Progressive disclosure* (deux niveaux au plus, déclencheur dont on devine l'effet) |
-| **RU-04** | **Jamais replié, jamais caché** : un signal d'arrêt (rubalise brique) ; « Stop, ça fait mal » ; le signal de douleur et la liste des douleurs déclarées ouvertes ; le statut d'une séance (faite, sautée, manquée) ; « BROUILLON » sur un cycle non validé ; les rappels de sécurité d'une séance (« À respecter », rappel du bloc) ; le coût estimé avant une demande à l'entraîneur (phase 5) ; toute phrase qui dit qu'une donnée n'est pas enregistrée ou pas envoyée ; les questions de sécurité d'un exercice perso. Un **avertissement ambre** peut être résumé et compté dans une vue d'ensemble (semaine, carrefour) s'il est ouvert en entier là où il est le plus précis (page de séance, fiche) ; là, son titre reste visible et seuls son « Pourquoi ? » et sa suite se replient (ou « Je garde ce choix », qui le réduit à une ligne). | Revue de chaque écran à 390 : aucun de ces éléments dans un repli fermé. | `CLAUDE.md` (signaux d'arrêt visibles) ; C-03 (pile jamais limitée) ; `parcours-et-ecrans.md` § 4 (ouvert au niveau le plus précis, résumé ailleurs) |
+| **RU-03** | **Divulgation progressive** sous 1 024 px : au plus **5 blocs** dans le premier écran (un bloc = un enfant direct du contenu : en-tête, fiche, groupe de boutons, ligne ; les signaux d'arrêt ne comptent pas) ; au plus **7 replis** par écran. Un repli a un libellé qui dit ce qu'il montre (« Réglages du cycle », « Voir les 5 autres étapes »). **Un seul niveau** : pas de repli dans un repli ; le « Pourquoi ? » d'un avertissement est le seul second niveau admis. À 1 024 px et plus, les replis sont des sections ouvertes, sans bouton. (consolidation 02/12, audit phase 4 bis, M-1) **Compter les blocs** : l'en-tête d'une vue du Plan et l'en-tête commun du Plan qui le suit (§ 7.3 : ligne « autre cycle », choix de vue, « Exercices ») forment **un seul bloc**, comme « ← {origine} », la mention et le titre d'une page. **Formulaire** (U-02 temps 1, O-13, O-08, « Mon profil » ouvert) : la limite de 5 blocs ne s'applique pas ; les champs restent dans l'ordre, chacun avec son libellé, le facultatif replié (RU-03, RU-11), l'action principale à la fin, sous le pli s'il le faut (RU-01) ; le premier écran montre le titre et le premier champ. Pourquoi : § 7.4, § 8.2 et § 7.2 demandaient eux-mêmes plus de 5 éléments ; un formulaire coupé en écrans pour tenir la règle serait plus long à remplir, pas plus lisible. | À 390 : compter les blocs du premier écran ; protocole § 2.1, compte `replis`. | Apple, *Disclosure controls* (l'essentiel visible, libellé descriptif) ; Nielsen Norman Group, *Progressive disclosure* (deux niveaux au plus, déclencheur dont on devine l'effet) |
+| **RU-04** | **Jamais replié, jamais caché** : un signal d'arrêt (rubalise brique) ; « Stop, ça fait mal » ; le signal de douleur et la liste des douleurs déclarées ouvertes ; le statut d'une séance (faite, sautée, manquée) ; « BROUILLON » sur un cycle non validé ; les rappels de sécurité d'une séance (« À respecter », rappel du bloc) ; le coût estimé avant une demande à l'entraîneur (phase 5) ; toute phrase qui dit qu'une donnée n'est pas enregistrée ou pas envoyée ; les questions de sécurité d'un exercice perso. Un **avertissement ambre** peut être résumé et compté dans une vue d'ensemble (semaine, carrefour) s'il est ouvert en entier là où il est le plus précis (page de séance, fiche) ; là, son titre reste visible et seuls son « Pourquoi ? » et sa suite se replient (ou « Je garde ce choix », qui le réduit à une ligne). (consolidation 02/12, audit phase 4 bis, I-1) **Vue d'ensemble de plusieurs semaines** (vues Cycle et Phase, aux deux largeurs) : les signaux d'arrêt du plan y sont **regroupés**, ni répétés ni repliés : leur nombre en brique dans la ligne chiffrée et dans le résumé de chaque repli qui en contient (RU-05), un repère brique avec son nombre sur chaque semaine concernée, et « Ouvrir la semaine {n} ». Chacun reste **en entier** là où il se lit pour agir : sa semaine (vue Semaine), la page ou la fiche de sa séance, le carrefour (séances d'aujourd'hui et à venir de la semaine, § 5.1) et « Avant de commencer » (§ 7.7). Pourquoi : avec une douleur déclarée, un cycle de 12 semaines en porte une centaine (104 dans l'audit, pour 11 messages différents, tous des S-04) ; répétés en entier, ils rendaient la vue Cycle inutilisable au téléphone (15 000 à 20 000 px) et usent la confiance dans les signaux. Les seuls signaux d'arrêt du plan viennent des douleurs déclarées (S-04, S-05, S-06), dont le signal reste en tête du carrefour. | Revue de chaque écran à 390 : aucun de ces éléments dans un repli fermé ; dans une vue d'ensemble, chaque signal d'arrêt compté et repéré sur sa semaine. | `CLAUDE.md` (signaux d'arrêt visibles) ; C-03 (pile jamais limitée) ; `parcours-et-ecrans.md` § 4 (ouvert au niveau le plus précis, résumé ailleurs) |
 | **RU-05** | **Un repli ne cache pas de compte** : fermé, il montre les nombres utiles (« 3 avertissements », « 5 autres étapes · 45 min », « 2 objectifs »). Un avertissement résumé reste compté partout. | À 390 : chaque repli fermé a un résumé chiffré quand son contenu se compte. | `parcours-et-ecrans.md` § 4 |
 | **RU-06** | **Rien ne dépend du survol ni du glisser.** Chaque glisser-déposer a son bouton (« Ajouter à… », « Monter », « Descendre », « Déplacer », « Copier », « Coller ») ; sous 1 024 px, pas de glisser du tout. Chaque infobulle a son équivalent visible au toucher. Sur large au doigt (iPad en paysage), la page défile même quand le doigt part d'une fiche ou d'une étiquette. | Chaque parcours du plan au toucher seul à 390, puis au clavier seul à 1280. | Vercel, *Touch & Interaction* (gestes doublés d'un toucher et du clavier) ; Apple, *Accessibility* |
 | **RU-07** | **Même app à toutes les largeurs** : mêmes fonctions, mêmes libellés, même ordre des blocs. Seuls changent la disposition, la densité et la forme d'un conteneur. Exceptions admises, liste fermée : (a) sur large, le glisser-déposer en plus des boutons ; (b) sur large, le carrefour montre un aperçu du plan et de la progression (mêmes données, aucune action en plus) ; (c) sur large, la page de séance U-03 n'existe pas : ses actions sont au pied de la fiche dans la semaine, et « Modifier la séance » n'y existe pas (la fiche est déjà éditable) ; (d) sur large, le sommaire du Profil. | Pour chaque écran : lister les actions à 390 et à 1280 ; les deux listes sont identiques, aux exceptions près. | H1 ; Android, *Window size classes* (choisir la mise en page par la largeur, jamais par le type d'appareil) ; Apple, *Tab bars* (mêmes onglets d'une taille à l'autre) |
 | **RU-08** | **Navigation** : 4 destinations (Aujourd'hui, Plan, Progression, Profil), même ordre, mêmes noms, mêmes icônes. Barre en bas sous 600 px (icône au-dessus du nom), en haut à partir de 600 px (marque, destinations, état de synchronisation). La destination active porte `aria-current="page"`. La barre reste visible partout, sauf pendant le parcours d'une séance (séance, trois questions, mises en garde, débrief), sur les écrans du compte et sous une fenêtre ou un panneau modal. Aucune destination désactivée ni cachée : un espace vide dit pourquoi. | À 390, 768 et 1280 : mêmes 4 entrées, dans cet ordre. | Apple, *Tab bars* (barre visible, onglets jamais désactivés ni cachés, libellés d'un mot, barre en haut sur iPad) ; Android, *Layout and navigation patterns* (barre de 3 à 5 destinations ; en largeur moyenne, éléments de navigation horizontaux) |
-| **RU-09** | **Retour** : toute page ouverte depuis un écran a, en haut à gauche, « ← {lieu d'origine} » (48 px). Le retour du système (bouton Android, bouton « Précédent » du navigateur) ferme la page, la feuille ou le panneau ouvert ; pendant une séance, il ouvre « Quitter la séance ? » au lieu de quitter. Changer d'espace par la barre ne crée pas d'entrée d'historique. | Navigateur à 1280 et émulation Android : « Précédent » sur une page de séance du plan, sur une feuille, puis pendant une séance. | Vercel, *Navigation & State* (l'adresse suit l'état) ; Android (le retour remonte d'un niveau) |
+| **RU-09** | **Retour** : toute page ouverte depuis un écran a, en haut à gauche, « ← {lieu d'origine} » (48 px). Le retour du système (bouton Android, bouton « Précédent » du navigateur) ferme la page, la feuille ou le panneau ouvert ; pendant une séance, il ouvre « Quitter la séance ? » au lieu de quitter. Changer d'espace par la barre ne crée pas d'entrée d'historique. (consolidation 02/12, audit phase 4 bis, I-4 et M-6) **Tout ce qui s'ouvre par-dessus un écran** prend le retour : pages, feuilles, panneaux, mais aussi la Forme du jour, « Préciser la douleur », chaque fenêtre (une `Confirmation` : retour = « Rester ») et « Nouveau cycle » ; une saisie non enregistrée demande d'abord confirmation (§ 4.4). Après un rechargement, aucun « Précédent » n'est sans effet. | Navigateur à 1280 et émulation Android : « Précédent » sur une page de séance du plan, sur une feuille, puis pendant une séance ; (consolidation 02/12) sur la Forme du jour, « Préciser la douleur », une fenêtre de confirmation, « Nouveau cycle » ; après un rechargement avec une feuille ouverte. | Vercel, *Navigation & State* (l'adresse suit l'état) ; Android (le retour remonte d'un niveau) |
 | **RU-10** | **Feuille, page ou fenêtre** : une petite tâche liée à l'écran (choisir un jour, ajouter un exercice, filtres, séance type, objectifs, menu « … ») s'ouvre en **feuille du bas** sous 600 px, en **fenêtre centrée** de 560 px au-dessus ; une tâche longue (page de séance, modifier une séance, exercice perso, renseigner une séance) en **page** ; un parcours de création (nouveau cycle) en **fenêtre plein écran** sous 600 px. **Une seule feuille à la fois** : une feuille qui en appelle une autre se ferme d'abord. Une feuille se ferme par sa croix, Échap ou le fond ; si elle contient une saisie non enregistrée, une fenêtre de confirmation le demande. Le défilement d'une feuille ne fait pas défiler la page dessous. | Ouvrir chaque feuille à 390 et à 768 : forme attendue, focus sur son titre, retour du focus à la fermeture. | Apple, *Sheets* (une feuille à la fois, plein écran pour les tâches longues, fenêtre centrée sur iPad, confirmation si des changements ne sont pas enregistrés) ; Vercel (`overscroll-behavior: contain` dans les feuilles) |
 | **RU-11** | **Champs** : libellé visible, `type`, `inputmode` et `autocomplete` justes ; police de **16 px au moins** dans `input`, `select` et `textarea` (sinon Safari agrandit la page au toucher) ; message d'erreur sous le champ et focus sur la première erreur ; collage jamais bloqué ; zoom jamais bloqué. Constat : `.semaine-type select` (vue Cycle) est en 15 px. | Protocole § 2.1, compte `champsSous16px` : 0. Sur iPhone : toucher chaque champ, la page ne s'agrandit pas. | Vercel, *Forms* ; `DESIGN.md` § 8 |
 | **RU-12** | **Aucun défilement horizontal de la page** à 360, 390, 768, 1024 et 1280 px. Les textes longs se coupent (`min-width: 0`, `overflow-wrap: anywhere`) ; un paragraphe ne dépasse pas 65 caractères de large. | Protocole § 2.1, `debordement` faux à chaque largeur. | Vercel, *Content Handling* et *Safe Areas & Layout* |
@@ -215,6 +227,9 @@ haut du contenu sous 600 px, à toutes les largeurs ; jamais pendant une séance
 | **Fenêtre plein écran** | plein écran | fenêtre centrée de 560 px | fenêtre centrée de 560 px | O-13 nouveau cycle |
 | **Fenêtre de confirmation** (`Confirmation`) | centrée | centrée | centrée | « Sauter cette séance ? », « Quitter la séance ? » |
 
+(consolidation 02/12, audit phase 4 bis, I-3) Une feuille de plus : **« Avant de commencer »** (§ 7.7), ouverte quand on lance
+une séance depuis le Plan et qu'un contrôle du jour est à lire.
+
 ### 4.4 L'adresse et le retour
 
 - L'espace ouvert est gardé dans l'adresse, à toutes les largeurs : `#espace=Plan`. Une ancienne adresse `#rubrique=…`
@@ -222,6 +237,25 @@ haut du contenu sous 600 px, à toutes les largeurs ; jamais pendant une séance
   Profil. Les filtres de la page Exercices restent dans le « ? » (inchangé).
 - Changer d'espace ne crée pas d'entrée d'historique (`replaceState`). Ouvrir une page, une feuille, un panneau ou une
   séance en crée une, pour que le retour du système la referme (RU-09, PIV-08).
+- (consolidation 02/12, audit phase 4 bis, I-4) **Ce que fait le retour, écran par écran**, en plus de PIV-08 :
+
+  | Écran ouvert | Retour du système |
+  |---|---|
+  | Fenêtre `Confirmation` (toutes : « Valider le cycle ? », « Sauter cette séance ? », « Retirer la séance ? »…) | « Rester » (la fenêtre se ferme, l'écran dessous reste) |
+  | « Passer le cycle en … ? » (vue Cycle) | « Rester » |
+  | Objectifs d'une phase (O-09) | « Annuler » (comme son bouton et Échap) |
+  | Forme du jour | comme « Plus tard » ; si une réponse a changé, d'abord « Abandonner cette saisie ? · Rien ne sera enregistré. · Abandonner · Rester » |
+  | « Préciser la douleur » | comme « Annuler » ; si un choix est fait, la même confirmation ; après l'enregistrement, comme « Continuer » |
+  | « Nouveau cycle » (O-13) | comme « Annuler » ; si un champ a changé, d'abord « Abandonner les changements ? · Ce que tu as saisi ici ne sera pas enregistré. · Abandonner · Rester » (mots de `Feuille`) ; rien pendant l'enregistrement |
+
+  Les boutons de sortie (« Plus tard », « Annuler », Échap) passent par la même confirmation : le bouton et le retour
+  font toujours la même chose (RU-09, RU-10). Une confirmation ouverte a sa propre entrée : un second « Précédent »
+  vaut « Rester ».
+- (consolidation 02/12, audit phase 4 bis, M-6) **Entrées orphelines.** Une entrée de l'app qui n'est plus celle d'un
+  écran ouvert (laissée par une page ou une feuille d'avant un rechargement, ou par deux écrans fermés dans le même
+  tour) est sautée : au démarrage, puis après chaque retour, l'app recule encore d'un pas tant qu'elle est sur une telle
+  entrée. Règle du code (`retour.ts`) : l'entrée courante est soit sans marque de l'app, soit celle du dessus de la pile.
+  Ainsi, après un rechargement avec une feuille ouverte, le premier « Précédent » fait ce que faisait le troisième.
 
 ### 4.5 Les demandes entre espaces
 
@@ -272,6 +306,25 @@ But : **la séance du jour à un toucher**, et un chemin court vers le plan et l
 
 Premier écran à 390 × 844, séance de 9 étapes, sans signal : en-tête, fiche (4 lignes et le repli), les deux boutons de
 mode ; le bouton principal est visible sans défiler. Avec des signaux, ils passent d'abord : c'est voulu.
+
+(consolidation 02/12, audit phase 4 bis, M-5 et M-7) **Ordre corrigé**, le même à toutes les largeurs :
+1. **Signaux** (point 2 ci-dessus), avec cette précision : les signaux d'arrêt de la semaine ajoutés à la pile sont ceux
+   des séances **d'aujourd'hui et à venir** (statut « Aujourd'hui » ou « À venir » : ni faites, ni sautées, ni manquées)
+   et ceux de portée semaine (sans séance). Pourquoi (M-7) : un jeudi, les arrêts de la séance manquée du mardi, qui ne
+   peut plus se faire, poussaient la séance du jour près de trois écrans plus bas. Ils restent en entier dans la vue
+   Semaine et sur la page de leur séance ; le compte de « Mon plan » ne change pas (celui de la vue Semaine).
+2. **En-tête** (point 3).
+3. **La séance** (point 4) : la fiche puis les boutons de mode (ou l'action de l'état), **puis** l'information
+   « Séance de lundi pas faite… » et « Je l'ai faite : la renseigner », dans tous les états où elle paraît.
+4. **Forme du jour** (point 5).
+5. **Invitation à créer un compte** (point 1, masquable comme avant).
+6. **« Mon plan »** ; 7. **« Ma progression »** (inchangés).
+
+Pourquoi (M-5) : en tête, l'invitation et la séance manquée poussaient le bouton de la séance du jour sous la barre du
+bas à 390 × 844 (jeudi : bouton de 728 à 804 px, barre à 778 px), et à 10 px de la flottaison à 1280 × 800. Critère :
+sans signal, à 390 × 844 et à 1280 × 800, le bouton du mode habituel est visible sans défiler **même avec l'invitation,
+une séance manquée et le bandeau « Nouvelle version disponible »**. Sur large, la colonne de gauche reprend les blocs 1 à
+5 dans cet ordre.
 
 Disposition : sous 600 px, une colonne dans l'ordre ci-dessus. De 600 à 1 023 px, une colonne de 720 px ; « Mon plan » et
 « Ma progression » côte à côte. Sur large, grille de 12 colonnes : à gauche (7 colonnes) les blocs 1 à 5, à droite (5
@@ -422,6 +475,23 @@ de semaine avec leur résumé et « Ouvrir la semaine {n} » ; le type et la ré
 (liste de choix en 16 px, RU-11).
 **Large** : inchangée (3 colonnes à partir de 1 200 px).
 
+(consolidation 02/12, audit phase 4 bis, I-1) **Le résumé des avertissements, aux deux largeurs** (il remplace « les
+arrêts en entier » ci-dessus) :
+- la ligne chiffrée (`phraseCompte`, inchangée : « 104 signaux d'arrêt, 9 informations »), avec l'icône **brique**
+  (`arret`) dès qu'elle compte un signal d'arrêt, l'icône ambre sinon ;
+- s'il y a un signal d'arrêt : la phrase « Les signaux d'arrêt se lisent en entier dans leur semaine et sur leur
+  séance. » suivie du bouton en ligne « Ouvrir la semaine {n} », où {n} est la première semaine qui en porte un, à
+  partir de la semaine en cours (avant le début : à partir de la semaine 1 ; s'il n'y en a plus à partir de la semaine
+  en cours : la première du cycle) ;
+- la ligne « Ton profil ne dit pas encore… » et les avertissements de portée plan, inchangés.
+
+Aucun signal d'arrêt en entier dans cette vue (RU-04 amendée). Sous 1 024 px, une **phase repliée** dit son compte dans
+son résumé, comme une semaine repliée de la vue Phase (RU-05) : titre « Phase 2 · puissance · 12 séances · à venir »,
+résumé « 36 signaux d'arrêt, 3 informations » (`phraseCompte` des entrées de la phase, s'il y a au moins un arrêt ou un
+avertissement). Dans une phase ouverte, comme sur large, chaque semaine garde son repère brique et son nombre.
+**Premier écran à 390** (RU-03 amendée) : l'en-tête (celui de la vue et l'en-tête commun), le résumé des avertissements,
+la bande des 12 semaines, « Réglages du cycle », la phase en cours : 5 blocs.
+
 ### 7.5 Vue Phase (O-04)
 
 **Étroit** : pas de tableau. Choix de la phase (1, 2, 3) ; en-tête (phase, accent, dates) ; action principale « Ajouter
@@ -434,6 +504,24 @@ dim » ; « Coller ici » quand une séance est copiée (feuille : jours libres 
 « Déplacer » ouvre le choix existant (semaine puis jour, cases libres seulement), en feuille.
 **Large** : inchangée, avec les mêmes mots : le menu de case dit « Retirer » au lieu de « Vider », et le nom d'une séance
 ouvre la séance (vue Semaine, fiche focalisée).
+
+(consolidation 02/12, audit phase 4 bis, I-2 et M-2) **Ajouter une séance, à partir d'aujourd'hui**, aux deux largeurs :
+- « Ajouter une séance » (action principale) pose une séance vide sur la **première case libre d'aujourd'hui ou après**,
+  dans l'ordre semaine 1 lundi, mardi… ; s'il n'y en a plus, le bouton est inactif avec sa phrase : « Phase passée : on
+  n'y ajoute plus de séance. » si le dimanche de la semaine 4 est passé, sinon « Toutes les cases restantes de la phase
+  sont prises. » (ces phrases remplacent « Toutes les cases de la phase sont prises. ») ;
+- **étroit** : dans une semaine ouverte, sous « Repos : … », la ligne « Ajouter une séance : » suivie d'un bouton second
+  par jour libre d'aujourd'hui ou après, libellé « mar. 8 » (jour court et date), nommé pour le lecteur d'écran
+  « Ajouter une séance, mardi de la semaine 2 » (le nom du « + » de la case sur large) ; un toucher pose une séance vide
+  ce jour-là, avec le message « Séance ajoutée : mardi de la semaine 2. » ; sans jour libre à venir, la ligne n'apparaît
+  pas. C'est le « + » de chaque case de la structure large (RU-07 : mêmes fonctions, même nombre de touchers) ;
+- **large** : le « + » d'une case libre et « Ajouter une séance » de son menu ne sont proposés que sur une case
+  d'aujourd'hui ou à venir (sur une case passée : pas de « + », l'entrée du menu est inactive comme sur une case prise).
+
+Ne changent pas : « Copier », « Coller ici », « Déplacer » et « Recopier la semaine 1 » (ils travaillent sur des séances
+déjà posées) ; le glisser-déposer. Pourquoi : une séance posée sur un jour passé est aussitôt « Manquée », ne se déplace
+ni ne se saute plus (A3-6), fausse « faites sur prévues » et fait dire au carrefour « Séance de lundi pas faite » ; une
+séance faite sans l'app se renseigne (U-02).
 
 ### 7.6 Vue Semaine (O-05) en liste de jours
 
@@ -452,6 +540,17 @@ ouvre la séance (vue Semaine, fiche focalisée).
 
 Pas de rail de bibliothèque, pas de glisser : on ajoute un exercice depuis la séance (§ 7.9).
 **Large** : inchangée, plus les actions de séance du § 7.7 au pied de chaque fiche.
+
+(consolidation 02/12, audit phase 4 bis, I-2) **Ajouter une séance, à partir d'aujourd'hui**, aux deux largeurs :
+- « Ajouter une séance » (action principale, point 1) pose une séance vide sur le **premier jour libre d'aujourd'hui ou
+  après** de la semaine ouverte ; s'il n'y en a pas, le bouton est inactif avec sa phrase : « Semaine passée : on n'y
+  ajoute plus de séance. » si son dimanche est passé, sinon « Tous les jours restants de la semaine ont une séance. »
+  (elles remplacent « Tous les jours de la semaine ont une séance. ») ;
+- un **jour de repos passé** ne montre que « Repos » : ni « Ajouter une séance type » ni « Séance vide » (point 5, et
+  les mêmes boutons des jours de la structure large) ; aujourd'hui et les jours à venir les gardent.
+
+Le rail de la structure large (glisser une fiche sur un jour, « Ajouter à… ») ne change pas dans cette correction : il
+sert surtout à compléter une séance existante ; l'aligner est noté pour plus tard. Pourquoi : voir § 7.5.
 
 ### 7.7 Page de séance du plan (U-03) et actions de séance
 
@@ -476,6 +575,35 @@ principale de la vue Semaine reste « Ajouter une séance ») ; « Modifier la s
 éditable ; « Annuler le saut » y existe désormais (B11 caduc). Après une action : « Séance déplacée à jeudi 4. »,
 « Séance sautée. » ou « Saut annulé. » (`role="status"`), puis « Ce changement sera aussi visible sur tes autres
 appareils. » seulement si l'appareil est lié à un compte.
+
+(consolidation 02/12, audit phase 4 bis, M-4) **Séance d'un cycle en brouillon** (ligne de plus au tableau, toutes
+largeurs) : action principale : aucune ; autres actions : « Modifier la séance » seulement (page étroite), et « Revoir le
+débrief » si une séance faite la cite. Jamais « Faire cette séance maintenant », « La faire seul », « La faire en
+groupe », « Déplacer », « Sauter cette séance », « Annuler le saut » ni « Je l'ai faite : la renseigner » : un brouillon
+n'apparaît jamais dans une séance (§ 7.12) et U-02 ne propose que les séances du cycle en cours. À la place des actions,
+la phrase « Cycle en brouillon : valide-le dans la vue Cycle pour faire cette séance. » ; sur la page, l'étiquette
+« Brouillon » sous le titre, avant la phrase du statut (RU-04, comme l'en-tête de la vue Semaine). Le statut calculé
+(« Manquée », « À venir »…) ne change pas : c'est celui que la séance aura une fois le cycle validé.
+
+(consolidation 02/12, audit phase 4 bis, I-3) **Avant de commencer.** « Faire cette séance maintenant », « La faire
+seul » et « La faire en groupe », sur la page de séance comme au pied d'une fiche, passent par les **mêmes contrôles du
+jour que le carrefour** (C-03 : le signal de douleur, J-01 à J-07, S-04 à S-06 par `verifierJour`), calculés pour la
+séance lancée **comme si elle était faite aujourd'hui**, quelle que soit sa date prévue (une séance de jeudi lancée
+mercredi est vérifiée avec la forme, les douleurs et la dernière séance maximale de mercredi), avec l'heure du toucher.
+- Rien à dire : la séance se lance au premier toucher, comme avant.
+- Sinon, une **feuille « Avant de commencer »** s'ouvre (§ 4.3 : feuille du bas sous 600 px, fenêtre centrée au-dessus) :
+  le signal de douleur (« Douleur déclarée : doigts. Ménage cette zone et arrête-toi dès que ça fait mal. », rubalise
+  brique), puis les contrôles dans l'ordre du carrefour (arrêts, avertissements, informations ; un même code avec le
+  même message une seule fois), chacun avec son titre, sa suite et son « Pourquoi ? » (source), comme au carrefour, sans
+  bouton de correction ; au pied, toujours visibles, « Pas maintenant » (second) et **« Commencer la séance »** (action
+  principale), qui lance la séance demandée, dans le mode demandé.
+- Rien n'est bloqué ni désactivé ; la croix, Échap, le fond et le retour du système valent « Pas maintenant » (rien n'est
+  lancé, la page ou la fiche reste).
+
+Pourquoi une feuille plutôt que les contrôles sur la page : ils parlent du jour, pas de la séance (sur la page d'une
+séance à venir, ils seraient faux ou trompeurs) ; ils sont lus au moment où ils servent, juste avant l'effort ; et la
+feuille est la même aux deux largeurs (sur large, il n'y a pas de page U-03). Le carrefour ne change pas : sa pile est
+déjà au-dessus des boutons de la séance du jour.
 
 ### 7.8 Éditeur de séance (fiche de O-05) en page
 
@@ -516,6 +644,11 @@ Phase (RU-06). Sous 1 024 px, il n'existe pas : chaque geste a déjà son bouton
 Un cycle en brouillon se voit et se modifie dans le Plan, sur tous les appareils ; il n'apparaît jamais dans Aujourd'hui
 ni dans une séance (inchangé). La confirmation de « Valider le cycle » dit désormais : « Tes séances apparaîtront chaque
 jour dans Aujourd'hui. Tu pourras encore modifier le cycle. »
+
+(consolidation 02/12, audit phase 4 bis) Mise en œuvre : « ni dans une séance » vaut aussi pour la page de séance et le
+pied de fiche du Plan (§ 7.7, séance d'un cycle en brouillon, M-4 : une séance de brouillon se lançait et s'enregistrait
+liée au brouillon). Le texte de la confirmation est celui ci-dessus, mot pour mot (M-9 : le code disait « Tu pourras
+encore le modifier. »).
 
 ### 7.13 Vue par défaut et demandes
 
@@ -608,6 +741,12 @@ Rien ne change dans le déroulé (moteur, chrono, séance solo, en groupe, en br
 (séance du jour, séance libre) et depuis le plan (« Faire cette séance maintenant »). Sur large, l'écran de séance garde sa
 colonne de 480 px, son fond de phase couvre toute la fenêtre, et la barre du haut disparaît pendant la séance, comme la
 barre du bas sur téléphone. Le retour du système pendant une séance ouvre « Quitter la séance ? » (RU-09).
+
+(consolidation 02/12, audit phase 4 bis) Depuis le plan, la séance passe par « Avant de commencer » quand un contrôle
+du jour est à lire (§ 7.7, I-3) : les contrôles du jour sont vus avant l'effort, quel que soit le chemin, sans jamais
+empêcher de lancer. « Stop, ça fait mal » fait **64 px** de haut, aussi quand il est collé en haut des séances solo, en
+groupe et en bref (RU-02 : 64 px pour les actions de séance ; il en faisait 48, M-10) ; dans le chrono, 76 px
+(inchangé).
 
 ---
 
@@ -797,6 +936,7 @@ Phase **4 bis** de `docs/backlog-v2.md` : 14 tâches (PIV-01 à PIV-14, toutes p
 | 4b.4 | PIV-09 vue Phase étroite · PIV-10 vue Cycle étroite · PIV-11 Exercices en étroit | tout le Plan en étroit, sauf l'éditeur de séance |
 | 4b.5 | PIV-12 éditeur en page et U-05 · PIV-13 Profil unifié | tout se fait au téléphone |
 | 4b.6 | PIV-14 textes, commentaires et noms | plus aucun renvoi à un appareil |
+| 4b.7 (consolidation 02/12, audit phase 4 bis) | AUD4B-01 à AUD4B-07, trois au plus à la fois, sans fichier commun | les quatre constats importants et neuf des onze mineurs traités (M-1 par la règle seule) ; la semaine réelle peut commencer |
 
 ---
 
