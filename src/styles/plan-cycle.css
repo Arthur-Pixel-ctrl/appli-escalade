@@ -26,3 +26,7 @@
 /* Les 12 semaines sur deux rangées de 6, comme dans la vue Semaine : des cases de 48 px au moins (RU-02). */
 .cycle-etroit .bande-cycle .bande-semaines { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: var(--espace-1); }
 .cycle-etroit .bande-cycle .case-semaine { width: 100%; }
+
+/* I-1 : dans la vue d'ensemble, le compte des signaux d'arrêt est en brique, jamais en ambre. */
+.resume-avertissements.resume-arret { color: var(--arret); }
+.phase-avec-arret .repli-bouton .donnee { color: var(--arret); font-weight: 700; }
