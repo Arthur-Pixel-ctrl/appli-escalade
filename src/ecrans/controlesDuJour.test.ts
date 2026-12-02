@@ -6,7 +6,7 @@ import { PROFIL_VIDE } from '../donnees/profil.ts'
 import { etapeDepuisProtocole } from '../regles/index.ts'
 import { seanceDepuisType } from '../regles/passerelles.ts'
 import { seanceTypeParId } from '../donnees/seancesTypes.ts'
-import { controlesDuJour } from './controlesDuJour.ts'
+import { avantDeCommencer, controlesDuJour, rienAVoir } from './controlesDuJour.ts'
 
 const AUJOURDHUI = '2026-11-17'
 const MAINTENANT = '2026-11-17T08:00:00.000Z'
@@ -98,5 +98,58 @@ describe('controlesDuJour : objectif de groupe et douleur (audit phase 4, M-2)',
     const arrets = r.filter((c) => c.forme === 'arret')
     expect(arrets.map((c) => c.avertissement.code)).toEqual(['S-06'])
     expect(arrets[0].avertissement.message).toContain(OBJECTIF)
+  })
+})
+
+describe('avantDeCommencer (audit phase 4 bis, I-3)', () => {
+  const legere: SeancePlanifiee = { ...EXEMPLE_SEANCE_PLANIFIEE, solo: { ...EXEMPLE_SEANCE_PLANIFIEE.solo, durete: 'legere' }, groupe: null }
+  const maximale = (): SeancePlanifiee => ({
+    ...EXEMPLE_SEANCE_PLANIFIEE, groupe: null, date: '2026-11-18',
+    solo: { nom: 'Bloc limite', durete: 'dure', etapes: [etapeDepuisProtocole(protocoleParId('puissance-bloc-limite')!, 'e1')] },
+  })
+
+  it('douleur aux doigts déclarée il y a 20 jours : le signal et J-05 en arrêt', () => {
+    const r = avantDeCommencer(entrees({ douleurs: [douleur('2026-10-28', 'doigts')] }), [], legere, EXEMPLE_CYCLE)
+    expect(r.signal?.titre).toBe('Douleur déclarée : doigts.')
+    expect(r.controles.find((c) => c.avertissement.code === 'J-05')?.forme).toBe('arret')
+    expect(rienAVoir(r)).toBe(false)
+  })
+
+  it('ni douleur, ni forme, ni séance faite, séance légère : rien à voir', () => {
+    expect(rienAVoir(avantDeCommencer(entrees(), [], legere, EXEMPLE_CYCLE))).toBe(true)
+  })
+
+  it('séance prévue demain, vérifiée comme faite aujourd’hui : S-06 sort à 14 jours (15 avec sa date prévue)', () => {
+    const e = entrees({ douleurs: [douleur('2026-11-03', 'doigts')] })
+    expect(codes(controlesDuJour(e, [], duJour(maximale())))).not.toContain('S-06')
+    expect(avantDeCommencer(e, [], maximale(), EXEMPLE_CYCLE).controles.map((c) => c.avertissement.code)).toContain('S-06')
+  })
+
+  it('le même S-04 dans la version solo et dans la version groupe : une seule fois', () => {
+    const protocole = protocoleParId('puissance-bloc-limite')!
+    const seance: SeancePlanifiee = {
+      ...EXEMPLE_SEANCE_PLANIFIEE,
+      solo: { nom: 'Bloc limite', durete: 'dure', etapes: [etapeDepuisProtocole(protocole, 'e1')] },
+      groupe: { ...EXEMPLE_SEANCE_PLANIFIEE.groupe!, miniBloc: { moment: 'avant', etapes: [etapeDepuisProtocole(protocole, 'e2')] } },
+    }
+    const realisee = {
+      id: 'r1', versionFormat: 1, creeLe: '2026-11-16T20:00:00.000Z', modifieLe: 'x', date: '2026-11-16', mode: 'solo', nom: 'Hier',
+      durete: 'dure', dureeMin: 60, effortPercu: 8, peau: 3, douleur: false, etapes: [], objectifs: [], blocs: [], marqueurs: ['maximale'],
+    } as SeanceRealisee
+    const r = avantDeCommencer(entrees({ douleurs: [douleur(AUJOURDHUI, 'coude')] }), [realisee], seance, EXEMPLE_CYCLE)
+    const messages = r.controles.map((c) => `${c.avertissement.code}|${c.avertissement.message}`)
+    expect(new Set(messages).size).toBe(messages.length)
+    expect(codes(r.controles)).toContain('S-04')
+  })
+
+  it('J-01 et S-04 : l’arrêt d’abord, l’information ensuite', () => {
+    const realisee = {
+      id: 'r1', versionFormat: 1, creeLe: '2026-11-16T20:00:00.000Z', modifieLe: 'x', date: '2026-11-16', mode: 'solo', nom: 'Hier',
+      durete: 'dure', dureeMin: 60, effortPercu: 8, peau: 3, douleur: false, etapes: [], objectifs: [], blocs: [], marqueurs: ['maximale'],
+    } as SeanceRealisee
+    const r = avantDeCommencer(entrees({ douleurs: [douleur(AUJOURDHUI, 'coude')], formes: [forme({ sommeil: 2, fatigue: 2 })] }), [realisee], maximale(), EXEMPLE_CYCLE)
+    const ordre = codes(r.controles)
+    expect(ordre.indexOf('S-04')).toBeGreaterThanOrEqual(0)
+    expect(ordre.indexOf('J-01')).toBeGreaterThan(ordre.indexOf('S-04'))
   })
 })
