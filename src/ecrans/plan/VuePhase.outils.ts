@@ -5,6 +5,8 @@ import type { Cycle, DateISO, NiveauDetail, PhaseCycle, SeancePlanifiee } from '
 import { niveauAffiche } from '../../donnees/niveaux.ts'
 import { ajouterJours, debutSemaine } from '../../donnees/plan.ts'
 import { ETIQUETTES_TYPE_SEMAINE, resumeSemaine } from './Plan.outils.ts'
+// Même règle que la vue Semaine : on n'ajoute qu'à partir d'aujourd'hui.
+import { peutAjouterCeJour } from './semaine.outils.ts'
 
 export type NumeroSemaine = 1 | 2 | 3 | 4
 
@@ -26,14 +28,36 @@ export function seancesDeLaCase(seances: SeancePlanifiee[], phase: PhaseCycle, c
   return seances.filter((s) => s.phaseId === phase.id && s.date === date)
 }
 
-/** Première case libre, dans l'ordre : semaine 1 lundi, mardi… puis semaine 2. `null` si tout est pris. */
-export function premiereCaseLibre(seances: SeancePlanifiee[], phase: PhaseCycle, cycle: Cycle): { semaine: NumeroSemaine; jour: number } | null {
+/**
+ * Première case libre, dans l'ordre : semaine 1 lundi, mardi… puis semaine 2. `null` si aucune n'est libre à partir d'aujourd'hui.
+ * (consolidation 02/12, audit phase 4 bis, I-2) Jamais un jour passé : la séance y naîtrait « Manquée » et ne se déplacerait plus (A3-6).
+ */
+export function premiereCaseLibre(seances: SeancePlanifiee[], phase: PhaseCycle, cycle: Cycle, aujourdhui: DateISO): { semaine: NumeroSemaine; jour: number } | null {
   for (const semaine of SEMAINES_DE_PHASE) {
     for (let jour = 0; jour < 7; jour++) {
+      if (!peutAjouterCeJour(dateDeLaCase(cycle, phase, semaine, jour), aujourdhui)) continue
       if (seancesDeLaCase(seances, phase, cycle, semaine, jour).length === 0) return { semaine, jour }
     }
   }
   return null
+}
+
+/** Pourquoi « Ajouter une séance » est inactif : phase finie, ou plus de case libre à venir. */
+export function phraseSansCaseLibre(phase: PhaseCycle, cycle: Cycle, aujourdhui: DateISO): string {
+  return dateDeLaCase(cycle, phase, 4, 6) < aujourdhui
+    ? 'Phase passée : on n’y ajoute plus de séance.'
+    : 'Toutes les cases restantes de la phase sont prises.'
+}
+
+/** Les jours (0 = lundi) d'une semaine sans séance, aujourd'hui ou après : un bouton d'ajout chacun en étroit (RU-07). */
+export function joursLibresAVenir(seances: SeancePlanifiee[], phase: PhaseCycle, cycle: Cycle, semaine: NumeroSemaine, aujourdhui: DateISO): number[] {
+  return JOURS_COURTS.map((_, jour) => jour).filter((jour) =>
+    peutAjouterCeJour(dateDeLaCase(cycle, phase, semaine, jour), aujourdhui) && seancesDeLaCase(seances, phase, cycle, semaine, jour).length === 0)
+}
+
+/** « mar. 8 » : le texte court d'un bouton d'ajout (sans zéro devant le jour du mois). */
+export function libelleCaseCourte(cycle: Cycle, phase: Pick<PhaseCycle, 'ordre'>, semaine: NumeroSemaine, jour: number): string {
+  return `${JOURS_COURTS[jour]} ${Number(dateDeLaCase(cycle, phase, semaine, jour).slice(8, 10))}`
 }
 
 /** Séance vide (amendement 3) : technique, légère, sans étape, pas de version groupe. */

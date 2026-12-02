@@ -34,3 +34,7 @@
 
 /* Les actions d'une séance dans leur feuille : l'une sous l'autre, 56 px au moins. */
 .phase-actions-seance { display: flex; flex-direction: column; gap: var(--espace-3); }
+
+/* « Ajouter une séance : » + un bouton par jour libre à venir (RU-07, M-2). Retour à la ligne plutôt que débordement (RU-12). */
+.phase-ajouter-jour { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-width: 0; }
+.phase-ajouter-jour .bouton-second { min-height: 48px; }

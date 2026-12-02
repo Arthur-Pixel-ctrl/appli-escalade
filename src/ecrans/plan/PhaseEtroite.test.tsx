@@ -65,4 +65,19 @@ describe('PhaseEtroite', () => {
     const html = rendre('2026-12-02', false)
     expect(html).toMatch(/<button[^>]*disabled=""[^>]*>Recopier la semaine 1/)
   })
+  // (audit phase 4 bis, M-2) Un bouton par jour libre à venir, comme le « + » de la vue large.
+  it('un bouton d\u2019ajout par jour libre à venir, sans jour passé ni jour pris', () => {
+    const html = rendre('2026-12-02') // mercredi ; lundi pris, mardi passé
+    expect(html).toContain('Ajouter une séance :')
+    expect(html).toContain('aria-label="Ajouter une séance, mercredi de la semaine 1"')
+    expect(html).not.toContain('aria-label="Ajouter une séance, mardi de la semaine 1"')
+    expect(html).not.toContain('aria-label="Ajouter une séance, lundi de la semaine 1"')
+  })
+  it('avant le cycle, la semaine 1 a six boutons (mardi à dimanche)', () => {
+    const html = rendre('2026-01-05')
+    const groupe = html.match(/aria-label="Ajouter une séance, semaine 1"[\s\S]*?<\/div>/)?.[0] ?? ''
+    expect((groupe.match(/<button/g) ?? [])).toHaveLength(6)
+    expect(groupe).toContain('mar. 1')
+    expect((html.match(/class="bouton principal/g) ?? [])).toHaveLength(1)
+  })
 })

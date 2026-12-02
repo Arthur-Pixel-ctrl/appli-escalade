@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { nouveauCycleVide } from './Plan.outils.ts'
 import {
-  copierSurCase, dateDeLaCase, deplacerSurCase, formatDuree, joursDeRepos, ligneContenu, nouvelleSeanceVide, phraseRecopie, premiereCaseLibre,
+  copierSurCase, dateDeLaCase, deplacerSurCase, formatDuree, joursDeRepos, joursLibresAVenir, libelleCaseCourte, ligneContenu, nouvelleSeanceVide, phraseRecopie, phraseSansCaseLibre, premiereCaseLibre,
   recopierSemaine1, resumeSemainePhase, seancesDeLaCase,
 } from './VuePhase.outils.ts'
 
@@ -24,9 +24,41 @@ describe('cases', () => {
   })
   it('trouve la première case libre', () => {
     const a = nouvelleSeanceVide(cycle, phase, 1, 0, 'm', 'a')
-    expect(premiereCaseLibre([], phase, cycle)).toEqual({ semaine: 1, jour: 0 })
-    expect(premiereCaseLibre([a], phase, cycle)).toEqual({ semaine: 1, jour: 1 })
+    expect(premiereCaseLibre([], phase, cycle, '2020-01-01')).toEqual({ semaine: 1, jour: 0 })
+    expect(premiereCaseLibre([a], phase, cycle, '2020-01-01')).toEqual({ semaine: 1, jour: 1 })
     expect(seancesDeLaCase([a], phase, cycle, 1, 0)).toHaveLength(1)
+  })
+})
+
+// (consolidation 02/12, audit phase 4 bis, I-2) Cycle du lundi 30 novembre 2026, phase 1.
+describe('ajouter à partir d\u2019aujourd\u2019hui', () => {
+  const p1 = phases[0]
+  const jeudi = '2026-12-03'
+  it('un jeudi, la première case libre est le jeudi, jamais un jour passé', () => {
+    expect(premiereCaseLibre([], p1, cycle, jeudi)).toEqual({ semaine: 1, jour: 3 })
+  })
+  it('jeudi pris : le vendredi', () => {
+    const s = nouvelleSeanceVide(cycle, p1, 1, 3, 'm', 'j')
+    expect(premiereCaseLibre([s], p1, cycle, jeudi)).toEqual({ semaine: 1, jour: 4 })
+  })
+  it('phase passée : aucune case et la phrase qui le dit', () => {
+    expect(premiereCaseLibre([], p1, cycle, '2027-02-01')).toBeNull()
+    expect(phraseSansCaseLibre(p1, cycle, '2027-02-01')).toBe('Phase passée : on n’y ajoute plus de séance.')
+  })
+  it('toutes les cases à venir prises : aucune case et l\u2019autre phrase', () => {
+    const prises = [1, 2, 3, 4].flatMap((sem) => [0, 1, 2, 3, 4, 5, 6].map((j) => nouvelleSeanceVide(cycle, p1, sem as 1 | 2 | 3 | 4, j, 'm', `${sem}-${j}`)))
+    // Les jours passés restent vides : ils ne comptent pas.
+    expect(premiereCaseLibre(prises.filter((s) => s.date >= jeudi), p1, cycle, jeudi)).toBeNull()
+    expect(phraseSansCaseLibre(p1, cycle, jeudi)).toBe('Toutes les cases restantes de la phase sont prises.')
+  })
+  it('jours libres à venir : passé exclu, aujourd\u2019hui inclus, jour pris exclu', () => {
+    const pris = nouvelleSeanceVide(cycle, p1, 1, 5, 'm', 'sam')
+    expect(joursLibresAVenir([pris], p1, cycle, 1, jeudi)).toEqual([3, 4, 6])
+    expect(joursLibresAVenir([], p1, cycle, 1, '2027-01-01')).toEqual([])
+  })
+  it('libellé court : « jeu. 3 »', () => {
+    expect(libelleCaseCourte(cycle, p1, 1, 3)).toBe('jeu. 3')
+    expect(libelleCaseCourte(cycle, p1, 2, 1)).toBe('mar. 8')
   })
 })
 

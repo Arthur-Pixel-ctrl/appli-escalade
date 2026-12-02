@@ -17,9 +17,10 @@ import {
 } from './Plan.outils.ts'
 import {
   JOURS_COURTS, JOURS_LONGS, SEMAINES_DE_PHASE, TEXTE_COPIE_IDENTIQUE, copierSurCase, dateDeLaCase, deplacerSurCase, formatDuree,
-  jourDeLaSeance, ligneContenu, nomDeLaCase, nouvelleSeanceVide, phraseRecopie, premiereCaseLibre, recopierSemaine1, seancesDeLaCase,
+  jourDeLaSeance, ligneContenu, nomDeLaCase, nouvelleSeanceVide, phraseRecopie, phraseSansCaseLibre, premiereCaseLibre, recopierSemaine1, seancesDeLaCase,
   type NumeroSemaine,
 } from './VuePhase.outils.ts'
+import { peutAjouterCeJour } from './semaine.outils.ts'
 
 /** Ce que l'écran demande d'écrire : Plan.tsx s'occupe de l'affichage immédiat et de l'enregistrement. */
 export interface ChangementSeances { ecrites: SeancePlanifiee[]; retirees: string[] }
@@ -62,7 +63,7 @@ export function VuePhase({ cycle, phases, seances, aujourdhui, ordre, selecteurV
   const minutesMax = Math.max(0, ...phases.flatMap((p) => p.semaines.map((s) => resumeSemaine(seances, p.id, s.numero).minutes)))
   const seancesPhase = seances.filter((s) => s.phaseId === phase.id)
   const debutPhaseDate = debutSemaine(cycle, phase, 1)
-  const libre = premiereCaseLibre(seances, phase, cycle)
+  const libre = premiereCaseLibre(seances, phase, cycle, aujourdhui)
   const nbSemaine1 = seancesPhase.filter((s) => s.semaine === 1).length
 
   const dansLaCase = (c: Case) => seancesDeLaCase(seances, phase, cycle, c.semaine, c.jour)
@@ -127,7 +128,7 @@ export function VuePhase({ cycle, phases, seances, aujourdhui, ordre, selecteurV
             <strong>Ajouter une séance</strong>
           </button>
         </div>
-        {libre === null && <p className="texte-3">Toutes les cases de la phase sont prises.</p>}
+        {libre === null && <p className="texte-3">{phraseSansCaseLibre(phase, cycle, aujourdhui)}</p>}
       </header>
 
       <div className="plan-selecteur pile">{selecteurVue}</div>
@@ -184,6 +185,8 @@ export function VuePhase({ cycle, phases, seances, aujourdhui, ordre, selecteurV
                     const c: Case = { semaine, jour }
                     const dedans = dansLaCase(c)
                     const cle = `${semaine}-${jour}`
+                    // Pas d'ajout sur une case passée (I-2) : la séance y naîtrait « Manquée ».
+                    const passee = !peutAjouterCeJour(dateDeLaCase(cycle, phase, semaine, jour), aujourdhui)
                     const zone = idZone('case', semaine, jour)
                     const duCase = entreesDesSeances(avertissements, dedans.map((x) => x.id))
                     const texte = glisse.etat ? texteDepot(glisse.etat.charge, zone) : null
@@ -197,7 +200,7 @@ export function VuePhase({ cycle, phases, seances, aujourdhui, ordre, selecteurV
                             onGlisser={(e) => glisse.demarrer(e, s, s.solo.nom, rappelsGlisser)} onDeplacer={() => setADeplacer(s)}
                             onOuvrir={() => onOuvrirSeance(s.id)} />
                         ))}
-                        {dedans.length === 0 && (
+                        {dedans.length === 0 && !passee && (
                           <button type="button" className="case-ajouter" aria-label={`Ajouter une séance, ${nomCase(c)}`} onClick={() => ajouter(c)}>
                             <Icone nom="ajouter" taille={20} />
                           </button>
@@ -207,6 +210,7 @@ export function VuePhase({ cycle, phases, seances, aujourdhui, ordre, selecteurV
                           nom={nomCase(c)}
                           droite={jour >= 3}
                           vide={dedans.length === 0}
+                          passee={passee}
                           peutColler={presse !== null}
                           onBasculer={() => setMenu(menu === cle ? null : cle)}
                           onFermer={() => setMenu(null)}
@@ -304,8 +308,8 @@ function EtiquetteSeance({ seance, cycle, saisie, onGlisser, onDeplacer, onOuvri
 }
 
 // Menu de case : Ajouter, Copier, Coller ici, Retirer. Échap ferme et rend le focus au bouton du menu.
-function MenuCase({ ouvert, nom, droite, vide, peutColler, onBasculer, onFermer, onAjouter, onCopier, onColler, onRetirer }: {
-  ouvert: boolean; nom: string; droite: boolean; vide: boolean; peutColler: boolean
+function MenuCase({ ouvert, nom, droite, vide, passee, peutColler, onBasculer, onFermer, onAjouter, onCopier, onColler, onRetirer }: {
+  ouvert: boolean; nom: string; droite: boolean; vide: boolean; passee: boolean; peutColler: boolean
   onBasculer: () => void; onFermer: () => void
   onAjouter: () => void; onCopier: () => void; onColler: () => void; onRetirer: () => void
 }) {
@@ -326,7 +330,7 @@ function MenuCase({ ouvert, nom, droite, vide, peutColler, onBasculer, onFermer,
         aria-label={`Menu de la case, ${nom}`} onClick={onBasculer}>…</button>
       {ouvert && (
         <ul className={`menu-case-liste${droite ? ' droite' : ''}`} id={idMenu}>
-          <li><button type="button" disabled={!vide} onClick={choisir(onAjouter)}>Ajouter une séance</button></li>
+          <li><button type="button" disabled={!vide || passee} onClick={choisir(onAjouter)}>Ajouter une séance</button></li>
           <li><button type="button" disabled={vide} onClick={choisir(onCopier)}>Copier</button></li>
           <li><button type="button" disabled={!vide || !peutColler} onClick={choisir(onColler)}>Coller ici</button></li>
           <li><button type="button" disabled={vide} onClick={onRetirer}>Retirer</button></li>

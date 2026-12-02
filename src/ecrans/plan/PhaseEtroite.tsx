@@ -11,7 +11,7 @@ import { compter, entreesDesSeances, phraseCompte, nombreDuRepere } from './aver
 import { ETIQUETTES_ACCENT, chargeRelative, dateCourte, resumeSemaine, semaineDuJour } from './Plan.outils.ts'
 import {
   JOURS_COURTS, JOURS_LONGS, SEMAINES_DE_PHASE, TEXTE_COPIE_IDENTIQUE, copierSurCase, dateDeLaCase, deplacerSurCase, formatDuree,
-  jourDeLaSeance, joursDeRepos, nomDeLaCase, nouvelleSeanceVide, phraseRecopie, premiereCaseLibre, recopierSemaine1, resumeSemainePhase,
+  jourDeLaSeance, joursDeRepos, nomDeLaCase, nouvelleSeanceVide, phraseRecopie, premiereCaseLibre, phraseSansCaseLibre, joursLibresAVenir, libelleCaseCourte, recopierSemaine1, resumeSemainePhase,
   seancesDeLaCase, type NumeroSemaine,
 } from './VuePhase.outils.ts'
 import { DeplacerSeance, RepereAvertissements, type PropsVuePhase } from './VuePhase.tsx'
@@ -49,7 +49,7 @@ export function PhaseEtroite({
   const minutesMax = Math.max(0, ...phases.flatMap((p) => p.semaines.map((s) => resumeSemaine(seances, p.id, s.numero).minutes)))
   const seancesPhase = seances.filter((s) => s.phaseId === phase.id)
   const debutPhaseDate = debutSemaine(cycle, phase, 1)
-  const libre = premiereCaseLibre(seances, phase, cycle)
+  const libre = premiereCaseLibre(seances, phase, cycle, aujourdhui)
   const nbSemaine1 = seancesPhase.filter((s) => s.semaine === 1).length
   const titrePhase = (ordrePhase: number, accent: typeof phase.accent) => `Phase ${ordrePhase}${accent ? ` · ${ETIQUETTES_ACCENT[accent]}` : ''}`
   // La semaine en cours s'ouvre si elle est dans cette phase ; sinon la semaine 1.
@@ -86,7 +86,7 @@ export function PhaseEtroite({
         <button type="button" className="bouton principal centre" disabled={libre === null} onClick={() => libre && ajouter(libre.semaine, libre.jour)}>
           <strong>Ajouter une séance</strong>
         </button>
-        {libre === null && <p className="texte-3">Toutes les cases de la phase sont prises.</p>}
+        {libre === null && <p className="texte-3">{phraseSansCaseLibre(phase, cycle, aujourdhui)}</p>}
         <p className="mention" role="status" aria-live="polite">{message}</p>
       </header>
 
@@ -115,6 +115,7 @@ export function PhaseEtroite({
         const resume = resumeSemaine(seances, phase.id, semaine)
         const deLaSemaine = avertissements.parSemaine.get(numero) ?? []
         const repos = joursDeRepos(seances, phase, cycle, semaine)
+        const joursAjout = joursLibresAVenir(seances, phase, cycle, semaine, aujourdhui)
         const joursLibres = JOURS_LONGS.map((_, jour) => jour).filter((jour) => seancesDeLaCase(seances, phase, cycle, semaine, jour).length === 0)
         const lignes = seances
           .filter((s) => s.phaseId === phase.id && s.semaine === semaine)
@@ -161,6 +162,17 @@ export function PhaseEtroite({
               )}
 
               <p className="texte-2">{repos.length === 0 ? 'Repos : aucun jour' : repos.length === 7 ? 'Repos : tous les jours' : `Repos : ${repos.join(', ')}`}</p>
+              {/* Le « + » de chaque case de la structure large, sous 1 024 px (RU-07, audit de fin de phase 4 bis, M-2) : seulement aujourd'hui et après. */}
+              {joursAjout.length > 0 && (
+                <div className="phase-ajouter-jour" role="group" aria-label={`Ajouter une séance, semaine ${numero}`}>
+                  <span className="texte-3">Ajouter une séance :</span>
+                  {joursAjout.map((jour) => (
+                    <button key={jour} type="button" className="bouton-second" aria-label={`Ajouter une séance, ${nomDeLaCase(phase, semaine, jour)}`} onClick={() => ajouter(semaine, jour)}>
+                      {libelleCaseCourte(cycle, phase, semaine, jour)}
+                    </button>
+                  ))}
+                </div>
+              )}
               {presse && joursLibres.length > 0 && (
                 <button type="button" className="bouton-second" onClick={() => setFeuille({ type: 'coller', semaine })}>Coller ici</button>
               )}
