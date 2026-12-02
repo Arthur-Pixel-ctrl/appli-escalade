@@ -58,18 +58,6 @@ function useMentionSynchro(userId: string | null): string | null {
   return etatSynchroCourt({ enLigne, enCours, enAttente })
 }
 
-
-interface Props {
-  profil: Profil
-  onCompte: () => void
-  onLancer: (demande: DemandeLancement) => void
-  /** Revoir le débrief d'une séance déjà faite. */
-  onOuvrirSeance: (seanceId: string) => void
-  onMisesEnGarde: () => void
-  /** Ouvre un autre espace, à un endroit précis. */
-  onAller: (demande: Demande) => void
-}
-
 interface Props {
   profil: Profil
   onCompte: () => void
