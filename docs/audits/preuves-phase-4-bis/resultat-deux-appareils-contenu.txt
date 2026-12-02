@@ -1,0 +1,16 @@
+
+# iPad après le téléphone
+Départ (les deux appareils) : nom « Doigts et bloc limite », dure, 6 étapes (Mobilité des hanches)
+Téléphone avant le retour du réseau : nom « Doigts et bloc limite », dure, 7 étapes (Étape ajoutée sur le téléphone)
+iPad avant le retour du réseau : nom « Renommée sur l’iPad », legere, 6 étapes (Mobilité des hanches)
+Après synchronisation : téléphone → nom « Renommée sur l’iPad », legere, 6 étapes (Mobilité des hanches) ; iPad → nom « Renommée sur l’iPad », legere, 6 étapes (Mobilité des hanches) ; serveur → nom « Renommée sur l’iPad », legere, 6 étapes (Mobilité des hanches)
+Identiques partout : true ; mélange des deux changements : false
+Bilans de synchronisation : [{"envoyes":1,"recus":5},{"envoyes":1,"recus":5},{"envoyes":0,"recus":5}]
+
+# téléphone après l’iPad
+Départ (les deux appareils) : nom « Doigts et bloc limite », dure, 6 étapes (Mobilité des hanches)
+Téléphone avant le retour du réseau : nom « Doigts et bloc limite », dure, 7 étapes (Étape ajoutée sur le téléphone)
+iPad avant le retour du réseau : nom « Renommée sur l’iPad », legere, 6 étapes (Mobilité des hanches)
+Après synchronisation : téléphone → nom « Doigts et bloc limite », dure, 7 étapes (Étape ajoutée sur le téléphone) ; iPad → nom « Doigts et bloc limite », dure, 7 étapes (Étape ajoutée sur le téléphone) ; serveur → nom « Doigts et bloc limite », dure, 7 étapes (Étape ajoutée sur le téléphone)
+Identiques partout : true ; mélange des deux changements : false
+Bilans de synchronisation : [{"envoyes":1,"recus":5},{"envoyes":1,"recus":5},{"envoyes":0,"recus":5}]

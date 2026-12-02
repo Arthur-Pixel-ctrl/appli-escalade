@@ -1,0 +1,59 @@
+// Point 3 de « Fin de phase 4 bis » : aucun signal d'arrêt replié ni caché, à aucune largeur ; aucun bouton désactivé
+// par un avertissement ; une séance lancée depuis le Plan (page de séance ou fiche) a-t-elle les mêmes contrôles du jour ?
+// Données : cycle « Hiver » validé (30 nov.), douleur aux doigts déclarée le 13 novembre (20 jours : J-05),
+// sans signe d'alerte. Horloge : jeudi 3 décembre 2026, 9 h (Paris). Lancer : node securite.mjs (serveur 5420)
+import { DEV, ouvrir, preparer, pret, journal, DOSSIER, ouvrirReplis } from './lib.mjs'
+const log = journal('securite')
+const HEURE = '2026-12-03T09:00:00+01:00'
+const barre = (p, nom) => p.getByRole('navigation', { name: 'Navigation principale' }).getByRole('button', { name: nom }).click()
+const vuePlan = (p, nom) => p.getByRole('group', { name: 'Vue du plan' }).getByRole('button', { name: nom }).click()
+
+const mesure = (p) => p.evaluate(() => {
+  const vis = (e) => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 }
+  const arrets = [...document.querySelectorAll('.signal-arret, .avertissement.arret, [class*="arret"]')]
+    .filter((e) => !e.matches('button, .bouton') && (e.classList.contains('signal-arret') || e.matches('.avertissement.arret')))
+  const visibles = arrets.filter(vis)
+  const caches = arrets.filter((e) => !vis(e))
+  const dansRepliFerme = caches.filter((e) => e.closest('[hidden], .repli-zone[hidden]'))
+  const codes = (l) => l.map((e) => e.innerText.replace(/\s+/g, ' ').slice(0, 70))
+  const desactives = [...document.querySelectorAll('main button:disabled, dialog[open] button:disabled')].filter(vis).map((b) => b.innerText.trim().slice(0, 40) || b.getAttribute('aria-label'))
+  const stopSeance = [...document.querySelectorAll('button')].some((b) => /Stop, ça fait mal/.test(b.innerText) && vis(b))
+  return { arretsVisibles: visibles.length, arretsCaches: caches.length, dansRepliFerme: dansRepliFerme.length, exemplesCaches: codes(dansRepliFerme).slice(0, 3), boutonsDesactives: desactives, stopSeance, premiersArrets: codes(visibles).slice(0, 2) }
+})
+
+for (const vp of [{ width: 360, height: 740 }, { width: 390, height: 844 }, { width: 768, height: 1024 }, { width: 1024, height: 768 }, { width: 1280, height: 800 }]) {
+  const large = vp.width >= 1024
+  const { navigateur, page: p, erreurs } = await ouvrir({ viewport: vp, heure: HEURE })
+  await preparer(p, { cycles: [{ nom: 'Hiver', debut: '2026-11-30', etat: 'valide' }], douleurs: [{ zone: 'doigts', date: '2026-11-13' }] })
+  const ecrans = [
+    ['Aujourd’hui', async () => {}],
+    ['Plan · Semaine', async () => { await barre(p, 'Plan') }],
+    ['Plan · Phase', async () => { await barre(p, 'Plan'); await pret(p); await vuePlan(p, 'Phase') }],
+    ['Plan · Cycle', async () => { await barre(p, 'Plan'); await pret(p); await vuePlan(p, 'Cycle') }],
+    ['Page de séance du jeudi (étroit) / semaine (large)', async () => { await barre(p, 'Plan'); await pret(p); if (!large) await p.getByRole('button', { name: /Bloc limite \+ tractions/ }).first().click() }],
+    ['Éditeur de la séance du jeudi (étroit)', async () => { if (large) throw new Error('sans objet sur large'); await barre(p, 'Plan'); await pret(p); await p.getByRole('button', { name: /Bloc limite \+ tractions/ }).first().click(); await pret(p); await p.getByRole('button', { name: 'Modifier la séance' }).click() }],
+    ['Profil', async () => { await barre(p, 'Profil') }],
+  ]
+  log(`\n## ${vp.width} × ${vp.height}`)
+  for (const [nom, aller] of ecrans) {
+    try {
+      await p.goto(DEV); await pret(p); await aller(); await pret(p)
+      const m = await mesure(p)
+      const douleurProfil = nom === 'Profil' ? ` ; douleurs déclarées visibles : ${await p.getByText(/Doigts/).first().isVisible().catch(() => false)}` : ''
+      log(`${nom} : arrêts visibles ${m.arretsVisibles}, cachés ${m.arretsCaches} (dans un repli fermé : ${m.dansRepliFerme}${m.exemplesCaches.length ? ' — ' + JSON.stringify(m.exemplesCaches) : ''}) ; boutons désactivés : ${JSON.stringify(m.boutonsDesactives)}${douleurProfil}`)
+      if (nom === 'Aujourd’hui') log(`    premiers arrêts : ${JSON.stringify(m.premiersArrets)}`)
+      await p.screenshot({ path: `${DOSSIER}captures/securite-${vp.width}-${nom.slice(0, 12).replace(/[^\w]+/g, '_')}.png` })
+    } catch (e) { log(`${nom} : ${String(e).split('\n')[0]}`) }
+  }
+  // Lancer depuis le Plan : ce qu'on voit juste avant de toucher « Faire cette séance maintenant ».
+  try {
+    await p.goto(DEV); await pret(p); await barre(p, 'Plan'); await pret(p)
+    if (!large) { await p.getByRole('button', { name: /Bloc limite \+ tractions/ }).first().click(); await pret(p) }
+    const lieu = large ? p.locator('[data-seance]').filter({ hasText: 'Bloc limite + tractions' }).first() : p.locator('main')
+    const texte = (await lieu.innerText()).replace(/\s+/g, ' ')
+    log(`Avant « Faire cette séance maintenant » (${large ? 'fiche de la semaine' : 'page de séance'}) : J-05 « dure depuis 20 jours » visible : ${/dure depuis 20 jours/.test(texte)} ; S-04/S-06 sur la séance : ${/(sollicite|douleur en cours)/.test(texte)}`)
+  } catch (e) { log(`Lancer depuis le Plan : ${String(e).split('\n')[0]}`) }
+  log(`erreurs de page : ${erreurs.length ? JSON.stringify(erreurs.slice(0, 2)) : 'aucune'}`)
+  await navigateur.close()
+}
+log.ecrire()

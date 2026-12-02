@@ -1,0 +1,2 @@
+390 px : Aujourd’hui → J-05 true, « Douleur déclarée » true ; page de séance → J-05 false, « Douleur déclarée » false, S-04/S-06 true ; boutons « Faire cette séance maintenant » : 1
+1280 px : Aujourd’hui → J-05 true, « Douleur déclarée » true ; vue Semaine → J-05 false, « Douleur déclarée » false, S-04/S-06 true ; boutons « Faire cette séance maintenant » : 2

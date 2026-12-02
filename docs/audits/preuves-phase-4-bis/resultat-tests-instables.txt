@@ -1,0 +1,58 @@
+# Recherche du test instable (audit de fin de phase 4 bis, 1er décembre 2026, 22 h 33 à 23 h 10, Europe/Paris)
+
+## 1. npm run test, 9 lancers à la suite
+lancer 1 :       Tests  1475 passed (1475)
+lancer 2 : 22:34:26       Tests  1475 passed (1475) code 0
+lancer 3 : 22:34:53       Tests  1475 passed (1475) code 0
+lancer 4 : 22:35:18       Tests  1475 passed (1475) code 0
+lancer 5 : 22:35:43       Tests  1475 passed (1475) code 0
+lancer 6 : 22:36:08       Tests  1475 passed (1475) code 0
+lancer 7 : 22:36:36       Tests  1475 passed (1475) code 0
+lancer 8 : 22:37:01       Tests  1475 passed (1475) code 0
+lancer 9 : 22:37:26       Tests  1475 passed (1475) code 0
+
+## 2. Quatre fuseaux (TZ)
+npm-test-TZ-America-Los_Angeles.txt :       Tests  1475 passed (1475)
+npm-test-TZ-Pacific-Kiritimati.txt :       Tests  1475 passed (1475)
+npm-test-TZ-Pacific-Pago_Pago.txt :       Tests  1475 passed (1475)
+npm-test-TZ-UTC.txt :       Tests  1475 passed (1475)
+
+## 3. Sous charge : 3 suites en parallèle, 3 fois
+npm-test-charge-1a.txt :       Tests  1475 passed (1475) code 0
+npm-test-charge-1b.txt :       Tests  1475 passed (1475) code 0
+npm-test-charge-1c.txt :       Tests  1475 passed (1475) code 0
+npm-test-charge-2a.txt :       Tests  1475 passed (1475) code 0
+npm-test-charge-2b.txt :       Tests  1475 passed (1475) code 0
+npm-test-charge-2c.txt :       Tests  1475 passed (1475) code 0
+npm-test-charge-3a.txt :       Tests  1475 passed (1475) code 0
+npm-test-charge-3b.txt :       Tests  1475 passed (1475) code 0
+npm-test-charge-3c.txt :       Tests  1475 passed (1475) code 0
+
+## 4. Horloge de départ fixée près des bascules (jour, semaine, année, heure d'été), horloge qui avance par pas de 1 ms
+(configuration hors dépôt : vitest-horloge/horloge.setup.ts et vitest.audit.mjs, recopiés plus bas)
+HEURE=2026-12-01T23:59:57+01:00 :       Tests  1475 passed (1475)
+HEURE=2026-12-02T00:30:00+01:00 :       Tests  1475 passed (1475)
+HEURE=2026-12-02T08:00:00+01:00 :       Tests  1475 passed (1475)
+HEURE=2026-12-02T15:00:00+01:00 :       Tests  1475 passed (1475)
+HEURE=2026-12-06T23:59:59.000+01:00 :       Tests  1475 passed (1475)
+HEURE=2026-12-07T00:00:30+01:00 :       Tests  1475 passed (1475)
+HEURE=2026-12-31T23:59:58+01:00 :       Tests  1475 passed (1475)
+HEURE=2027-03-28T01:59:50+01:00 :       Tests  1475 passed (1475)
+
+## 5. Contre-épreuve : même chose avec une horloge qui avance par pas de 20 ms (premier essai, réglage par défaut de Vitest)
+Résultats relevés pendant l'audit (sorties écrasées ensuite par le point 4) :
+HEURE=2026-12-02T15:00:00+01:00 : 1 failed | 1474 passed — formes.test.ts « deux enregistrements le même jour : … le second gagne »
+HEURE=2026-12-06T23:59:59+01:00 : 2 failed — plan.test.ts « deplacerSeance > change la date seulement, et marque le document à envoyer » ; synchro.test.ts « laisse « à envoyer » un document modifié pendant l’envoi »
+HEURE=2026-12-07T00:00:30+01:00 : 3 failed — les trois ci-dessus
+HEURE=2026-12-01T23:59:57+01:00 : 2 failed — formes.test.ts, plan.test.ts
+HEURE=2026-12-02T00:30:00+01:00 : 3 failed — les trois
+Lecture : ces trois tests supposent que l'horloge a avancé d'au moins 1 ms pendant un setTimeout(5) (modifieLe strictement plus grand). Ils échouent dès que Date.now() avance par paliers (20 ms ici), à n'importe quelle heure : ils ne dépendent pas de l'heure du jour mais de la finesse de l'horloge.
+
+## Fichiers de configuration du point 4
+--- horloge.setup.ts
+// Fixe l'heure de départ de chaque fichier de test (variable HEURE), l'horloge continue d'avancer.
+// Sert à chercher un test qui dépend de l'heure. Ne modifie pas le dépôt.
+import { vi } from 'vitest'
+if (process.env.HEURE) vi.useFakeTimers({ now: new Date(process.env.HEURE), toFake: ['Date'], shouldAdvanceTime: true, advanceTimeDelta: 1 })
+--- vitest.audit.mjs
+export default { test: { environment: 'node', root: '/home/claude/wt/AUDIT-4BIS', setupFiles: ['/home/claude/audits/phase-4-bis/vitest-horloge/horloge.setup.ts'] } }

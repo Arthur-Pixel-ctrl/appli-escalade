@@ -1,0 +1,6 @@
+1280 préparation : {"coins":["rgba(0, 0, 0, 0)","rgba(0, 0, 0, 0)","rgba(0, 0, 0, 0)"],"html":"rgba(0, 0, 0, 0)","body":"rgb(241, 239, 233)","stop":"76 px"}
+1280 après 14 s : {"coins":["rgba(0, 0, 0, 0)","rgba(0, 0, 0, 0)","rgba(0, 0, 0, 0)"],"html":"rgba(0, 0, 0, 0)","body":"rgb(241, 239, 233)","stop":"76 px"}
+768 préparation : {"coins":["rgba(0, 0, 0, 0)","rgba(0, 0, 0, 0)","rgba(0, 0, 0, 0)"],"html":"rgba(0, 0, 0, 0)","body":"rgb(241, 239, 233)","stop":"76 px"}
+768 après 14 s : {"coins":["rgba(0, 0, 0, 0)","rgba(0, 0, 0, 0)","rgba(0, 0, 0, 0)"],"html":"rgba(0, 0, 0, 0)","body":"rgb(241, 239, 233)","stop":"76 px"}
+390 préparation : {"coins":["rgb(29, 28, 25)","rgb(29, 28, 25)","rgba(0, 0, 0, 0)"],"html":"rgba(0, 0, 0, 0)","body":"rgb(241, 239, 233)","stop":"76 px"}
+390 après 14 s : {"coins":["rgb(246, 244, 238)","rgb(246, 244, 238)","rgba(0, 0, 0, 0)"],"html":"rgba(0, 0, 0, 0)","body":"rgb(241, 239, 233)","stop":"76 px"}

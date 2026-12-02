@@ -1,0 +1,15 @@
+// Carrefour avec une douleur aux doigts déclarée lundi 30 nov. : la pile des signaux d'arrêt, un par un, avec sa hauteur.
+// Horloge : jeudi 3 décembre 2026, 9 h (Paris). 390 et 1280 px. Lancer : node carrefour-signaux.mjs (serveur 5420)
+import { DEV, ouvrir, preparer, pret, journal } from './lib.mjs'
+const log = journal('carrefour-signaux')
+for (const vp of [{ width: 390, height: 844 }, { width: 1280, height: 800 }]) {
+  const { navigateur, page: p } = await ouvrir({ viewport: vp, heure: '2026-12-03T09:00:00+01:00' })
+  await preparer(p, { cycles: [{ nom: 'Hiver', debut: '2026-11-30', etat: 'valide' }], douleurs: [{ zone: 'doigts', date: '2026-11-30' }] })
+  await p.goto(DEV); await pret(p)
+  const pile = await p.evaluate(() => [...document.querySelectorAll('.accueil-principal > .pile')[0].querySelectorAll(':scope > *')].map((e) => { const r = e.getBoundingClientRect(); return `h=${Math.round(r.height)} :: ${e.innerText.replace(/\n+/g, ' / ').slice(0, 150)}` }))
+  const bouton = await p.evaluate(() => { const b = document.querySelector('main .bouton.principal'); const r = b.getBoundingClientRect(); return `${b.innerText.split('\n')[0]} de ${Math.round(r.top)} à ${Math.round(r.bottom)} px` })
+  log(`\n${vp.width} px : ${pile.length} signaux d'arrêt dans la pile ; bouton principal : ${bouton}`)
+  pile.forEach((x) => log('  ' + x))
+  await navigateur.close()
+}
+log.ecrire()

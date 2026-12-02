@@ -1,0 +1,6 @@
+390 | carrefour, séance de mardi : replis ["Voir l’autre étape 20 min"] ; lignes d'étapes visibles 4 ; blocs 2
+390 | vue Cycle, replis ouverts : 18 champs, tailles [16] px
+390 | Profil : [{"t":"Mon profil 3 champs à compléter","haut":140},{"t":"Mon profil 3 champs à compléter","haut":140},{"t":"Pour débloquer les exercices exigeants","haut":0},{"t":"DOULEURS DÉCLARÉES","haut":220},{"t":"Douleur résolue ?","haut":0},{"t":"Règles Semaine allégée : 50 %","haut":524},{"t":"Règles Semaine allégée : 50 %","haut":524},{"t":"Entraîneur virtuel Pas de clé","haut":604},{"t":"Entraîneur virtuel Pas de clé","haut":604},{"t":"Retirer la clé ?","haut":0},{"t":"À savoir et données","haut":684},{"t":"À savoir et données","haut":684}] ; « Coude » à 339 px (fenêtre 844)
+1280 | carrefour, séance de mardi : replis [] ; lignes d'étapes visibles 5 ; blocs 2
+1280 | vue Cycle, replis ouverts : 18 champs, tailles [44,16] px
+1280 | Profil : [{"t":"MON PROFIL 3 CHAMPS À COMPLÉTER","haut":204},{"t":"POUR DÉBLOQUER LES EXERCICES EXIGEANTS","haut":1784},{"t":"DOULEURS DÉCLARÉES","haut":2654},{"t":"Douleur résolue ?","haut":0},{"t":"RÈGLES SEMAINE ALLÉGÉE : 50 %","haut":2937},{"t":"ENTRAÎNEUR VIRTUEL PAS DE CLÉ","haut":3314},{"t":"Retirer la clé ?","haut":0},{"t":"À SAVOIR ET DONNÉES","haut":3921}] ; « Coude » à 2752 px (fenêtre 800)

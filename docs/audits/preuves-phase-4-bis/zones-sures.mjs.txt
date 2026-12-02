@@ -1,0 +1,46 @@
+// RU-13 en émulation : Chromium simule les zones sûres d'un iPhone (encoche 47 px, indicateur d'accueil 34 px)
+// par Emulation.setSafeAreaInsetsOverride. Ce n'est PAS un vrai iPhone : Safari et l'app installée ne sont pas vérifiés.
+// Horloge : jeudi 3 décembre 2026, 9 h (Paris). Lancer : node zones-sures.mjs (serveur : npx vite --port 5420)
+import { DEV, ouvrir, preparer, pret, journal, DOSSIER } from './lib.mjs'
+const log = journal('zones-sures')
+const ZONES = { top: 47, bottom: 34, left: 0, right: 0 }
+
+for (const vp of [{ width: 390, height: 844 }, { width: 844, height: 390 }, { width: 768, height: 1024 }]) {
+  const { navigateur, contexte, page: p } = await ouvrir({ viewport: vp, heure: '2026-12-03T09:00:00+01:00', tactile: true })
+  const cdp = await contexte.newCDPSession(p)
+  try { await cdp.send('Emulation.setSafeAreaInsetsOverride', { insets: ZONES }) } catch (e) { log('Émulation des zones sûres indisponible :', String(e).split('\n')[0]); await navigateur.close(); continue }
+  await preparer(p, { cycles: [{ nom: 'Hiver', debut: '2026-11-30', etat: 'valide' }] })
+  await p.goto(DEV); await pret(p)
+  const mesure = (nom) => p.evaluate(({ nom, Z }) => {
+    const env = getComputedStyle(document.documentElement)
+    const sonde = document.createElement('div'); sonde.style.cssText = 'position:fixed;top:0;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)'
+    document.body.appendChild(sonde); const cs = getComputedStyle(sonde); const lu = `${cs.paddingTop}/${cs.paddingBottom}`; sonde.remove()
+    const r = (sel) => { const e = document.querySelector(sel); if (!e) return null; const b = e.getBoundingClientRect(); return { haut: Math.round(b.top), bas: Math.round(b.bottom) } }
+    // Premier texte ou bouton visible du contenu, et dernier élément interactif de la barre.
+    const premier = [...document.querySelectorAll('main h1, main button, main p, dialog[open] h2, dialog[open] button')].find((e) => e.getBoundingClientRect().height > 0)
+    const entrees = [...document.querySelectorAll('.barre-entree')].map((e) => e.getBoundingClientRect())
+    return {
+      ecran: nom, envLu: lu, fenetre: `${innerWidth}×${innerHeight}`,
+      barre: r('header.barre'),
+      entreesBarre: entrees.length ? { haut: Math.round(Math.min(...entrees.map((b) => b.top))), bas: Math.round(Math.max(...entrees.map((b) => b.bottom))) } : null,
+      premierContenu: premier ? { texte: premier.innerText.slice(0, 30), haut: Math.round(premier.getBoundingClientRect().top) } : null,
+      sousEncoche: premier ? premier.getBoundingClientRect().top < Z.top : null,
+      sousIndicateur: entrees.length ? Math.max(...entrees.map((b) => b.bottom)) > innerHeight - Z.bottom : null,
+    }
+  }, { nom, Z: ZONES })
+  log(`${vp.width}×${vp.height}`, await mesure('Aujourd’hui'))
+  await p.screenshot({ path: `${DOSSIER}captures/zones-${vp.width}x${vp.height}-aujourdhui.png` })
+  await p.getByRole('button', { name: /Je grimpe seul/ }).first().click(); await pret(p)
+  log(`${vp.width}×${vp.height}`, await mesure('Séance'))
+  await p.screenshot({ path: `${DOSSIER}captures/zones-${vp.width}x${vp.height}-seance.png` })
+  await p.getByRole('button', { name: 'Quitter' }).first().click(); await p.getByRole('dialog').getByRole('button', { name: 'Quitter la séance' }).click(); await pret(p)
+  await p.getByRole('navigation', { name: 'Navigation principale' }).getByRole('button', { name: 'Plan' }).click(); await pret(p)
+  await p.getByRole('button', { name: /Bloc limite \+ tractions/ }).first().click().catch(() => {}); await pret(p)
+  await p.getByRole('button', { name: 'Déplacer' }).first().click().catch(() => {}); await pret(p)
+  log(`${vp.width}×${vp.height}`, await mesure('Feuille Déplacer'))
+  const pied = await p.evaluate(() => { const f = document.querySelector('dialog[open].feuille'); if (!f) return null; const b = f.getBoundingClientRect(); const dernier = [...f.querySelectorAll('button')].pop().getBoundingClientRect(); return { feuilleBas: Math.round(b.bottom), dernierBoutonBas: Math.round(dernier.bottom), fenetre: innerHeight } })
+  log('    feuille :', pied)
+  await p.screenshot({ path: `${DOSSIER}captures/zones-${vp.width}x${vp.height}-feuille.png` })
+  await navigateur.close()
+}
+log.ecrire()

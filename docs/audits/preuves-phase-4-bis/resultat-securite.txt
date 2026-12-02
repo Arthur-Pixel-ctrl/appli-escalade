@@ -1,0 +1,60 @@
+
+## 360 × 740
+Aujourd’hui : arrêts visibles 6, cachés 0 (dans un repli fermé : 0) ; boutons désactivés : []
+    premiers arrêts : ["Douleur déclarée : doigts. Ménage cette zone et arrête-toi dès que ça ","Ta douleur (doigts) dure depuis 20 jours. Consulte un médecin ou un ki"]
+Plan · Semaine : arrêts visibles 8, cachés 0 (dans un repli fermé : 0) ; boutons désactivés : ["Semaine précédente"]
+Plan · Phase : arrêts visibles 0, cachés 0 (dans un repli fermé : 0) ; boutons désactivés : []
+Plan · Cycle : arrêts visibles 104, cachés 0 (dans un repli fermé : 0) ; boutons désactivés : []
+Page de séance du jeudi (étroit) / semaine (large) : arrêts visibles 2, cachés 0 (dans un repli fermé : 0) ; boutons désactivés : []
+Éditeur de la séance du jeudi (étroit) : arrêts visibles 2, cachés 0 (dans un repli fermé : 0) ; boutons désactivés : []
+Profil : arrêts visibles 0, cachés 0 (dans un repli fermé : 0) ; boutons désactivés : [] ; douleurs déclarées visibles : true
+Avant « Faire cette séance maintenant » (page de séance) : J-05 « dure depuis 20 jours » visible : false ; S-04/S-06 sur la séance : true
+erreurs de page : aucune
+
+## 390 × 844
+Aujourd’hui : arrêts visibles 6, cachés 0 (dans un repli fermé : 0) ; boutons désactivés : []
+    premiers arrêts : ["Douleur déclarée : doigts. Ménage cette zone et arrête-toi dès que ça ","Ta douleur (doigts) dure depuis 20 jours. Consulte un médecin ou un ki"]
+Plan · Semaine : arrêts visibles 8, cachés 0 (dans un repli fermé : 0) ; boutons désactivés : ["Semaine précédente"]
+Plan · Phase : arrêts visibles 0, cachés 0 (dans un repli fermé : 0) ; boutons désactivés : []
+Plan · Cycle : arrêts visibles 104, cachés 0 (dans un repli fermé : 0) ; boutons désactivés : []
+Page de séance du jeudi (étroit) / semaine (large) : arrêts visibles 2, cachés 0 (dans un repli fermé : 0) ; boutons désactivés : []
+Éditeur de la séance du jeudi (étroit) : arrêts visibles 2, cachés 0 (dans un repli fermé : 0) ; boutons désactivés : []
+Profil : arrêts visibles 0, cachés 0 (dans un repli fermé : 0) ; boutons désactivés : [] ; douleurs déclarées visibles : true
+Avant « Faire cette séance maintenant » (page de séance) : J-05 « dure depuis 20 jours » visible : false ; S-04/S-06 sur la séance : true
+erreurs de page : aucune
+
+## 768 × 1024
+Aujourd’hui : arrêts visibles 6, cachés 0 (dans un repli fermé : 0) ; boutons désactivés : []
+    premiers arrêts : ["Douleur déclarée : doigts. Ménage cette zone et arrête-toi dès que ça ","Ta douleur (doigts) dure depuis 20 jours. Consulte un médecin ou un ki"]
+Plan · Semaine : arrêts visibles 8, cachés 0 (dans un repli fermé : 0) ; boutons désactivés : ["Semaine précédente"]
+Plan · Phase : arrêts visibles 0, cachés 0 (dans un repli fermé : 0) ; boutons désactivés : []
+Plan · Cycle : arrêts visibles 104, cachés 0 (dans un repli fermé : 0) ; boutons désactivés : []
+Page de séance du jeudi (étroit) / semaine (large) : arrêts visibles 2, cachés 0 (dans un repli fermé : 0) ; boutons désactivés : []
+Éditeur de la séance du jeudi (étroit) : arrêts visibles 2, cachés 0 (dans un repli fermé : 0) ; boutons désactivés : []
+Profil : arrêts visibles 0, cachés 0 (dans un repli fermé : 0) ; boutons désactivés : [] ; douleurs déclarées visibles : true
+Avant « Faire cette séance maintenant » (page de séance) : J-05 « dure depuis 20 jours » visible : false ; S-04/S-06 sur la séance : true
+erreurs de page : aucune
+
+## 1024 × 768
+Aujourd’hui : arrêts visibles 6, cachés 0 (dans un repli fermé : 0) ; boutons désactivés : []
+    premiers arrêts : ["Douleur déclarée : doigts. Ménage cette zone et arrête-toi dès que ça ","Ta douleur (doigts) dure depuis 20 jours. Consulte un médecin ou un ki"]
+Plan · Semaine : arrêts visibles 6, cachés 0 (dans un repli fermé : 0) ; boutons désactivés : ["Semaine précédente"]
+Plan · Phase : arrêts visibles 0, cachés 0 (dans un repli fermé : 0) ; boutons désactivés : []
+Plan · Cycle : arrêts visibles 0, cachés 0 (dans un repli fermé : 0) ; boutons désactivés : []
+Page de séance du jeudi (étroit) / semaine (large) : arrêts visibles 6, cachés 0 (dans un repli fermé : 0) ; boutons désactivés : ["Semaine précédente"]
+Éditeur de la séance du jeudi (étroit) : Error: sans objet sur large
+Profil : arrêts visibles 0, cachés 0 (dans un repli fermé : 0) ; boutons désactivés : [] ; douleurs déclarées visibles : true
+Lancer depuis le Plan : TimeoutError: locator.innerText: Timeout 8000ms exceeded.
+erreurs de page : aucune
+
+## 1280 × 800
+Aujourd’hui : arrêts visibles 6, cachés 0 (dans un repli fermé : 0) ; boutons désactivés : []
+    premiers arrêts : ["Douleur déclarée : doigts. Ménage cette zone et arrête-toi dès que ça ","Ta douleur (doigts) dure depuis 20 jours. Consulte un médecin ou un ki"]
+Plan · Semaine : arrêts visibles 6, cachés 0 (dans un repli fermé : 0) ; boutons désactivés : ["Semaine précédente"]
+Plan · Phase : arrêts visibles 0, cachés 0 (dans un repli fermé : 0) ; boutons désactivés : []
+Plan · Cycle : arrêts visibles 0, cachés 0 (dans un repli fermé : 0) ; boutons désactivés : []
+Page de séance du jeudi (étroit) / semaine (large) : arrêts visibles 6, cachés 0 (dans un repli fermé : 0) ; boutons désactivés : ["Semaine précédente"]
+Éditeur de la séance du jeudi (étroit) : Error: sans objet sur large
+Profil : arrêts visibles 0, cachés 0 (dans un repli fermé : 0) ; boutons désactivés : [] ; douleurs déclarées visibles : true
+Lancer depuis le Plan : TimeoutError: locator.innerText: Timeout 8000ms exceeded.
+erreurs de page : aucune

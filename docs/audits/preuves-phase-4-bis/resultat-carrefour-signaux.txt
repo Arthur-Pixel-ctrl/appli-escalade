@@ -1,0 +1,20 @@
+
+390 px : 8 signaux d'arrêt dans la pile ; bouton principal : Je grimpe seul de 2372 à 2448 px
+  h=149 :: Tu as signalé une douleur (doigts). / « Bloc limite » la sollicite : remplace-la par un exercice qui ne fait pas mal, ou retire-la. / Pourquoi ? / Voi
+  h=172 :: Tu as signalé une douleur (doigts). / L’objectif de groupe « 3 blocs à ta limite, 4 essais max chacun » la sollicite : remplace-le par un objectif qui
+  h=194 :: Tu as une douleur en cours. / Pendant 1 à 2 semaines, retire « Bloc limite » : pas d’arqué, de pan, de trous ni d’effort maximal. Garde de la grimpe f
+  h=194 :: Tu as une douleur en cours. / Pendant 1 à 2 semaines, retire « Tractions lestées, force max » : pas d’arqué, de pan, de trous ni d’effort maximal. Gar
+  h=217 :: Tu as une douleur en cours. / Pendant 1 à 2 semaines, retire l’objectif de groupe « 3 blocs à ta limite, 4 essais max chacun » : pas d’arqué, de pan, 
+  h=172 :: Tu as signalé une douleur (doigts). / « Échauffement des doigts » la sollicite : remplace-la par un exercice qui ne fait pas mal, ou retire-la. / Voir
+  h=172 :: Tu as signalé une douleur (doigts). / « Suspensions max lestées (López) » la sollicite : remplace-la par un exercice qui ne fait pas mal, ou retire-la
+  h=194 :: Tu as une douleur en cours. / Pendant 1 à 2 semaines, retire « Suspensions max lestées (López) » : pas d’arqué, de pan, de trous ni d’effort maximal. 
+
+1280 px : 8 signaux d'arrêt dans la pile ; bouton principal : Je grimpe seul de 2079 à 2155 px
+  h=127 :: Tu as signalé une douleur (doigts). / « Bloc limite » la sollicite : remplace-la par un exercice qui ne fait pas mal, ou retire-la. / Pourquoi ? / Voi
+  h=149 :: Tu as signalé une douleur (doigts). / L’objectif de groupe « 3 blocs à ta limite, 4 essais max chacun » la sollicite : remplace-le par un objectif qui
+  h=149 :: Tu as une douleur en cours. / Pendant 1 à 2 semaines, retire « Bloc limite » : pas d’arqué, de pan, de trous ni d’effort maximal. Garde de la grimpe f
+  h=149 :: Tu as une douleur en cours. / Pendant 1 à 2 semaines, retire « Tractions lestées, force max » : pas d’arqué, de pan, de trous ni d’effort maximal. Gar
+  h=172 :: Tu as une douleur en cours. / Pendant 1 à 2 semaines, retire l’objectif de groupe « 3 blocs à ta limite, 4 essais max chacun » : pas d’arqué, de pan, 
+  h=149 :: Tu as signalé une douleur (doigts). / « Échauffement des doigts » la sollicite : remplace-la par un exercice qui ne fait pas mal, ou retire-la. / Voir
+  h=149 :: Tu as signalé une douleur (doigts). / « Suspensions max lestées (López) » la sollicite : remplace-la par un exercice qui ne fait pas mal, ou retire-la
+  h=149 :: Tu as une douleur en cours. / Pendant 1 à 2 semaines, retire « Suspensions max lestées (López) » : pas d’arqué, de pan, de trous ni d’effort maximal. 

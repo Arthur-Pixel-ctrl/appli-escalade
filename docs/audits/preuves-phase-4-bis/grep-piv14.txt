@@ -1,0 +1,22 @@
+## grep -rniE "ordinateur|téléphone|telephone|bureau" src
+src/miseAJour.ts:4:// Le téléphone garde l'app en mémoire pour fonctionner hors ligne ; il faut donc aller chercher
+src/miseAJour.ts:42:  // Filet de sécurité si le téléphone ne signale pas le changement.
+src/chrono/useChrono.ts:11: * donc une mise en veille du téléphone ne décale rien.
+src/chrono/sequence.ts:108: * On repart toujours du temps écoulé réel : si le téléphone se met en veille ou ralentit,
+src/ecrans/Bienvenue.tsx:77:            Prépare ton plan, suis tes séances et ta progression, sur ton téléphone comme sur ton ordinateur, même sans réseau. Tes séances restent à toi.
+src/chrono/signaux.ts:2:// Tout est facultatif : si le téléphone ne sait pas faire, on continue sans.
+src/moteur/horloge.ts:2:// une mise en veille du téléphone ne décale donc rien.
+src/ecrans/Chrono.tsx:46:  // La barre du haut du téléphone prend la couleur du fond de la phase, lue dans le CSS (pas de couleur en dur).
+
+## grep -rn "R-6" src
+(fin)
+
+## fichiers et dossiers nommés bureau / telephone
+(fin)
+
+## textes affichés qui disent où faire quelque chose : « sur ordinateur », « depuis ton téléphone », « sur ce téléphone »
+src/ecrans/Bienvenue.tsx:77:            Prépare ton plan, suis tes séances et ta progression, sur ton téléphone comme sur ton ordinateur, même sans réseau. Tes séances restent à toi.
+(fin)
+
+## dist : textes construits
+dist/assets/index-BiuqYw_w.js: tes séances et ta progression, sur ton téléphone comme sur ton ordinateur, même sans rés

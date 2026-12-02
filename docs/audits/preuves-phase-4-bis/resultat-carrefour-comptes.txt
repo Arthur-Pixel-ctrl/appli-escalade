@@ -1,0 +1,6 @@
+1280×800 · 2026-12-01 · invitation affichée : true · « Je grimpe seul » de 634 à 710 px → visible (marge 90 px ; avec le bandeau « Nouvelle version » de 48 px : encore visible)
+1280×800 · 2026-12-03 · invitation affichée : true · « Je grimpe seul » de 715 à 790 px → visible (marge 10 px ; avec le bandeau « Nouvelle version » de 48 px : SOUS LA FLOTTAISON)
+1440×900 · 2026-12-01 · invitation affichée : true · « Je grimpe seul » de 634 à 710 px → visible (marge 190 px ; avec le bandeau « Nouvelle version » de 48 px : encore visible)
+1440×900 · 2026-12-03 · invitation affichée : true · « Je grimpe seul » de 715 à 790 px → visible (marge 110 px ; avec le bandeau « Nouvelle version » de 48 px : encore visible)
+390×844 · 2026-12-01 · invitation affichée : true · « Je grimpe seul » de 671 à 747 px → visible (marge 97 px ; avec le bandeau « Nouvelle version » de 48 px : encore visible)
+390×844 · 2026-12-03 · invitation affichée : true · « Je grimpe seul » de 728 à 804 px → SOUS LA FLOTTAISON de -40 px

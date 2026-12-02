@@ -1,0 +1,33 @@
+## § 7.14 : écritures du plan dans les écrans (hors tests)
+src/ecrans/plan/Plan.tsx:239:    sauver(`cycle-${c.id}`, () => enregistrerCycle(c))
+src/ecrans/plan/Plan.tsx:243:    sauver(`phase-${p.id}`, () => enregistrerPhase(p))
+src/ecrans/plan/Plan.tsx:258:      for (const o of retires) await supprimer('objectifsSpecifiques', o.id)
+src/ecrans/plan/Plan.tsx:259:      for (const o of ajoutes) await ecrire('objectifsSpecifiques', o)
+src/ecrans/plan/Plan.tsx:269:    for (const s of ecrites) sauver(`seance-${s.id}`, () => enregistrerSeancePlanifiee(s))
+src/ecrans/plan/Plan.tsx:270:    for (const id of retirees) sauver(`seance-${id}`, () => supprimer('seancesPlanifiees', id))
+src/ecrans/plan/Plan.tsx:280:    for (const s of misesAJour) sauver(`seance-${s.id}`, () => enregistrerSeancePlanifiee(s))
+src/ecrans/plan/Plan.tsx:285:    await enregistrerCycle(cycle)
+src/ecrans/plan/Plan.tsx:286:    for (const p of phases) await enregistrerPhase(p)
+src/ecrans/plan/Plan.tsx:319:      await enregistrerCycle(plan.cycle)
+src/ecrans/plan/Plan.tsx:320:      for (const p of plan.phases) await enregistrerPhase(p)
+src/ecrans/plan/Plan.tsx:321:      for (const s of plan.seances) await enregistrerSeancePlanifiee(s)
+src/donnees/plan.ts:151:export function enregistrerCycle(c: Cycle): Promise<void> {
+src/donnees/plan.ts:152:  return ecrire('cycles', c)
+src/donnees/plan.ts:155:export function enregistrerPhase(p: PhaseCycle): Promise<void> {
+src/donnees/plan.ts:156:  return ecrire('phases', p)
+src/donnees/plan.ts:159:export function enregistrerSeancePlanifiee(s: SeancePlanifiee): Promise<void> {
+src/donnees/plan.ts:160:  return ecrire('seancesPlanifiees', s)
+src/donnees/plan.ts:177:    for (const o of objectifs) if (!o.supprimeLe) await supprimer('objectifsSpecifiques', o.id)
+src/donnees/plan.ts:180:  for (const s of seances) await supprimer('seancesPlanifiees', s.id)
+src/donnees/plan.ts:217:export async function deplacerSeance(id: string, nouvelleDate: DateISO, aujourdhui: DateISO): Promise<void> {
+src/donnees/plan.ts:218:  await ecrire('seancesPlanifiees', avecDate(await lireOuErreur(id), nouvelleDate, aujourdhui))
+src/donnees/plan.ts:222:export async function sauterSeance(id: string): Promise<void> {
+src/donnees/plan.ts:223:  await ecrire('seancesPlanifiees', avecSaut(await lireOuErreur(id), new Date().toISOString()))
+src/donnees/plan.ts:227:export async function annulerSaut(id: string): Promise<void> {
+src/donnees/plan.ts:228:  await ecrire('seancesPlanifiees', sansSaut(await lireOuErreur(id)))
+
+## qui appelle deplacerSeance / sauterSeance / annulerSaut de plan.ts
+src/ecrans/plan/ActionsSeance.tsx:97:      {(possibles.deplacer || possibles.sauter || possibles.annulerSaut) && (
+src/ecrans/plan/ActionsSeance.tsx:101:          {possibles.annulerSaut && <button type="button" className="bouton-second" onClick={onAnnulerSaut}>Annuler le saut</button>}
+src/ecrans/plan/semaine.outils.ts:55:  annulerSaut: boolean
+src/ecrans/plan/semaine.outils.ts:71:    annulerSaut: statut === 'sautee' && s.date >= aujourdhui,

@@ -1,0 +1,96 @@
+// Points 1 et 3 de « Fin de phase 4 bis » : écrans de séance (T-08, T-09, T-10, T-16, T-11, T-12) aux 5 largeurs,
+// et sécurité (« Stop, ça fait mal », rappel du bloc, « À respecter », barre absente, fond du chrono sur toute la fenêtre).
+// Horloge : mardi 1er décembre 2026, 9 h (Paris) pour la séance détaillée « Suspensions max + bloc limite » (chrono et
+// bloc limite) ; jeudi 3 décembre, 9 h, pour la séance simple « Bloc limite + tractions lestées ».
+// Deux cycles selon le cas : niveau détaillé (séance guidée) et niveau simple (séance en bref, T-16).
+// Lancer : node seance-largeurs.mjs (serveur : npx vite --port 5420)
+import { DEV, ouvrir, preparer, releve, actions, pret, journal, LARGEURS, DOSSIER } from './lib.mjs'
+
+const HEURE = '2026-12-03T09:00:00+01:00'
+const MARDI = '2026-12-01T09:00:00+01:00' // séance détaillée du mardi : « Suspensions max + bloc limite » (a un chrono)
+const log = journal('seance-largeurs')
+const bouton = (p, nom) => p.getByRole('button', { name: nom }).first().click()
+const ligne = (ecran, w, r, plus = '') => log(`${ecran} | ${w} | debordement=${r.debordement} principales=${r.principales} petites=${JSON.stringify(r.ciblesTropPetites)} champs<16=${r.champsSous16px} replis=${r.replis} blocs=${r.blocsPremierEcran}${plus}`)
+const securite = async (p) => p.evaluate(() => {
+  const vis = (e) => !!e && e.getBoundingClientRect().height > 0
+  const stop = [...document.querySelectorAll('button')].find((b) => /Stop, ça fait mal/.test(b.innerText))
+  const r = stop?.getBoundingClientRect()
+  return {
+    barre: vis(document.querySelector('header.barre')),
+    stop: vis(stop) ? `visible, haut=${Math.round(r.top)}, hauteur=${Math.round(r.height)}` : 'ABSENT',
+    rappelBloc: vis(document.querySelector('.rappel-bloc')),
+    aRespecter: vis(document.getElementById('titre-a-respecter')),
+  }
+})
+
+for (const vp of LARGEURS) {
+  // ——— Niveau détaillé : groupe (Quitter), puis solo jusqu'au débrief ———
+  {
+    const { navigateur, page: p, erreurs } = await ouvrir({ viewport: vp, heure: MARDI })
+    await preparer(p, { cycles: [{ nom: 'Hiver', debut: '2026-11-30', etat: 'valide', niveau: 'detaille' }] })
+    await p.goto(DEV); await pret(p)
+    try {
+      await bouton(p, /Je grimpe en groupe/); await pret(p)
+      const s = await securite(p)
+      ligne('T-09 Séance en groupe', vp.width, await releve(p), ` | sécurité ${JSON.stringify(s)}`)
+      await p.screenshot({ path: `${DOSSIER}captures/seance-${vp.width}-groupe.png` })
+      await bouton(p, 'Quitter'); await p.getByRole('dialog').getByRole('button', { name: 'Quitter la séance' }).click(); await pret(p)
+    } catch (e) { log(`T-09 | ${vp.width} | ÉCHEC ${String(e).split('\n')[0]}`) }
+    try {
+      await bouton(p, /Je grimpe seul/); await pret(p)
+      const s = await securite(p)
+      ligne('T-08 Séance solo', vp.width, await releve(p), ` | sécurité ${JSON.stringify(s)}`)
+      await p.screenshot({ path: `${DOSSIER}captures/seance-${vp.width}-solo.png` })
+      // T-10 chrono : la première étape qui a un chrono.
+      for (let i = 0; i < 6; i++) {
+        if (await p.getByRole('button', { name: 'Lancer le chrono' }).count()) break
+        if (!(await p.getByRole('button', { name: 'Passer l’étape' }).count())) break
+        await bouton(p, 'Passer l’étape'); await p.waitForTimeout(150)
+      }
+      if (await p.getByRole('button', { name: 'Lancer le chrono' }).count()) {
+        await bouton(p, 'Lancer le chrono'); await p.waitForTimeout(600)
+        const fond = await p.evaluate(() => {
+          // L'élément qui porte le fond de phase : le plus grand élément dont le fond n'est pas transparent.
+          const tous = [...document.querySelectorAll('body, body *')].filter((e) => getComputedStyle(e).backgroundColor !== 'rgba(0, 0, 0, 0)')
+          const grand = tous.map((e) => ({ e, r: e.getBoundingClientRect() })).sort((a, b) => b.r.width * b.r.height - a.r.width * a.r.height)[0]
+          return { largeurFenetre: innerWidth, hauteurFenetre: innerHeight, fond: `${Math.round(grand.r.width)}×${Math.round(grand.r.height)} ${grand.e.tagName}.${grand.e.className}`, couleurBody: getComputedStyle(document.body).backgroundColor }
+        })
+        ligne('T-10 Chrono', vp.width, await releve(p), ` | fond ${JSON.stringify(fond)} | sécurité ${JSON.stringify(await securite(p))}`)
+        await p.screenshot({ path: `${DOSSIER}captures/seance-${vp.width}-chrono.png` })
+        await p.keyboard.press('Escape').catch(() => {})
+        const fermer = p.getByRole('button', { name: /Fermer|Retour|Arrêter|Terminer l’étape|Quitter le chrono/ })
+        if (await fermer.count()) await fermer.first().click().catch(() => {})
+        await pret(p)
+      } else log(`T-10 Chrono | ${vp.width} | aucune étape avec chrono dans les 6 premières`)
+      await p.getByRole('button', { name: /^Terminer/ }).first().click(); await pret(p)
+      ligne('T-11 Trois questions', vp.width, await releve(p))
+      await p.screenshot({ path: `${DOSSIER}captures/seance-${vp.width}-questions.png` })
+      await p.getByRole('group', { name: /dure comment/ }).getByRole('button', { name: '7', exact: true }).click()
+      await p.getByRole('group', { name: /peau/i }).getByRole('button').first().click()
+      await bouton(p, 'Non, rien')
+      await p.getByRole('button', { name: /Enregistrer/ }).click(); await pret(p)
+      ligne('T-12 Débrief', vp.width, await releve(p))
+      await p.screenshot({ path: `${DOSSIER}captures/seance-${vp.width}-debrief.png` })
+      if (vp.width === 390 || vp.width === 1280) log(`    actions débrief : ${JSON.stringify(await actions(p))}`)
+      await p.getByRole('button', { name: /Fermer|Retour|Revenir|Terminer|OK/ }).first().click(); await pret(p)
+      ligne('U-01 Aujourd’hui (séance faite)', vp.width, await releve(p), ` | titre=${await p.locator('main h1').first().innerText()}`)
+      if (vp.width === 390 || vp.width === 1280) log(`    actions : ${JSON.stringify(await actions(p))}`)
+    } catch (e) { log(`T-08/T-11/T-12 | ${vp.width} | ÉCHEC ${String(e).split('\n')[0]}`); await p.screenshot({ path: `${DOSSIER}captures/seance-${vp.width}-echec.png` }) }
+    log(`  erreurs de page à ${vp.width} : ${erreurs.length ? JSON.stringify(erreurs.slice(0, 3)) : 'aucune'}`)
+    await navigateur.close()
+  }
+  // ——— Niveau simple : séance en bref (T-16) ———
+  {
+    const { navigateur, page: p, erreurs } = await ouvrir({ viewport: vp, heure: HEURE })
+    await preparer(p, { cycles: [{ nom: 'Hiver simple', debut: '2026-11-30', etat: 'valide', niveau: 'simple' }] })
+    await p.goto(DEV); await pret(p)
+    try {
+      await bouton(p, /Je grimpe seul/); await pret(p)
+      ligne('T-16 Séance en bref (simple)', vp.width, await releve(p), ` | sécurité ${JSON.stringify(await securite(p))}`)
+      await p.screenshot({ path: `${DOSSIER}captures/seance-${vp.width}-en-bref.png` })
+    } catch (e) { log(`T-16 | ${vp.width} | ÉCHEC ${String(e).split('\n')[0]}`) }
+    log(`  erreurs de page à ${vp.width} (simple) : ${erreurs.length ? JSON.stringify(erreurs.slice(0, 3)) : 'aucune'}`)
+    await navigateur.close()
+  }
+}
+log.ecrire()

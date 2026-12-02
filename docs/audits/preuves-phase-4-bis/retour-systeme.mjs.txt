@@ -1,0 +1,65 @@
+// RU-09 et point 6 de « Fin de phase 4 bis » : le retour du système (« Précédent ») sur chaque page, feuille,
+// panneau et fenêtre. Pour imiter une app ouverte « à froid », l'historique commence par about:blank puis l'app :
+// un « Précédent » qui n'est pas pris par l'app QUITTE l'app (about:blank), comme le bouton retour d'Android.
+// Horloge : jeudi 3 décembre 2026, 9 h (Paris). 390 × 844, tactile. Lancer : node retour-systeme.mjs (serveur 5420)
+import { DEV, ouvrir, preparer, pret, journal, DOSSIER } from './lib.mjs'
+const log = journal('retour-systeme')
+const HEURE = '2026-12-03T09:00:00+01:00'
+const barre = (p, nom) => p.getByRole('navigation', { name: 'Navigation principale' }).getByRole('button', { name: nom }).click()
+const bouton = (p, nom) => p.getByRole('button', { name: nom }).first().click()
+
+// [nom, ouverture depuis l'accueil, saisie avant le retour (facultatif)]
+const CAS = [
+  ['U-03 page de séance', async (p) => { await barre(p, 'Plan'); await pret(p); await bouton(p, /Bloc limite \+ tractions/) }],
+  ['Feuille « Déplacer »', async (p) => { await barre(p, 'Plan'); await pret(p); await bouton(p, /Bloc limite \+ tractions/); await pret(p); await bouton(p, 'Déplacer') }],
+  ['Confirmation « Sauter cette séance ? »', async (p) => { await barre(p, 'Plan'); await pret(p); await bouton(p, /Bloc limite \+ tractions/); await pret(p); await bouton(p, 'Sauter cette séance') }],
+  ['Éditeur de séance (page)', async (p) => { await barre(p, 'Plan'); await pret(p); await bouton(p, /Bloc limite \+ tractions/); await pret(p); await bouton(p, 'Modifier la séance') }],
+  ['Feuille « Ajouter un exercice »', async (p) => { await barre(p, 'Plan'); await pret(p); await bouton(p, /Bloc limite \+ tractions/); await pret(p); await bouton(p, 'Modifier la séance'); await pret(p); await bouton(p, 'Ajouter un exercice') }],
+  ['Page Exercices', async (p) => { await barre(p, 'Plan'); await pret(p); await bouton(p, 'Exercices') }],
+  ['Panneau fiche d’exercice', async (p) => { await barre(p, 'Plan'); await pret(p); await bouton(p, 'Exercices'); await pret(p); await p.locator('[aria-label="Résultats"] button').first().click() }],
+  ['Page Exercice perso (avec saisie)', async (p) => { await barre(p, 'Plan'); await pret(p); await bouton(p, 'Exercices'); await pret(p); await bouton(p, 'Créer un exercice'); await pret(p); await p.locator('main input[type="text"], main input:not([type])').first().fill('Mon exercice') }],
+  ['U-04 depuis « Nouveau cycle » (← Plan)', async (p) => { await barre(p, 'Plan'); await pret(p); await p.getByRole('group', { name: 'Vue du plan' }).getByRole('button', { name: 'Cycle' }).click(); await pret(p); await p.locator('.repli-bouton', { hasText: 'Réglages du cycle' }).click(); await bouton(p, 'Nouveau cycle') }],
+  ['Fenêtre « Nouveau cycle » (O-13, avec saisie)', async (p) => { await barre(p, 'Plan'); await pret(p); await p.getByRole('group', { name: 'Vue du plan' }).getByRole('button', { name: 'Cycle' }).click(); await pret(p); await p.locator('.repli-bouton', { hasText: 'Réglages du cycle' }).click(); await bouton(p, 'Nouveau cycle'); await pret(p); await bouton(p, /Avec l.entraîneur/); await pret(p); await p.getByLabel('Nom du cycle').fill('Printemps') }],
+  ['Feuille « Objectifs » (O-09)', async (p) => { await barre(p, 'Plan'); await pret(p); await p.getByRole('group', { name: 'Vue du plan' }).getByRole('button', { name: 'Cycle' }).click(); await pret(p); await bouton(p, /Choisir un objectif/) }],
+  ['Confirmation « Valider le cycle » (cycle brouillon)', null],
+  ['Forme du jour (depuis Aujourd’hui, avec saisie)', async (p) => { await bouton(p, /Forme du jour/); await pret(p); await p.locator('main button[aria-pressed]').first().click().catch(() => {}) }],
+  ['U-02 Renseigner une séance (avec saisie)', async (p) => { await barre(p, 'Progression'); await pret(p); await bouton(p, 'Renseigner une séance'); await pret(p); await p.getByLabel(/Durée/).fill('50') }],
+  ['Déclarer une douleur (depuis Profil)', async (p) => { await barre(p, 'Profil'); await pret(p); await bouton(p, /Déclarer une douleur/) }],
+  ['Mises en garde (depuis Profil)', async (p) => { await barre(p, 'Profil'); await pret(p); await p.evaluate(() => document.querySelectorAll('.repli-bouton[aria-expanded="false"]').forEach((b) => b.click())); await bouton(p, /mises en garde/i) }],
+  ['Débrief (depuis Progression)', null],
+]
+
+for (const [nom, ouvrir_] of CAS) {
+  if (!ouvrir_) continue
+  const { navigateur, contexte, page: prep } = await ouvrir({ heure: HEURE, tactile: true })
+  await preparer(prep, { cycles: [{ nom: 'Hiver', debut: '2026-11-30', etat: 'valide' }] })
+  // Page neuve dans le même contexte (mêmes données) : historique = about:blank, puis l'app.
+  const p = await contexte.newPage()
+  await p.clock.setFixedTime(new Date(HEURE))
+  await p.goto('about:blank'); await p.goto(DEV); await pret(p)
+  await prep.close()
+  try {
+    await ouvrir_(p); await pret(p)
+    const avant = await p.locator('dialog[open] h2, main h1').first().innerText().catch(() => '?')
+    await p.goBack({ waitUntil: 'commit' }).catch(() => {}); await pret(p)
+    const url = p.url()
+    const quitte = !url.startsWith(DEV)
+    const apres = quitte ? '(app quittée)' : await p.locator('dialog[open] h2, dialog[open] p, main h1').first().innerText().catch(() => '?')
+    const fenetre = quitte ? '' : (await p.locator('dialog[open]').innerText().catch(() => '')).replace(/\n+/g, ' / ').slice(0, 80)
+    log(`${nom} : ouvert « ${avant.replace(/\n/g, ' ')} » → « Précédent » → ${quitte ? 'L’APP EST QUITTÉE (about:blank)' : `« ${apres.replace(/\n/g, ' ')} »${fenetre ? ` ; fenêtre : ${fenetre}` : ''}`}`)
+  } catch (e) { log(`${nom} : non vérifié — ${String(e).split('\n')[0]}`) }
+  await navigateur.close()
+}
+
+// Cas à part : un cycle brouillon pour « Valider le cycle », et le débrief ouvert depuis Progression.
+{
+  const { navigateur, contexte, page: prep } = await ouvrir({ heure: HEURE, tactile: true })
+  await preparer(prep, { cycles: [{ nom: 'Brouillon', debut: '2026-12-07', etat: 'brouillon' }] })
+  const p = await contexte.newPage(); await p.clock.setFixedTime(new Date(HEURE))
+  await p.goto('about:blank'); await p.goto(DEV); await pret(p); await prep.close()
+  await barre(p, 'Plan'); await pret(p); await bouton(p, 'Valider le cycle'); await pret(p)
+  await p.goBack({ waitUntil: 'commit' }).catch(() => {}); await pret(p)
+  log(`Confirmation « Valider le cycle » : « Précédent » → ${p.url().startsWith(DEV) ? 'reste dans l’app' : 'L’APP EST QUITTÉE (about:blank)'}`)
+  await navigateur.close()
+}
+log.ecrire()

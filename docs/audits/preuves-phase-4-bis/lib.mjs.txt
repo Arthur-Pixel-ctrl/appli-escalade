@@ -1,0 +1,223 @@
+// Outils communs aux scripts de l'audit de fin de phase 4 bis.
+// Lecture seule pour le code de l'app : les scripts n'écrivent que des données de test dans le navigateur.
+import { createRequire } from 'module'
+import { writeFileSync } from 'fs'
+const require = createRequire('/opt/npm-tools/node_modules/')
+export const { chromium } = require('playwright')
+
+export const DEV = 'http://localhost:5420/'      // npx vite --port 5420 (modules importables)
+export const PREVIEW = 'http://localhost:5421/'  // npx vite preview --port 5421 (version construite, service worker)
+export const DOSSIER = '/home/claude/audits/phase-4-bis/'
+export const LARGEURS = [
+  { width: 360, height: 740 }, { width: 390, height: 844 }, { width: 768, height: 1024 },
+  { width: 1024, height: 768 }, { width: 1280, height: 800 },
+]
+export const TEL = { width: 390, height: 844 }
+export const ORDI = { width: 1280, height: 800 }
+
+/** Ouvre un navigateur. `tactile` : émulation d'un téléphone (toucher, mobile). `heure` : horloge fixée. */
+export async function ouvrir({ viewport = TEL, tactile = false, heure, url = DEV, etat } = {}) {
+  const navigateur = await chromium.launch()
+  const contexte = await navigateur.newContext({
+    viewport, locale: 'fr-FR', timezoneId: 'Europe/Paris', acceptDownloads: true,
+    ...(tactile ? { hasTouch: true, isMobile: true, deviceScaleFactor: 3 } : {}),
+    ...(etat ? { storageState: etat } : {}),
+  })
+  const page = await contexte.newPage()
+  page.setDefaultTimeout(8000)
+  const erreurs = []
+  page.on('pageerror', (e) => erreurs.push(String(e)))
+  page.on('console', (m) => { if (m.type() === 'error' && !/favicon|manifest|sw\.js|workbox/i.test(m.text())) erreurs.push(m.text()) })
+  if (heure) await page.clock.setFixedTime(new Date(heure))
+  if (url) await page.goto(url)
+  return { navigateur, contexte, page, erreurs }
+}
+
+/** Journal : chaque ligne va à la console et dans un fichier de résultat. */
+export function journal(nom) {
+  const lignes = []
+  const log = (...a) => { const l = a.map((x) => (typeof x === 'string' ? x : JSON.stringify(x))).join(' '); lignes.push(l); console.log(l) }
+  log.ecrire = () => writeFileSync(`${DOSSIER}resultat-${nom}.txt`, lignes.join('\n') + '\n')
+  return log
+}
+
+/** Une étape nommée : « ok » ou « ÉCHEC » et une capture. Le parcours continue. */
+export function etapes(page, prefixe, log) {
+  let n = 0
+  const bilan = { ok: 0, echecs: [] }
+  const etape = async (nom, f) => {
+    n++
+    try { await f(); bilan.ok++; log('ok   ', nom) } catch (e) {
+      bilan.echecs.push(nom)
+      log('ÉCHEC', nom, '—', String(e).split('\n')[0])
+      await page.screenshot({ path: `${DOSSIER}captures/${prefixe}-echec-${n}.png`, fullPage: true }).catch(() => {})
+    }
+  }
+  return { etape, bilan }
+}
+
+// Le relevé du § 2.1 de organisation-par-usage.md, mot pour mot (ne modifie rien).
+export const RELEVE_2_1 = `(() => {
+  const visible = (e) => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && !e.closest('dialog:not([open])') }
+  const tous = (sel) => [...document.querySelectorAll(sel)].filter(visible)
+  const cibles = tous('button, a[href], select, textarea, input:not([type=checkbox]):not([type=radio]):not([type=file])')
+    .filter((e) => !e.closest('.bande-semaines') && !e.classList.contains('bouton-en-ligne'))
+    .filter((e) => e.getBoundingClientRect().height < 48)
+  return {
+    largeur: window.innerWidth,
+    debordement: document.documentElement.scrollWidth > window.innerWidth,
+    principales: tous('.bouton.principal').length,
+    ciblesTropPetites: cibles.map((e) => (e.textContent || e.getAttribute('aria-label') || e.tagName).trim().slice(0, 40)),
+    champsSous16px: tous('input, select, textarea').filter((e) => parseFloat(getComputedStyle(e).fontSize) < 16).length,
+    replis: tous('.repli-bouton').length,
+  }
+})()`
+
+/** Le relevé du § 2.1, plus des compléments de l'auditeur (blocs du premier écran, écarts entre cibles). */
+export async function releve(page) {
+  const base = await page.evaluate(RELEVE_2_1)
+  const plus = await page.evaluate(() => {
+    const visible = (e) => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && !e.closest('dialog:not([open])') && getComputedStyle(e).visibility !== 'hidden' }
+    // Le contenu : la fenêtre modale ouverte s'il y en a une, sinon <main>.
+    const modale = document.querySelector('dialog[open]')
+    let racine = modale ?? document.querySelector('main')
+    if (!racine) return { blocsPremierEcran: null }
+    // On descend tant que le conteneur n'a qu'un enfant visible (enveloppes sans rôle) ; sur l'accueil, la colonne principale.
+    const enfants = (e) => [...e.children].filter(visible)
+    for (let i = 0; i < 4; i++) {
+      const v = enfants(racine)
+      if (v.length === 1) racine = v[0]
+      else if (racine.matches('main.accueil') && racine.querySelector('.accueil-principal')) racine = racine.querySelector('.accueil-principal')
+      else break
+    }
+    // Hauteur utile : sous une barre du haut, au-dessus d'une barre du bas.
+    const barre = document.querySelector('header.barre')
+    let haut = 0, bas = window.innerHeight
+    if (barre && visible(barre) && !modale) {
+      const r = barre.getBoundingClientRect()
+      if (r.top < 10) haut = r.bottom; else bas = r.top
+    }
+    const blocs = enfants(racine).filter((e) => { const r = e.getBoundingClientRect(); return r.top < bas && r.bottom > haut })
+    const estArret = (e) => e.matches('.arret, .avertissement.arret, [data-niveau="arret"]') || (e.querySelector('.arret') && e.children.length === [...e.querySelectorAll(':scope > .arret, :scope > * > .arret')].length)
+    const decrits = blocs.map((e) => ({
+      arret: !!estArret(e),
+      texte: (e.innerText || e.getAttribute('aria-label') || e.tagName).replace(/\s+/g, ' ').trim().slice(0, 50),
+    }))
+    // Actions principales visibles sans défiler.
+    const principales = [...document.querySelectorAll('.bouton.principal')].filter(visible).map((b) => {
+      const r = b.getBoundingClientRect()
+      return { texte: b.innerText.replace(/\s+/g, ' ').trim().slice(0, 40), haut: Math.round(r.top), bas: Math.round(r.bottom), visibleSansDefiler: r.bottom <= bas && r.top >= haut }
+    })
+    return {
+      racine: racine.tagName.toLowerCase() + (racine.className ? '.' + String(racine.className).split(' ').join('.') : ''),
+      blocsPremierEcran: decrits.filter((d) => !d.arret).length,
+      blocs: decrits,
+      principalesDetail: principales,
+      hauteurUtile: [Math.round(haut), Math.round(bas)],
+    }
+  })
+  return { ...base, ...plus }
+}
+
+/** Ouvre tous les replis fermés (étroit) : pour lister les actions repliées. */
+export async function ouvrirReplis(page) {
+  for (let i = 0; i < 12; i++) {
+    const n = await page.evaluate(() => {
+      const fermes = [...document.querySelectorAll('.repli-bouton[aria-expanded="false"]')].filter((b) => b.getBoundingClientRect().height > 0)
+      fermes.forEach((b) => b.click())
+      return fermes.length
+    })
+    if (!n) break
+    await page.waitForTimeout(150)
+  }
+}
+
+/** Les actions (boutons, liens, champs de choix) visibles dans le contenu, hors barre de navigation. */
+export async function actions(page) {
+  return page.evaluate(() => {
+    const visible = (e) => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && !e.closest('dialog:not([open])') }
+    const racine = document.querySelector('dialog[open]') ?? document.querySelector('main') ?? document.body
+    return [...racine.querySelectorAll('button, a[href], select, [role="button"]')]
+      .filter(visible)
+      .filter((e) => !e.closest('nav') && !e.closest('.bande-semaines'))
+      .map((e) => (e.getAttribute('aria-label') || e.innerText || '').replace(/\s+/g, ' ').trim())
+      .filter(Boolean)
+  })
+}
+
+/** Texte de la zone principale. */
+export const texte = async (page) => (await page.locator('main').first().innerText()).replace(/\n+/g, ' / ')
+
+/** Lit une table de la base IndexedDB de l'app (lecture seule). */
+export async function lireTable(page, table) {
+  return page.evaluate((t) => new Promise((ok, ko) => {
+    const req = indexedDB.open('appli-escalade')
+    req.onerror = () => ko(req.error)
+    req.onsuccess = () => {
+      const db = req.result
+      const tx = db.transaction(t, 'readonly')
+      const r = tx.objectStore(t).getAll()
+      r.onsuccess = () => { ok(r.result); db.close() }
+      r.onerror = () => ko(r.error)
+    }
+  }), table)
+}
+
+export const PROFIL_ARTHUR = {
+  prenom: 'Arthur', disciplinePrincipale: 'bloc', niveauBloc: '7A', niveauVoie: '6c', objectif: 'Enchaîner du 7B',
+  anneesPratique: 8, experiencePoutre: 'reguliere', poidsCorpsKg: null, pointsFaibles: '',
+  seancesParSemaine: 3, grimpeSouventEnGroupe: false, salleHabituelleId: 'salle-mroc',
+  tractionsStrictes: 15, tient15sSur25mm: true, majeur: true, grimpeEnTete: true,
+  joursDisponibles: [], repereTraction: 'aucun', lieux: ['salle_bloc', 'maison'],
+}
+
+/**
+ * Prépare des données de test par les modules de l'app (serveur de dev seulement) :
+ * profil, puis un ou plusieurs cycles générés par `genererCycle`. Recharge la page à la fin.
+ * cycles : [{ nom, debut, etat: 'valide'|'brouillon', accents, niveau, seancesParSemaine, modifieLe }]
+ * douleurs : [{ zone, date, signes }] ; realisees : [{ date, seanceDuJour: true }] (séance faite liée au plan, par enregistrerSeance)
+ */
+export async function preparer(page, { profil = PROFIL_ARTHUR, cycles = [], douleurs = [] } = {}) {
+  const res = await page.evaluate(async ({ profil, cycles, douleurs }) => {
+    const base = await import('/src/donnees/base.ts')
+    const plan = await import('/src/donnees/plan.ts')
+    const regles = await import('/src/regles/index.ts')
+    const stockage = await import('/src/donnees/stockage.ts')
+    await base.enregistrerProfil(profil)
+    const maintenant = new Date().toISOString()
+    for (const d of douleurs) {
+      await stockage.ecrire('douleurs', {
+        id: 'douleur-' + d.zone, versionFormat: 1, creeLe: maintenant, modifieLe: maintenant,
+        zone: d.zone, date: d.date, niveau: (d.signes ?? []).length ? 'alerte' : 'reduction', signes: d.signes ?? [],
+      })
+    }
+    const ids = []
+    for (const c of cycles) {
+      const p = regles.genererCycle({
+        profil, douleurs: [], exercicesPerso: [], debut: c.debut, nom: c.nom, seancesParSemaine: c.seancesParSemaine ?? 3,
+        accents: c.accents ?? ['doigts', 'puissance', 'resistance'], niveauDetail: c.niveau ?? 'detaille',
+        aujourdhui: base.jourLocal(), maintenant: c.modifieLe ?? maintenant, nouvelId: () => crypto.randomUUID(),
+      })
+      const cycle = { ...p.cycle, etat: c.etat ?? 'valide', ...(c.modifieLe ? { modifieLe: c.modifieLe } : {}) }
+      await plan.enregistrerCycle(cycle)
+      for (const ph of p.phases) await plan.enregistrerPhase(ph)
+      for (const s of p.seances) await plan.enregistrerSeancePlanifiee(s)
+      ids.push({ id: cycle.id, nom: cycle.nom, etat: cycle.etat, seances: p.seances.length })
+    }
+    return ids
+  }, { profil, cycles, douleurs })
+  await page.reload()
+  await page.waitForTimeout(600)
+  return res
+}
+
+/** Attend que l'écran soit prêt (plus de silhouette de chargement). */
+export async function pret(page) {
+  await page.waitForTimeout(250)
+  for (let i = 0; i < 30; i++) {
+    const charge = await page.evaluate(() => !!document.querySelector('[aria-busy="true"], .chargement-forme'))
+    if (!charge) break
+    await page.waitForTimeout(100)
+  }
+  await page.waitForTimeout(200)
+}

@@ -1,0 +1,16 @@
+U-03 page de séance : ouvert « Bloc limite + tractions lestées » → « Précédent » → « Semaine 1 · 30 nov. au 6 déc. »
+Feuille « Déplacer » : ouvert « Bloc limite + tractions lestées » → « Précédent » → « Bloc limite + tractions lestées »
+Confirmation « Sauter cette séance ? » : ouvert « Bloc limite + tractions lestées » → « Précédent » → « Semaine 1 · 30 nov. au 6 déc. »
+Éditeur de séance (page) : ouvert « Modifier la séance » → « Précédent » → « Bloc limite + tractions lestées »
+Feuille « Ajouter un exercice » : ouvert « Modifier la séance » → « Précédent » → « Modifier la séance »
+Page Exercices : ouvert « Les exercices » → « Précédent » → « Semaine 1 · 30 nov. au 6 déc. »
+Panneau fiche d’exercice : ouvert « Les exercices » → « Précédent » → « Les exercices »
+Page Exercice perso (avec saisie) : ouvert « Créer un exercice » → « Précédent » → « Créer un exercice » ; fenêtre : Quitter sans créer l’exercice ? / Ce que tu as écrit ici sera perdu. / Rester / 
+U-04 depuis « Nouveau cycle » (← Plan) : ouvert « Ton cycle de 12 semaines » → « Précédent » → « Hiver »
+Fenêtre « Nouveau cycle » (O-13, avec saisie) : ouvert « Ton cycle de 12 semaines » → « Précédent » → « Hiver »
+Feuille « Objectifs » (O-09) : ouvert « Hiver » → « Précédent » → L’APP EST QUITTÉE (about:blank)
+Forme du jour (depuis Aujourd’hui, avec saisie) : ouvert « Forme du jour » → « Précédent » → L’APP EST QUITTÉE (about:blank)
+U-02 Renseigner une séance (avec saisie) : ouvert « Renseigner une séance » → « Précédent » → « Renseigner une séance » ; fenêtre : Abandonner cette saisie ? / Rien ne sera enregistré. / Rester / Abandonner
+Déclarer une douleur (depuis Profil) : ouvert « Préciser la douleur » → « Précédent » → L’APP EST QUITTÉE (about:blank)
+Mises en garde (depuis Profil) : ouvert « Mises en garde » → « Précédent » → « Profil »
+Confirmation « Valider le cycle » : « Précédent » → L’APP EST QUITTÉE (about:blank)

@@ -1,0 +1,8 @@
+// RU-07 : comparaison des actions 390 / 1280 sans le rail de la vue Semaine (exception admise : U-05 = rail sur large).
+import { readFileSync } from 'fs'
+const { listes } = JSON.parse(readFileSync('/home/claude/audits/phase-4-bis/releves.json', 'utf8'))
+const rail = (x) => /^(Voir la fiche|Ajouter à|Ajouter) : /.test(x) || /^Toutes (Force|10 min)/.test(x)
+for (const e of ['O-05 Plan · Semaine', 'U-03 Page de séance (étroit) / fiche dans la semaine (large)', 'O-05 fiche : éditeur en page (étroit) / fiche éditable (large)', 'U-05 Ajouter un exercice (feuille ; rail sur large)']) {
+  const a = (listes[e][390] ?? []).filter((x) => !rail(x)), b = (listes[e][1280] ?? []).filter((x) => !rail(x))
+  console.log('\n##', e, '\n  390 :', JSON.stringify(a), '\n  1280 :', JSON.stringify(b))
+}

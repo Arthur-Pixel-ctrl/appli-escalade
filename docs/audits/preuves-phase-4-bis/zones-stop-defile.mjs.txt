@@ -1,0 +1,24 @@
+// RU-13 + RU-04 : pendant une séance qui défile, « Stop, ça fait mal » (collant) reste-t-il hors de l'encoche ?
+// Émulation des zones sûres (haut 47 px, bas 34 px) dans Chromium. Horloge : mardi 1er décembre 2026, 9 h.
+import { DEV, ouvrir, preparer, pret, journal, DOSSIER } from './lib.mjs'
+const log = journal('zones-stop-defile')
+const { navigateur, contexte, page: p } = await ouvrir({ viewport: { width: 390, height: 844 }, heure: '2026-12-01T09:00:00+01:00', tactile: true })
+const cdp = await contexte.newCDPSession(p)
+await cdp.send('Emulation.setSafeAreaInsetsOverride', { insets: { top: 47, bottom: 34, left: 0, right: 0 } })
+await preparer(p, { cycles: [{ nom: 'Hiver', debut: '2026-11-30', etat: 'valide' }] })
+await p.goto(DEV); await pret(p)
+for (const mode of ['Je grimpe seul', 'Je grimpe en groupe']) {
+  await p.getByRole('button', { name: new RegExp(mode) }).first().click(); await pret(p)
+  const res = await p.evaluate(async () => {
+    const stop = [...document.querySelectorAll('button')].find((b) => /Stop, ça fait mal/.test(b.innerText))
+    const avant = Math.round(stop.getBoundingClientRect().top)
+    const conteneur = document.querySelector('main.ecran')
+    conteneur.scrollTop = 600; window.scrollTo(0, 600)
+    await new Promise((r) => setTimeout(r, 200))
+    return { avant, apresDefilement: Math.round(stop.getBoundingClientRect().top), defile: conteneur.scrollTop }
+  })
+  log(`${mode} : Stop en haut à ${res.avant} px ; après défilement de ${res.defile} px : ${res.apresDefilement} px (encoche : 0 à 47 px) → ${res.apresDefilement < 47 ? 'SOUS L’ENCOCHE' : 'hors encoche'}`)
+  await p.screenshot({ path: `${DOSSIER}captures/zones-stop-defile-${mode.split(' ').pop()}.png` })
+  await p.getByRole('button', { name: 'Quitter' }).first().click(); await p.getByRole('dialog').getByRole('button', { name: 'Quitter la séance' }).click(); await pret(p)
+}
+log.ecrire(); await navigateur.close()

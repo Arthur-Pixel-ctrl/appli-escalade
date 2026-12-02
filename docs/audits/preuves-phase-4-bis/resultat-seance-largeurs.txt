@@ -1,0 +1,49 @@
+T-09 Séance en groupe | 360 | debordement=false principales=1 petites=[] champs<16=0 replis=0 blocs=2 | sécurité {"barre":false,"stop":"visible, haut=20, hauteur=48","rappelBloc":false,"aRespecter":false}
+T-08 Séance solo | 360 | debordement=false principales=1 petites=[] champs<16=0 replis=0 blocs=2 | sécurité {"barre":false,"stop":"visible, haut=20, hauteur=48","rappelBloc":true,"aRespecter":false}
+T-10 Chrono | 360 | debordement=false principales=1 petites=[] champs<16=0 replis=0 blocs=2 | fond {"largeurFenetre":360,"hauteurFenetre":740,"fond":"360×740 BODY.","couleurBody":"rgb(241, 239, 233)"} | sécurité {"barre":false,"stop":"ABSENT","rappelBloc":false,"aRespecter":false}
+T-11 Trois questions | 360 | debordement=false principales=1 petites=[] champs<16=0 replis=0 blocs=5
+T-12 Débrief | 360 | debordement=false principales=1 petites=[] champs<16=0 replis=0 blocs=4
+U-01 Aujourd’hui (séance faite) | 360 | debordement=false principales=1 petites=[] champs<16=0 replis=0 blocs=5 | titre=Séance faite
+  erreurs de page à 360 : aucune
+T-16 Séance en bref (simple) | 360 | debordement=false principales=1 petites=[] champs<16=0 replis=0 blocs=2 | sécurité {"barre":false,"stop":"visible, haut=20, hauteur=48","rappelBloc":true,"aRespecter":true}
+  erreurs de page à 360 (simple) : aucune
+T-09 Séance en groupe | 390 | debordement=false principales=1 petites=[] champs<16=0 replis=0 blocs=3 | sécurité {"barre":false,"stop":"visible, haut=20, hauteur=48","rappelBloc":false,"aRespecter":false}
+T-08 Séance solo | 390 | debordement=false principales=1 petites=[] champs<16=0 replis=0 blocs=3 | sécurité {"barre":false,"stop":"visible, haut=20, hauteur=48","rappelBloc":true,"aRespecter":false}
+T-10 Chrono | 390 | debordement=false principales=1 petites=[] champs<16=0 replis=0 blocs=2 | fond {"largeurFenetre":390,"hauteurFenetre":844,"fond":"390×844 BODY.","couleurBody":"rgb(241, 239, 233)"} | sécurité {"barre":false,"stop":"ABSENT","rappelBloc":false,"aRespecter":false}
+T-11 Trois questions | 390 | debordement=false principales=1 petites=[] champs<16=0 replis=0 blocs=5
+T-12 Débrief | 390 | debordement=false principales=1 petites=[] champs<16=0 replis=0 blocs=4
+    actions débrief : ["Terminer"]
+U-01 Aujourd’hui (séance faite) | 390 | debordement=false principales=1 petites=[] champs<16=0 replis=0 blocs=5 | titre=Séance faite
+    actions : ["Revoir le débrief","Forme du jour À renseigner","Ouvrir la semaine","Voir ma progression"]
+  erreurs de page à 390 : aucune
+T-16 Séance en bref (simple) | 390 | debordement=false principales=1 petites=[] champs<16=0 replis=0 blocs=2 | sécurité {"barre":false,"stop":"visible, haut=20, hauteur=48","rappelBloc":true,"aRespecter":true}
+  erreurs de page à 390 (simple) : aucune
+T-09 Séance en groupe | 768 | debordement=false principales=1 petites=[] champs<16=0 replis=0 blocs=3 | sécurité {"barre":false,"stop":"visible, haut=20, hauteur=48","rappelBloc":false,"aRespecter":false}
+T-08 Séance solo | 768 | debordement=false principales=1 petites=[] champs<16=0 replis=0 blocs=3 | sécurité {"barre":false,"stop":"visible, haut=20, hauteur=48","rappelBloc":true,"aRespecter":false}
+T-10 Chrono | 768 | debordement=false principales=1 petites=[] champs<16=0 replis=0 blocs=2 | fond {"largeurFenetre":768,"hauteurFenetre":1024,"fond":"768×1024 BODY.","couleurBody":"rgb(241, 239, 233)"} | sécurité {"barre":false,"stop":"ABSENT","rappelBloc":false,"aRespecter":false}
+T-11 Trois questions | 768 | debordement=false principales=1 petites=[] champs<16=0 replis=0 blocs=5
+T-12 Débrief | 768 | debordement=false principales=1 petites=[] champs<16=0 replis=0 blocs=5
+U-01 Aujourd’hui (séance faite) | 768 | debordement=false principales=1 petites=[] champs<16=0 replis=0 blocs=2 | titre=Séance faite
+  erreurs de page à 768 : aucune
+T-16 Séance en bref (simple) | 768 | debordement=false principales=1 petites=[] champs<16=0 replis=0 blocs=5 | sécurité {"barre":false,"stop":"visible, haut=20, hauteur=48","rappelBloc":true,"aRespecter":true}
+  erreurs de page à 768 (simple) : aucune
+T-09 Séance en groupe | 1024 | debordement=false principales=1 petites=[] champs<16=0 replis=0 blocs=3 | sécurité {"barre":false,"stop":"visible, haut=20, hauteur=48","rappelBloc":false,"aRespecter":false}
+T-08 Séance solo | 1024 | debordement=false principales=1 petites=[] champs<16=0 replis=0 blocs=2 | sécurité {"barre":false,"stop":"visible, haut=20, hauteur=48","rappelBloc":true,"aRespecter":false}
+T-10 Chrono | 1024 | debordement=false principales=1 petites=[] champs<16=0 replis=0 blocs=2 | fond {"largeurFenetre":1024,"hauteurFenetre":768,"fond":"1024×768 BODY.","couleurBody":"rgb(241, 239, 233)"} | sécurité {"barre":false,"stop":"ABSENT","rappelBloc":false,"aRespecter":false}
+T-11 Trois questions | 1024 | debordement=false principales=1 petites=[] champs<16=0 replis=0 blocs=5
+T-12 Débrief | 1024 | debordement=false principales=1 petites=[] champs<16=0 replis=0 blocs=4
+U-01 Aujourd’hui (séance faite) | 1024 | debordement=false principales=1 petites=[] champs<16=0 replis=0 blocs=5 | titre=Séance faite
+  erreurs de page à 1024 : aucune
+T-16 Séance en bref (simple) | 1024 | debordement=false principales=1 petites=[] champs<16=0 replis=0 blocs=2 | sécurité {"barre":false,"stop":"visible, haut=20, hauteur=48","rappelBloc":true,"aRespecter":true}
+  erreurs de page à 1024 (simple) : aucune
+T-09 Séance en groupe | 1280 | debordement=false principales=1 petites=[] champs<16=0 replis=0 blocs=3 | sécurité {"barre":false,"stop":"visible, haut=20, hauteur=48","rappelBloc":false,"aRespecter":false}
+T-08 Séance solo | 1280 | debordement=false principales=1 petites=[] champs<16=0 replis=0 blocs=3 | sécurité {"barre":false,"stop":"visible, haut=20, hauteur=48","rappelBloc":true,"aRespecter":false}
+T-10 Chrono | 1280 | debordement=false principales=1 petites=[] champs<16=0 replis=0 blocs=2 | fond {"largeurFenetre":1280,"hauteurFenetre":800,"fond":"1280×800 BODY.","couleurBody":"rgb(241, 239, 233)"} | sécurité {"barre":false,"stop":"ABSENT","rappelBloc":false,"aRespecter":false}
+T-11 Trois questions | 1280 | debordement=false principales=1 petites=[] champs<16=0 replis=0 blocs=5
+T-12 Débrief | 1280 | debordement=false principales=1 petites=[] champs<16=0 replis=0 blocs=4
+    actions débrief : ["Terminer"]
+U-01 Aujourd’hui (séance faite) | 1280 | debordement=false principales=1 petites=[] champs<16=0 replis=0 blocs=5 | titre=Séance faite
+    actions : ["Revoir le débrief","Forme du jour À renseigner","Ouvrir la semaine","Suspensions max + bloc limite mardi 1 déc. 0 min","Voir ma progression"]
+  erreurs de page à 1280 : aucune
+T-16 Séance en bref (simple) | 1280 | debordement=false principales=1 petites=[] champs<16=0 replis=0 blocs=3 | sécurité {"barre":false,"stop":"visible, haut=20, hauteur=48","rappelBloc":true,"aRespecter":true}
+  erreurs de page à 1280 (simple) : aucune

@@ -1,0 +1,137 @@
+// Point 1 et 2 de « Fin de phase 4 bis » : relevé du § 2.1 sur chaque écran du tableau du § 6,
+// à 360, 390, 768, 1024 et 1280 px, et liste des actions (replis ouverts) pour comparer 390 et 1280 (RU-07).
+// Horloge fixée : jeudi 3 décembre 2026, 9 h (Paris). Cycle « Hiver » validé, du lundi 30 novembre, 3 séances par
+// semaine (mardi, jeudi, samedi), niveau détaillé, généré par genererCycle. Mardi 1er : séance manquée.
+// Lancer : node releves.mjs (serveur : npx vite --port 5420)
+import { writeFileSync } from 'fs'
+import { DEV, ouvrir, preparer, releve, actions, ouvrirReplis, pret, journal, LARGEURS, DOSSIER } from './lib.mjs'
+
+const HEURE = '2026-12-03T09:00:00+01:00'
+const log = journal('releves')
+const tableau = [] // { ecran, largeur, releve }
+const listes = {}  // ecran → { 390: [...], 1280: [...] }
+
+const barre = (p, nom) => p.getByRole('navigation', { name: 'Navigation principale' }).getByRole('button', { name: nom }).click()
+const vuePlan = (p, nom) => p.getByRole('group', { name: 'Vue du plan' }).getByRole('button', { name: nom }).click()
+const bouton = (p, nom) => p.getByRole('button', { name: nom }).first().click()
+
+// Chaque écran : comment y aller depuis l'accueil (page rechargée), à la largeur courante.
+const ECRANS = [
+  ['U-01 Aujourd’hui (séance à faire)', async () => {}],
+  ['O-05 Plan · Semaine', async (p) => { await barre(p, 'Plan') }],
+  ['O-04 Plan · Phase', async (p) => { await barre(p, 'Plan'); await pret(p); await vuePlan(p, 'Phase') }],
+  ['O-03 Plan · Cycle', async (p) => { await barre(p, 'Plan'); await pret(p); await vuePlan(p, 'Cycle') }],
+  ['U-03 Page de séance (étroit) / fiche dans la semaine (large)', async (p, large) => {
+    await barre(p, 'Plan'); await pret(p)
+    if (!large) await p.getByRole('button', { name: /Bloc limite \+ tractions/ }).first().click()
+  }],
+  ['Feuille « Déplacer »', async (p, large) => {
+    await barre(p, 'Plan'); await pret(p)
+    if (!large) await p.getByRole('button', { name: /Bloc limite \+ tractions/ }).first().click()
+    await pret(p); await bouton(p, 'Déplacer')
+  }],
+  ['O-05 fiche : éditeur en page (étroit) / fiche éditable (large)', async (p, large) => {
+    await barre(p, 'Plan'); await pret(p)
+    if (!large) { await p.getByRole('button', { name: /Bloc limite \+ tractions/ }).first().click(); await pret(p); await bouton(p, 'Modifier la séance') }
+  }],
+  ['U-05 Ajouter un exercice (feuille ; rail sur large)', async (p, large) => {
+    await barre(p, 'Plan'); await pret(p)
+    if (!large) {
+      await p.getByRole('button', { name: /Bloc limite \+ tractions/ }).first().click(); await pret(p); await bouton(p, 'Modifier la séance'); await pret(p)
+      await bouton(p, 'Ajouter un exercice')
+    }
+  }],
+  ['O-06 Exercices', async (p) => { await barre(p, 'Plan'); await pret(p); await bouton(p, 'Exercices') }],
+  ['Feuille « Filtres » des Exercices', async (p) => { await barre(p, 'Plan'); await pret(p); await bouton(p, 'Exercices'); await pret(p); await p.getByRole('button', { name: /^Filtres/ }).first().click() }],
+  ['O-07 Fiche d’exercice (panneau)', async (p) => {
+    await barre(p, 'Plan'); await pret(p); await bouton(p, 'Exercices'); await pret(p)
+    await p.locator('[aria-label="Résultats"] button, [aria-label="Résultats"] [role="button"]').first().click()
+  }],
+  ['O-08 Exercice perso', async (p) => { await barre(p, 'Plan'); await pret(p); await bouton(p, 'Exercices'); await pret(p); await bouton(p, 'Créer un exercice') }],
+  ['O-09 Objectifs d’une phase (feuille)', async (p) => { await barre(p, 'Plan'); await pret(p); await vuePlan(p, 'Cycle'); await pret(p); await bouton(p, /Choisir un objectif/) }],
+  ['U-04 Comment préparer ton cycle', async (p) => {
+    await barre(p, 'Plan'); await pret(p); await vuePlan(p, 'Cycle'); await pret(p); await ouvrirReplis(p)
+    await p.getByRole('button', { name: 'Nouveau cycle' }).first().click()
+  }],
+  ['O-13 Nouveau cycle (fenêtre)', async (p) => {
+    await barre(p, 'Plan'); await pret(p); await vuePlan(p, 'Cycle'); await pret(p); await ouvrirReplis(p)
+    await p.getByRole('button', { name: 'Nouveau cycle' }).first().click(); await pret(p)
+    await p.getByRole('button', { name: /Avec l.entraîneur/ }).first().click()
+  }],
+  ['T-13/O-11 Progression', async (p) => { await barre(p, 'Progression') }],
+  ['U-02 Renseigner une séance, temps 1', async (p) => { await barre(p, 'Progression'); await pret(p); await bouton(p, 'Renseigner une séance') }],
+  ['U-02 Renseigner une séance, temps 2', async (p) => { await barre(p, 'Progression'); await pret(p); await bouton(p, 'Renseigner une séance'); await pret(p); await bouton(p, 'Continuer') }],
+  ['T-14/O-12 Profil', async (p) => { await barre(p, 'Profil') }],
+  ['T-15 Mises en garde (depuis le Profil)', async (p) => { await barre(p, 'Profil'); await pret(p); await ouvrirReplis(p); await bouton(p, /mises en garde/i) }],
+]
+// Les écrans de séance : un parcours à la fin, qui enregistre une séance (donc en dernier).
+const SEANCE = [
+  ['T-09 Séance en groupe', async (p) => { await bouton(p, /Je grimpe en groupe/) }],
+  ['T-08 Séance solo', async (p) => { await bouton(p, /Je grimpe seul/) }],
+  ['T-11 Trois questions', async (p) => { await p.getByRole('button', { name: /Terminer/ }).first().click() }],
+  ['T-12 Débrief', async (p) => {
+    await p.getByRole('group', { name: /dure comment/ }).getByRole('button', { name: '7' }).click()
+    await p.getByRole('group', { name: /peau/i }).getByRole('button').first().click()
+    await p.getByRole('button', { name: 'Non, rien' }).click()
+    await p.getByRole('button', { name: /Enregistrer/ }).click()
+  }],
+  ['U-01 Aujourd’hui (séance faite)', async (p) => { await p.getByRole('button', { name: /Fermer|Retour|Aujourd/ }).first().click() }],
+]
+
+for (const vp of LARGEURS) {
+  const large = vp.width >= 1024
+  const { navigateur, page: p, erreurs } = await ouvrir({ viewport: vp, heure: HEURE })
+  await preparer(p, { cycles: [{ nom: 'Hiver', debut: '2026-11-30', etat: 'valide' }] })
+  for (const [ecran, aller] of ECRANS) {
+    try {
+      await p.goto(DEV); await pret(p)
+      await aller(p, large); await pret(p)
+      const r = await releve(p)
+      tableau.push({ ecran, largeur: vp.width, r })
+      await p.screenshot({ path: `${DOSSIER}captures/releve-${vp.width}-${ecran.slice(0, 18).replace(/[^\w-]+/g, '_')}.png` })
+      if (vp.width === 390 || vp.width === 1280) { await ouvrirReplis(p); (listes[ecran] ??= {})[vp.width] = await actions(p) }
+    } catch (e) { tableau.push({ ecran, largeur: vp.width, erreur: String(e).split('\n')[0] }) }
+  }
+  // Parcours de séance : groupe (puis Quitter), solo jusqu'au débrief.
+  await p.reload(); await pret(p)
+  for (const [ecran, aller] of SEANCE) {
+    try {
+      await aller(p, large); await pret(p)
+      const r = await releve(p)
+      tableau.push({ ecran, largeur: vp.width, r })
+      await p.screenshot({ path: `${DOSSIER}captures/releve-${vp.width}-${ecran.slice(0, 18).replace(/[^\w-]+/g, '_')}.png` })
+      if (vp.width === 390 || vp.width === 1280) (listes[ecran] ??= {})[vp.width] = await actions(p)
+      if (ecran.startsWith('T-09')) { await bouton(p, 'Quitter'); await p.getByRole('dialog').getByRole('button', { name: 'Quitter la séance' }).click(); await pret(p) }
+    } catch (e) { tableau.push({ ecran, largeur: vp.width, erreur: String(e).split('\n')[0] }) }
+  }
+  log(`— ${vp.width} px : erreurs de page : ${erreurs.length ? JSON.stringify(erreurs.slice(0, 3)) : 'aucune'}`)
+  await navigateur.close()
+}
+
+// ——— Résultat ———
+const ATTENDU = (r, w) => {
+  const ecarts = []
+  if (r.debordement) ecarts.push('DÉBORDEMENT')
+  if (r.principales > 1) ecarts.push(`${r.principales} PRINCIPALES`)
+  if (r.ciblesTropPetites.length) ecarts.push(`CIBLES<48 : ${JSON.stringify(r.ciblesTropPetites)}`)
+  if (r.champsSous16px) ecarts.push(`${r.champsSous16px} CHAMPS<16px`)
+  if (w < 1024 && r.replis > 7) ecarts.push(`${r.replis} REPLIS`)
+  if (w < 1024 && r.blocsPremierEcran > 5) ecarts.push(`${r.blocsPremierEcran} BLOCS au premier écran`)
+  return ecarts
+}
+log('Relevé du § 2.1 (debordement, principales, ciblesTropPetites, champsSous16px, replis) + blocs du premier écran (RU-03, hors signaux d’arrêt)')
+log('Horloge : jeudi 3 décembre 2026, 9 h, Europe/Paris.')
+for (const { ecran, largeur, r, erreur } of tableau) {
+  if (erreur) { log(`${ecran} | ${largeur} | NON RELEVÉ : ${erreur}`); continue }
+  const ecarts = ATTENDU(r, largeur)
+  log(`${ecran} | ${largeur} | debordement=${r.debordement} principales=${r.principales} petites=${r.ciblesTropPetites.length} champs<16=${r.champsSous16px} replis=${r.replis} blocs=${r.blocsPremierEcran} | principale visible sans défiler=${r.principalesDetail?.map((x) => `${x.texte.slice(0, 25)}:${x.visibleSansDefiler}`).join(',') || '—'} | ${ecarts.length ? 'ÉCART : ' + ecarts.join(' ; ') : 'conforme'}`)
+  if (largeur === 390) log(`    blocs à 390 : ${r.blocs?.map((b) => (b.arret ? '[arrêt] ' : '') + b.texte).join(' ‖ ')}`)
+}
+log('\nRU-07 : actions (replis ouverts) à 390 et à 1280')
+for (const [ecran, l] of Object.entries(listes)) {
+  const a = new Set(l[390] ?? []), b = new Set(l[1280] ?? [])
+  const seul390 = [...a].filter((x) => !b.has(x)), seul1280 = [...b].filter((x) => !a.has(x))
+  log(`${ecran} : ${a.size} à 390, ${b.size} à 1280 ; seulement à 390 : ${JSON.stringify(seul390)} ; seulement à 1280 : ${JSON.stringify(seul1280.slice(0, 40))}${seul1280.length > 40 ? ` (+${seul1280.length - 40})` : ''}`)
+}
+writeFileSync(`${DOSSIER}releves.json`, JSON.stringify({ tableau, listes }, null, 1))
+log.ecrire()

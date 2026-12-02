@@ -1,0 +1,52 @@
+
+# 1. Deux brouillons, aucun cycle en cours (horloge : jeudi 3 déc. 2026, 9 h, 390 px)
+  cycles en base : ["Brouillon A (ancien) [brouillon] modifieLe=2026-11-20T09:00:00.000Z","Brouillon B (récent) [brouillon] modifieLe=2026-11-20T10:00:00.000Z"]
+  vue 1 : cycle montré = Brouillon B (récent) ; ligne = (pas de ligne « autre cycle »)
+  atteignables depuis le Plan : ["Brouillon B (récent)"] ; JAMAIS atteint : ["Brouillon A (ancien)"]
+
+# 1. Deux brouillons et un cycle validé en cours (horloge : jeudi 3 déc. 2026, 9 h, 390 px)
+  cycles en base : ["En cours [valide] modifieLe=2026-11-20T09:00:00.000Z","Brouillon B (récent) [brouillon] modifieLe=2026-11-20T11:00:00.000Z","Brouillon A (ancien) [brouillon] modifieLe=2026-11-20T10:00:00.000Z"]
+  vue 1 : cycle montré = (?) ; ligne = TU PRÉPARES AUSSI « BROUILLON B (RÉCENT) » (BROUILLON)
+  vue 2 : cycle montré = Brouillon B (récent) ; ligne = CYCLE EN COURS : « EN COURS »
+  vue 3 : cycle montré = (?) ; ligne = TU PRÉPARES AUSSI « BROUILLON B (RÉCENT) » (BROUILLON)
+  vue 4 : cycle montré = Brouillon B (récent) ; ligne = CYCLE EN COURS : « EN COURS »
+  atteignables depuis le Plan : ["Brouillon B (récent)"] ; JAMAIS atteint : ["En cours","Brouillon A (ancien)"]
+
+# 2. Cycle brouillon qui couvre aujourd’hui (jeudi 3 déc. 2026, 9 h, 390 px)
+  Aujourd’hui : Ton cycle est en brouillon
+  page de la séance du jeudi (brouillon) : ← Semaine 1 / JEUDI 3 DÉC. · AUJOURD’HUI / Bloc limite + tractions lestées / SÉANCE DURE / 1 h 53 / 1 / Échauffement complet / 35 min / 2 / Bloc limite / 40 min / 3 / Tractions lestées, force max / 18 min / 4 / Antagonistes, 3 séries / 20 min / Faire cette séa
+  « Faire cette séance maintenant » proposé : true ; « Sauter » : true ; « BROUILLON » visible sur la page : false
+  après le toucher : Stop, ça fait mal / Quitter / 0 MIN · ÉTAPE 1 SUR 4 / Bloc limite + tractions lestées / RAPPEL DE SÉCURITÉ DU BLOC / Zon
+  séance enregistrée : date=2026-12-03 seancePlanifieeId=oui marqueurs=["maximale","bloc_limite"] ; cycle de la séance prévue : Brouillon qui couvre aujourd’hui [brouillon]
+
+# 3. Vue Phase à 390 px (jeudi 3 déc. 2026) : « + » par case libre = 0 ; « Ajouter une séance » pose la séance le 2026-11-30
+  étroit : boutons « Actions pour… » (Ouvrir, Déplacer, Copier, Retirer) = 4 ; « Ouvrir la semaine n » = 1
+
+# 3. Vue Phase à 1280 px (jeudi 3 déc. 2026) : « + » par case libre = 16 ; « Ajouter une séance » pose la séance le 2026-11-30
+
+# 4. Carrefour à 1280 × 800 (et 1024 × 768) : bas du bouton principal
+  1280×800 · mardi 1er déc., séance du jour sans séance manquée : « Je grimpe seul Séance  » de 554 à 630 px ; fenêtre 800 px → visible sans défiler
+  1280×800 · jeudi 3 déc., avec « Séance de mardi pas faite » : « Je grimpe seul Séance  » de 635 à 710 px ; fenêtre 800 px → visible sans défiler
+  1280×800 · jeudi 3 déc., douleur aux doigts déclarée lundi (signaux d’arrêt) : « Je grimpe seul Séance  » de 2079 à 2155 px ; fenêtre 800 px → SOUS LA FLOTTAISON de 1355 px
+  1024×768 · mardi 1er déc., séance du jour sans séance manquée : « Je grimpe seul Séance  » de 554 à 630 px ; fenêtre 768 px → visible sans défiler
+  1024×768 · jeudi 3 déc., avec « Séance de mardi pas faite » : « Je grimpe seul Séance  » de 635 à 710 px ; fenêtre 768 px → visible sans défiler
+  1024×768 · jeudi 3 déc., douleur aux doigts déclarée lundi (signaux d’arrêt) : « Je grimpe seul Séance  » de 2147 à 2222 px ; fenêtre 768 px → SOUS LA FLOTTAISON de 1454 px
+  1440×900 · mardi 1er déc., séance du jour sans séance manquée : « Je grimpe seul Séance  » de 554 à 630 px ; fenêtre 900 px → visible sans défiler
+  1440×900 · jeudi 3 déc., avec « Séance de mardi pas faite » : « Je grimpe seul Séance  » de 635 à 710 px ; fenêtre 900 px → visible sans défiler
+  1440×900 · jeudi 3 déc., douleur aux doigts déclarée lundi (signaux d’arrêt) : « Je grimpe seul Séance  » de 2079 à 2155 px ; fenêtre 900 px → SOUS LA FLOTTAISON de 1255 px
+
+# 5. Rechargement avec une feuille ouverte (390 px, jeudi 3 déc. 2026)
+  Plan : écran « Semaine 1 · 30 nov. au 6 déc. » ; feuille ouverte : false ; adresse #espace=Plan ; history.length 3
+  page de séance : écran « Bloc limite + tractions lestées » ; feuille ouverte : false ; adresse #espace=Plan ; history.length 4
+  feuille « Déplacer » : écran « Bloc limite + tractions lestées » ; feuille ouverte : true ; adresse #espace=Plan ; history.length 5
+  après rechargement : écran « Semaine 1 · 30 nov. au 6 déc. » ; feuille ouverte : false ; adresse #espace=Plan ; history.length 5
+  « Précédent » n° 1 : écran « Semaine 1 · 30 nov. au 6 déc. » ; feuille ouverte : false ; adresse #espace=Plan ; history.length 5
+  « Précédent » n° 2 : écran « Semaine 1 · 30 nov. au 6 déc. » ; feuille ouverte : false ; adresse #espace=Plan ; history.length 5
+  « Précédent » n° 3 : écran « Bloc limite + tractions lestées » ; feuille ouverte : false ; adresse #espace=Aujourd’hui ; history.length 5
+  témoin, « Précédent » n° 1 : feuille ouverte : false ; écran « Bloc limite + tractions lestées »
+  témoin, « Précédent » n° 2 : écran « Semaine 1 · 30 nov. au 6 déc. »
+
+Note de l'auditeur (ajoutée à la main après lecture des captures connu-1-*.png) : dans le cas « deux brouillons et un
+cycle validé en cours », les vues 1 et 3 montrent bien le cycle « En cours » (la ligne y dit « Tu prépares aussi
+« Brouillon B (récent) » ») ; le script ne l'a pas reconnu par son nom (« (?) »). Seul « Brouillon A (ancien) » n'est
+jamais atteint, dans les deux cas.

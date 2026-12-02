@@ -1,0 +1,10 @@
+390 | confirmation : Sauter cette séance ? / Elle ne sera pas rattrapée : on continue le plan. Tu pourras annuler jusqu’à la fin de son jour. / Garder la séance / Sauter la séance
+390 | après « Sauter » : sauteeLe=oui ; message « Séance sautée. » ; « Annuler le saut » proposé : 1
+390 | après « Annuler le saut » : sauteeLe=non ; message « Saut annulé. »
+390 | jours proposés pour « Déplacer » (jeudi 3) : ["vendredi 4","samedi 5","dimanche 6"]
+390 | après « Déplacer » : date 2026-12-04 ; message « Séance déplacée à vendredi 4. »
+1280 | confirmation : Sauter cette séance ? / Elle ne sera pas rattrapée : on continue le plan. Tu pourras annuler jusqu’à la fin de son jour. / Garder la séance / Sauter la séance
+1280 | après « Sauter » : sauteeLe=oui ; message « Séance sautée. » ; « Annuler le saut » proposé : 1
+1280 | après « Annuler le saut » : sauteeLe=non ; message « Saut annulé. »
+1280 | jours proposés pour « Déplacer » (jeudi 3) : ["vendredi 4","samedi 5","dimanche 6"]
+1280 | après « Déplacer » : date 2026-12-04 ; message « Séance déplacée à vendredi 4. »
