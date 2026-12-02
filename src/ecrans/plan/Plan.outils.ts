@@ -147,6 +147,18 @@ export function semaineDuJour(cycle: Cycle, aujourdhui: DateISO): PositionSemain
   return null
 }
 
+/**
+ * La semaine à ouvrir pour lire en entier les signaux d'arrêt du plan : la prochaine qui en porte, sinon la première
+ * (vue Cycle, audit de fin de phase 4 bis, I-1).
+ */
+export function semaineDesArrets(parSemaine: ReadonlyMap<number, readonly { forme: string }[]>, depuis: number): number | null {
+  const avecArret = [...parSemaine.entries()]
+    .filter(([, entrees]) => entrees.some((e) => e.forme === 'arret'))
+    .map(([numero]) => numero)
+    .sort((a, b) => a - b)
+  return avecArret.find((n) => n >= depuis) ?? avecArret[0] ?? null
+}
+
 /** La ligne du repli « Réglages du cycle » : « 4 séances par semaine · niveau grandes lignes ». Sans niveau écrit, le cycle est détaillé. */
 export function resumeReglagesCycle(cycle: Pick<Cycle, 'seancesParSemaine' | 'niveauDetail'>): string {
   const n = cycle.seancesParSemaine

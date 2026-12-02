@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import type { Cycle, PhaseCycle } from '../../donnees/modele.ts'
 import {
   chargeRelative, cycleAMontrer, cycleDuPlan, estUnLundi, libelleCaseSemaine, lundiSuivant, nouveauCycleVide,
-  phraseAutreCycle, phraseNiveau, resumePhase, resumeReglagesCycle, semaineDuJour, seancesAvecNiveauPropre, semainesAPlat, vueParDefaut,
+  phraseAutreCycle, phraseNiveau, resumePhase, resumeReglagesCycle, semaineDesArrets, semaineDuJour, seancesAvecNiveauPropre, semainesAPlat, vueParDefaut,
 } from './Plan.outils.ts'
 
 let compteur = 0
@@ -197,5 +197,26 @@ describe('resumePhase', () => {
   })
   it('sans accent choisi ni séance, la ligne le dit', () => {
     expect(resumePhase(cycle, { id: 'p3', ordre: 3, accent: null }, seances, '2026-12-02')).toBe('Phase 3 · accent à choisir · aucune séance · à venir')
+  })
+})
+
+describe('semaineDesArrets', () => {
+  const arret = [{ forme: 'arret' }]
+  const avertissement = [{ forme: 'avertissement' }]
+  const information = [{ forme: 'information' }]
+  const table = (...numeros: number[]) => new Map(numeros.map((n) => [n, arret]))
+
+  it('rend null sans table ou sans arrêt', () => {
+    expect(semaineDesArrets(new Map(), 1)).toBeNull()
+    expect(semaineDesArrets(new Map([[2, avertissement], [4, information]]), 1)).toBeNull()
+  })
+  it('prend la prochaine semaine qui porte un arrêt, à partir de la semaine donnée', () => {
+    expect(semaineDesArrets(table(1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12), 3)).toBe(3)
+  })
+  it('sinon la première de toutes', () => {
+    expect(semaineDesArrets(table(1, 2), 5)).toBe(1)
+  })
+  it('un seul arrêt, plus loin', () => {
+    expect(semaineDesArrets(table(7), 1)).toBe(7)
   })
 })

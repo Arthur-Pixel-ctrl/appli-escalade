@@ -10,12 +10,13 @@ import { AvertissementDuMoteur, type AvertissementsFiche } from '../../composant
 import { Icone } from '../../composants/Icone.tsx'
 import { Repli } from '../../composants/Repli.tsx'
 import { useEcranLarge } from '../../miseEnPage/useEcranLarge.ts'
+import { useRetourSysteme } from '../../miseEnPage/retour.ts'
 // Le CSS de la zone, après le thème (R-10).
 import '../../styles/plan-cycle.css'
 import { compter, formeDuRepere, nombreDuRepere, nonRenseignesDe, phraseCompte, phraseProfilIncomplet, type AvertissementsDuPlan, type EntreeAvertissement } from './avertissementsPlan.ts'
 import {
   ACCENTS, ETIQUETTES_ACCENT, ETIQUETTES_TYPE_SEMAINE, NB_OBJECTIFS_MAX, REDUCTIONS_ALLEGEE, REDUCTION_PAR_DEFAUT,
-  chargeRelative, dateCourte, dateLongue, estUnLundi, resumePhase, resumeReglagesCycle, resumeSemaine, semaineDuJour, semainesAPlat, seancesAvecNiveauPropre,
+  chargeRelative, dateCourte, dateLongue, estUnLundi, resumePhase, resumeReglagesCycle, resumeSemaine, semaineDesArrets, semaineDuJour, semainesAPlat, seancesAvecNiveauPropre,
 } from './Plan.outils.ts'
 
 /** Un objectif tel que la fenêtre O-09 le rend : du catalogue (`modeleId`) ou écrit à la main. */
@@ -141,10 +142,16 @@ export function VueCycle({ cycle, phases, seances, objectifs, aujourdhui, onCycl
     )
     if (large) return colonne
     // La phase en cours (ou la première avant le début) est ouverte ; les autres se résument en une ligne.
+    // Le compte des signaux et avertissements de la phase se lit sur la ligne fermée (RU-05) : un arrêt n'est jamais caché.
+    const entreesPhase = avertissements.parPhase.get(phase.ordre) ?? []
+    const compteDeLaPhase = nombreDuRepere(entreesPhase) > 0 ? phraseCompte(compter(entreesPhase)) : undefined
     return (
-      <Repli key={phase.id} titre={resumePhase(cycle, phase, seances, aujourdhui)} ouvertAuDepart={phase.ordre === (position?.phase ?? 1)}>
-        {colonne}
-      </Repli>
+      // La classe met le compte en brique quand la phase porte un signal d'arrêt (le texte le dit aussi : pas seulement la couleur).
+      <div key={phase.id} className={formeDuRepere(entreesPhase) === 'arret' ? 'phase-avec-arret' : undefined}>
+        <Repli titre={resumePhase(cycle, phase, seances, aujourdhui)} resume={compteDeLaPhase} ouvertAuDepart={phase.ordre === (position?.phase ?? 1)}>
+          {colonne}
+        </Repli>
+      </div>
     )
   })
 
@@ -154,8 +161,8 @@ export function VueCycle({ cycle, phases, seances, objectifs, aujourdhui, onCycl
 
       <div className="plan-selecteur pile">{selecteurVue}</div>
 
-      <ResumeAvertissements entrees={avertissements.entrees} duPlan={avertissements.duPlan} actions={actionsPlan} etroit={!large}
-        onOuvrirSemaine={onOuvrirSemaine} onOuvrirProfil={onOuvrirProfil} />
+      <ResumeAvertissements entrees={avertissements.entrees} duPlan={avertissements.duPlan} parSemaine={avertissements.parSemaine}
+        depuis={numeroAOuvrir} actions={actionsPlan} onOuvrirSemaine={onOuvrirSemaine} onOuvrirProfil={onOuvrirProfil} />
 
       <div className="bande-cycle">
         <BandeSemaines
@@ -187,7 +194,7 @@ export function VueCycle({ cycle, phases, seances, objectifs, aujourdhui, onCycl
       <Confirmation
         ouverte={validation}
         titre="Valider le cycle ?"
-        texte="Tes séances apparaîtront chaque jour dans Aujourd’hui. Tu pourras encore le modifier."
+        texte="Tes séances apparaîtront chaque jour dans Aujourd’hui. Tu pourras encore modifier le cycle."
         libelleAction="Valider le cycle"
         onRester={() => setValidation(false)}
         onAction={() => { setValidation(false); onCycle({ ...cycle, etat: 'valide' }) }}
@@ -345,7 +352,7 @@ function ColonnePhase({ etroit, cycle, phase, seances, objectifs, minutesMax, nu
   const pleine = objectifs.length >= NB_OBJECTIFS_MAX
   const debut = debutPhase(cycle, phase)
   // Rattachés à la phase seule (ni semaine ni séance) : on les ouvre ici, au niveau le plus précis.
-  // Étroit : les signaux d'arrêt sont déjà en entier en tête de page (RU-04), on ne les répète pas dans un repli.
+  // Étroit : les arrêts de portée phase ne sont pas répétés dans un repli (le compte de la phase les porte).
   const duNiveauPhase = (avertissements.parPhase.get(phase.ordre) ?? [])
     .filter((e) => e.semaine === null && e.seanceId === undefined && !(etroit && e.forme === 'arret'))
 
@@ -459,29 +466,26 @@ function ColonnePhase({ etroit, cycle, phase, seances, objectifs, minutesMax, nu
 }
 
 // Résumé du plan en tête de la vue Cycle : les comptes, avertissements gardés compris. Le détail est dans la vue Semaine.
-// Étroit (RU-04) : les signaux d'arrêt s'y lisent en entier, avec la semaine qui les porte, car les phases sont repliées.
-function ResumeAvertissements({ entrees, duPlan, actions, etroit, onOuvrirSemaine, onOuvrirProfil }: {
-  entrees: EntreeAvertissement[]; duPlan: EntreeAvertissement[]; actions: AvertissementsFiche; etroit: boolean
-  onOuvrirSemaine: (numero: number) => void; onOuvrirProfil?: () => void
+// (consolidation 02/12, audit phase 4 bis, I-1) Vue d'ensemble : les signaux d'arrêt sont regroupés, pas répétés (RU-04 amendée) ;
+// chacun se lit en entier dans sa semaine, sur sa séance, au carrefour et dans « Avant de commencer ».
+function ResumeAvertissements({ entrees, duPlan, parSemaine, depuis, actions, onOuvrirSemaine, onOuvrirProfil }: {
+  entrees: EntreeAvertissement[]; duPlan: EntreeAvertissement[]; parSemaine: AvertissementsDuPlan['parSemaine']; depuis: number
+  actions: AvertissementsFiche; onOuvrirSemaine: (numero: number) => void; onOuvrirProfil?: () => void
 }) {
   if (entrees.length === 0) return null
   const champs = nonRenseignesDe(entrees)
-  const arretsEnEntier = etroit ? entrees.filter((e) => e.forme === 'arret' && !duPlan.includes(e)) : []
+  const aUnArret = formeDuRepere(entrees) === 'arret'
+  const semaineAOuvrir = aUnArret ? semaineDesArrets(parSemaine, depuis) : null
   return (
     <section className="pile" aria-label="Avertissements du plan">
-      <p className="donnee resume-avertissements"><Icone nom="avertissement" taille={20} /> {phraseCompte(compter(entrees))}</p>
-      {arretsEnEntier.map((e) => (
-        <div key={e.cle} className="pile">
-          {e.semaine !== null && (
-            <p className="mention">
-              Semaine {e.semaine}
-              {' '}
-              <button type="button" className="bouton-discret" onClick={() => onOuvrirSemaine(e.semaine!)}>Ouvrir la semaine {e.semaine}</button>
-            </p>
-          )}
-          <AvertissementDuMoteur entree={e} actions={actions} />
-        </div>
-      ))}
+      <p className={aUnArret ? 'donnee resume-avertissements resume-arret' : 'donnee resume-avertissements'}><Icone nom={aUnArret ? 'arret' : 'avertissement'} taille={20} /> {phraseCompte(compter(entrees))}</p>
+      {semaineAOuvrir !== null && (
+        <p className="texte-2">
+          Les signaux d’arrêt se lisent en entier dans leur semaine et sur leur séance.
+          {' '}
+          <button type="button" className="bouton-texte bouton-en-ligne" onClick={() => onOuvrirSemaine(semaineAOuvrir)}>Ouvrir la semaine {semaineAOuvrir}</button>
+        </p>
+      )}
       {champs.length > 0 && (
         <Avertissement niveau="information" titre={phraseProfilIncomplet(champs)}>
           Ce qui n’est pas renseigné compte comme non rempli, par prudence.{onOuvrirProfil && <> <button type="button" className="bouton-texte bouton-en-ligne" onClick={onOuvrirProfil}>Compléter mon profil</button></>}
@@ -502,6 +506,8 @@ function ChangerNiveau({ niveau, nbAvecNiveauPropre, onRester, onChanger }: {
   onChanger: (effacerNiveauxPropres: boolean) => void
 }) {
   const dialogue = useRef<HTMLDialogElement>(null)
+  // Le retour du système ferme la fenêtre, comme Échap (RU-09, audit de fin de phase 4 bis, I-4).
+  useRetourSysteme(() => { onRester() })
   const boutonRester = useRef<HTMLButtonElement>(null)
   const idTitre = useId()
   const idTexte = useId()
@@ -541,6 +547,8 @@ function ChoisirObjectifs({ phase, accent, actuels, onGarder, onAnnuler }: {
   onAnnuler: () => void
 }) {
   const dialogue = useRef<HTMLDialogElement>(null)
+  // Le retour du système ferme la fenêtre, comme Échap (RU-09, audit de fin de phase 4 bis, I-4).
+  useRetourSysteme(() => { onAnnuler() })
   const idTitre = useId()
   const [choisis, setChoisis] = useState<ObjectifChoisi[]>(() => actuels.map((o) => ({ modeleId: o.modeleId, libelle: o.libelle })))
   const [mien, setMien] = useState('')
