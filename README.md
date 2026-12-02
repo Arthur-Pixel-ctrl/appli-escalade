@@ -122,7 +122,9 @@ Phase 2 (fondations) : la base de données est passée à la version 3, avec éc
 | PIV-13 | Un seul Profil à toutes les largeurs : résumé en tête, « Mon profil », douleurs, règles, entraîneur, compte et données en sections (repliées sur téléphone) ; plus aucun texte qui nomme un appareil | Fait |
 | PIV-12 | Modifier une séance sur téléphone : éditeur en pleine page (sans glisser, actions d’étape dans une feuille), « Ajouter un exercice » et « Remplacer » dans une feuille, à toutes les largeurs | Fait |
 | PIV-14 | Textes, commentaires et noms : plus de « bureau » ni de « téléphone » (dossiers `plan/` et `exercices/`), styles inutiles retirés, apostrophes typographiques partout, mêmes mots et mêmes retours à toutes les largeurs | Fait |
-| Phase 4 bis | Organisation par usage : 14 tâches faites ; audit de fin de phase, puis semaine réelle sur le téléphone seul | Audit à faire |
+| AUDIT-4BIS | Audit de fin de phase 4 bis (Opus, effort élevé ; Fable sans crédits) : prêt pour la semaine réelle, avec réserves ; 0 bloquant, 4 importants, 11 mineurs (`docs/audits/audit-phase-4-bis.md`) | Fait |
+| SPEC-AUDIT4BIS | Conception des corrections (Opus, effort extra-élevé) : vague 4b.7, 7 tâches AUD4B-01 à AUD4B-07 ; M-3, M-11 et la reprise d’une séance interrompue reportés | Fait |
+| Phase 4 bis | Organisation par usage : corrections de l’audit (AUD4B-01 à AUD4B-07), puis semaine réelle sur le téléphone seul | En cours |
 
 ## Ouvrir l'app
 
