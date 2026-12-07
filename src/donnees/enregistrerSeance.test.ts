@@ -1,11 +1,14 @@
 import 'fake-indexeddb/auto'
-import { beforeEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { base, enregistrerSeance, jourLocal, type Brouillon } from './base.ts'
 
 const brouillon: Brouillon = { mode: 'libre', nom: 'Séance libre', durete: 'legere', dureeMin: 60, etapes: [], objectifs: [], blocs: [] }
 const reponses = { effortPercu: 5, peau: 3, douleur: false } as const
 
 beforeEach(async () => { await base.seancesRealisees.clear() })
+// Horloge figée (seul Date est simulé, IndexedDB garde ses vrais minuteurs) : creeLe et modifieLe
+// sont lus à deux instants, qui pouvaient tomber sur deux millisecondes différentes et faire échouer le test.
+afterEach(() => { vi.useRealTimers() })
 
 describe('enregistrerSeance', () => {
   it('sans date : la séance est du jour local', async () => {
@@ -15,6 +18,8 @@ describe('enregistrerSeance', () => {
   })
 
   it('avec une date : la séance porte le jour où elle a été faite, creeLe reste l’instant de l’enregistrement', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] })
+    vi.setSystemTime(new Date('2026-12-07T20:00:00Z'))
     const avant = Date.now()
     const id = await enregistrerSeance(brouillon, reponses, '2026-11-17')
     const apres = Date.now()
