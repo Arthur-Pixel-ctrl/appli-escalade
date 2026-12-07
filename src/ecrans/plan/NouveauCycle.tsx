@@ -1,11 +1,13 @@
 import { useEffect, useId, useRef, useState } from 'react'
+import { Confirmation } from '../../composants/Confirmation.tsx'
 import { jourLocal } from '../../donnees/base.ts'
 import { NIVEAUX_DETAIL, type AccentPhase, type NiveauDetail, type Profil } from '../../donnees/modele.ts'
 import { ETIQUETTES_NIVEAU, EXEMPLES_NIVEAU, niveauPropose } from '../../donnees/niveaux.ts'
 import {
   ACCENTS, ETIQUETTES_ACCENT, estUnLundi, lundiSuivant, phraseNiveau, type DemandeCycle,
 } from './Plan.outils.ts'
-import { accentsPreselectionnes, rappelJours, rappelLieux } from './NouveauCycle.outils.ts'
+import { useRetourSysteme } from '../../miseEnPage/retour.ts'
+import { accentsPreselectionnes, rappelJours, rappelLieux, saisieModifiee, type SaisieCycle } from './NouveauCycle.outils.ts'
 import type { CheminDePreparation } from './CommentPreparer.tsx'
 
 // Fenêtre O-13 « Nouveau cycle », bâtie comme la fenêtre de Confirmation (<dialog> natif, focus piégé, Échap annule).
@@ -42,6 +44,20 @@ export function NouveauCycle({ chemin, profil, onProposer, onCommencerVide, onAn
   const [erreurDebut, setErreurDebut] = useState('')
   const [echec, setEchec] = useState(false)
   const [enCours, setEnCours] = useState(false)
+  const [confirmer, setConfirmer] = useState(false)
+  // La saisie à l'ouverture : on ne demande confirmation que si l'utilisateur a changé quelque chose.
+  const [depart] = useState<SaisieCycle>(() => ({ nom, debut, seancesParSemaine: seances, accents, niveauChoisi }))
+  const actuelle: SaisieCycle = { nom, debut, seancesParSemaine: seances, accents, niveauChoisi }
+
+  // « Annuler », Échap et le retour du système : une saisie non enregistrée demande d'abord confirmation (RU-09).
+  // Pendant l'enregistrement, rien.
+  const annuler = () => {
+    if (enCours) return
+    if (saisieModifiee(depart, actuelle)) setConfirmer(true)
+    else onAnnuler()
+  }
+  // Rendre `false` : si la fenêtre se ferme, son démontage défait l'entrée (comme EnTetePage).
+  useRetourSysteme(() => { annuler(); return false })
 
   const niveauAffiche = niveauChoisi ?? niveauPropose(accents).niveau
   const avecEntraineur = chemin === 'entraineur'
@@ -79,11 +95,12 @@ export function NouveauCycle({ chemin, profil, onProposer, onCommencerVide, onAn
   }
 
   return (
+    <>
     <dialog
       ref={dialogue}
       className="confirmation fenetre-large plein-ecran-etroit"
       aria-labelledby={idTitre}
-      onCancel={(e) => { e.preventDefault(); if (!enCours) onAnnuler() }}
+      onCancel={(e) => { e.preventDefault(); annuler() }}
     >
       <form className="fiche pile-large" noValidate onSubmit={(e) => { e.preventDefault(); void lancer(actionPrincipale) }}>
         <h2 id={idTitre} className="titre moyen">Nouveau cycle</h2>
@@ -155,9 +172,18 @@ export function NouveauCycle({ chemin, profil, onProposer, onCommencerVide, onAn
         <div className="confirmation-actions">
           <button type="submit" className="bouton principal centre" disabled={enCours}><strong>{enCours ? 'Un instant…' : libellePrincipal}</strong></button>
           <button type="button" className="bouton-second" onClick={() => void lancer(actionSeconde)} disabled={enCours}>{libelleSecond}</button>
-          <button type="button" className="bouton-texte" onClick={onAnnuler} disabled={enCours}>Annuler</button>
+          <button type="button" className="bouton-texte" onClick={annuler} disabled={enCours}>Annuler</button>
         </div>
       </form>
     </dialog>
+    <Confirmation
+      ouverte={confirmer}
+      titre="Abandonner les changements ?"
+      texte="Ce que tu as saisi ici ne sera pas enregistré."
+      libelleAction="Abandonner"
+      onAction={() => { setConfirmer(false); onAnnuler() }}
+      onRester={() => setConfirmer(false)}
+    />
+    </>
   )
 }

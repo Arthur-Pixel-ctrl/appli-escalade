@@ -1,8 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
 import { Avertissement } from '../composants/Avertissement.tsx'
+import { Confirmation } from '../composants/Confirmation.tsx'
 import { CONDUITE_REDUCTION, SIGNES_ARRET, declarerDouleur } from '../donnees/douleurs.ts'
 import type { DateISO } from '../donnees/modele.ts'
 import { ZONES, type ZoneDouleur } from '../donnees/profil.ts'
+import { useRetourSysteme } from '../miseEnPage/retour.ts'
 
 // Préciser une douleur : une zone, puis des signes à cocher. Aucun champ de texte, aucun diagnostic.
 // Après l'enregistrement : soit « arrête et consulte » (au moins un signe), soit « allège » (aucun).
@@ -12,9 +14,21 @@ export function DeclarerDouleur({ date, onFini }: { date: DateISO; onFini: () =>
   const [enregistree, setEnregistree] = useState<'alerte' | 'reduction' | null>(null)
   const [echec, setEchec] = useState(false)
   const [enCours, setEnCours] = useState(false)
+  const [confirmer, setConfirmer] = useState(false)
   const titre = useRef<HTMLHeadingElement>(null)
   // Le titre prend le focus à l'ouverture et après l'enregistrement : le lecteur d'écran annonce le changement.
   useEffect(() => { titre.current?.focus() }, [enregistree])
+
+  // « Annuler » et le retour du système : une saisie non enregistrée demande d'abord confirmation (RU-09).
+  const modifiee = zone !== null || signes.length > 0
+  const annuler = () => (modifiee ? setConfirmer(true) : onFini())
+  // Une fois la douleur enregistrée, le retour vaut « Continuer », sans confirmation.
+  // Rendre `false` : si l'écran se ferme, son démontage défait l'entrée (comme EnTetePage).
+  useRetourSysteme(() => {
+    if (enregistree) onFini()
+    else if (!enCours) annuler()
+    return false
+  })
 
   async function enregistrer() {
     if (zone === null || enCours) return
@@ -84,8 +98,17 @@ export function DeclarerDouleur({ date, onFini }: { date: DateISO; onFini: () =>
           <strong>Enregistrer la douleur</strong>
         </button>
         {zone === null && <p id="aide-douleur" className="texte-3">Choisis la zone pour enregistrer.</p>}
-        <button className="bouton-texte" onClick={onFini}>Annuler</button>
+        <button className="bouton-texte" onClick={annuler}>Annuler</button>
       </div>
+
+      <Confirmation
+        ouverte={confirmer}
+        titre="Abandonner cette saisie ?"
+        texte="Rien ne sera enregistré."
+        libelleAction="Abandonner"
+        onAction={() => { setConfirmer(false); onFini() }}
+        onRester={() => setConfirmer(false)}
+      />
     </main>
   )
 }

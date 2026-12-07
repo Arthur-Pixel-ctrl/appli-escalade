@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
 import { Avertissement } from '../composants/Avertissement.tsx'
+import { Confirmation } from '../composants/Confirmation.tsx'
 import { enregistrerForme } from '../donnees/formes.ts'
 import type { DateISO, FormeDuJour as Forme, Note5 } from '../donnees/modele.ts'
+import { useRetourSysteme } from '../miseEnPage/retour.ts'
 
 type Cle = 'sommeil' | 'fatigue' | 'courbatures' | 'douleur' | 'peau'
 
@@ -13,6 +15,7 @@ const QUESTIONS: { cle: Cle; titre: string; aide: string }[] = [
   { cle: 'douleur', titre: 'Douleur', aide: '1 = forte · 5 = aucune' },
   { cle: 'peau', titre: 'Peau des doigts', aide: '1 = abîmée · 5 = en bon état' },
 ]
+const CLES = QUESTIONS.map((q) => q.cle)
 const NOTES: Note5[] = [1, 2, 3, 4, 5]
 
 type Reponses = Partial<Record<Cle, Note5>>
@@ -34,6 +37,9 @@ export function FormeDuJour({ date, initiale, onFini }: { date: DateISO; initial
   const [erreurHeures, setErreurHeures] = useState(false)
   const [echec, setEchec] = useState(false)
   const [enCours, setEnCours] = useState(false)
+  const [confirmer, setConfirmer] = useState(false)
+  // Ce que l'écran montrait à l'ouverture : on ne demande confirmation que si l'utilisateur a changé quelque chose.
+  const [depart] = useState(() => ({ reponses, heures }))
   const titre = useRef<HTMLHeadingElement>(null)
   const champ = useRef<HTMLInputElement>(null)
   // Le titre prend le focus à l'ouverture : le lecteur d'écran annonce le nouvel écran.
@@ -41,6 +47,12 @@ export function FormeDuJour({ date, initiale, onFini }: { date: DateISO; initial
 
   const { sommeil, fatigue, courbatures, douleur, peau } = reponses
   const complet = sommeil !== undefined && fatigue !== undefined && courbatures !== undefined && douleur !== undefined && peau !== undefined
+
+  const modifiee = CLES.some((c) => reponses[c] !== depart.reponses[c]) || heures.trim() !== depart.heures.trim()
+  // « Plus tard » et le retour du système : une saisie non enregistrée demande d'abord confirmation (RU-09).
+  const quitter = () => (modifiee ? setConfirmer(true) : onFini())
+  // Rendre `false` : si l'écran se ferme, son démontage défait l'entrée (comme EnTetePage).
+  useRetourSysteme(() => { if (!enCours) quitter(); return false })
 
   async function enregistrer() {
     if (!complet || enCours) return
@@ -114,8 +126,17 @@ export function FormeDuJour({ date, initiale, onFini }: { date: DateISO; initial
           <strong>Enregistrer</strong>
         </button>
         {!complet && <p id="aide-forme" className="texte-3">Réponds aux cinq questions pour enregistrer.</p>}
-        <button className="bouton-texte" onClick={onFini}>Plus tard</button>
+        <button className="bouton-texte" onClick={quitter}>Plus tard</button>
       </div>
+
+      <Confirmation
+        ouverte={confirmer}
+        titre="Abandonner cette saisie ?"
+        texte="Rien ne sera enregistré."
+        libelleAction="Abandonner"
+        onAction={() => { setConfirmer(false); onFini() }}
+        onRester={() => setConfirmer(false)}
+      />
     </main>
   )
 }

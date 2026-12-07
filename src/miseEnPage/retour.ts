@@ -3,7 +3,7 @@
 // d'historique : « Précédent » la défait au lieu de quitter l'app.
 import { useEffect, useRef } from 'react'
 
-type Historique = Pick<History, 'pushState' | 'back'>
+type Historique = Pick<History, 'pushState' | 'back'> & { readonly state?: unknown }
 
 // Ce que fait un écran quand le retour lui est demandé. Rendre `false` = « je reste ouvert »
 // (une confirmation s'ouvre, une séance continue) : l'entrée est alors remise.
@@ -26,17 +26,41 @@ export function creerRetour(
   let aIgnorer = 0
   // Un `back()` demandé mais pas encore parti (voir `liberer`).
   let retourEnAttente = false
+  // Le numéro de l'entrée d'historique que ce `back()` en attente va quitter : un écran qui s'ouvre aussitôt la reprend.
+  let numeroLibere = 0
+  // Propre à ce chargement de la page : une entrée marquée d'un autre identifiant date d'avant un rechargement.
+  const chargement = crypto.randomUUID()
+
+  // (consolidation 02/12, audit de fin de phase 4 bis, M-6) L'entrée courante est soit sans marque, soit celle
+  // du dessus de la pile. Une entrée orpheline (d'avant un rechargement, ou laissée par deux écrans fermés
+  // dans le même tour) est sautée : aucun « Précédent » sans effet.
+  function estOrpheline(): boolean {
+    const etat = historique.state as { getMeTo9a?: number; chargement?: string } | null | undefined
+    if (!etat || typeof etat !== 'object' || etat.getMeTo9a === undefined) return false
+    return etat.chargement !== chargement || etat.getMeTo9a !== pile[pile.length - 1]?.numero
+  }
+  // On recule tant que l'entrée courante est orpheline. Pas pendant un `back()` déjà parti ou en attente :
+  // l'historique n'a pas encore atteint sa destination.
+  function sauterLesOrphelines() {
+    if (aIgnorer > 0 || retourEnAttente || !estOrpheline()) return
+    aIgnorer++
+    historique.back()
+  }
 
   ecouterRetour(() => {
-    if (aIgnorer > 0) { aIgnorer--; return }
-    const entree = pile.pop()
-    if (!entree) return
-    // L'écran peut refuser de se fermer : on remet alors l'entrée que le retour vient de consommer.
-    if (entree.fermer() === false) {
-      historique.pushState({ getMeTo9a: entree.numero }, '')
-      pile.push(entree)
+    if (aIgnorer > 0) {
+      aIgnorer--
+    } else {
+      const entree = pile.pop()
+      // L'écran peut refuser de se fermer : on remet alors l'entrée que le retour vient de consommer.
+      if (entree && entree.fermer() === false) {
+        historique.pushState({ getMeTo9a: entree.numero, chargement }, '')
+        pile.push(entree)
+      }
     }
+    sauterLesOrphelines()
   })
+  sauterLesOrphelines() // démarrage
 
   function liberer(entree: Entree) {
     const rang = pile.indexOf(entree)
@@ -46,6 +70,7 @@ export function creerRetour(
     if (rang !== pile.length) return
     // On attend la fin du tour : si un autre écran s'ouvre aussitôt (une page qui en remplace une autre,
     // ou le double montage du mode strict de React), il reprend l'entrée au lieu d'un `back()` suivi d'un `pushState()`.
+    if (!retourEnAttente) numeroLibere = entree.numero
     retourEnAttente = true
     queueMicrotask(() => {
       if (!retourEnAttente) return
@@ -57,9 +82,15 @@ export function creerRetour(
 
   return {
     ouvrir(fermer) {
-      const entree: Entree = { numero: ++compteur, fermer }
-      if (retourEnAttente) retourEnAttente = false // on reprend l'entrée d'historique qui allait être quittée
-      else historique.pushState({ getMeTo9a: entree.numero }, '')
+      let entree: Entree
+      if (retourEnAttente) {
+        // On reprend l'entrée d'historique qui allait être quittée, et son numéro : sa marque reste celle du dessus de la pile.
+        retourEnAttente = false
+        entree = { numero: numeroLibere, fermer }
+      } else {
+        entree = { numero: ++compteur, fermer }
+        historique.pushState({ getMeTo9a: entree.numero, chargement }, '')
+      }
       pile.push(entree)
       return () => liberer(entree)
     },
@@ -75,6 +106,11 @@ function retourDeLApp(): Retour {
     return () => window.removeEventListener('popstate', rappel)
   })
   return instance
+}
+
+/** Défait au démarrage les entrées d'historique d'avant un rechargement : crée l'instance de l'app. */
+export function preparerRetour(): void {
+  retourDeLApp()
 }
 
 /**

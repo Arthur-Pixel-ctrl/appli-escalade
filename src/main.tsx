@@ -8,6 +8,10 @@ import { createRoot } from 'react-dom/client'
 import './index.css'
 import App from './App.tsx'
 import { FiletDeSecurite } from './FiletDeSecurite.tsx'
+import { preparerRetour } from './miseEnPage/retour.ts'
+
+// Défait au démarrage les entrées d'historique d'avant un rechargement (RU-09, M-6).
+preparerRetour()
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

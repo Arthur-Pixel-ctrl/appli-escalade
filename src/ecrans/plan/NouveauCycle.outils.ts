@@ -1,6 +1,6 @@
 // Fonctions pures de la fenêtre « Nouveau cycle » et du bandeau « Plan proposé » (D-25).
 // Rien ici ne lit ni n'écrit en base : Plan.tsx s'en charge.
-import type { AccentPhase, Profil } from '../../donnees/modele.ts'
+import type { AccentPhase, DateISO, NiveauDetail, Profil } from '../../donnees/modele.ts'
 import type { JourSemaine, LieuEntrainement } from '../../donnees/profil.ts'
 import { accentsDeDepart } from '../../donnees/semainesTypes.ts'
 import type { PlanGenere } from '../../regles/generateur.ts'
@@ -38,4 +38,23 @@ export function phraseBandeauPlanPropose(plan: Pick<PlanGenere, 'seances' | 'ave
   const infos = plan.avertissements.length - forts
   return `Plan proposé : ${pluriel(plan.seances.length, 'séance', 'séances')}. `
     + `${pluriel(forts, 'avertissement fort', 'avertissements forts')}, ${pluriel(infos, 'information', 'informations')}, à voir semaine par semaine.`
+}
+
+/** Ce que la fenêtre « Nouveau cycle » permet de saisir. */
+export interface SaisieCycle {
+  nom: string
+  debut: DateISO
+  seancesParSemaine: number
+  accents: AccentPhase[]
+  niveauChoisi: NiveauDetail | null
+}
+
+/** Vrai si l'utilisateur a changé quelque chose depuis l'ouverture : seul cas où quitter demande confirmation. */
+export function saisieModifiee(depart: SaisieCycle, actuelle: SaisieCycle): boolean {
+  return depart.nom.trim() !== actuelle.nom.trim()
+    || depart.debut !== actuelle.debut
+    || depart.seancesParSemaine !== actuelle.seancesParSemaine
+    || depart.niveauChoisi !== actuelle.niveauChoisi
+    || depart.accents.length !== actuelle.accents.length
+    || depart.accents.some((a, i) => a !== actuelle.accents[i])
 }

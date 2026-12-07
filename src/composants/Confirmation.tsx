@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef } from 'react'
+import { useRetourSysteme } from '../miseEnPage/retour.ts'
 
 // Fenêtre de confirmation : remplace window.confirm. Le <dialog> natif gère
 // seul le piège du focus et le retour du focus à l'élément d'origine à la fermeture.
@@ -16,6 +17,10 @@ export function Confirmation({ ouverte, titre, texte, libelleAction, libelleRest
   const boutonRester = useRef<HTMLButtonElement>(null)
   const idTitre = useId()
   const idTexte = useId()
+
+  // Le retour du système vaut « Rester » (RU-09, audit de fin de phase 4 bis, I-4). Une confirmation ouverte
+  // a sa propre entrée : le retour la ferme, l'écran dessous reste.
+  useRetourSysteme(() => { onRester() }, ouverte)
 
   // La fenêtre suit la prop : ouverte → showModal(), sinon close().
   useEffect(() => {
