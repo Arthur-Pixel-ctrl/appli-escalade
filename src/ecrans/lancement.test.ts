@@ -5,7 +5,7 @@ import { seanceDepuisType } from '../regles/passerelles.ts'
 import type { BlocGrimpe } from '../moteur/types.ts'
 import { toutesLesFiches } from '../regles/index.ts'
 import {
-  brouillonEnBref, brouillonGroupe, brouillonSolo, lancementDepuisPlan, lancementLibre, rappelBlocPour, SEANCE_LIBRE_SOLO,
+  brouillonDeSeanceEnCours, brouillonEnBref, brouillonGroupe, brouillonSolo, lancementDepuisPlan, lancementLibre, rappelBlocPour, SEANCE_LIBRE_SOLO,
 } from './lancement.ts'
 
 const fiches = toutesLesFiches([])
@@ -135,5 +135,26 @@ describe('mini-bloc d\'une séance en groupe', () => {
     const l = groupe(depuisType('ST-DOI-02'))
     expect(brouillonGroupe(l, [], 60).etapes.map((e) => e.statut)).toEqual(['a_faire', 'a_faire'])
     expect(brouillonGroupe(groupe(prevue), [], 60).etapes).toEqual([])
+  })
+})
+
+describe('terminer une séance gardée (H10, R-2)', () => {
+  const MIN = 60_000
+  const commun = { versionFormat: 1 as const, commenceeLeMs: 0, dernierGesteLeMs: 40 * MIN, douleurSignalee: false }
+
+  it('solo : la durée s’arrête au dernier geste, les statuts sont ceux de la séance', () => {
+    const lancement = lancementLibre('solo') as Extract<ReturnType<typeof lancementLibre>, { mode: 'solo' }>
+    const brouillon = brouillonDeSeanceEnCours({
+      ...commun, vue: 'seance_solo', lancement, etat: { debutMs: 0, statuts: ['faite', 'a_faire'] },
+    })
+    expect(brouillon.dureeMin).toBe(40)
+    expect(brouillon.etapes.map((e) => e.statut)).toEqual(['faite', 'a_faire'])
+  })
+
+  it('groupe : les blocs notés sont gardés', () => {
+    const lancement = lancementLibre('groupe') as Extract<ReturnType<typeof lancementLibre>, { mode: 'groupe' }>
+    const bloc: BlocGrimpe = { couleur: 'Bleu', essais: 1, resultat: 'flash', objectif: 0 }
+    const brouillon = brouillonDeSeanceEnCours({ ...commun, vue: 'seance_groupe', lancement, etat: { debutMs: 0, blocs: [bloc], position: 0 } })
+    expect(brouillon).toMatchObject({ mode: 'groupe', dureeMin: 40, blocs: [bloc] })
   })
 })

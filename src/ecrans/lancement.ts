@@ -5,6 +5,8 @@ import type { Marqueur, Qualite } from '../donnees/bibliotheque/types.ts'
 import type { Cycle, Durete, SeancePlanifiee } from '../donnees/modele.ts'
 import { niveauAffiche } from '../donnees/niveaux.ts'
 import type { BlocGrimpe, SeanceGroupe, SeanceGuidee } from '../moteur/types.ts'
+import { dureeArreteeAuDernierGeste, type SeanceEnCours } from '../donnees/seanceEnCours.ts'
+import { etapesRealisees, marquerPartie } from '../moteur/seanceEnBref.ts'
 import { bilanObjectifs } from '../moteur/seanceGroupe.ts'
 import { marqueursVersionPlanifiee, type FicheVerif } from '../regles/index.ts'
 import type { StatutEtape } from '../moteur/seanceSolo.ts'
@@ -154,5 +156,23 @@ export function brouillonEnBref(
     mode: 'solo', nom: l.seance.solo.nom, durete: l.durete, dureeMin, etapes,
     objectifs: [], blocs: [],
     ...champsDuLien(l.lien, salleId),
+  }
+}
+
+/**
+ * « Terminer et l'enregistrer » une séance gardée (R-2) : ce qui a été fait, durée arrêtée au dernier geste.
+ * Même règle qu'à la fin d'une séance : « Stop » touché garde les statuts tels quels ; une séance simple finie est « faite ».
+ */
+export function brouillonDeSeanceEnCours(s: SeanceEnCours, salleId?: string): Brouillon {
+  const duree = dureeArreteeAuDernierGeste(s)
+  switch (s.vue) {
+    case 'questions': return s.brouillon
+    case 'seance_solo': return brouillonSolo(s.lancement, s.etat.statuts, duree, salleId)
+    case 'seance_en_bref': {
+      const final = s.lancement.niveau === 'simple' && !s.douleurSignalee ? marquerPartie(s.etat, 0, 'faite') : s.etat
+      return brouillonEnBref(s.lancement, etapesRealisees(final), duree, salleId)
+    }
+    case 'mini_bloc': return brouillonGroupe(s.lancement, s.blocs ?? [], duree, salleId, s.etat.statuts)
+    case 'seance_groupe': return brouillonGroupe(s.lancement, s.etat.blocs, duree, salleId, s.miniAvant?.statuts)
   }
 }

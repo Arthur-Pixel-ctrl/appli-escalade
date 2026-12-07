@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest'
 import { EXEMPLE_CYCLE, EXEMPLE_PHASES, EXEMPLE_SEANCE_PLANIFIEE } from '../donnees/exemplesV2.ts'
 import type { Cycle, PhaseCycle, SeancePlanifiee, SeanceRealisee } from '../donnees/modele.ts'
 import type { EntreeAvertissement } from './plan/avertissementsPlan.ts'
-import { arretsAVenir, arretsHorsPile, dernieresSeances, etatAccueil, jourMois, phraseProchaineSeance, resumeMonPlan, TEXTES_ACCUEIL } from './accueil.outils.ts'
+import type { SeanceEnCours } from '../donnees/seanceEnCours.ts'
+import { arretsAVenir, arretsHorsPile, dernieresSeances, etatAccueil, ficheSeanceGardee, jourMois, phraseProchaineSeance, resumeMonPlan, TEXTES_ACCUEIL } from './accueil.outils.ts'
 
 // Le cycle d'exemple commence le lundi 2026-11-16 et finit le dimanche 2027-02-07 (12 semaines).
 const cycle = (extra: Partial<Cycle> = {}): Cycle => ({ ...EXEMPLE_CYCLE, ...extra })
@@ -172,5 +173,26 @@ describe('dernieresSeances', () => {
   it('les trois plus récentes, la plus récente d’abord, sans les supprimées', () => {
     const liste = [faite('a', '2026-11-10'), faite('b', '2026-11-14'), faite('c', '2026-11-16', { supprimeLe: 'x' }), faite('d', '2026-11-12'), faite('e', '2026-11-13')]
     expect(dernieresSeances(liste, 3).map((r) => r.id)).toEqual(['b', 'e', 'd'])
+  })
+})
+
+describe('ficheSeanceGardee (H10, R-2 et R-3)', () => {
+  const heure = (jour: number, h: number) => new Date(2026, 11, jour, h, 40).getTime()
+  const lancement = { mode: 'solo' as const, seance: { nom: 'Doigts', etapes: [{ id: 'a' }, { id: 'b' }, { id: 'c' }] }, durete: 'dure' as const }
+  const solo = {
+    versionFormat: 1, commenceeLeMs: heure(6, 18), dernierGesteLeMs: heure(6, 19), douleurSignalee: false,
+    vue: 'seance_solo', lancement, etat: { debutMs: heure(6, 18), statuts: ['faite', 'passee', 'a_faire'] },
+  } as unknown as SeanceEnCours
+
+  it('dit le nom, le moment et le nombre d’étapes faites', () => {
+    expect(ficheSeanceGardee(solo, heure(7, 9))).toEqual({ nom: 'Doigts', quand: 'hier à 18 h 40', avancement: '1 étape faite sur 3', peutReprendre: true })
+    expect(TEXTES_ACCUEIL.seanceGardee.ligne('Doigts', 'hier à 18 h 40')).toBe('Doigts · commencée hier à 18 h 40')
+  })
+
+  it('aux trois questions, on ne propose pas de la reprendre', () => {
+    const questions = {
+      ...solo, vue: 'questions', brouillon: { nom: 'Doigts', dureeMin: 50, etapes: [], blocs: [{}, {}] },
+    } as unknown as SeanceEnCours
+    expect(ficheSeanceGardee(questions, heure(7, 9))).toMatchObject({ avancement: '2 blocs notés', peutReprendre: false })
   })
 })

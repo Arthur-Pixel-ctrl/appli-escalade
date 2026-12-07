@@ -45,6 +45,7 @@ Phases 0 à 4 faites (fondations, construire son plan, suivre le plan). Phase **
 | REP-01 | Reprise d’une séance : le document de la séance en cours (table `appareil`, jamais synchronisée) et ses fonctions pures : seuil de 3 h, temps fermé, durée arrêtée, date du début (H10) | Fait |
 | REP-02 | Reprise d’une séance : les trois écrans de séance reprennent un état (`etatInitial`), préviennent à chaque changement (`onChangement`), rouvrent les mises en garde après « Stop » et annoncent la reprise (H10) | Fait |
 | REP-03 | Reprise d’une séance : l’app garde la séance à chaque changement (et en quittant le premier plan), la rouvre si moins de 3 h, l’efface à l’enregistrement ou en quittant, date la séance du jour de son début ; lancer une autre séance demande confirmation (H10) | Fait |
+| REP-04 | Reprise d’une séance : au carrefour, la fiche « Séance pas terminée » (terminer et l’enregistrer, la reprendre, l’abandonner) au-dessus de la séance du jour, et l’information quand une séance gardée était illisible (H10) | Fait |
 | Phase 4 bis | Organisation par usage : corrections de l’audit (AUD4B-01 à AUD4B-07), puis semaine réelle sur le téléphone seul | En cours |
 
 ## Ouvrir l'app

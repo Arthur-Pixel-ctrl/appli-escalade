@@ -10,6 +10,7 @@ import { Aujourdhui } from '../ecrans/Aujourdhui.tsx'
 import { Plan } from '../ecrans/plan/Plan.tsx'
 import { Profil } from '../ecrans/Profil.tsx'
 import { Progression } from '../ecrans/Progression.tsx'
+import type { FicheSeanceGardee } from '../ecrans/accueil.outils.ts'
 import type { DemandeLancement } from '../ecrans/lancement.ts'
 import type { Demande, Espace } from './navigation.ts'
 
@@ -28,6 +29,12 @@ export interface ActionsEcrans {
   onMisesEnGarde: () => void
   onCompte: () => void
   onDonneesImportees: () => void
+  /** La séance pas terminée du carrefour (H10) : sa fiche, ses trois actions, et l'information « illisible » (D-5). */
+  seanceGardee?: FicheSeanceGardee
+  onTerminerSeanceGardee?: () => void
+  onReprendreSeanceGardee?: () => void
+  onAbandonnerSeanceGardee?: () => void
+  reprisePerdue?: boolean
 }
 
 interface Props extends ActionsEcrans {
@@ -42,6 +49,7 @@ interface Props extends ActionsEcrans {
 export function MiseEnPage({
   espace, onChoisirEspace, demande, avecCompte, profil, majPrete,
   onLancer, onAller, onOuvrirSeance, onEnregistrerProfil, onMisesEnGarde, onCompte, onDonneesImportees,
+  seanceGardee, onTerminerSeanceGardee, onReprendreSeanceGardee, onAbandonnerSeanceGardee, reprisePerdue,
 }: Props) {
   const enLigne = useEnLigne()
   // La zone de contenu est la même d'un espace à l'autre : on la remonte en haut quand l'espace change.
@@ -69,6 +77,11 @@ export function MiseEnPage({
                 onOuvrirSeance={onOuvrirSeance}
                 onMisesEnGarde={onMisesEnGarde}
                 onAller={onAller}
+                {...(seanceGardee ? { seanceGardee } : {})}
+                {...(onTerminerSeanceGardee ? { onTerminerSeanceGardee } : {})}
+                {...(onReprendreSeanceGardee ? { onReprendreSeanceGardee } : {})}
+                {...(onAbandonnerSeanceGardee ? { onAbandonnerSeanceGardee } : {})}
+                {...(reprisePerdue ? { reprisePerdue } : {})}
               />
             </div>
           )}

@@ -2,6 +2,7 @@
 // Fonctions pures : la date et l'état de la synchronisation arrivent en paramètres, rien n'est stocké (R-8).
 import type { Cycle, DateISO, PhaseCycle, SeancePlanifiee, SeanceRealisee } from '../donnees/modele.ts'
 import { cycleTermine, finCycle, statutSeance } from '../donnees/plan.ts'
+import { resumeSeanceEnCours, type SeanceEnCours } from '../donnees/seanceEnCours.ts'
 import { NOMS_QUALITES } from '../regles/reglesParDefaut.ts'
 import { prochaineAVenir, vueDuJour } from './Aujourdhui.outils.ts'
 import { cycleAMontrer, ETIQUETTES_ACCENT, semaineDuJour } from './plan/Plan.outils.ts'
@@ -119,6 +120,19 @@ export function dernieresSeances(realisees: SeanceRealisee[], n: number): Seance
     .slice(0, n)
 }
 
+/** Ce que montre la fiche « Séance pas terminée » (R-2, R-3). */
+export interface FicheSeanceGardee {
+  nom: string
+  quand: string
+  avancement: string
+  /** Une séance déjà aux trois questions ne se « reprend » pas : on propose seulement de la terminer ou de l'abandonner (R-3). */
+  peutReprendre: boolean
+}
+
+export function ficheSeanceGardee(s: SeanceEnCours, maintenantMs: number): FicheSeanceGardee {
+  return { ...resumeSeanceEnCours(s, maintenantMs), peutReprendre: s.vue !== 'questions' }
+}
+
 /** Les mots de l'accueil (OU § 5.2 et § 5.4), partagés par l'écran et les tests. Les `{date}` se remplissent avec `jourMois`. */
 export const TEXTES_ACCUEIL = {
   invitationCompte: 'Crée ton compte pour retrouver ton plan sur tous tes appareils',
@@ -126,6 +140,16 @@ export const TEXTES_ACCUEIL = {
   seanceSansMode: 'Cette séance n’a pas encore d’étapes. Complète-la dans ton plan, ou fais une séance libre.',
   seanceManquee: (jour: string) => `Séance de ${jour} pas faite. Elle n’est pas rattrapée : on continue le plan.`,
   jeLAiFaite: 'Je l’ai faite : la renseigner',
+  // Une séance gardée trop ancienne pour être rouverte d'office (H10, R-2) ; la phrase de D-5 si elle était illisible.
+  seanceGardee: {
+    titre: 'Séance pas terminée',
+    ligne: (nom: string, quand: string) => `${nom} · commencée ${quand}`,
+    terminer: 'Terminer et l’enregistrer',
+    reprendre: 'La reprendre',
+    abandonner: 'L’abandonner',
+    confirmation: { titre: 'Abandonner cette séance ?', texte: 'Rien ne sera enregistré.', action: 'Abandonner', rester: 'Rester' },
+    illisible: 'Une séance en cours n’a pas pu être reprise. Tu peux la renseigner dans Progression.',
+  },
   boutons: {
     grimpeSeul: 'Je grimpe seul',
     grimpeEnGroupe: 'Je grimpe en groupe',

@@ -3,6 +3,7 @@ import { comptesDisponibles } from '../compte/client.ts'
 import { useSession } from '../compte/session.ts'
 import { useEnLigne } from '../compte/useEnLigne.ts'
 import { Avertissement } from '../composants/Avertissement.tsx'
+import { Confirmation } from '../composants/Confirmation.tsx'
 import { jourLocal } from '../donnees/base.ts'
 import { resumeForme } from '../donnees/formes.ts'
 import { dureeVersionSolo, niveauAffiche } from '../donnees/niveaux.ts'
@@ -17,7 +18,9 @@ import {
 } from './plan/avertissementsPlan.ts'
 import { semaineDuJour } from './plan/Plan.outils.ts'
 import { contenuDeLaSeance } from './plan/seances.outils.ts'
-import { arretsAVenir, arretsHorsPile, etatAccueil, jourMois, phraseProchaineSeance, TEXTES_ACCUEIL as T } from './accueil.outils.ts'
+import {
+  arretsAVenir, arretsHorsPile, etatAccueil, jourMois, phraseProchaineSeance, TEXTES_ACCUEIL as T, type FicheSeanceGardee,
+} from './accueil.outils.ts'
 import {
   avertissementsDeLaSeance, dateDuPlanConnu, formaterDuree, libelleDurete, majuscule, peutLancerGroupe, peutLancerSolo,
   seanceManquee, sousTitreGroupe, sousTitreSolo,
@@ -67,6 +70,13 @@ interface Props {
   onMisesEnGarde: () => void
   /** Ouvre un autre espace, à un endroit précis. */
   onAller: (demande: Demande) => void
+  /** Une séance commencée et pas terminée, trop ancienne pour être rouverte d'office (H10, R-2). */
+  seanceGardee?: FicheSeanceGardee
+  onTerminerSeanceGardee?: () => void
+  onReprendreSeanceGardee?: () => void
+  onAbandonnerSeanceGardee?: () => void
+  /** Une séance gardée était illisible : elle a été effacée, on le dit (D-5). */
+  reprisePerdue?: boolean
 }
 
 const dateCourte = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'long' })
@@ -75,7 +85,10 @@ const RANG = { arret: 0, avertissement: 1, information: 2 } as const
 
 // L'accueil carrefour (U-01) : la séance du jour à un toucher, puis un chemin vers le plan et la progression.
 // Un seul écran à toutes les largeurs : seule la disposition change (OU § 5).
-export function Aujourdhui({ profil, onCompte, onLancer, onOuvrirSeance, onMisesEnGarde, onAller }: Props) {
+export function Aujourdhui({
+  profil, onCompte, onLancer, onOuvrirSeance, onMisesEnGarde, onAller,
+  seanceGardee, onTerminerSeanceGardee, onReprendreSeanceGardee, onAbandonnerSeanceGardee, reprisePerdue,
+}: Props) {
   const large = useEcranLarge()
   const session = useSession()
   const mentionSynchro = useMentionSynchro(session.userId)
@@ -126,6 +139,7 @@ export function Aujourdhui({ profil, onCompte, onLancer, onOuvrirSeance, onMises
     }, donnees.realisees, plan && etat?.type === 'seance' ? { seance: etat.seance, cycle: plan.cycle } : undefined)
   }, [donnees, plan, etat, profil, aujourdhui, maintenant])
   const [formeOuverte, setFormeOuverte] = useState(false)
+  const [confirmeAbandon, setConfirmeAbandon] = useState(false)
 
   if (!donnees || !etat) {
     if (!echec) return <Chargement titre="Chargement de ton plan…" />
@@ -220,6 +234,38 @@ export function Aujourdhui({ profil, onCompte, onLancer, onOuvrirSeance, onMises
     </div>
   )
 
+  // Phrase qui dit qu'une donnée n'est pas enregistrée : jamais repliée (RU-04).
+  const infoReprisePerdue = reprisePerdue && (
+    <Avertissement niveau="information" titre={scinderMessage(T.seanceGardee.illisible).titre}>{scinderMessage(T.seanceGardee.illisible).suite}</Avertissement>
+  )
+  // « Séance pas terminée » : en tête de la partie 4, au-dessus de la séance du jour, sous les signaux (R-2).
+  const ficheSeanceGardee = seanceGardee && (
+    <section className="fiche pile-large" aria-labelledby="titre-seance-gardee">
+      <span className="vis g" aria-hidden="true" />
+      <span className="vis d" aria-hidden="true" />
+      <div className="pile">
+        <h2 className="sous-titre titre-fiche" id="titre-seance-gardee">{T.seanceGardee.titre}</h2>
+        <p className="texte-2">{T.seanceGardee.ligne(seanceGardee.nom, seanceGardee.quand)}</p>
+        <p className="mention chiffres">{seanceGardee.avancement}</p>
+      </div>
+      <div className="pile">
+        <button className="bouton-second" onClick={onTerminerSeanceGardee}>{T.seanceGardee.terminer}</button>
+        {seanceGardee.peutReprendre && <button className="bouton-second" onClick={onReprendreSeanceGardee}>{T.seanceGardee.reprendre}</button>}
+        <button className="bouton-texte" onClick={() => setConfirmeAbandon(true)}>{T.seanceGardee.abandonner}</button>
+      </div>
+      <Confirmation
+        ouverte={confirmeAbandon}
+        titre={T.seanceGardee.confirmation.titre}
+        texte={T.seanceGardee.confirmation.texte}
+        libelleAction={T.seanceGardee.confirmation.action}
+        libelleRester={T.seanceGardee.confirmation.rester}
+        danger
+        onRester={() => setConfirmeAbandon(false)}
+        onAction={() => { setConfirmeAbandon(false); onAbandonnerSeanceGardee?.() }}
+      />
+    </section>
+  )
+
   const ligneForme = (
     <button className="ligne" onClick={() => setFormeOuverte(true)}>
       <span>Forme du jour</span>
@@ -275,7 +321,9 @@ export function Aujourdhui({ profil, onCompte, onLancer, onOuvrirSeance, onMises
       <div className="accueil-principal">
         {signalDouleur}
         {pileSignaux}
+        {infoReprisePerdue}
         {entete(titre)}
+        {ficheSeanceGardee}
         {corps}
         {ligneForme}
         {/* (consolidation 02/12, audit phase 4 bis, M-5) L'invitation et la séance manquée viennent après la séance du jour :

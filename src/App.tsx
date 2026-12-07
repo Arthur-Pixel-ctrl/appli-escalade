@@ -10,9 +10,10 @@ import { Bienvenue } from './ecrans/Bienvenue.tsx'
 import { Compte } from './ecrans/Compte.tsx'
 import { Debrief } from './ecrans/Debrief.tsx'
 import {
-  brouillonEnBref, brouillonGroupe, brouillonSolo, lancementDepuisPlan, lancementLibre, rappelBlocPour,
+  brouillonDeSeanceEnCours, brouillonEnBref, brouillonGroupe, brouillonSolo, lancementDepuisPlan, lancementLibre, rappelBlocPour,
   type DemandeLancement, type Lancement,
 } from './ecrans/lancement.ts'
+import { ficheSeanceGardee } from './ecrans/accueil.outils.ts'
 import { Chargement, Erreur } from './ecrans/Erreur.tsx'
 import { MisesEnGarde } from './ecrans/MisesEnGarde.tsx'
 import { supabase } from './compte/client.ts'
@@ -114,8 +115,8 @@ export default function App() {
   const [ouvertLeMs] = useState(() => Date.now())
   // Une séance gardée trop ancienne pour être rouverte d'office : proposée au carrefour (R-2).
   const [seanceAProposer, setSeanceAProposer] = useState<SeanceEnCours | null>(null)
-  // Une séance gardée illisible a été effacée : on le dira une fois au carrefour (D-5, affiché par REP-04).
-  const [, setReprisePerdue] = useState(false)
+  // Une séance gardée illisible a été effacée : on le dit au carrefour (D-5).
+  const [reprisePerdue, setReprisePerdue] = useState(false)
   // Lancer une séance alors qu'une autre n'est pas terminée demande confirmation (R-5).
   const [demandeEnAttente, setDemandeEnAttente] = useState<DemandeLancement | null>(null)
   // Une écriture qui échoue ne dérange jamais la séance : le prochain changement réessaie.
@@ -449,6 +450,23 @@ export default function App() {
 
   // Une séance n'est pas terminée (R-2) : lancer une autre demande confirmation, avertir sans bloquer (R-5).
   const resumeAProposer = seanceAProposer ? resumeSeanceEnCours(seanceAProposer, ouvertLeMs) : null
+  // Les trois choix de la fiche « Séance pas terminée » (R-2).
+  const terminerSeanceGardee = () => {
+    if (!seanceAProposer) return
+    commencee.current = seanceAProposer.commenceeLeMs
+    setVue({ nom: 'questions', douleurInitiale: seanceAProposer.douleurSignalee, brouillon: brouillonDeSeanceEnCours(seanceAProposer, profil.salleHabituelleId) })
+    setSeanceAProposer(null)
+  }
+  const reprendreSeanceGardee = () => {
+    if (!seanceAProposer) return
+    const rouverte = decalerApresInterruption(seanceAProposer, Date.now())
+    void vueDepuisSeanceGardee(rouverte).then((v) => {
+      commencee.current = rouverte.commenceeLeMs
+      setSeanceAProposer(null)
+      setVue(v)
+    }).catch(() => {})
+  }
+  const abandonnerSeanceGardee = () => { oublierSeance(); setSeanceAProposer(null) }
   return (
     <>
     <MiseEnPage
@@ -465,6 +483,11 @@ export default function App() {
       onMisesEnGarde={() => setVue({ nom: 'mises_en_garde' })}
       onCompte={() => setVue({ nom: 'compte' })}
       onDonneesImportees={() => void lireProfil().then((p) => p && setProfil(p)).catch(() => {})}
+      {...(seanceAProposer ? { seanceGardee: ficheSeanceGardee(seanceAProposer, ouvertLeMs) } : {})}
+      onTerminerSeanceGardee={terminerSeanceGardee}
+      onReprendreSeanceGardee={reprendreSeanceGardee}
+      onAbandonnerSeanceGardee={abandonnerSeanceGardee}
+      reprisePerdue={reprisePerdue}
     />
     <Confirmation
       ouverte={demandeEnAttente !== null && resumeAProposer !== null}
