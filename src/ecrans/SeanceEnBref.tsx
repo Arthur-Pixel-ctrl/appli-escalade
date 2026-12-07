@@ -7,12 +7,14 @@ import type { ExercicePerso, SeancePlanifiee } from '../donnees/modele.ts'
 import { dureeVersionSolo } from '../donnees/niveaux.ts'
 import {
   demarrerChrono, dureeMinutes, etapesRealisees, marquerPartie, mettreEnPauseChrono, ouvrirSeanceEnBref,
-  reprendreChrono, tempsEcouleS,
+  reprendreChrono, tempsEcouleS, type EtatSeanceEnBref,
 } from '../moteur/seanceEnBref.ts'
 import type { StatutEtape } from '../moteur/seanceSolo.ts'
 import { marqueursVersionPlanifiee, partiesAffichees, recommandationAffichee, type FicheVerif } from '../regles/index.ts'
 import { formaterDuree } from './Aujourdhui.outils.ts'
 import { MisesEnGarde } from './MisesEnGarde.tsx'
+import { AnnonceReprise } from './SeanceSolo.tsx'
+import { useSignalerChangement } from './useSignalerChangement.ts'
 
 interface Props {
   seance: SeancePlanifiee
@@ -23,6 +25,11 @@ interface Props {
   // douleur = true quand la séance se termine après « Stop, ça fait mal ».
   onTerminer: (etapes: { titre: string; statut: StatutEtape; refId?: string }[], dureeMin: number, douleur?: boolean) => void
   onQuitter: () => void
+  // Reprise d'une séance gardée (H10) : voir SeanceSolo.
+  etatInitial?: EtatSeanceEnBref
+  onChangement?: (etat: EtatSeanceEnBref, douleurSignalee: boolean) => void
+  douleurInitiale?: boolean
+  repriseAnnoncee?: boolean
 }
 
 // Les trois rappels d'une séance dure ou maximale (T-16) : le chrono est libre, donc le moteur ne vérifie ni l'ordre ni les repos.
@@ -38,9 +45,12 @@ const temps = (s: number) => {
 }
 
 // Séance en bref (T-16) : un chrono libre, la recommandation (simple) ou les parties à cocher (grandes lignes).
-export function SeanceEnBref({ seance, niveau, fiches, exercicesPerso, rappelBloc, onTerminer, onQuitter }: Props) {
+export function SeanceEnBref({
+  seance, niveau, fiches, exercicesPerso, rappelBloc, onTerminer, onQuitter, etatInitial, onChangement, douleurInitiale = false, repriseAnnoncee,
+}: Props) {
   const { solo } = seance
   const [etat, setEtat] = useState(() => {
+    if (etatInitial) return etatInitial
     if (niveau === 'simple') {
       // Une seule partie ; son exercice principal, seulement s'il n'y a qu'une partie écrite.
       const refId = solo.parties?.length === 1 ? solo.parties[0].principal?.refId : undefined
@@ -63,7 +73,8 @@ export function SeanceEnBref({ seance, niveau, fiches, exercicesPerso, rappelBlo
 
   const [reposMin, setReposMin] = useState(3)
   const repos = useRepos(reposMin * 60)
-  const [gardeOuverte, setGardeOuverte] = useState(false)
+  const [gardeOuverte, setGardeOuverte] = useState(douleurInitiale)
+  useSignalerChangement(onChangement, etat, gardeOuverte)
   const [fichesOuvertes, setFichesOuvertes] = useState<number[]>([])
 
   const marqueurs = marqueursVersionPlanifiee(solo, fiches)
@@ -94,6 +105,8 @@ export function SeanceEnBref({ seance, niveau, fiches, exercicesPerso, rappelBlo
     )}
     <main className="ecran serre" hidden={gardeOuverte}>
       <button className="bouton arret centre stop-seance" onClick={() => setGardeOuverte(true)}>Stop, ça fait mal</button>
+
+      {repriseAnnoncee && <AnnonceReprise />}
 
       <div className="pile">
         <div className="entete">

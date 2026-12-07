@@ -5,9 +5,11 @@ import { Confirmation } from '../composants/Confirmation.tsx'
 import { Avertissement } from '../composants/Avertissement.tsx'
 import { PastillePrise } from '../composants/PastillePrise.tsx'
 import { MisesEnGarde } from './MisesEnGarde.tsx'
+import { AnnonceReprise } from './SeanceSolo.tsx'
+import { useSignalerChangement } from './useSignalerChangement.ts'
 import type { Salle } from '../donnees/salles.ts'
 import {
-  annulerDernierBloc, avancement, changerObjectif as changerObjectifMoteur, demarrerSeanceGroupe, noterBloc,
+  annulerDernierBloc, avancement, changerObjectif as changerObjectifMoteur, demarrerSeanceGroupe, noterBloc, type EtatSeanceGroupe,
 } from '../moteur/seanceGroupe.ts'
 import { minutesEcoulees } from '../moteur/seanceSolo.ts'
 import type { BlocGrimpe, ObjectifGroupe, SeanceGroupe as Seance } from '../moteur/types.ts'
@@ -20,18 +22,26 @@ interface Props {
   onQuitter: () => void
   // Séance de bloc limite : le rappel de sécurité du bloc s'affiche avant l'objectif (absent = rien).
   rappelBloc?: boolean
+  // Reprise d'une séance gardée (H10) : voir SeanceSolo.
+  etatInitial?: EtatSeanceGroupe
+  onChangement?: (etat: EtatSeanceGroupe, douleurSignalee: boolean) => void
+  douleurInitiale?: boolean
+  repriseAnnoncee?: boolean
 }
 
 // Séance en groupe : un objectif à la fois, et la saisie d'un bloc en trois gestes
 // (couleur, essais, résultat). On peut noter au fil de l'eau ou tout à la fin.
-export function SeanceGroupe({ seance, salle, onTerminer, onQuitter, rappelBloc }: Props) {
-  const [etat, setEtat] = useState(() => demarrerSeanceGroupe(Date.now()))
+export function SeanceGroupe({
+  seance, salle, onTerminer, onQuitter, rappelBloc, etatInitial, onChangement, douleurInitiale = false, repriseAnnoncee,
+}: Props) {
+  const [etat, setEtat] = useState(() => etatInitial ?? demarrerSeanceGroupe(Date.now()))
   const { blocs, position } = etat // position = objectif affiché
-  const [couleur, setCouleur] = useState(seance.objectifs[0]?.couleurConseillee ?? salle.couleurs[0].nom)
+  const [couleur, setCouleur] = useState(seance.objectifs[position]?.couleurConseillee ?? salle.couleurs[0].nom)
   const [essais, setEssais] = useState(1)
   const [maintenant, setMaintenant] = useState(() => Date.now())
   const repos = useRepos(seance.reposConseilleS)
-  const [gardeOuverte, setGardeOuverte] = useState(false)
+  const [gardeOuverte, setGardeOuverte] = useState(douleurInitiale)
+  useSignalerChangement(onChangement, etat, gardeOuverte)
   const [confirmeVide, setConfirmeVide] = useState(false)
 
   useEffect(() => {
@@ -70,6 +80,8 @@ export function SeanceGroupe({ seance, salle, onTerminer, onQuitter, rappelBloc 
       </div>
 
       <button className="bouton arret centre stop-seance" onClick={() => setGardeOuverte(true)}>Stop, ça fait mal</button>
+
+      {repriseAnnoncee && <AnnonceReprise />}
 
       {rappelBloc && <RappelSecuriteBloc />}
 

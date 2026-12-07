@@ -1,14 +1,27 @@
 import { useEffect, useState } from 'react'
 import {
-  bilanEtapes, demarrerSeanceSolo, etapeEnCours, marquerEtape, minutesEcoulees, type StatutEtape,
+  bilanEtapes, demarrerSeanceSolo, etapeEnCours, marquerEtape, minutesEcoulees, type EtatSeanceSolo, type StatutEtape,
 } from '../moteur/seanceSolo.ts'
 import type { EtapeSeance, SeanceGuidee } from '../moteur/types.ts'
 import { useRepos } from '../chrono/useRepos.ts'
 import { RappelSecuriteBloc } from '../composants/RappelSecuriteBloc.tsx'
 import { Chrono } from './Chrono.tsx'
+import { useSignalerChangement } from './useSignalerChangement.ts'
 import { MisesEnGarde } from './MisesEnGarde.tsx'
 
 export type { StatutEtape }
+
+/** R-1 : une annotation (pas un avertissement) qui disparaît au premier geste. */
+export function AnnonceReprise() {
+  const [visible, setVisible] = useState(true)
+  useEffect(() => {
+    const masquer = () => setVisible(false)
+    document.addEventListener('pointerdown', masquer, { once: true })
+    document.addEventListener('keydown', masquer, { once: true })
+    return () => { document.removeEventListener('pointerdown', masquer); document.removeEventListener('keydown', masquer) }
+  }, [])
+  return visible ? <p className="annotation" role="status">Séance reprise là où tu l’avais laissée.</p> : null
+}
 
 interface Props {
   seance: SeanceGuidee
@@ -19,13 +32,22 @@ interface Props {
   rappelBloc?: boolean
   // Texte du bouton de fin (par défaut « Terminer la séance ») : « Passer au groupe » pour un mini-bloc joué avant.
   libelleTerminer?: string
+  // Reprise d'une séance gardée (H10) : l'état du moteur à reprendre (absent = on démarre), prévenir à chaque changement,
+  // rouvrir d'emblée les mises en garde (« Stop » avait été touché), annoncer la reprise.
+  etatInitial?: EtatSeanceSolo
+  onChangement?: (etat: EtatSeanceSolo, douleurSignalee: boolean) => void
+  douleurInitiale?: boolean
+  repriseAnnoncee?: boolean
 }
 
 // Séance guidée : la liste des étapes, celle en cours ouverte avec son action principale.
-export function SeanceSolo({ seance, onTerminer, onQuitter, rappelBloc, libelleTerminer = 'Terminer la séance' }: Props) {
-  const [etat, setEtat] = useState(() => demarrerSeanceSolo(seance, Date.now()))
+export function SeanceSolo({
+  seance, onTerminer, onQuitter, rappelBloc, libelleTerminer = 'Terminer la séance', etatInitial, onChangement, douleurInitiale = false, repriseAnnoncee,
+}: Props) {
+  const [etat, setEtat] = useState(() => etatInitial ?? demarrerSeanceSolo(seance, Date.now()))
   const [chronoOuvert, setChronoOuvert] = useState(false)
-  const [gardeOuverte, setGardeOuverte] = useState(false)
+  const [gardeOuverte, setGardeOuverte] = useState(douleurInitiale)
+  useSignalerChangement(onChangement, etat, gardeOuverte)
   // L'heure est un état : elle se met à jour toutes les 30 s, donc la durée affichée aussi.
   const [maintenant, setMaintenant] = useState(() => Date.now())
   useEffect(() => {
@@ -65,6 +87,7 @@ export function SeanceSolo({ seance, onTerminer, onQuitter, rappelBloc, libelleT
     )}
     <main className="ecran serre" hidden={gardeOuverte}>
       <button className="bouton arret centre stop-seance" onClick={() => setGardeOuverte(true)}>Stop, ça fait mal</button>
+      {repriseAnnoncee && <AnnonceReprise />}
       <div className="pile">
         <div className="entete">
           <button className="bouton-discret" onClick={onQuitter}>Quitter</button>
