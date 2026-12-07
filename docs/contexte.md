@@ -1,0 +1,104 @@
+# Contexte de développement — Get me to 9a
+
+État au 07/12/2026. **Point d'entrée pour toute session de développement** : ce que l'app est aujourd'hui, comment elle est construite, où elle en est, et pourquoi elle est comme ça. Les détails font foi dans les documents cités ; ce fichier ne les remplace pas, il y mène.
+
+---
+
+## 1. L'app aujourd'hui
+
+**Get me to 9a** (dépôt et adresse : `appli-escalade`) est une application web installable (PWA) pour organiser et suivre ses entraînements d'escalade. Pour Arthur et ses amis, chacun avec son compte, facultatif. Les contenus sont des repères généraux, pas un avis médical.
+
+**Tout se fait sur tous les appareils** (téléphone, iPad, ordinateur). L'app se découpe par **intention**, jamais par appareil ; la largeur de l'écran ne décide que de la mise en page.
+
+| Intention | Ce qu'on y fait |
+|---|---|
+| **Faire** | Suivre sa séance : chrono, repos, étapes, blocs notés par couleur, « Stop, ça fait mal », trois questions (effort, peau, douleur), débrief |
+| **Suivre** | Renseigner ses séances, pendant ou après coup ; voir sa progression |
+| **Préparer** | Construire son cycle avec l'entraîneur (« Proposer un plan », puis l'assistant IA en phase 5) ou sur mesure (banque d'exercices, exercices perso, phases) |
+
+**Quatre destinations, les mêmes partout** : **Aujourd'hui** (accueil carrefour, séance du jour à un toucher, signaux d'arrêt de la semaine en tête) · **Plan** (vues Cycle, Phase, Semaine ; page de séance ; page Exercices) · **Progression** (séances faites, résumé de la semaine, « Renseigner une séance ») · **Profil** (toi, douleurs déclarées, règles, entraîneur, compte, données). Une séance prend tout l'écran, sans barre.
+
+**Mise en page** : sous 1 024 px, une colonne, des replis, des pages et des feuilles ; au-dessus, plusieurs colonnes, des fiches et des panneaux. Barre en bas sous 600 px, en haut au-dessus. Sur téléphone, moins d'informations à la fois, le reste replié avec ses nombres ; **rien de ce qui touche à la sécurité n'est replié**.
+
+Référence : `docs/specs/design/organisation-par-usage.md` (navigation, largeurs, règles d'UX RU-01 à RU-18, mots de l'écran § 11.1).
+
+## 2. Le modèle d'entraînement
+
+- **Cinq qualités** (doigts ; traction et gainage ; puissance ; résistance ; endurance), une dominante par séance ; quatre volets transversaux ; nutrition en soutien.
+- **Cycle de 12 semaines = 3 phases de 4 semaines** (3 de charge, 1 allégée et réglable), accent tournant ; une phase peut avoir la technique pour accent. À l'écran on dit « phase », jamais « bloc » (réservé au bloc d'escalade).
+- **Banque d'exercices** : le générateur de plan, puis l'assistant, y piochent selon les objectifs, les séances par semaine, les prérequis, les lieux et les douleurs. Chaque fiche porte un statut de preuve, ses prérequis, ses contre-indications et des valeurs par défaut prudentes. Exercices personnels possibles, avec une référence « livre, page ».
+- **Trois niveaux de détail** d'une séance : Simple (type et une recommandation), Grandes lignes (3 ou 4 parties avec l'exercice principal), Détaillé (chaque étape avec chrono, séries, repos). Le niveau se choisit à la création du cycle, proposé selon les accents, et se change séance par séance. Il ne change que l'affichage : rien ne s'efface.
+- **Séances en groupe** : 1 à 3 objectifs globaux cohérents avec l'accent de la phase ; saisie d'un bloc en trois gestes (couleur, essais, résultat) ; mini-bloc avant ou après.
+- **Objectifs spécifiques** (bidoigts, arqués, traction à un bras, front lever, hanches, peur de la chute, prévention) : deux au plus par phase, filtrés par le profil.
+
+Références : `docs/theorie-entrainement.md`, `docs/specs/entrainement/` (règles de planification, moteur de vérification, séances types, assistant), `docs/specs/niveaux-de-detail.md`.
+
+## 3. La sécurité
+
+- **Avertir, jamais bloquer.** Aucun bouton n'est désactivé par un avertissement.
+- Règles du moteur de vérification (S, W, J, P) : 48 h entre deux séances maximales ; 2 séances de poutre intensives et 2 de bloc limite par semaine au plus ; 3 à 5 min entre efforts maximaux ; 1 séance de résistance en voie par semaine en profil bloc.
+- **Douleurs déclarées et datées** : seule source des règles de douleur (S-04 à S-06, J-03, J-05). Signaux d'arrêt toujours visibles en entier là où l'on agit ; regroupés dans les vues de plusieurs semaines.
+- « Stop, ça fait mal » toujours visible pendant une séance (64 px). Contrôles du jour (« Avant de commencer ») quel que soit l'endroit d'où l'on lance.
+- Les règles s'appliquent aussi à tout ce que propose l'assistant : il ne peut pas les contourner.
+
+## 4. La technique
+
+| Brique | Choix |
+|---|---|
+| Interface | React, TypeScript, Vite |
+| Installation, hors ligne | PWA, mise à jour par le bandeau « Nouvelle version disponible » |
+| Données sur l'appareil | IndexedDB via Dexie, base `appli-escalade` version 3, écriture unique `ecrire()`, rien de calculable n'est stocké |
+| Comptes et synchronisation | Supabase, code à 6 chiffres par e-mail (Gmail dédiée), liste d'invités, « dernière modification gagne » ; sans compte, sauvegarde par fichier |
+| Moteur de séance | Indépendant de l'affichage (`src/moteur/`), pour une future montre (`docs/format-seance.md`) |
+| Moteur de vérification | Fonctions pures dans `src/regles/` |
+| Assistant IA | Clé API Claude de chaque utilisateur, gardée sur l'appareil, jamais synchronisée ; Haiku par défaut, Sonnet en option, coût estimé affiché avant chaque demande |
+| Tests | Vitest (1 523 tests au 02/12) ; aucun `*.test.ts` hors de `src/` |
+| Publication | GitHub Actions → GitHub Pages à chaque enregistrement sur `main` |
+
+Référence : `docs/architecture-v2.md` (section 3 pour le modèle de données). Le nom du dépôt, l'adresse, la base Dexie et le projet Supabase gardent le nom `appli-escalade` : les données des téléphones en dépendent.
+
+## 5. Le design
+
+Identité **« Topo »** : un carnet de salle. Fond magnésie à grain, encre presque noire, une seule couleur d'action (la résine, vert pétrole), titres gras et étroits, chiffres en chasse fixe, annotations sépia ; étiquette de voie, pastille de prise (seul endroit où les couleurs de blocs apparaissent), rubalise pour les avertissements. Fond clair ; thème sombre reporté. Variables de `src/index.css` seulement ; boutons de 48 px au moins ; un écran = une action principale ; chrono plein écran à fort contraste.
+
+Référence : `docs/specs/design/DESIGN.md`.
+
+## 6. Où on en est
+
+- Phases 0 à 4 faites. **Phase 4 bis** (organisation par usage) codée et auditée ; corrections de l'audit (vague 4b.7) : 6 sur 7 en ligne.
+- **À faire, dans l'ordre** : AUD4B-06 (retour du système) ; conception puis code de la reprise d'une séance interrompue (vague 4b.8) ; la semaine réelle d'Arthur sur le téléphone seul ; puis la **phase 5** (assistant IA, « Mes cycles », mise à jour des outils de développement).
+- Ensuite : phase 6 (bilans en courbes), phase 7 (mobilité et nutrition), phase 8 (Apple Watch, en option, décision séparée).
+- Reportés : la recette de la phase 2 et la mise en place réelle de Supabase (Arthur la lancera quand il voudra).
+
+État tâche par tâche : `README.md` et `docs/backlog-v2.md`. Feuille de route : `docs/plan-v2.md`. Décisions : `docs/decisions-phase-1.md`.
+
+## 7. Comment on travaille
+
+- Arthur décide et teste ; il est peu technique et lit le code pour progresser.
+- La conversation de pilotage (le gérant, Opus) distribue, relit chaque livraison contre sa spécification, fusionne et met en ligne.
+- Conception, spécifications et découpage : Opus, effort extra-élevé. Code, tâches mécaniques et tests : Sonnet. Audit d'un travail terminé : Fable, sinon Opus effort élevé.
+- Une tâche par copie de travail Git ; en parallèle seulement sur des fichiers distincts ; chaque phase finit par un audit et un essai réel d'Arthur.
+
+Consignes détaillées : `CLAUDE.md`.
+
+---
+
+## 8. Pourquoi l'app est comme ça
+
+L'historique n'est gardé que pour expliquer les choix. Les documents d'origine sont dans `docs/archives/` et dans l'historique Git.
+
+- **Une app web installable plutôt qu'une app native** : une seule base de code, pas de store, installation en un geste, et le téléphone est ce qu'on a en main à la salle. Contrepartie : pas de vibration sur iPhone, et une Apple Watch demandera une app native ; c'est pourquoi le moteur de séance est séparé de l'affichage depuis le début.
+- **La théorie avant le modèle** : on a d'abord réuni une synthèse sourcée de l'entraînement, puis seulement construit le modèle et les écrans. Chaque protocole de la banque a été vérifié à la source et audité ; une recherche ciblée (B21) a comblé les trous avant de construire le plan.
+- **Avertir sans bloquer** : le grimpeur reste décideur ; les preuves scientifiques sont trop minces pour imposer des seuils, mais assez claires pour prévenir. En cas de doute, l'app avertit : un avertissement de trop est possible, jamais un de moins.
+- **Des comptes, mais facultatifs** : l'app est d'abord née sans compte, tout sur l'appareil. Les tests avec des grimpeurs ont montré qu'ils voulaient retrouver leur plan sur plusieurs appareils, d'où les comptes Supabase ; l'usage sans compte reste possible. Code à 6 chiffres plutôt qu'un lien, parce que sur iPhone le lien s'ouvre dans Safari, qui ne partage pas sa mémoire avec l'app installée.
+- **Une banque d'exercices et trois niveaux de détail** : les grimpeurs veulent construire leur programme eux-mêmes ; la même structure (cycle, phases, séances) sert à tous les niveaux de détail, seul l'affichage change.
+
+- **« Phase » et pas « bloc »** : pour ne pas confondre la période de 4 semaines avec un bloc d'escalade.
+- **Les douleurs datées** : sans date, une douleur ne peut déclencher ni le conseil « consulte au-delà de 3 semaines » (J-05) ni le signal d'arrêt S-06, et deux sources pour la même information prêtaient à confusion.
+- **Tout sur tous les appareils (pivot du 30/11)** : le plan v2 avait séparé l'ordinateur (organiser) et le téléphone (faire). Arthur a décidé de tout permettre partout et de découper l'app par ce qu'on veut faire maintenant, avec une seule navigation ; le téléphone reste lisible parce qu'il montre moins à la fois et replie le secondaire.
+- **Une séance renseignée après coup compte** : sinon une séance faite sans l'app échapperait aux quotas et à la règle des 48 h.
+- **Reprendre une séance interrompue avant la semaine réelle** : si le téléphone ferme l'app (veille, appel, autre app), la séance est perdue et la seule parade est de la saisir après coup ; Arthur préfère ne pas commencer la semaine avec ce risque.
+
+- **Une DA « Topo » à fond clair** : la première version était sombre à accent unique ; elle a été remplacée par une identité propre, inspirée de Sisyf (plan et suivi d'une course de trail) sans rien en reprendre, tirée de l'escalade, et lisible en salle.
+- **Les livres cités, jamais recopiés** : Arthur a les versions papier de trois livres de référence ; leur contenu est protégé. L'assistant ne leur prête jamais une affirmation non vérifiée.
+- **Sonnet au lieu de Haiku pour le mécanique** : à trois reprises, un agent Haiku a créé un rappel automatique malgré une interdiction écrite.
