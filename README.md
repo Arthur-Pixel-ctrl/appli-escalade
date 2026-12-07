@@ -39,6 +39,7 @@ Phases 0 à 4 faites (fondations, construire son plan, suivre le plan). Phase **
 | AUD4B-01 | Vue Cycle : signaux d’arrêt regroupés (nombre en tête, repère sur chaque semaine, « Ouvrir la semaine »), en entier dans la semaine et sur la séance (décision H8) ; texte de « Valider le cycle » ; « Précédent » ferme ses fenêtres (I-1, M-9, M-1, I-4) | Fait |
 | AUD4B-03 | Vue Phase : « Ajouter une séance » part d’aujourd’hui ; sur téléphone, un bouton par jour libre à venir dans chaque semaine, comme les « + » du grand écran (I-2, M-2) | Fait |
 | AUD4B-05 | Carrefour : seuls les signaux d’arrêt des séances d’aujourd’hui et à venir en tête ; « Séance de … pas faite » et l’invitation au compte passent sous les boutons de la séance du jour (M-7, M-5) | Fait |
+| AUD4B-06 | Retour du système : « Précédent » ne quitte plus l’app depuis un écran ouvert ; une saisie non enregistrée demande confirmation ; une confirmation se ferme au retour ; plus de « Précédent » sans effet après un rechargement (I-4, M-6) | Fait |
 | AUD4B-07 | Tests à l’horloge fixée (plus de test instable) ; « Stop, ça fait mal » à 64 px sur les écrans de séance (M-8, M-10) | Fait |
 | Phase 4 bis | Organisation par usage : corrections de l’audit (AUD4B-01 à AUD4B-07), puis semaine réelle sur le téléphone seul | En cours |
 
