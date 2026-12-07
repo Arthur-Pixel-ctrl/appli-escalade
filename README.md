@@ -44,6 +44,7 @@ Phases 0 à 4 faites (fondations, construire son plan, suivre le plan). Phase **
 | SPEC-REPRISE | Conception de la reprise d’une séance interrompue (Opus) : rouvrir la séance là où elle en était, fiche « Séance pas terminée » au carrefour au-delà de 3 h ; vague 4b.8, 4 tâches REP-01 à REP-04 (`docs/specs/reprise-seance.md`) | Fait |
 | REP-01 | Reprise d’une séance : le document de la séance en cours (table `appareil`, jamais synchronisée) et ses fonctions pures : seuil de 3 h, temps fermé, durée arrêtée, date du début (H10) | Fait |
 | REP-02 | Reprise d’une séance : les trois écrans de séance reprennent un état (`etatInitial`), préviennent à chaque changement (`onChangement`), rouvrent les mises en garde après « Stop » et annoncent la reprise (H10) | Fait |
+| REP-03 | Reprise d’une séance : l’app garde la séance à chaque changement (et en quittant le premier plan), la rouvre si moins de 3 h, l’efface à l’enregistrement ou en quittant, date la séance du jour de son début ; lancer une autre séance demande confirmation (H10) | Fait |
 | Phase 4 bis | Organisation par usage : corrections de l’audit (AUD4B-01 à AUD4B-07), puis semaine réelle sur le téléphone seul | En cours |
 
 ## Ouvrir l'app
