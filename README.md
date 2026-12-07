@@ -41,6 +41,7 @@ Phases 0 à 4 faites (fondations, construire son plan, suivre le plan). Phase **
 | AUD4B-05 | Carrefour : seuls les signaux d’arrêt des séances d’aujourd’hui et à venir en tête ; « Séance de … pas faite » et l’invitation au compte passent sous les boutons de la séance du jour (M-7, M-5) | Fait |
 | AUD4B-06 | Retour du système : « Précédent » ne quitte plus l’app depuis un écran ouvert ; une saisie non enregistrée demande confirmation ; une confirmation se ferme au retour ; plus de « Précédent » sans effet après un rechargement (I-4, M-6) | Fait |
 | AUD4B-07 | Tests à l’horloge fixée (plus de test instable) ; « Stop, ça fait mal » à 64 px sur les écrans de séance (M-8, M-10) | Fait |
+| SPEC-REPRISE | Conception de la reprise d’une séance interrompue (Opus) : rouvrir la séance là où elle en était, fiche « Séance pas terminée » au carrefour au-delà de 3 h ; vague 4b.8, 4 tâches REP-01 à REP-04 (`docs/specs/reprise-seance.md`) | Fait |
 | Phase 4 bis | Organisation par usage : corrections de l’audit (AUD4B-01 à AUD4B-07), puis semaine réelle sur le téléphone seul | En cours |
 
 ## Ouvrir l'app

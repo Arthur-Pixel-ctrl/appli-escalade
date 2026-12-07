@@ -1155,6 +1155,17 @@ Aucune tâche ne touche `src/App.tsx`, `src/composants/Feuille.tsx`, `EnTetePage
 
 > **Amendements de consolidation** : tâche nouvelle (audit M-8, M-10 ; OU § 9 et `DESIGN.md` consolidés le 02/12). Au premier créneau libre : aucun fichier commun avec les autres.
 
+## Vague 4b.8 — reprendre une séance interrompue (décision H10, 07/12)
+
+Spécification complète, tâches et contre-épreuve : `docs/specs/reprise-seance.md` (elle fait foi ; aucun amendement ailleurs). Sonnet, l'une après l'autre (REP-03 et REP-04 touchent tous deux `App.tsx`).
+
+| Ordre | Tâche | Fichiers |
+|---|---|---|
+| 1 | REP-01 · Garder une séance en cours : le document et ses fonctions pures | `src/donnees/seanceEnCours.ts` (+ test) |
+| 2 | REP-02 · Les écrans de séance reprennent un état | `SeanceSolo.tsx`, `SeanceGroupe.tsx`, `SeanceEnBref.tsx` |
+| 3 | REP-03 · L'app garde, rouvre et efface la séance | `src/App.tsx` |
+| 4 | REP-04 · La fiche « Séance pas terminée » au carrefour | `Aujourdhui.tsx`, `accueil.outils.ts` (+ test), `App.tsx` |
+
 ## Fin de phase 4 bis
 
 **Audit** (Fable ; sans crédits d'usage, Opus effort élevé, `CLAUDE.md`) :
