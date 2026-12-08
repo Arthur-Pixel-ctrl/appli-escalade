@@ -14,7 +14,7 @@
 | Phase | Tâches qui restent | Fin de phase quand… |
 |---|---|---|
 | 4 bis. Organisation par usage | la semaine réelle (H9) ; MOT-01 (H13) fait le 08/12 | Une semaine réelle se prépare et se suit sur le téléphone seul |
-| 5. Assistant IA | PHI-01 et PHI-02 (H11, H12) d'abord, puis 6 tâches en 4 vagues (C-06, E-12, E-13, E-15, C-07, D-23), plus M-3 et M-11 à spécifier | Un plan se crée avec l'entraîneur virtuel puis se retouche à la main, à toutes les largeurs |
+| 5. Assistant IA | PHI-01 et PHI-02 (H11, H12) d'abord, TEST-01 et TEST-02 (H14, bilan de départ), puis 6 tâches en 4 vagues (C-06, E-12, E-13, E-15, C-07, D-23), plus M-3 et M-11 à spécifier | Un plan se crée avec l'entraîneur virtuel puis se retouche à la main, à toutes les largeurs |
 | 6. Bilans | 2 tâches en 2 vagues (C-08, D-24) | Les tests de fin de phase s'affichent en courbes |
 | 7. Mobilité et nutrition | Pas encore découpée | Les deux modules sont utilisables |
 | 8. Apple Watch (option) | Décision séparée | — |
@@ -108,6 +108,7 @@ Spécifications : `docs/specs/entrainement/assistant-ia.md` (D.1 à D.10), `docs
 - spécifier **l'import d'un plan en fichier** (`organisation-par-usage.md` § 12 : format accepté, exercice inconnu de la banque, niveau de détail) et le découper en tâches ;
 - aligner les textes de O-10 sur le mot « l’entraîneur » (`parcours-et-ecrans.md` O-10, `organisation-par-usage.md` § 1.5) ;
 - spécifier et découper **PHI-01** et **PHI-02** ci-dessous (H11, H12), à faire avant les vagues de l'assistant, qui reprend ces règles ;
+- spécifier l'écran de **TEST-02** (bilan de départ, H14) ; TEST-01 peut partir tout de suite ;
 - trancher les écarts de `assistant-ia.md` D.10 (validateur plus souple ou plus strict que la spécification) et l'écart 5 de `architecture-v2.md` § 13 (conseils à la saisie de la clé, peut-être avec C-06).
 
 ## Tâches à part de la phase 5
@@ -123,6 +124,19 @@ Spécifications : `docs/specs/entrainement/assistant-ia.md` (D.1 à D.10), `docs
 - **Objectif** : appliquer H11 et H12. `Profil.poutreChoisie?: boolean` (absent = oui si `experiencePoutre` vaut `reguliere`, sinon non ; `architecture-v2.md` § 3) ; la question dans le Profil et dans la fenêtre « Nouveau cycle » (O-13), avec une phrase qui dit pourquoi ; `accentsDeDepart` suit le nouveau tableau de `regles-planification.md` A.2 ; le tableau des choix du générateur (`niveaux-de-detail.md` § 2.4) remplace les séances de poutre par la séance de PHI-01 si la poutre n'est pas choisie, et la ligne `technique` garde une séance dure chaque semaine de charge ; la règle des cycles suivants et le test de suspension maximale suivent H11 ; l'« ordre conseillé » du prompt système (`assistant-ia.md`) et le contexte envoyé (`poutreChoisie`).
 - **Critères** : tests du générateur (B.11) : chaque profil, avec et sans poutre, donne un plan sans avertissement fort ; aucune fiche de poutre générée sans poutre choisie ; W-13 ne signale pas les doigts quand la poutre n'est pas choisie ; une phase technique a au moins une séance dure par semaine de charge ; relevé RU du Profil et de O-13.
 
+
+#### TEST-01 · Trois fiches de test pour le bilan de départ (H14)
+- **Modèle** : Sonnet · **Dépend de** : — · **Fichiers** : `src/donnees/bibliotheque/tests.ts`, `bibliotheque.test.ts`.
+- **Objectif** : créer les trois fiches qui manquent à la batterie de `regles-planification.md` A.5 « Bilan de départ », au format des fiches existantes (`estTest: true`, `exclureDeLaGeneration: RAISON_TEST`, source, `aVerifier`, valeurs prudentes). Mettre à jour le commentaire d'en-tête : les tests servent aussi au bilan de départ (H14).
+  1. `test-suspension-poids-du-corps-30mm` : qualité `doigts` ; une suspension à deux bras au poids du corps sur une réglette fixe de 30 mm, prise au choix mais jamais en arqué complet, jusqu'à ce que les doigts glissent ; note les secondes. Prérequis : 1 an de pratique, adulte ; contexte : `poutre` ou réglette en salle, sans exiger la poutre choisie ; contre-indications doigts, poignet, coude, épaule ; aucun marqueur `maximale` (effort sous-maximal long). Source : batterie IRCRA, Langer et al., 2023 (`docs/theorie-entrainement.md`, « Tester et situer sa force »). `aVerifier` : grande variabilité d'une fois sur l'autre (11 à 32 %), garder la même réglette et la même prise ; aucun repère par niveau.
+  2. `test-powerslap` : qualité `puissance` ; suspendu bras tendus à une barre, prise à largeur d'épaules, une traction explosive, lâcher une main et toucher le plus haut possible un mètre ruban fixé au mur ; note la hauteur en cm au-dessus de la barre ; 3 essais par main, 2 min de repos, meilleur essai. Prérequis : 5 tractions strictes ; contre-indications épaule, coude, doigts ; marqueur `maximale`. Source : Draper et al., 2011 ; Langer et al., 2023. `aVerifier` : le test d'origine se fait sur une planche graduée, la version barre et mètre ruban est une adaptation ; aucun repère par niveau.
+  3. `test-blocs-reperes` : qualité `puissance` ; deux blocs proches de ta limite qui resteront en place jusqu'à la fin du cycle (de préférence sur une planche d'entraînement, sinon un bloc de la salle noté par sa couleur et son secteur) ; 4 essais par bloc au plus, 3 min de repos ; note pour chacun « enchaîné » ou le nombre de mouvements réussis d'affilée. Prérequis : aucun ; preuve : synthèse (`docs/theorie-entrainement.md`, tableau de bord). `aVerifier` : un bloc démonté ne se compare pas, l'app le dit au bilan de fin.
+- **Critères** : `bibliotheque.test.ts` : les 3 fiches existent, portent `estTest` et l'exclusion, ont une source ; aucune n'est générée (tests du générateur inchangés).
+
+#### TEST-02 · Bilan de départ : rappel, saisie et reprise du bilan de fin (H14)
+- **Modèle** : spécification d'écran par Opus (O-13, Aujourd'hui, écran « Bilan »), code par Sonnet · **Dépend de** : TEST-01 ; avance une partie de C-08 (le type `TestRepere` et le catalogue), que C-08 complète en phase 6.
+- **Objectif** : appliquer `regles-planification.md` A.5 « Bilan de départ ». Catalogue `src/donnees/testsReperes.ts` (`TestRepere` de C-08) limité d'abord aux tests de la batterie ; fonction pure `testsDuBilan(profil, resultats, debutCycle)` qui rend, dans l'ordre de passage, les tests proposés (prérequis, poutre choisie) et ceux déjà couverts par un résultat de moins de 28 jours ; écran « Bilan » (une étape par test : consigne de la fiche, chrono si besoin, champ de résultat, « Je n'ai pas fait ce test »), chaque résultat enregistré en `ResultatTest` par `ecrire()` ; à la fin, une séance renseignée hors plan (H5) ; rappel dans O-13 et sur Aujourd'hui ; au bilan de fin, chaque test « départ → fin » en texte.
+- **Critères** : tests de `testsDuBilan` (sans poutre : pas de suspension maximale ; bilan de fin de 20 jours : rien à refaire ; de 35 jours : tout à refaire ; test manquant seul proposé) ; aucun bouton désactivé, « Plus tard » toujours possible ; relevé RU à 390, 768 et 1280 px.
 
 #### M-3 · « Mes cycles » : voir et ouvrir chaque cycle, supprimer un brouillon
 - **Modèle** : spécification par Opus au cadrage, code par Sonnet · **Dépend de** : — · **À faire avant** : les vagues qui créent des brouillons (l'entraîneur et l'import en créeront).

@@ -16,7 +16,7 @@ Ce document dit comment un plan se construit, à la main, par le générateur (`
 | `[PLAN]` | `docs/plan-v2.md` | Décision d'Arthur |
 | `[MOD]` | Modèle de données, `docs/architecture-v2.md` section 3 | Modèle en vigueur |
 | `[CDC]` | Choix de conception de l'expert entraînement | Valeur prudente, réglable, à afficher comme « proposition de l'app » |
-| `[ARTHUR]` | Choix assumé d'Arthur, tiré de sa philosophie d'entraînement (H11, H12) | Conviction, pas une preuve : l'app la présente comme une proposition, modifiable |
+| `[ARTHUR]` | Choix assumé d'Arthur, tiré de sa philosophie d'entraînement (H11, H12, H14) | Conviction, pas une preuve : l'app la présente comme une proposition, modifiable |
 
 Toute valeur chiffrée vient d'une de ces sources ou d'une décision d'Arthur (B…, F2). Une valeur marquée `[CDC]` n'a aucune source externe : l'app la présente comme une proposition et la rend réglable.
 
@@ -263,6 +263,30 @@ Ce plafond s'ajoute à la règle des 48 h, qui ne vise que les séances maximale
 ---
 
 ## A.5 Tests et progression d'une phase à l'autre
+
+### Bilan de départ (H14)
+
+Chaque cycle s'ouvre par un **bilan de départ** : une série de tests faite avant le cycle, pour comparer le début et la fin [ARTHUR] (H14). Il est **hors plan** : aucune séance de test n'est placée dans le cycle, et la règle F2 (un test n'est jamais dans une séance générée) reste vraie.
+
+- **Rappel, sans blocage** : à la création du cycle (O-13), une ligne « Fais ton bilan de départ avant ta première séance, pour voir tes progrès à la fin du cycle. » avec l'action « Faire mon bilan » ; sur Aujourd'hui, la même ligne tant que le bilan n'est pas fait et que la première semaine n'est pas finie. « Plus tard » la masque pour la journée. Le cycle démarre de toute façon [CDC].
+- **Reprise du bilan de fin** : pour chaque test, un résultat enregistré dans les **28 jours** avant le début du cycle compte comme résultat de départ ; l'app ne propose que les tests qui manquent. Si rien ne manque : « Ton bilan de fin de cycle du {date} sert de départ. » Aucun résultat n'est recopié : le départ se calcule à partir des dates [ARTHUR] (règle « fin d'un cycle = début du suivant »), 28 jours : [CDC].
+- **Repos avant la première séance** : si le bilan contient un test maximal (suspension maximale, traction lestée), l'app conseille 48 h avant la première séance dure ; le bilan s'enregistre comme une séance renseignée hors plan (H5), donc la règle des 48 h joue [CDC, conséquence de A3-1].
+- **Comparer** : à la fin du cycle, le bilan de fin montre chaque test « départ → fin » en texte, avec le sens du progrès ; les courbes restent en phase 6.
+
+**La batterie, dans l'ordre de passage** (environ 1 h 30 tout compris ; elle peut se faire en deux jours, tests 1 à 3 puis 4 à 7). Un test sans ses prérequis n'est pas proposé ; « Je n'ai pas fait ce test » est toujours possible.
+
+| # | Test | Pour qui | Fiche | Source |
+|---|---|---|---|---|
+| 0 | Échauffement en grimpant, puis mobilité : montée de pied, écart debout | Tous | existantes | [SYN], décision F2 |
+| 1 | Suspension maximale 7 s sur 20 mm | Poutre choisie (H11) et prérequis de A.5 | existante | [SYN] (Lattice) |
+| 2 | 2 blocs repères | Tous | `test-blocs-reperes` (à créer) | [SYN] |
+| 3 | Powerslap : hauteur touchée d'une main après une traction explosive | Au moins 5 tractions strictes | `test-powerslap` (à créer) | [SYN] (Draper et al., 2011 ; Langer et al., 2023) |
+| 4 | Traction lestée sur 2 répétitions si ses prérequis sont remplis, sinon tractions strictes au maximum | Tous | existantes | [VER 3], [SYN] |
+| 5 | Suspension au poids du corps sur 30 mm, jusqu'à l'échec | Au moins 1 an de pratique, adulte ; pas besoin de choisir la poutre : une réglette fixe suffit | `test-suspension-poids-du-corps-30mm` (à créer) | [SYN] (batterie IRCRA ; Langer et al., 2023) |
+| 6 | Suspension bras fléchis | Tous | existante | [SYN] (batterie IRCRA) |
+| 7 | Grille technique | Tous | à créer par PHI-01 | [ARTHUR] (H12) |
+
+Le **bilan de fin de cycle** reprend la même batterie, dans la dernière semaine allégée, plus les tests de fin de cycle (8 blocs en 50 minutes, tractions cadencées), trop longs pour la même séance que le bilan de départ.
 
 ### Tests de fin de phase (en fin de semaine allégée)
 
