@@ -2,7 +2,7 @@
 
 État au 07/12/2026. Ce document décrit l'app telle qu'elle est et ce qui est prévu ; l'historique des décisions est dans `docs/decisions-phase-1.md` et l'historique Git.
 
-Ce document dit comment un plan se construit, à la main, par le générateur (`src/regles/generateur.ts`) ou par l'assistant. Il ne décrit ni écran ni stockage : les données utilisées sont nommées dans `taches-entrainement.md`, section « Besoins de données ». Comment le générateur pioche dans la banque : `docs/specs/niveaux-de-detail.md` § 2.3 à 2.5. Les vérifications automatiques : `moteur-verification.md`.
+Ce document dit comment un plan se construit, à la main, par le générateur (`src/regles/generateur.ts`) ou par l'assistant. Il ne décrit ni écran ni stockage : les données utilisées sont nommées dans `docs/architecture-v2.md` § 3.7. Comment le générateur pioche dans la banque : `docs/specs/niveaux-de-detail.md` § 2.3 à 2.5. Les vérifications automatiques : `moteur-verification.md`.
 
 ## Conventions
 

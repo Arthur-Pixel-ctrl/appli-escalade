@@ -790,7 +790,7 @@ Deux onglets ouverts : la dernière écriture gagne (cas rare, accepté).
 **Retour et contrôles** : une séance rouverte se comporte comme une séance lancée (le retour du système ouvre « Quitter la
 séance ? », § 4.4) ; « Avant de commencer » (§ 7.7) ne se rejoue pas : il a été vu au lancement.
 
-Détail technique (ce qui est gardé, fonctions pures, tâches REP-01 à REP-04) : `docs/specs/reprise-seance.md`.
+Détail technique (ce qui est gardé, fonctions pures) : `docs/architecture-v2.md` § 3.4 ; tâches REP-01 à REP-04, faites : `docs/archives/reprise-seance.md`.
 
 ---
 
@@ -953,7 +953,7 @@ en page des écrans de séance ; le premier lancement.
 
 ## 16. Tâches
 
-Phase **4 bis** de `docs/backlog-v2.md`, faite : PIV-01 à PIV-14 (vagues 4b.1 à 4b.6), les corrections de l’audit de fin
+Phase **4 bis** de `docs/archives/backlog-v2-historique.md`, faite : PIV-01 à PIV-14 (vagues 4b.1 à 4b.6), les corrections de l’audit de fin
 de phase (vague 4b.7, AUD4B-01 à AUD4B-07) et la reprise d’une séance interrompue (vague 4b.8, REP-01 à REP-04). Reste
 la « Fin de phase 4 bis » : la semaine réelle d’Arthur sur le téléphone seul. État tâche par tâche : `README.md`.
 

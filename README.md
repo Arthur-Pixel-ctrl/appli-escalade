@@ -12,7 +12,7 @@ Les contenus d'entraînement, de nutrition et de mobilité sont des repères gé
 
 ## État
 
-Phases 0 à 4 faites (fondations, construire son plan, suivre le plan). Phase **4 bis, organisation par usage**, en cours. Feuille de route : [`docs/plan-v2.md`](docs/plan-v2.md) ; tâches : [`docs/backlog-v2.md`](docs/backlog-v2.md) ; tâches des phases précédentes : [`docs/archives/historique-taches.md`](docs/archives/historique-taches.md).
+Phases 0 à 4 faites (fondations, construire son plan, suivre le plan). Phase **4 bis, organisation par usage**, en cours. Feuille de route : [`docs/plan-v2.md`](docs/plan-v2.md) ; tâches à faire : [`docs/backlog-v2.md`](docs/backlog-v2.md) ; tâches faites : [`docs/archives/backlog-v2-historique.md`](docs/archives/backlog-v2-historique.md) et [`docs/archives/historique-taches.md`](docs/archives/historique-taches.md).
 
 | Tâche | Contenu | État |
 |---|---|---|
@@ -41,11 +41,12 @@ Phases 0 à 4 faites (fondations, construire son plan, suivre le plan). Phase **
 | AUD4B-05 | Carrefour : seuls les signaux d’arrêt des séances d’aujourd’hui et à venir en tête ; « Séance de … pas faite » et l’invitation au compte passent sous les boutons de la séance du jour (M-7, M-5) | Fait |
 | AUD4B-06 | Retour du système : « Précédent » ne quitte plus l’app depuis un écran ouvert ; une saisie non enregistrée demande confirmation ; une confirmation se ferme au retour ; plus de « Précédent » sans effet après un rechargement (I-4, M-6) | Fait |
 | AUD4B-07 | Tests à l’horloge fixée (plus de test instable) ; « Stop, ça fait mal » à 64 px sur les écrans de séance (M-8, M-10) | Fait |
-| SPEC-REPRISE | Conception de la reprise d’une séance interrompue (Opus) : rouvrir la séance là où elle en était, fiche « Séance pas terminée » au carrefour au-delà de 3 h ; vague 4b.8, 4 tâches REP-01 à REP-04 (`docs/specs/reprise-seance.md`) | Fait |
+| SPEC-REPRISE | Conception de la reprise d’une séance interrompue (Opus) : rouvrir la séance là où elle en était, fiche « Séance pas terminée » au carrefour au-delà de 3 h ; vague 4b.8, 4 tâches REP-01 à REP-04 (`docs/archives/reprise-seance.md`) | Fait |
 | REP-01 | Reprise d’une séance : le document de la séance en cours (table `appareil`, jamais synchronisée) et ses fonctions pures : seuil de 3 h, temps fermé, durée arrêtée, date du début (H10) | Fait |
 | REP-02 | Reprise d’une séance : les trois écrans de séance reprennent un état (`etatInitial`), préviennent à chaque changement (`onChangement`), rouvrent les mises en garde après « Stop » et annoncent la reprise (H10) | Fait |
 | REP-03 | Reprise d’une séance : l’app garde la séance à chaque changement (et en quittant le premier plan), la rouvre si moins de 3 h, l’efface à l’enregistrement ou en quittant, date la séance du jour de son début ; lancer une autre séance demande confirmation (H10) | Fait |
 | REP-04 | Reprise d’une séance : au carrefour, la fiche « Séance pas terminée » (terminer et l’enregistrer, la reprendre, l’abandonner) au-dessus de la séance du jour, et l’information quand une séance gardée était illisible (H10) | Fait |
+| SPECS-A-JOUR | Spécifications réécrites à l’état actuel, sans leurs amendements empilés ; backlog réduit aux tâches ouvertes (phase 5 et au-delà), l’ancien et les fichiers de tâches dans `docs/archives/` | Fait |
 | Phase 4 bis | Organisation par usage : corrections de l’audit (AUD4B-01 à AUD4B-07), puis semaine réelle sur le téléphone seul | En cours |
 
 ## Ouvrir l'app

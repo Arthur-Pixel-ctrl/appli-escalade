@@ -610,7 +610,7 @@ this.version(3).stores({
 
 `appareil` contient : `cleApiClaude` et `memoriserCle` (§ 5.2) ; `cleApiEtat` : `{ etat: 'verifiee' | 'refusee'; le: Horodatage }`, posé par « Vérifier la clé » (C-06, phase 5) ; `seanceEnCours` (ci-dessous). Accès : `lireAppareil`, `ecrireAppareil`, `effacerAppareil`.
 
-**La séance en cours** (H10 ; ce que voit le grimpeur, R-1 à R-6, et les tâches REP-01 à REP-04 : `docs/specs/reprise-seance.md`, dont ce paragraphe reprend la partie technique). Pendant une séance, l'état vit en mémoire. Si le système ferme l'app (veille longue, appel, appareil photo, mise à jour, rechargement), l'état gardé ici permet de reprendre la séance là où elle en était. Fichier `src/donnees/seanceEnCours.ts` :
+**La séance en cours** (H10 ; ce que voit le grimpeur, R-1 à R-6 : `docs/specs/design/organisation-par-usage.md` § 9.1 ; tâches REP-01 à REP-04, faites : `docs/archives/reprise-seance.md`). Pendant une séance, l'état vit en mémoire. Si le système ferme l'app (veille longue, appel, appareil photo, mise à jour, rechargement), l'état gardé ici permet de reprendre la séance là où elle en était. Fichier `src/donnees/seanceEnCours.ts` :
 
 ```ts
 interface Commun {
@@ -683,7 +683,7 @@ Décisions techniques :
 
 ### 3.7 Besoins de données des écrans et de l'entraînement : couverture
 
-Confrontation des besoins de données des spécifications (`parcours-et-ecrans.md` § 6 et `taches-entrainement.md`) avec ce modèle. « Stocké » = champ du modèle (avec la tâche qui l'a créé) ; « calculé » = jamais stocké ; « abandonné » = avec la raison.
+Confrontation des besoins de données des spécifications (`parcours-et-ecrans.md` § 6 et `docs/archives/taches-entrainement.md`, « Besoins de données ») avec ce modèle. « Stocké » = champ du modèle (avec la tâche qui l'a créé) ; « calculé » = jamais stocké ; « abandonné » = avec la raison.
 
 | Besoin | Décision |
 |---|---|
@@ -956,7 +956,7 @@ Toutes les questions posées par l'architecte sont tranchées (`docs/decisions-p
 
 ## 11. Phase 2
 
-La phase 2 (comptes, synchronisation, modèle v2, moteur indépendant de l'affichage, format de séance) est faite : 16 tâches, F2-01 à F2-16 (F2-14 fusionnée avec D-10), dans `docs/backlog-v2.md`. Restent reportées la recette de la phase 2 (`docs/recette-phase-2.md`) et la mise en place réelle de Supabase (F1, § 9). La reprise d'une séance interrompue, que le moteur pur de F2-01 rendait facile, est faite (H10, § 3.4).
+La phase 2 (comptes, synchronisation, modèle v2, moteur indépendant de l'affichage, format de séance) est faite : 16 tâches, F2-01 à F2-16 (F2-14 fusionnée avec D-10), dans `docs/archives/backlog-v2-historique.md`. Restent reportées la recette de la phase 2 (`docs/recette-phase-2.md`) et la mise en place réelle de Supabase (F1, § 9). La reprise d'une séance interrompue, que le moteur pur de F2-01 rendait facile, est faite (H10, § 3.4).
 
 ## 12. Sources consultées (17/11/2026)
 

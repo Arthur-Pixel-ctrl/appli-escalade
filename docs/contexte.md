@@ -2,6 +2,8 @@
 
 État au 07/12/2026. **Point d'entrée pour toute session de développement** : ce que l'app est aujourd'hui, comment elle est construite, où elle en est, et pourquoi elle est comme ça. Les détails font foi dans les documents cités ; ce fichier ne les remplace pas, il y mène.
 
+Les spécifications (`docs/specs/`, `docs/architecture-v2.md`) ont été réécrites à l'état actuel le 07/12 : elles décrivent l'app telle qu'elle est et ce qui est prévu, sans amendements. L'historique est dans Git et dans `docs/archives/`.
+
 ---
 
 ## 1. L'app aujourd'hui
@@ -65,12 +67,12 @@ Référence : `docs/specs/design/DESIGN.md`.
 
 ## 6. Où on en est
 
-- Phases 0 à 4 faites. **Phase 4 bis** (organisation par usage) codée et auditée ; corrections de l'audit (vague 4b.7) : 6 sur 7 en ligne.
-- **À faire, dans l'ordre** : AUD4B-06 (retour du système) ; conception puis code de la reprise d'une séance interrompue (vague 4b.8) ; la semaine réelle d'Arthur sur le téléphone seul ; puis la **phase 5** (assistant IA, « Mes cycles », mise à jour des outils de développement).
+- Phases 0 à 4 faites. **Phase 4 bis** (organisation par usage) codée et auditée ; corrections de l'audit (vague 4b.7) et reprise d'une séance interrompue (vague 4b.8) en ligne.
+- **À faire, dans l'ordre** : la semaine réelle d'Arthur sur le téléphone seul (H9) ; puis la **phase 5** (assistant IA, import d'un plan, « Mes cycles », mise à jour des outils de développement).
 - Ensuite : phase 6 (bilans en courbes), phase 7 (mobilité et nutrition), phase 8 (Apple Watch, en option, décision séparée).
 - Reportés : la recette de la phase 2 et la mise en place réelle de Supabase (Arthur la lancera quand il voudra).
 
-État tâche par tâche : `README.md` et `docs/backlog-v2.md`. Feuille de route : `docs/plan-v2.md`. Décisions : `docs/decisions-phase-1.md`.
+Ce qui reste à faire, tâche par tâche : `docs/backlog-v2.md`. Tâches faites : tableau « État » du `README.md`, `docs/archives/backlog-v2-historique.md` et `docs/archives/historique-taches.md`. Feuille de route : `docs/plan-v2.md`. Décisions : `docs/decisions-phase-1.md`.
 
 ## 7. Comment on travaille
 

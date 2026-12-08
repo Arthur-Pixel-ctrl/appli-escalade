@@ -408,7 +408,7 @@ Les écrans de séance gardent leur colonne de 480 px à toutes les largeurs.
   - repos : durée de 1 à 5 min (3 par défaut), « Lancer un repos » (« Repos en cours ({temps}), arrêter ») ;
   - action principale « Terminer la séance » → trois questions → débrief.
   - **Séance réalisée** : `mode: 'solo'` ; `etapes` = une entrée par partie (`titre`, `statut`, `refId` = exercice principal) ; en simple, une seule entrée (le nom de la séance, l'exercice principal s'il n'y a qu'une partie écrite), « faite » à « Terminer la séance » ; après « Stop, ça fait mal », les statuts restent tels quels. `marqueurs` = ceux de la version planifiée, calculés au lancement (`marqueursVersionPlanifiee`). `dureeMin` = le temps du chrono libre, ou, s'il n'a jamais été démarré, le temps depuis l'ouverture de l'écran (même règle qu'en détaillé : un oubli de « Démarrer » n'enregistre pas 0 min). La durée n'est pas modifiable dans les trois questions.
-  - Si l'app se ferme, la séance en bref se reprend là où elle en était (H10, `docs/specs/reprise-seance.md`).
+  - Si l'app se ferme, la séance en bref se reprend là où elle en était (H10, `docs/specs/design/organisation-par-usage.md` § 9.1).
 - **T-08 Séance solo** (détaillé) : la séance guidée, chrono réglé étape par étape.
 - « Déplacer » et « Sauter cette séance » marchent à tous les niveaux.
 
@@ -431,7 +431,7 @@ Documenté dans `docs/format-seance.md` (§ 4.1, § 4.2, « Niveaux de détail �
 
 ## 7. Tâches
 
-Détail dans `docs/backlog-v2.md`.
+Détail des tâches faites dans `docs/archives/backlog-v2-historique.md` ; celles prévues dans `docs/backlog-v2.md`.
 
 | Tâche | Contenu | État |
 |---|---|---|

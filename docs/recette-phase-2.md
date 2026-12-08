@@ -224,7 +224,7 @@ Cette vérification est déjà faite en B2. Coche-la ici seulement si B2 a bien 
 
 Ouvre la même adresse dans le navigateur de l'ordinateur. Pour cette partie, la fenêtre doit être large.
 
-> (pivot 30/11, H1) **C1 à C3 sont caducs** (décision H1 : tout sur tous les appareils). Cette recette n'a jamais été faite (F1) ; ces trois cas sont remplacés par la vérification de fin de phase 4 bis (`docs/backlog-v2.md`, « Fin de phase 4 bis » : une seule barre de quatre destinations, la même à toutes les largeurs, en bas sous 600 px et en haut au-dessus ; une séance se lance aussi sur l'ordinateur). C4 et la suite restent valables.
+> (pivot 30/11, H1) **C1 à C3 sont caducs** (décision H1 : tout sur tous les appareils). Cette recette n'a jamais été faite (F1) ; ces trois cas sont remplacés par la vérification de fin de phase 4 bis (`docs/archives/backlog-v2-historique.md`, « Fin de phase 4 bis » : une seule barre de quatre destinations, la même à toutes les largeurs, en bas sous 600 px et en haut au-dessus ; une séance se lance aussi sur l'ordinateur). C4 et la suite restent valables.
 
 ### C1. Mise en page ordinateur
 
