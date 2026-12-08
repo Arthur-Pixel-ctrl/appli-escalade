@@ -420,15 +420,16 @@ Structure étroite (liste de jours), page de séance U-03, actions de séance au
   - 7 lignes de jours. Jour de repos : bande creuse « Repos », avec « Ajouter une séance type » et « Séance vide »
     (aujourd’hui ou à venir seulement). Jour avec séance : **fiche de séance**.
 - **Fiche de séance** :
-  - en première ligne, si la séance est **faite**, **sautée** ou **manquée** : une `mention` avec le mot de
-    `ETIQUETTES_STATUT` (une seule source) : « Faite », « Sautée » ou « Manquée » ; dessous, une phrase en `texte-3` :
+  - en première ligne, si la séance est **faite**, **sautée**, **pas faite** (statut `manquee`) ou **remplacée** : une
+    `mention` avec le mot de `ETIQUETTES_STATUT` (une seule source) : « Faite », « Sautée », « Pas faite » ou « Remplacée » (H13) ; dessous, une phrase en `texte-3` :
     faite : « La modifier ne change pas la séance enregistrée. » ; sautée : « Elle ne compte plus dans les
     avertissements de la semaine. » (c’est pourquoi W-13 peut dire « Cette semaine ne contient rien pour : endurance »
-    quand la séance d’endurance est sautée) ; manquée : « Elle n’est pas rattrapée : on continue le plan. » (A3-6).
+    quand la séance d’endurance est sautée) ; pas faite : « Rien à rattraper : la suite du plan t’attend. » (A3-6) ; remplacée : « Remplacée par ta séance libre de
+    {jour}. » (`organisation-par-usage.md` § 8.1).
     Aujourd’hui et à venir : aucune marque (la ligne du jour porte déjà `aujourdhui`). Le statut se calcule
     (`statutSeance`) avec les séances réalisées déjà lues ; tant qu’elles ne sont pas lues, aucune marque (sinon
-    « Manquée » s’afficherait un instant sur une séance faite). Lecteur d’écran : le nom accessible de la fiche devient
-    « Séance : {nom}, faite » (« , sautée », « , manquée »), et la mention se lit en premier. **Tout reste
+    « Pas faite » s’afficherait un instant sur une séance faite). Lecteur d’écran : le nom accessible de la fiche devient
+    « Séance : {nom}, faite » (« , sautée », « , pas faite », « , remplacée »), et la mention se lit en premier. **Tout reste
     modifiable** (avertir sans bloquer), y compris « Retirer la séance » (sa confirmation dit « Les séances déjà faites
     ne bougent pas. ») ;
   - en-tête : étiquette de dureté, nom (modifiable en place), durée (calculée), **bascule « SOLO | GROUPE »** qui

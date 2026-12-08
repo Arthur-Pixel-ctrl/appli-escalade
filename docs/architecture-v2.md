@@ -230,6 +230,7 @@ export interface Profil {
   objectif: string
   anneesPratique: number
   experiencePoutre: 'aucune' | 'occasionnelle' | 'reguliere'
+  poutreChoisie?: boolean               // prévu (H11) : la poutre fait partie de mes objectifs ; absent = oui si experiencePoutre vaut 'reguliere', sinon non
   poidsCorpsKg: number | null           // facultatif ; tests en % du poids du corps ; jamais envoyé à l'assistant
   pointsFaibles: string
   seancesParSemaine: number
@@ -650,7 +651,7 @@ Décisions techniques :
 
 | Valeur | Comment on l'obtient |
 |---|---|
-| Statut d'une séance planifiée | Dans cet ordre : **faite** s'il existe une séance réalisée non supprimée avec ce `seancePlanifieeId` ; **sautée** si `sauteeLe` est posé ; **manquée** si la date est passée ; sinon **aujourd'hui** ou **à venir** (`statutSeance`) |
+| Statut d'une séance planifiée | Dans cet ordre : **faite** s'il existe une séance réalisée non supprimée avec ce `seancePlanifieeId` ; **sautée** si `sauteeLe` est posé ; **remplacée** si la date est passée et qu'une séance réalisée hors plan, non supprimée, est datée du même jour ou du lendemain (une séance hors plan ne remplace que la plus ancienne qui remplit la condition ; H13) ; **manquée** si la date est passée (affichée « Pas faite », H13) ; sinon **aujourd'hui** ou **à venir** (`statutSeance`) |
 | Date de début d'une phase et d'une semaine | `cycle.debut + (ordre − 1) × 28 j + (semaine − 1) × 7 j` |
 | Fin d'un cycle | `cycle.debut + nbSemaines × 7 − 1 j` (un dimanche, `finCycle`) |
 | Cycle en cours, phase en cours, semaine en cours | Cycle validé, non supprimé, non abandonné, qui couvre la date du jour (le plus récemment modifié si deux se chevauchent) |

@@ -1,6 +1,6 @@
 # Contexte de développement — Get me to 9a
 
-État au 07/12/2026. **Point d'entrée pour toute session de développement** : ce que l'app est aujourd'hui, comment elle est construite, où elle en est, et pourquoi elle est comme ça. Les détails font foi dans les documents cités ; ce fichier ne les remplace pas, il y mène.
+État au 08/12/2026. **Point d'entrée pour toute session de développement** : ce que l'app est aujourd'hui, comment elle est construite, où elle en est, et pourquoi elle est comme ça. Les détails font foi dans les documents cités ; ce fichier ne les remplace pas, il y mène.
 
 Les spécifications (`docs/specs/`, `docs/architecture-v2.md`) ont été réécrites à l'état actuel le 07/12 : elles décrivent l'app telle qu'elle est et ce qui est prévu, sans amendements. L'historique est dans Git et dans `docs/archives/`.
 
@@ -27,7 +27,7 @@ Référence : `docs/specs/design/organisation-par-usage.md` (navigation, largeur
 ## 2. Le modèle d'entraînement
 
 - **Cinq qualités** (doigts ; traction et gainage ; puissance ; résistance ; endurance), une dominante par séance ; quatre volets transversaux ; nutrition en soutien.
-- **Cycle de 12 semaines = 3 phases de 4 semaines** (3 de charge, 1 allégée et réglable), accent tournant ; une phase peut avoir la technique pour accent. À l'écran on dit « phase », jamais « bloc » (réservé au bloc d'escalade).
+- **Cycle de 12 semaines = 3 phases de 4 semaines** (3 de charge, 1 allégée et réglable), accent tournant ; une phase peut avoir la technique pour accent. **Décidé le 08/12, à coder** : la technique devient l'accent proposé de la phase 1, avec du dur gardé chaque semaine (H12), et la poutre n'est générée que si on la choisit, les doigts restant entretenus sans elle (H11). À l'écran on dit « phase », jamais « bloc » (réservé au bloc d'escalade).
 - **Banque d'exercices** : le générateur de plan, puis l'assistant, y piochent selon les objectifs, les séances par semaine, les prérequis, les lieux et les douleurs. Chaque fiche porte un statut de preuve, ses prérequis, ses contre-indications et des valeurs par défaut prudentes. Exercices personnels possibles, avec une référence « livre, page ».
 - **Trois niveaux de détail** d'une séance : Simple (type et une recommandation), Grandes lignes (3 ou 4 parties avec l'exercice principal), Détaillé (chaque étape avec chrono, séries, repos). Le niveau se choisit à la création du cycle, proposé selon les accents, et se change séance par séance. Il ne change que l'affichage : rien ne s'efface.
 - **Séances en groupe** : 1 à 3 objectifs globaux cohérents avec l'accent de la phase ; saisie d'un bloc en trois gestes (couleur, essais, résultat) ; mini-bloc avant ou après.
@@ -68,7 +68,7 @@ Référence : `docs/specs/design/DESIGN.md`.
 ## 6. Où on en est
 
 - Phases 0 à 4 faites. **Phase 4 bis** (organisation par usage) codée et auditée ; corrections de l'audit (vague 4b.7) et reprise d'une séance interrompue (vague 4b.8) en ligne.
-- **À faire, dans l'ordre** : la semaine réelle d'Arthur sur le téléphone seul (H9) ; puis la **phase 5** (assistant IA, import d'un plan, « Mes cycles », mise à jour des outils de développement).
+- **À faire, dans l'ordre** : les mots d'un plan qui change sans sentiment d'échec (MOT-01, H13) ; la semaine réelle d'Arthur sur le téléphone seul (H9) ; la poutre au choix et la technique en phase 1 (PHI-01, PHI-02) ; puis la **phase 5** (assistant IA, import d'un plan, « Mes cycles », mise à jour des outils de développement).
 - Ensuite : phase 6 (bilans en courbes), phase 7 (mobilité et nutrition), phase 8 (Apple Watch, en option, décision séparée).
 - Reportés : la recette de la phase 2 et la mise en place réelle de Supabase (Arthur la lancera quand il voudra).
 
@@ -103,4 +103,5 @@ L'historique n'est gardé que pour expliquer les choix. Les documents d'origine 
 
 - **Une DA « Topo » à fond clair** : la première version était sombre à accent unique ; elle a été remplacée par une identité propre, inspirée de Sisyf (plan et suivi d'une course de trail) sans rien en reprendre, tirée de l'escalade, et lisible en salle.
 - **Les livres cités, jamais recopiés** : Arthur a les versions papier de trois livres de référence ; leur contenu est protégé. L'assistant ne leur prête jamais une affirmation non vérifiée.
+- **La philosophie d'entraînement d'Arthur (08/12)** : l'app optimise la régularité, pas la performance ni l'obéissance au plan. D'où trois décisions : la poutre se choisit (H11), la technique d'abord (H12), et une séance non faite n'est jamais un échec (H13). La philosophie vit dans le second cerveau d'Arthur (note « Philosophie d'entraînement »).
 - **Sonnet au lieu de Haiku pour le mécanique** : à trois reprises, un agent Haiku a créé un rappel automatique malgré une interdiction écrite.

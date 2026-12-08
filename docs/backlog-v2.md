@@ -1,6 +1,6 @@
 # Backlog v2 — Get me to 9a
 
-État au 07/12/2026 : les phases 0 à 4 bis sont codées (tâches faites : tableau « État » du `README.md`, `docs/archives/backlog-v2-historique.md`, `docs/archives/historique-taches.md`). Ce fichier ne garde que **ce qui reste à faire** : la semaine réelle qui clôt la phase 4 bis, puis les phases 5 et 6, puis ce qui est prévu au-delà. Les spécifications citées (`docs/specs/`, `docs/architecture-v2.md`) sont à l'état actuel et font foi.
+État au 08/12/2026 : les phases 0 à 4 bis sont codées (tâches faites : tableau « État » du `README.md`, `docs/archives/backlog-v2-historique.md`, `docs/archives/historique-taches.md`). Ce fichier ne garde que **ce qui reste à faire** : la semaine réelle qui clôt la phase 4 bis, puis les phases 5 et 6, puis ce qui est prévu au-delà. Les spécifications citées (`docs/specs/`, `docs/architecture-v2.md`) sont à l'état actuel et font foi.
 
 **Comment lire et distribuer**
 1. Les tâches sont rangées par phase, puis par **vague** : les tâches d'une même vague touchent des fichiers distincts et peuvent tourner en parallèle (3 au plus). Une vague ne démarre que quand la précédente est finie et poussée.
@@ -13,8 +13,8 @@
 
 | Phase | Tâches qui restent | Fin de phase quand… |
 |---|---|---|
-| 4 bis. Organisation par usage | La semaine réelle (H9) | Une semaine réelle se prépare et se suit sur le téléphone seul |
-| 5. Assistant IA | 6 tâches en 4 vagues (C-06, E-12, E-13, E-15, C-07, D-23), plus M-3 et M-11 à spécifier | Un plan se crée avec l'entraîneur virtuel puis se retouche à la main, à toutes les largeurs |
+| 4 bis. Organisation par usage | MOT-01 (H13), puis la semaine réelle (H9) | Une semaine réelle se prépare et se suit sur le téléphone seul |
+| 5. Assistant IA | PHI-01 et PHI-02 (H11, H12) d'abord, puis 6 tâches en 4 vagues (C-06, E-12, E-13, E-15, C-07, D-23), plus M-3 et M-11 à spécifier | Un plan se crée avec l'entraîneur virtuel puis se retouche à la main, à toutes les largeurs |
 | 6. Bilans | 2 tâches en 2 vagues (C-08, D-24) | Les tests de fin de phase s'affichent en courbes |
 | 7. Mobilité et nutrition | Pas encore découpée | Les deux modules sont utilisables |
 | 8. Apple Watch (option) | Décision séparée | — |
@@ -60,6 +60,20 @@ Les numéros R-2 à R-10 sont cités tels quels par les spécifications et `CLAU
 
 Tout le code de la phase 4 bis est en ligne : PIV-01 à PIV-14, les corrections de l'audit (AUD4B-01 à AUD4B-07) et la reprise d'une séance interrompue (REP-01 à REP-04). La condition de H9 est remplie : la semaine réelle peut commencer. Elle clôt la phase 4 bis (ligne « Phase 4 bis » du README à passer en « Fait » après).
 
+#### MOT-01 · Un plan qui change sans sentiment d'échec (H13)
+- **Modèle** : Sonnet · **Dépend de** : — · **À faire avant** : la semaine réelle (choix d'Arthur du 08/12).
+- **Objectif** : les mots et le résumé qui faisaient d'une séance non faite un échec. Le statut `manquee` s'affiche « Pas faite » ; nouveau statut calculé `remplacee` ; Progression et le carrefour comptent les séances et la régularité, plus « faites sur prévues ».
+- **Lire** : `docs/specs/design/organisation-par-usage.md` § 5.1 (bloc « Ma progression »), le tableau des textes du carrefour (ligne « Séance pas faite »), § 7.7, § 8.1 (résumé, comptes, statut « Remplacée ») et § 11.1 (Statuts) ; `docs/specs/design/parcours-et-ecrans.md` (fiche de séance de la vue Semaine) ; `docs/architecture-v2.md` § 3.5 (statut d'une séance planifiée).
+- **Fichiers** : `src/donnees/plan.ts` (`statutSeance`, type `StatutSeance`, et leurs tests), `src/ecrans/plan/seances.outils.ts` (`ETIQUETTES_STATUT` et phrases de statut), `src/ecrans/accueil.outils.ts`, `src/ecrans/BlocMonPlan.tsx`, `src/ecrans/Progression.outils.ts`, `src/ecrans/plan/ActionsSeance.tsx`, `src/ecrans/plan/PageSeance.tsx`, `src/ecrans/plan/SemaineEtroite.tsx`, `src/composants/FicheSeance.tsx`, `src/ecrans/RenseignerSeance.tsx`, `src/ecrans/Debrief.tsx` selon ce que montre `grep -rn "anquée\|faites sur\|rattrap" src`.
+- **Étapes**
+  1. `statutSeance` : ajouter `remplacee` (après `sautee`, avant `manquee`) : jour passé et séance réalisée hors plan, non supprimée, datée du même jour ou du lendemain ; une séance hors plan ne remplace que la plus ancienne séance qui remplit la condition. Fonction pure, rien de stocké (R-8). Tests : même jour, lendemain, surlendemain (pas remplacée), deux séances prévues pour une séance hors plan, séance hors plan supprimée.
+  2. `ETIQUETTES_STATUT` : « Faite », « Sautée », « Pas faite », « Remplacée », « Aujourd’hui », « À venir ». Phrases : pas faite « Rien à rattraper : la suite du plan t’attend. » ; remplacée « Remplacée par ta séance libre de {jour}. » ; nom accessible « , pas faite », « , remplacée ».
+  3. Carrefour : « {Jour}, ta séance n’a pas eu lieu. Rien à rattraper : la suite du plan t’attend. » avec « Je l’ai faite : la renseigner » ; rien pour une séance remplacée.
+  4. Progression et « Ma progression » du carrefour : « Cette semaine : {f} séances · charge {c} », avec ou sans plan ; dessous, si {r} ≥ 2, « {r} semaines d’affilée avec au moins une séance » (fonction pure `semainesDAffilee(realisees, aujourdhui)`, testée : semaine en cours vide qui ne casse pas la série, séance hors plan qui compte, trou d'une semaine).
+  5. Actions de séance : une séance remplacée a les mêmes actions qu'une séance pas faite (§ 7.7).
+  6. `grep` final : plus aucun texte affiché ne contient « Manquée », « manquée », « faites sur » ni « pas rattrapée ».
+- **Critères** : tests verts ; relevé RU à 390, 768 et 1280 px du carrefour, de Progression, de la vue Semaine et de la page de séance ; RU-04 respecté (le statut reste visible, jamais replié).
+
 **[ARTHUR] Avant le premier jour**
 1. Sur le téléphone, et sur l'ordinateur s'il sert : ouvrir l'app et toucher « Nouvelle version disponible · Mettre à jour » (l'app ne s'installe pas seule). À faire **avant** de marquer une douleur résolue, de modifier le profil ou de faire un transfert par fichier : un appareil resté sur une ancienne version pourrait rouvrir une douleur reprise d'un ancien profil.
 2. Faire une sauvegarde : Profil → À savoir et données → « Sauvegarder mes données ».
@@ -93,9 +107,22 @@ Spécifications : `docs/specs/entrainement/assistant-ia.md` (D.1 à D.10), `docs
 - spécifier les deux tâches à part ci-dessous, **M-3** et **M-11** ;
 - spécifier **l'import d'un plan en fichier** (`organisation-par-usage.md` § 12 : format accepté, exercice inconnu de la banque, niveau de détail) et le découper en tâches ;
 - aligner les textes de O-10 sur le mot « l’entraîneur » (`parcours-et-ecrans.md` O-10, `organisation-par-usage.md` § 1.5) ;
+- spécifier et découper **PHI-01** et **PHI-02** ci-dessous (H11, H12), à faire avant les vagues de l'assistant, qui reprend ces règles ;
 - trancher les écarts de `assistant-ia.md` D.10 (validateur plus souple ou plus strict que la spécification) et l'écart 5 de `architecture-v2.md` § 13 (conseils à la saisie de la clé, peut-être avec C-06).
 
 ## Tâches à part de la phase 5
+
+#### PHI-01 · Séances types qui manquent pour H11 et H12 (recherche puis fiches)
+- **Modèle** : recherche sourcée et spécification par Opus, effort extra-élevé · **Dépend de** : — · **À faire avant** : PHI-02.
+- **Objectif** : deux séances types qui n'existent pas encore. (1) Entretien des doigts **sans poutre** : bloc dur à réglettes, rôle N, une exposition par semaine (A.3.2). (2) **Technique sur terrain exigeant** : lecture puis essais sur des blocs ou voies proches de sa limite, avec une ou deux habiletés travaillées (A5-5), rôle N ou C, dure. Chacune avec ses fiches, prérequis, valeurs par défaut prudentes et statut de preuve ; aucune fiche inventée sans source (`docs/verifications.md`).
+- **Aussi** : une fiche de test pour la grille technique (10 items notés de 1 à 5), reprise par C-08.
+- **Lire** : `docs/theorie-entrainement.md` (technique, doigts) ; `docs/specs/entrainement/seances-types.md` (format, C.4) ; `regles-planification.md` A.2, A.3.2, A.5 ; décisions H11 et H12.
+
+#### PHI-02 · Poutre choisie et technique en phase 1 dans le générateur, le profil et l'assistant
+- **Modèle** : Sonnet, après la spécification de PHI-01 · **Dépend de** : PHI-01.
+- **Objectif** : appliquer H11 et H12. `Profil.poutreChoisie?: boolean` (absent = oui si `experiencePoutre` vaut `reguliere`, sinon non ; `architecture-v2.md` § 3) ; la question dans le Profil et dans la fenêtre « Nouveau cycle » (O-13), avec une phrase qui dit pourquoi ; `accentsDeDepart` suit le nouveau tableau de `regles-planification.md` A.2 ; le tableau des choix du générateur (`niveaux-de-detail.md` § 2.4) remplace les séances de poutre par la séance de PHI-01 si la poutre n'est pas choisie, et la ligne `technique` garde une séance dure chaque semaine de charge ; la règle des cycles suivants et le test de suspension maximale suivent H11 ; l'« ordre conseillé » du prompt système (`assistant-ia.md`) et le contexte envoyé (`poutreChoisie`).
+- **Critères** : tests du générateur (B.11) : chaque profil, avec et sans poutre, donne un plan sans avertissement fort ; aucune fiche de poutre générée sans poutre choisie ; W-13 ne signale pas les doigts quand la poutre n'est pas choisie ; une phase technique a au moins une séance dure par semaine de charge ; relevé RU du Profil et de O-13.
+
 
 #### M-3 · « Mes cycles » : voir et ouvrir chaque cycle, supprimer un brouillon
 - **Modèle** : spécification par Opus au cadrage, code par Sonnet · **Dépend de** : — · **À faire avant** : les vagues qui créent des brouillons (l'entraîneur et l'import en créeront).
@@ -250,7 +277,7 @@ Spécifications : `docs/specs/entrainement/assistant-ia.md` (D.1 à D.10), `docs
 - **Lire** : `docs/specs/entrainement/regles-planification.md` A.5 ; `docs/specs/entrainement/seances-types.md` C.4 (T-01) ; `docs/specs/entrainement/moteur-verification.md` B.7 (P-09), B.8 (J-06) ; `docs/architecture-v2.md` § 3.2 (`ResultatTest`) ; `src/donnees/bibliotheque/tests.ts` ; `src/regles/types.ts` (`ResultatTestVerif`), `src/regles/adaptateur.ts`, `src/regles/passerelles.ts`.
 - **Fichiers** : créer `src/donnees/testsReperes.ts`, `testsReperes.test.ts` ; modifier `src/regles/passerelles.ts` (`contexteVerif` : `resultatsTests` avec `testNom` et `sensProgres` du catalogue).
 - **État du code (07/12)** : l'adaptateur porte déjà `estTest` (`src/regles/adaptateur.ts`) ; `contexteVerif` passe `resultatsTests: []`.
-- **Étapes** : type `TestRepere { id; nom; unite; sensProgres: 'hausse' | 'baisse'; qualite; quand: 'fin_de_phase' | 'fin_de_cycle'; ficheId?: string }` ; saisir les tests de A.5 dont la fiche existe ; aucun test inventé (les blocs repères, la pyramide et la grille technique n'ont pas de fiche).
+- **Étapes** : type `TestRepere { id; nom; unite; sensProgres: 'hausse' | 'baisse'; qualite; quand: 'fin_de_phase' | 'fin_de_cycle'; ficheId?: string }` ; saisir les tests de A.5 dont la fiche existe, et la grille technique dès que PHI-01 l'a créée (H12 : le progrès technique doit se voir) ; aucun test inventé (les blocs repères et la pyramide n'ont pas de fiche) ; le test de suspension maximale n'est proposé que si la poutre est choisie (H11).
 - **Critères** : P-09 et J-06 reçoivent les résultats enregistrés ; chaque test a sa source dans sa fiche.
 
 ## Vague 6.2

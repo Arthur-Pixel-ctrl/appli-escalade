@@ -16,6 +16,7 @@ Ce document dit comment un plan se construit, à la main, par le générateur (`
 | `[PLAN]` | `docs/plan-v2.md` | Décision d'Arthur |
 | `[MOD]` | Modèle de données, `docs/architecture-v2.md` section 3 | Modèle en vigueur |
 | `[CDC]` | Choix de conception de l'expert entraînement | Valeur prudente, réglable, à afficher comme « proposition de l'app » |
+| `[ARTHUR]` | Choix assumé d'Arthur, tiré de sa philosophie d'entraînement (H11, H12) | Conviction, pas une preuve : l'app la présente comme une proposition, modifiable |
 
 Toute valeur chiffrée vient d'une de ces sources ou d'une décision d'Arthur (B…, F2). Une valeur marquée `[CDC]` n'a aucune source externe : l'app la présente comme une proposition et la rend réglable.
 
@@ -39,7 +40,7 @@ Toute valeur chiffrée vient d'une de ces sources ou d'une décision d'Arthur (B
 | A1-3 | La semaine allégée est réglable (réduction de 40 à 60 %, 50 % par défaut) et désactivable. Quand elle est désactivée, la semaine 4 est une semaine de charge et aucun avertissement « semaine allégée oubliée » n'est émis. | [SYN] (Lattice : 40 à 60 % ; décharge inutile en rééducation, en entretien ou pour un débutant complet), [MOD] (`dechargeReductionPct` 50, plage 40 à 60) |
 | A1-4 | Une semaine de transition est conseillée entre deux cycles : grimpe libre, pas de séance maximale, pas de test. | [SYN] (« une semaine de transition entre cycles ») ; contenu de la semaine : [CDC] |
 | A1-5 | Accent tournant : chaque phase met en avant **une** qualité (son « accent ») ; les quatre autres sont entretenues chaque semaine de charge (voir A.3). | [PLAN], [SYN] (non linéaire à accent tournant ; Rucci : un objectif mis en avant, les autres entretenus) |
-| A1-6 | Deux priorités au plus en même temps : l'accent de la phase et, éventuellement, un volet mis en avant (technique, mental). Une phase peut aussi avoir la **technique** pour accent : c'est souvent ce qui limite autour du 7A. | [SYN] (Bechtel : deux priorités non concurrentes au plus) ; accent technique : décision B13 |
+| A1-6 | Deux priorités au plus en même temps : l'accent de la phase et, éventuellement, un volet mis en avant (technique, mental). Une phase peut aussi avoir la **technique** pour accent : c'est souvent ce qui limite autour du 7A ; c'est l'accent proposé pour la phase 1 (H12, A.2). | [SYN] (Bechtel : deux priorités non concurrentes au plus) ; accent technique : décisions B13 et H12 |
 | A1-7 | Un même protocole d'accent est gardé toute la phase (pas de changement de méthode au milieu d'une phase). | [SYN] (López : changer trop tôt coûte ; tendon plus lent que le muscle, maintien d'un même protocole plusieurs semaines) |
 
 ### Mode « objectif daté »
@@ -62,6 +63,26 @@ Règle générale : force en premier, puissance ensuite, résistance en dernier,
 
 ### Tableau de départ (premier cycle)
 
+Décisions H11 et H12 du 08/12 : la phase 1 a la **technique** pour accent, et l'accent `doigts` (poutre) n'est proposé que si la poutre est choisie (`Profil.poutreChoisie`). C'est un choix d'Arthur (principe « l'habileté d'abord ») qui s'écarte de la règle générale « force en premier » des sources : il est marqué [ARTHUR]. **Prévu** : le code suit encore l'ancien tableau (replié sous les deux paragraphes qui suivent) jusqu'à la tâche PHI-02.
+
+| Profil | Phase 1 | Phase 2 | Phase 3 | Source |
+|---|---|---|---|---|
+| **Bloc, cas général** (ex. bloqueur 7A visant 7B–7C) | `technique` | `puissance` | `resistance` (résistance courte : blocs triplés, à la minute, blocs longs) | [ARTHUR] (H12) ; puissance avant résistance : [SYN] |
+| **Bloc, poutre choisie** | `technique` | `doigts` | `puissance` (résistance courte entretenue) | [ARTHUR] (H11, H12) ; doigts avant puissance : [SYN] |
+| **Bloc, traction sous le repère, doigts au repère** | `technique` | `traction_gainage` | `puissance` | [ARTHUR] (H12) ; repère : [VER 3] ; ordre : [CDC] |
+| **Voie, cas général** (7a visant 7b–7c) | `technique` | `endurance` (continuité, puissance aérobie) | `resistance` (résistance longue) | [ARTHUR] (H12) ; endurance avant résistance : [SYN] (Bechtel) |
+| **Voie, poutre choisie** | `technique` | `doigts` | `resistance` longue (endurance entretenue : 2 séances sur 3, A.3.2) | [ARTHUR] (H11, H12), [CDC] |
+| **Objectif daté** (bloc ou voie) | `technique` | `puissance` (bloc) ou `endurance` (voie) ; `doigts` à la place si la poutre est choisie | `resistance` courte ou longue, puis affûtage (A1-9) | [ARTHUR] (H12) ; [SYN] (Lattice : puissance 2 à 6 semaines avant ; lactique 3 à 8 semaines avant) |
+| **Poutre choisie, expérience « aucune »** | comme ci-dessus ; la phase `doigts` n'utilise que les protocoles non maximaux (échelles 3-6-9, plan le plus simple, suspensions légères pieds au sol) | | | [SYN] (séquence prudente : 4 à 8 semaines au poids du corps avant le lest), [AUD B-3] |
+| **Moins d'un an de pratique** | `technique` | `traction_gainage` | `endurance` (bloc limite dès qu'un an de pratique est atteint) | [ARTHUR] (H12) ; poutre après un an sans blessure : [SYN] (coachs Lattice) ; bloc limite à partir d'un an : [AUD M-8] |
+
+**Une phase `technique` garde du dur (H12)** : chaque semaine de charge contient au moins une séance dure (bloc limite ; traction et gainage avant un an de pratique), et le travail technique se fait sur un terrain exigeant, pas seulement en volume facile. La grille technique (A.5) se remplit au début et à la fin de la phase, pour que le progrès se voie. Les séances types qui manquent (technique sur terrain dur) sont à créer (tâche PHI-01).
+
+**Poutre non choisie (H11)** : aucune séance de poutre n'est générée et l'accent `doigts` n'est pas proposé (il reste choisissable). Les doigts restent **entretenus** chaque semaine de charge par du bloc dur à réglettes (A.3.2). La poutre se choisit dans le profil, et à la création du cycle (O-13).
+
+<details><summary>Ancien tableau (suivi par le code jusqu'à PHI-02)</summary>
+
+
 | Profil | Phase 1 | Phase 2 | Phase 3 | Source |
 |---|---|---|---|---|
 | **Bloc, cas général** (ex. bloqueur 7A visant 7B–7C) | `doigts` | `puissance` | `resistance` (résistance courte : blocs triplés, à la minute, blocs longs) | [SYN] (« lecture bloc 7A vers 7B–7C : accents alternés doigts, puissance, résistance courte ; continuité à dose d'entretien ») |
@@ -71,6 +92,9 @@ Règle générale : force en premier, puissance ensuite, résistance en dernier,
 | **Objectif daté, voie** | `doigts` | `endurance` | `resistance` longue, puis affûtage | [SYN] (lactique 3 à 8 semaines avant l'objectif, après la puissance) |
 | **Expérience de poutre « aucune »** | `doigts`, avec les seuls protocoles non maximaux (échelles 3-6-9, plan le plus simple, suspensions légères pieds au sol) | comme le cas général | comme le cas général | [SYN] (séquence prudente : 4 à 8 semaines au poids du corps avant le lest), [AUD B-3] |
 | **Moins d'un an de pratique** | `traction_gainage` | `endurance` | `puissance` (bloc limite dès qu'un an de pratique est atteint) | Poutre après un an sans blessure : [SYN] (coachs Lattice) ; bloc limite à partir d'un an : [AUD M-8]. Ordre : [CDC] |
+
+
+</details>
 
 **Notes**
 - Les repères de force sont des moyennes de population, pas des seuils : écarts-types de 14 à 19 points [VER 3]. L'app les affiche comme « repère », jamais comme objectif à atteindre.
@@ -83,7 +107,7 @@ Appliquée à la fin de chaque cycle, sur les tests de fin de phase (A.5) et la 
 
 | Situation | Accent proposé pour la phase 1 du cycle suivant | Source |
 |---|---|---|
-| Test de doigts sous le repère de la cotation actuelle | `doigts` | [SYN] |
+| Test de doigts sous le repère de la cotation actuelle | `doigts` si la poutre est choisie ; sinon une information propose de la choisir (H11) | [SYN] |
 | Tests de doigts et de traction au repère, mais cotation et taux de réussite qui stagnent sur le cycle | Garder l'ordre physique et mettre en avant le volet technique et tactique (A1-6) : 20 à 30 min d'exercices techniques par séance, une ou deux habiletés par mois | [SYN] (règle de décision ; Bridgewater : 20 à 30 min, une à deux habiletés par mois) |
 | Test de traction sous le repère, doigts au repère | `traction_gainage` | [VER 3], [CDC] |
 | Un test repère a baissé sur 2 semaines avec de la fatigue | Pas de nouveau cycle tout de suite : une semaine allégée de plus | [SYN] (« décharge si un test repère baisse sur 2 semaines avec fatigue ») ; Bechtel : 1 à 2 semaines de coupure si les chiffres baissent de façon répétée |
@@ -121,7 +145,7 @@ Une qualité est « entretenue » dans une semaine de charge si au moins une ét
 
 | Qualité | Entretien minimal par semaine de charge | Source |
 |---|---|---|
-| `doigts` | 1 exposition : poutre courte ou bloc dur à réglettes | [SYN] (Lattice, entretien : une séance de doigts intense par semaine) |
+| `doigts` | 1 exposition : poutre courte si la poutre est choisie ; sinon bloc dur à réglettes, jamais de poutre (H11) | [SYN] (Lattice, entretien : une séance de doigts intense par semaine) |
 | `traction_gainage` | 1 étape de traction ou de gainage | [CDC] |
 | `puissance` | 1 séance de bloc limite (ou planche, intervalles de force) | [SYN] (« le bloc limite reste hebdomadaire ») |
 | `resistance` | Bloqueur : 1 bloc de résistance ou d'endurance | [SYN] (Lattice : au moins une séance d'endurance par semaine pour un bloqueur) |
@@ -258,7 +282,7 @@ Les tests sont des fiches de la banque marquées « test » (`src/donnees/biblio
 | Grille technique (10 items notés de 1 à 5) | Toutes les 4 à 6 semaines | — | — | [SYN] |
 | Mobilité au mètre ruban : montée de pied, écart debout ; épaules mains dans le dos en contrôle facultatif | Tous les 2 à 3 mois | — | — | [SYN], décision F2 |
 
-Les blocs repères, la pyramide et la grille technique n'ont pas de fiche de test. Sans les prérequis du test maximal de doigts, l'app propose seulement les tests sans prérequis et la question du test de 15 s sur 25 mm (qui sert de porte d'entrée) [CDC]. Entre deux tests, l'estimation de Bechtel peut servir une fois par mois : (secondes tenues × charge totale × 0,0333) + charge totale, à partir d'une tenue de 5 à 10 s [SYN].
+Les blocs repères, la pyramide et la grille technique n'ont pas de fiche de test ; la grille technique en aura une (H12, tâche C-08). Le test de suspension maximale n'est proposé que si la poutre est choisie (H11). Sans les prérequis du test maximal de doigts, l'app propose seulement les tests sans prérequis et la question du test de 15 s sur 25 mm (qui sert de porte d'entrée) [CDC]. Entre deux tests, l'estimation de Bechtel peut servir une fois par mois : (secondes tenues × charge totale × 0,0333) + charge totale, à partir d'une tenue de 5 à 10 s [SYN].
 
 Courbes de progression : Prévu, phase 6.
 
@@ -349,4 +373,4 @@ Le moteur (`moteur-verification.md`) les applique toutes. Principe : **avertir, 
 
 ## Écarts relevés avec le code (07/12)
 
-Aucun écart sans décision qui l’explique. À noter : l’objectif OS-05 utilise la fiche `mental-ecole-de-vol` (20 min) ; la version courte de 15 min (`mental-chute-module-voie`) existe mais reste hors génération en attendant la validation d’Arthur.
+Prévu, décisions du 08/12 : le tableau de départ (A.2), l'entretien des doigts sans poutre (A.3.2) et la règle des cycles suivants appliquent H11 et H12 ; le code suit encore l'ancien tableau jusqu'aux tâches PHI-01 et PHI-02 (`docs/backlog-v2.md`). Sinon, aucun écart sans décision qui l’explique. À noter : l’objectif OS-05 utilise la fiche `mental-ecole-de-vol` (20 min) ; la version courte de 15 min (`mental-chute-module-voie`) existe mais reste hors génération en attendant la validation d’Arthur.

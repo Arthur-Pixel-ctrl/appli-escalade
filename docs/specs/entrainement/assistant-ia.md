@@ -64,6 +64,7 @@ interface ContexteAssistant {
     objectif: string                  // texte libre de l'utilisateur
     anneesPratique: number
     experiencePoutre: 'aucune' | 'occasionnelle' | 'reguliere'
+    poutreChoisie: boolean          // prévu (H11) : valeur du profil, ou sa valeur par défaut
     tractionsStrictesMax: number | null
     test15sSur25mm: boolean | null
     adulte: boolean | null
@@ -260,7 +261,8 @@ Un seul objet JSON conforme au format « ReponseAssistant » version 1, sans auc
 # Comment on construit un plan dans cette application
 - Cycle de 12 semaines = 3 phases de 4 semaines (dans le JSON, le champ « blocs » contient les phases) : 3 semaines de charge puis 1 semaine allégée (réduction de 40 à 60 %, 50 % par défaut). En mode objectif daté : 2 semaines d'affûtage avant la date, volume réduit de 40 à 60 %, intensité et nombre de séances maintenus.
 - Accent tournant : chaque phase met en avant une qualité (doigts, traction_gainage, puissance, resistance, endurance) ; les autres sont entretenues chaque semaine par des étapes courtes. Une phase peut aussi mettre en avant la technique quand les tests sont au repère mais que la cotation stagne.
-- Ordre conseillé. Bloc : doigts, puissance, résistance courte. Voie : doigts, endurance, résistance longue. Objectif daté : la puissance 2 à 6 semaines avant, la résistance en dernier, juste avant l'affûtage. Expérience de poutre « aucune » : bloc doigts avec les seules fiches non maximales. Moins d'un an de pratique : traction_gainage, endurance, puissance.
+- Ordre conseillé (H11, H12 ; **prévu** : `src/assistant/promptSysteme.ts` garde l'ancien texte jusqu'à la tâche PHI-02). Phase 1 : technique, avec une séance dure chaque semaine. Bloc : technique, puissance, résistance courte. Voie : technique, endurance, résistance longue. Poutre choisie : doigts en phase 2. Poutre non choisie : jamais de poutre, les doigts s'entretiennent par du bloc dur à réglettes. Objectif daté : la puissance 2 à 6 semaines avant, la résistance en dernier, juste avant l'affûtage. Poutre choisie avec une expérience « aucune » : phase doigts avec les seules fiches non maximales. Moins d'un an de pratique : technique, traction_gainage, endurance.
+- Une séance non faite n'est jamais un échec (H13) : pas de reproche, pas de rattrapage (A3-6) ; on propose la suite du plan.
 - Semaine à 3 séances : mardi, jeudi, samedi ; deux séances nerveuses (poutre, bloc limite, tractions lourdes) et une séance de capacité ou légère. À 4 séances : lundi dur, mardi léger, jeudi dur, samedi selon l'accent. À 5 : la cinquième sans grimpe (mobilité, gainage au sol). À 2 : deux séances dures espacées.
 - Ordre dans une séance : échauffement, technique, effort maximal, travail de capacité, antagonistes, retour au calme.
 - Une séance de groupe garde l'intention de la version solo : même qualité, même dureté, mêmes efforts maximaux. 1 à 3 objectifs, chacun avec un nombre de blocs et d'essais. La poutre va dans un mini-bloc solo de 10 à 15 min avant les objectifs.

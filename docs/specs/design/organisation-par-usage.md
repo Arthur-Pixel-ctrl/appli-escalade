@@ -96,7 +96,7 @@ visible sans défiler, barre comprise.
 | **RU-01** | **Une action principale** (résine) par écran, au plus. Elle est dans le flux, juste après ce qu’elle concerne (la fiche de la séance du jour, le résumé de la semaine, le titre d’une liste longue), **à la même place relative à toutes les largeurs**. Sur un écran de séance ou un formulaire, elle est à la fin. Jamais dans la barre, jamais collée en bas de l’écran par-dessus le contenu. | Protocole § 2.1, compte `principales` : 0 ou 1, à 390 et à 1280. | `DESIGN.md` § 9 ; `parcours-et-ecrans.md` principe 2 |
 | **RU-02** | **Cibles de 48 × 48 px** au moins, **64 px** pour les actions de séance, **8 px** au moins entre deux cibles voisines. Deux exceptions : les cases de la bande des 12 semaines (24 px de large au moins, 48 px de haut), parce que « Semaine précédente » et « Semaine suivante » (48 px) font la même chose ; un bouton en ligne dans une phrase (`bouton-en-ligne`, par exemple « Compléter mon profil »), 24 px de haut au moins. | Protocole § 2.1, liste `ciblesTropPetites` vide à 390. | Google : 48 × 48 dp et 8 dp d’écart ; Apple : 44 × 44 pt ; WCAG 2.2, critère 2.5.8 (24 px ; exceptions d’un contrôle équivalent et d’une cible dans une phrase) |
 | **RU-03** | **Divulgation progressive** sous 1 024 px : au plus **5 blocs** dans le premier écran ; au plus **7 replis** par écran. Un bloc = un enfant direct du contenu : en-tête, fiche, groupe de boutons, ligne ; les signaux d’arrêt ne comptent pas ; l’en-tête d’une vue du Plan et l’en-tête commun du Plan qui le suit (§ 7.3 : ligne « autre cycle », choix de vue, « Exercices ») forment **un seul bloc**, comme « ← {origine} », la mention et le titre d’une page. Un repli a un libellé qui dit ce qu’il montre (« Réglages du cycle », « Voir les 5 autres étapes »). **Un seul niveau** : pas de repli dans un repli ; le « Pourquoi ? » d’un avertissement est le seul second niveau admis. À 1 024 px et plus, les replis sont des sections ouvertes, sans bouton. **Formulaire** (U-02 temps 1, O-13, O-08, « Mon profil » ouvert) : la limite de 5 blocs ne s’applique pas ; les champs restent dans l’ordre, chacun avec son libellé, le facultatif replié (RU-11), l’action principale à la fin, sous le pli s’il le faut (RU-01) ; le premier écran montre le titre et le premier champ. Pourquoi : un formulaire coupé en écrans pour tenir la règle serait plus long à remplir, pas plus lisible. | À 390 : compter les blocs du premier écran ; protocole § 2.1, compte `replis`. | Apple, *Disclosure controls* (l’essentiel visible, libellé descriptif) ; Nielsen Norman Group, *Progressive disclosure* (deux niveaux au plus, déclencheur dont on devine l’effet) |
-| **RU-04** | **Jamais replié, jamais caché** : un signal d’arrêt (rubalise brique) ; « Stop, ça fait mal » ; le signal de douleur et la liste des douleurs déclarées ouvertes ; le statut d’une séance (faite, sautée, manquée) ; « BROUILLON » sur un cycle non validé ; les rappels de sécurité d’une séance (« À respecter », rappel du bloc) ; le coût estimé avant une demande à l’entraîneur (phase 5) ; toute phrase qui dit qu’une donnée n’est pas enregistrée ou pas envoyée ; les questions de sécurité d’un exercice perso. Un **avertissement ambre** peut être résumé et compté dans une vue d’ensemble (semaine, carrefour) s’il est ouvert en entier là où il est le plus précis (page de séance, fiche) ; là, son titre reste visible et seuls son « Pourquoi ? » et sa suite se replient (ou « Je garde ce choix », qui le réduit à une ligne). **Vue d’ensemble de plusieurs semaines** (vues Cycle et Phase, aux deux largeurs ; H8) : les signaux d’arrêt du plan y sont **regroupés**, ni répétés ni repliés : leur nombre en brique dans la ligne chiffrée et dans le résumé de chaque repli qui en contient (RU-05), un repère brique avec son nombre sur chaque semaine concernée, et « Ouvrir la semaine {n} ». Chacun reste **en entier** là où il se lit pour agir : sa semaine (vue Semaine), la page ou la fiche de sa séance, le carrefour (séances d’aujourd’hui et à venir de la semaine, § 5.1) et « Avant de commencer » (§ 7.7). Pourquoi : avec une douleur déclarée, un cycle de 12 semaines en porte une centaine ; répétés en entier, ils rendaient la vue Cycle inutilisable au téléphone et usaient la confiance dans les signaux. Les seuls signaux d’arrêt du plan viennent des douleurs déclarées (S-04, S-05, S-06), dont le signal reste en tête du carrefour. | Revue de chaque écran à 390 : aucun de ces éléments dans un repli fermé ; dans une vue d’ensemble, chaque signal d’arrêt compté et repéré sur sa semaine. | `CLAUDE.md` (signaux d’arrêt visibles) ; C-03 (pile jamais limitée) ; `parcours-et-ecrans.md` § 4 (ouvert au niveau le plus précis, résumé ailleurs) ; H8 |
+| **RU-04** | **Jamais replié, jamais caché** : un signal d’arrêt (rubalise brique) ; « Stop, ça fait mal » ; le signal de douleur et la liste des douleurs déclarées ouvertes ; le statut d’une séance (faite, sautée, pas faite, remplacée) ; « BROUILLON » sur un cycle non validé ; les rappels de sécurité d’une séance (« À respecter », rappel du bloc) ; le coût estimé avant une demande à l’entraîneur (phase 5) ; toute phrase qui dit qu’une donnée n’est pas enregistrée ou pas envoyée ; les questions de sécurité d’un exercice perso. Un **avertissement ambre** peut être résumé et compté dans une vue d’ensemble (semaine, carrefour) s’il est ouvert en entier là où il est le plus précis (page de séance, fiche) ; là, son titre reste visible et seuls son « Pourquoi ? » et sa suite se replient (ou « Je garde ce choix », qui le réduit à une ligne). **Vue d’ensemble de plusieurs semaines** (vues Cycle et Phase, aux deux largeurs ; H8) : les signaux d’arrêt du plan y sont **regroupés**, ni répétés ni repliés : leur nombre en brique dans la ligne chiffrée et dans le résumé de chaque repli qui en contient (RU-05), un repère brique avec son nombre sur chaque semaine concernée, et « Ouvrir la semaine {n} ». Chacun reste **en entier** là où il se lit pour agir : sa semaine (vue Semaine), la page ou la fiche de sa séance, le carrefour (séances d’aujourd’hui et à venir de la semaine, § 5.1) et « Avant de commencer » (§ 7.7). Pourquoi : avec une douleur déclarée, un cycle de 12 semaines en porte une centaine ; répétés en entier, ils rendaient la vue Cycle inutilisable au téléphone et usaient la confiance dans les signaux. Les seuls signaux d’arrêt du plan viennent des douleurs déclarées (S-04, S-05, S-06), dont le signal reste en tête du carrefour. | Revue de chaque écran à 390 : aucun de ces éléments dans un repli fermé ; dans une vue d’ensemble, chaque signal d’arrêt compté et repéré sur sa semaine. | `CLAUDE.md` (signaux d’arrêt visibles) ; C-03 (pile jamais limitée) ; `parcours-et-ecrans.md` § 4 (ouvert au niveau le plus précis, résumé ailleurs) ; H8 |
 | **RU-05** | **Un repli ne cache pas de compte** : fermé, il montre les nombres utiles (« 3 avertissements », « 5 autres étapes · 45 min », « 2 objectifs »). Un avertissement résumé reste compté partout. | À 390 : chaque repli fermé a un résumé chiffré quand son contenu se compte. | `parcours-et-ecrans.md` § 4 |
 | **RU-06** | **Rien ne dépend du survol ni du glisser.** Chaque glisser-déposer a son bouton (« Ajouter à… », « Monter », « Descendre », « Déplacer », « Copier », « Coller ») ; sous 1 024 px, pas de glisser du tout. Chaque infobulle a son équivalent visible au toucher. Sur large au doigt (iPad en paysage), la page défile même quand le doigt part d’une fiche ou d’une étiquette. | Chaque parcours du plan au toucher seul à 390, puis au clavier seul à 1280. | Vercel, *Touch & Interaction* (gestes doublés d’un toucher et du clavier) ; Apple, *Accessibility* |
 | **RU-07** | **Même app à toutes les largeurs** : mêmes fonctions, mêmes libellés, même ordre des blocs. Seuls changent la disposition, la densité et la forme d’un conteneur. Exceptions admises, liste fermée : (a) sur large, le glisser-déposer en plus des boutons ; (b) sur large, le carrefour montre un aperçu du plan et de la progression (mêmes données, aucune action en plus) ; (c) sur large, la page de séance U-03 n’existe pas : ses actions sont au pied de la fiche dans la semaine, et « Modifier la séance » n’y existe pas (la fiche est déjà éditable) ; (d) sur large, le sommaire du Profil. | Pour chaque écran : lister les actions à 390 et à 1280 ; les deux listes sont identiques, aux exceptions près. | H1 ; Android, *Window size classes* (choisir la mise en page par la largeur, jamais par le type d’appareil) ; Apple, *Tab bars* (mêmes onglets d’une taille à l’autre) |
@@ -306,8 +306,8 @@ Le même ordre à toutes les largeurs.
    hors limite, ligne « Ton profil ne dit pas encore… », S-03 regroupés) ; « Objectifs de la phase ». Sans plan en
    cours, le bloc se réduit à la ligne de la colonne « Mon plan » du § 5.2 et à « Ouvrir mon plan » (états « Cycle en
    brouillon » et « Cycle à venir »), ou n’apparaît pas (autres états).
-7. **« Ma progression »** (`h2`) : mention « Cette semaine : {f} séances faites sur {p} prévues · charge {c} » (sans plan :
-   « Cette semaine : {f} séances · charge {c} ») ; ligne-bouton « Voir ma progression ». Sur large s’ajoutent les 3
+7. **« Ma progression »** (`h2`) : mention « Cette semaine : {f} séances · charge {c} », avec ou sans plan (H13 : pas de
+   ratio sur le prévu) ; ligne-bouton « Voir ma progression ». Sur large s’ajoutent les 3
    dernières séances (lignes vers leur débrief). Prévu, phase 6 : « Derniers tests » (D-24).
 
 **Premier écran.** À 390 × 844, séance de 9 étapes, sans signal : en-tête, fiche (4 lignes et le repli), les deux
@@ -361,7 +361,7 @@ proposer. » Elle s’affiche tant qu’aucun cycle n’existe (calculé : aucun
 | Cycle terminé | Ton cycle est fini · Il s’est terminé le {date}. · Voir ma progression |
 | Repos sans séance à venir | Aucune autre séance prévue dans ce cycle. |
 | Séance sans mode disponible (ne devrait pas arriver, D-27) | Cette séance n’a pas encore d’étapes. Complète-la dans ton plan, ou fais une séance libre. |
-| Séance manquée | Séance de {jour} pas faite. Elle n’est pas rattrapée : on continue le plan. · Je l’ai faite : la renseigner |
+| Séance pas faite (statut `manquee`) | {Jour}, ta séance n’a pas eu lieu. Rien à rattraper : la suite du plan t’attend. · Je l’ai faite : la renseigner (H13 ; une séance remplacée n’affiche rien ici) |
 | Séance pas terminée (R-2) | Séance pas terminée · {nom} · commencée {quand} · Terminer et l’enregistrer · La reprendre · L’abandonner |
 | Abandonner une séance pas terminée | Abandonner cette séance ? · Rien ne sera enregistré. · Abandonner · Rester |
 | Séance gardée illisible | Une séance en cours n’a pas pu être reprise. Tu peux la renseigner dans Progression. |
@@ -517,8 +517,8 @@ cases restantes de la phase sont prises. ».
 
 « Copier », « Coller ici », « Déplacer », « Recopier la semaine 1 » et le glisser-déposer ne sont pas concernés : ils
 travaillent sur des séances déjà posées. Pourquoi jamais sur un jour passé : une séance posée sur un jour passé serait
-aussitôt « Manquée », ne se déplacerait ni ne se sauterait plus (A3-6), fausserait « faites sur prévues » et ferait dire
-au carrefour « Séance de lundi pas faite » ; une séance faite sans l’app se renseigne (U-02).
+aussitôt « Pas faite », ne se déplacerait ni ne se sauterait plus (A3-6) et ferait dire au carrefour « Lundi, ta séance
+n’a pas eu lieu » ; une séance faite sans l’app se renseigne (U-02).
 
 ### 7.6 Vue Semaine (O-05) en liste de jours
 
@@ -549,8 +549,9 @@ encore aligné sur cette règle : il sert surtout à compléter une séance exis
 ### 7.7 Page de séance du plan (U-03) et actions de séance
 
 **Étroit, visible d’emblée** : « ← Semaine {n} » ; mention « Jeudi 3 déc. · {statut} » ; titre (nom) ; si la séance est
-faite, sautée ou manquée, sa marque et la phrase de son statut (« La modifier ne change pas la séance enregistrée. »,
-« Elle ne compte plus dans les avertissements de la semaine. », « Elle n’est pas rattrapée : on continue le plan. ») ; les
+faite, sautée, pas faite ou remplacée, sa marque et la phrase de son statut (« La modifier ne change pas la séance
+enregistrée. », « Elle ne compte plus dans les avertissements de la semaine. », « Rien à rattraper : la suite du plan
+t’attend. », « Remplacée par ta séance libre de {jour}. ») ; les
 avertissements de la séance, avec les mêmes composants que la fiche de la structure large (arrêts en entier ;
 avertissements avec leur titre, « Pourquoi ? », correction, « Je garde ce choix ») ; la fiche à son niveau (4 lignes,
 puis « Voir les {n} autres étapes ») ; les actions.
@@ -563,7 +564,7 @@ Actions, les mêmes à toutes les largeurs (composant `ActionsSeance`, fonction 
 | Aujourd’hui, à venir | « Faire cette séance maintenant » (mode habituel ; l’autre mode en second, « La faire seul » ou « La faire en groupe ») | « Modifier la séance » (page étroite seulement), « Déplacer » (jours restants de la semaine à partir d’aujourd’hui, C-05 ; feuille ; absent s’il n’en reste aucun), « Sauter cette séance » (confirmation) |
 | Sautée, jour pas passé | — | « Annuler le saut », « Modifier la séance » |
 | Faite | « Revoir le débrief » | « Modifier la séance » (sa phrase : « La modifier ne change pas la séance enregistrée. ») |
-| Manquée | — | « Je l’ai faite : la renseigner » (U-02 prérempli), « Modifier la séance ». Jamais « Déplacer » ni « Sauter » (A3-6) |
+| Pas faite (statut `manquee`) ou remplacée | — | « Je l’ai faite : la renseigner » (U-02 prérempli), « Modifier la séance ». Jamais « Déplacer » ni « Sauter » (A3-6) |
 | Passée et sautée | — | « Modifier la séance » |
 | Séance d’un cycle en brouillon (tout statut) | — | « Modifier la séance » (page étroite), et « Revoir le débrief » si une séance faite la cite ; à la place des autres actions, la phrase « Cycle en brouillon : valide-le dans la vue Cycle pour faire cette séance. » |
 
@@ -571,7 +572,7 @@ Une séance de brouillon ne propose jamais « Faire cette séance maintenant »,
 « Déplacer », « Sauter cette séance », « Annuler le saut » ni « Je l’ai faite : la renseigner » : un brouillon n’apparaît
 jamais dans une séance (§ 7.12) et U-02 ne propose que les séances du cycle en cours. Sur sa page, l’étiquette
 « Brouillon » sous le titre, avant la phrase du statut (RU-04, comme l’en-tête de la vue Semaine). Son statut calculé
-(« Manquée », « À venir »…) est celui qu’elle aura une fois le cycle validé.
+(« Pas faite », « À venir »…) est celui qu’elle aura une fois le cycle validé.
 
 Sur **large**, ces actions s’ajoutent au pied de chaque fiche éditable de la vue Semaine, en boutons seconds (l’action
 principale de la vue Semaine reste « Ajouter une séance ») ; « Modifier la séance » n’y existe pas, la fiche est déjà
@@ -660,8 +661,8 @@ partagées par l’écran et par `deplacerSeance`, `sauterSeance` et `annulerSau
 
 ### 8.1 Progression (T-13 et O-11)
 
-Visible d’emblée : titre « Progression » ; résumé « Cette semaine : {f} séances faites sur {p} prévues · charge {c} »
-(sans plan en cours : « Cette semaine : {f} séances · charge {c} ») ; action principale **« Renseigner une séance »**
+Visible d’emblée : titre « Progression » ; résumé « Cette semaine : {f} séances · charge {c} », avec ou sans plan en
+cours, et dessous, si {r} vaut 2 ou plus, « {r} semaines d’affilée avec au moins une séance » (H13) ; action principale **« Renseigner une séance »**
 (sous le résumé : liste longue, RU-01) ; les séances des 4 dernières semaines, groupées par semaine avec la charge en tête
 de groupe. Plus bas, s’il y en a : « Voir les {n} semaines précédentes » (« Voir la semaine précédente » s’il n’en reste
 qu’une ; bouton second, qui les ajoute à la suite). Les séances sont rangées **par date de séance**, puis par heure
@@ -669,8 +670,19 @@ d’enregistrement ; chaque ligne montre la date de la séance (pas celle de l�
 « libre ». Toucher une ligne ouvre le débrief. Large : même écran, colonne de 640 px.
 
 Comptes : « faites » = séances réalisées non supprimées dont la date est dans la semaine en cours (lundi à dimanche),
-avec ou sans plan ; « prévues » = séances du cycle en cours de la même semaine, non sautées ; « charge » = somme des charges
-des séances faites (`chargeSeance`).
+avec ou sans plan ; « charge » = somme des charges des séances faites (`chargeSeance`) ; {r} = nombre de semaines
+consécutives (lundi à dimanche) qui ont au moins une séance réalisée, avec ou sans plan, en comptant la semaine en
+cours si elle en a une, sinon en partant de la semaine précédente (une semaine commencée ne casse rien). Calculé, jamais
+stocké (R-8). Aucun écran ne dit qu’une série s’est arrêtée.
+
+**Pourquoi (H13)** : l’app optimise la régularité, pas l’obéissance au plan. Un ratio « faites sur prévues » fait d’une
+sortie imprévue ou d’une séance en groupe un échec ; le nombre de séances et la régularité montrent ce qui a été fait.
+
+**Statut « Remplacée » (H13)** : une séance du plan non faite et non sautée, dont le jour est passé, est « Remplacée »
+s’il existe une séance réalisée hors plan (sans `seancePlanifieeId`), non supprimée, datée du même jour ou du lendemain.
+Une séance hors plan ne remplace qu’une séance : la plus ancienne qui remplit la condition. Calculé par `statutSeance`
+(R-8). Phrase : « Remplacée par ta séance libre de {jour}. » Elle ne compte pas dans les quotas (la séance hors plan y
+compte déjà, H5) et le carrefour ne la signale pas.
 
 ### 8.2 Renseigner une séance après coup (U-02)
 
@@ -831,7 +843,7 @@ Lexique ; toute tâche reprend ces mots tels quels, à toutes les largeurs.
 | Ajuster | Déplacer · Sauter cette séance · Annuler le saut · Modifier la séance · Retirer la séance · Copier · Coller ici |
 | Suivre | Renseigner une séance · Je l’ai faite : la renseigner · Revoir le débrief · Voir ma progression |
 | Reprendre | Séance pas terminée · Terminer et l’enregistrer · La reprendre · L’abandonner |
-| Statuts | Faite · Sautée · Manquée · Aujourd’hui · À venir (`ETIQUETTES_STATUT`, une seule source) |
+| Statuts | Faite · Sautée · Pas faite · Remplacée · Aujourd’hui · À venir (`ETIQUETTES_STATUT`, une seule source ; « Pas faite » est le statut `manquee`, H13). Mots à ne pas employer pour une séance : « manquée », « ratée », « échec », « en retard » |
 | Préparer | Préparer mon cycle · Finir mon cycle · Proposer un plan · Commencer vide · Valider le cycle · Nouveau cycle · Ajouter une séance · Ajouter une séance type · Séance vide · Ajouter un exercice · Créer un exercice |
 | L’assistant | l’entraîneur ; « Entraîneur virtuel » (titre du panneau et section du Profil) |
 | Appareils | « cet appareil », « tes autres appareils », « tous tes appareils » ; jamais « sur ordinateur » ni « depuis ton téléphone » pour dire où faire quelque chose |
@@ -995,4 +1007,4 @@ la « Fin de phase 4 bis » : la semaine réelle d’Arthur sur le téléphone s
 
 La spécification est gardée ; le code diverge sans qu’une décision l’explique.
 
-Aucun écart ouvert au 08/12 (les signaux d’arrêt des séances passées de la semaine sont montrés en entier dans « Avertissements ouverts » depuis le 08/12).
+Prévu, décision H13 du 08/12 : « Pas faite », le statut « Remplacée » et le résumé sans ratio de Progression ne sont pas encore codés (tâche MOT-01, avant la semaine réelle). Sinon, aucun écart ouvert au 08/12 (les signaux d’arrêt des séances passées de la semaine sont montrés en entier dans « Avertissements ouverts » depuis le 08/12).

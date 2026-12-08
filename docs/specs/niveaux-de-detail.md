@@ -153,7 +153,7 @@ export function niveauPropose(accents: (AccentPhase | null)[]): { niveau: Niveau
 - *Les trois accents comptent* : le niveau vaut pour tout le cycle, et une phase de doigts en phase 3 a besoin du même chrono qu'en phase 1.
 - *Simple jamais présélectionné* : c'est le niveau le moins guidé ; il reste un choix délibéré.
 
-**Conséquence à connaître** : les accents de départ commencent tous par une phase de doigts ou de traction. Sans changement d'accent, la proposition est donc Détaillé.
+**Conséquence à connaître** : les accents de départ actuels commencent tous par une phase de doigts ou de traction ; sans changement d'accent, la proposition est donc Détaillé. **Prévu (H11, H12, tâche PHI-02)** : la phase 1 aura la technique pour accent ; un bloqueur (phase 2 puissance ou doigts) restera en Détaillé, un grimpeur de voie sans poutre (technique, endurance, résistance) passera en Grandes lignes.
 
 **Comment la question est posée** (O-13, § 4.1) :
 - La question du niveau vient **après** les accents, juste avant les actions.
@@ -224,7 +224,7 @@ Hors du générateur (choix de simplicité) : le mode « objectif daté » (l'af
 
 ### 2.4 Comment il choisit
 
-1. **Accents** (`accentsDeDepart`, A.2) : moins d'un an de pratique → traction_gainage, endurance, puissance ; voie → doigts, endurance, résistance ; sinon → doigts, puissance, résistance.
+1. **Accents** (`accentsDeDepart`, A.2) : moins d'un an de pratique → traction_gainage, endurance, puissance ; voie → doigts, endurance, résistance ; sinon → doigts, puissance, résistance. **Prévu (H11, H12, tâche PHI-02)** : le nouveau tableau de départ de A.2 (technique en phase 1, doigts seulement si la poutre est choisie).
 2. **Jours** : si les jours disponibles contiennent les jours conseillés, on les prend ; sinon les `n` premiers jours disponibles de la semaine. Moins de jours que de séances : le plan en compte autant que de jours, et le dit. Jours conseillés : 2 → mardi, samedi ; 3 → mardi, jeudi, samedi ; 4 → lundi, mardi, jeudi, samedi ; 5 → lundi, mardi, jeudi, vendredi, samedi (A.3.4 à A.3.7).
 3. **Une séance par jour**, prise dans le tableau ci-dessous : pour chaque case, **la première séance type disponible** (§ 2.1) qui respecte les plafonds de la semaine avec les séances déjà choisies : le `maxParSemaine` de chaque fiche, et 1 séance de résistance en voie par semaine en profil bloc (2 en profil voie ; F2). Sinon la liste de secours du rôle de la case ; sinon aucune séance ce jour-là, et le générateur le dit.
 4. **Semaines 1 à 3** : mêmes séances (A1-7, un même protocole toute la phase). **Semaine 4** : allégée par `allegerSeance` si la semaine allégée est active (A4-3, A4-5, A6-9) : séries divisées par deux, minutes × (1 − réduction), blocs et cibles des objectifs de groupe divisés par deux, note « Semaine allégée : niveau flash plutôt que projet. » sur les étapes de bloc limite ; dureté et effort prévu inchangés. Les étapes d'échauffement gardent leur durée (F2, point 6 : échauffement complet avant un effort maximal) ; la semaine allégée reste donc un peu au-dessus de la cible, et W-10 le dit en information.
@@ -242,6 +242,8 @@ Hors du générateur (choix de simplicité) : le mode « objectif daté » (l'af
 | technique | DOI-02 (entretien) \| DOI-01 · TEC-01 | DOI-02 (entretien) \| DOI-01 · TEC-01 · END-01 | DOI-02 (entretien) \| DOI-01 · TEC-01 · TRA-01 · END-01 |
 
 (Les identifiants sont abrégés : DOI-02 = ST-DOI-02.)
+
+**Prévu (H11, H12, tâches PHI-01 et PHI-02)** : si la poutre n'est pas choisie, chaque case DOI-01 ou DOI-02 (entretien comprise) est remplacée par une séance de bloc dur à réglettes, sans poutre (séance type à créer) ; la ligne `technique` est revue pour garder une séance dure chaque semaine de charge (bloc limite, ou traction avant un an de pratique) et une séance technique sur terrain exigeant (à créer).
 - **5 séances** : les 4 séances de la colonne « 4 séances », plus le vendredi ST-HOR-01 (hors grimpe, A.3.7).
 - **Grimpeur de voie** avec `salle_voie` : la dernière séance de la semaine devient ST-END-03 si elle est disponible (« lecture voie », C.3).
 - **Variante `lestee`** de ST-DOI-02 à la place de la version de base quand elle est disponible (poutre régulière), sauf si la case demande `entretien`.

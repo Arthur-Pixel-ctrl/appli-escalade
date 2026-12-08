@@ -1,6 +1,6 @@
 # Décisions d'Arthur en vigueur
 
-Mis à jour le 07/12/2026. Seules les décisions en vigueur figurent ici, avec leur raison quand elle a été donnée. Les codes (A1, B1…, H10) sont ceux qu'emploient le backlog et les spécifications ; les codes absents (B7, B11, B12, G1, H6) ont été remplacés par H1 ou H9, ou n'étaient que des étapes. Vue d'ensemble et « pourquoi » : `docs/contexte.md`.
+Mis à jour le 08/12/2026. Seules les décisions en vigueur figurent ici, avec leur raison quand elle a été donnée. Les codes (A1, B1…, H10) sont ceux qu'emploient le backlog et les spécifications ; les codes absents (B7, B11, B12, G1, H6) ont été remplacés par H1 ou H9, ou n'étaient que des étapes. Vue d'ensemble et « pourquoi » : `docs/contexte.md`.
 
 ## Produit et organisation de l'app
 
@@ -12,6 +12,7 @@ Mis à jour le 07/12/2026. Seules les décisions en vigueur figurent ici, avec l
 | H5 | **Une séance renseignée après coup compte** dans les quotas et la règle des 48 h ; les 48 h partent de l'heure où elle est renseignée ; hors plan, un effort de 7 ou plus en fait une séance dure | Sinon elle échapperait aux règles ; choix prudent |
 | H8 | **Signaux d'arrêt regroupés** dans les vues de plusieurs semaines (Cycle, Phase) : leur nombre en tête, un repère par semaine, « Ouvrir la semaine » ; en entier dans la semaine, sur la séance, au carrefour et dans « Avant de commencer » | Constat I-1 de l'audit de fin de phase 4 bis |
 | H10 | **Reprendre une séance interrompue** là où elle en était si l'app se ferme, avant la semaine réelle | La seule parade était de la saisir après coup |
+| H13 | **Un plan qui change n'est jamais un échec** (08/12) : le statut « Manquée » devient « Pas faite » ; nouveau statut « Remplacée » quand une séance libre est faite le même jour ou le lendemain ; le résumé de Progression compte les séances et la régularité (« {r} semaines d’affilée avec au moins une séance »), plus de ratio « faites sur prévues » ; aucun écran ne dit qu'une série s'est arrêtée. Fait avant la semaine réelle | Philosophie d'entraînement, principe 2 : on optimise la régularité, pas l'obéissance au plan |
 | B2 | Inscription sur une **liste d'invités** tenue par Arthur | Offre gratuite limitée, app entre amis |
 | B3 | **Usage sans compte** conservé : tout marche sur l'appareil, sans partage ni copie de sécurité | — |
 | B4 | **Transparence** : l'app dit qu'Arthur, administrateur du serveur, peut techniquement voir les données | Honnêteté envers les amis |
@@ -20,6 +21,8 @@ Mis à jour le 07/12/2026. Seules les décisions en vigueur figurent ici, avec l
 
 | # | Décision | Pourquoi |
 |---|---|---|
+| H11 | **La poutre est un objectif qu'on choisit, les doigts restent entretenus** (08/12) : la poutre n'est générée que si elle est choisie (profil, et fenêtre « Nouveau cycle ») ; par défaut, choisie seulement avec une expérience de poutre « régulière ». Sans poutre, les doigts sont entretenus chaque semaine par du bloc dur à réglettes, et l'accent doigts reste choisissable | Philosophie, principe 6 : la force des doigts varie trop d'une personne à l'autre pour être imposée ; principe 7 : tout entretenir |
+| H12 | **La technique est l'accent proposé de la phase 1** (08/12), avec une séance dure gardée chaque semaine (bloc limite, ou traction avant un an), une séance technique sur terrain exigeant et la grille technique remplie au début et à la fin de la phase. Choix assumé qui s'écarte de « la force d'abord » des sources | Philosophie, principe 5 : l'habileté d'abord, entre 7a et 7c elle tranche souvent ; principe 1 : le progrès doit se voir |
 | F3 | La bibliothèque est une **banque d'exercices** où le générateur, puis l'assistant, piochent selon objectifs, séances par semaine, prérequis et douleurs | — |
 | F4 | **Trois niveaux de détail**, même structure (cycle de 12 semaines, 3 phases, séances avec type, dureté, durée) : Simple, Grandes lignes, Détaillé | — |
 
