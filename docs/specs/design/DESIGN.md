@@ -10,19 +10,19 @@ description: |
   (les avertissements) et le trait de topo (les annotations). Le relief vient d'une ombre dure verticale,
   comme une prise vissée qui dépasse du mur.
 
-# Les clés correspondent aux variables CSS de src/index.css (--fond, --surface…).
+# Les clés de `colors` sont les variables CSS de src/index.css (--fond, --surface…).
 colors:
   fond: "#F1EFE9"            # magnésie : fond de page
   surface: "#FBFAF7"         # papier : cartes, champs, panneaux
-  surface-creuse: "#E6E3DA"  # pierre : zones en retrait, choix non sélectionnés, cases vides du calendrier
+  surface-creuse: "#E6E3DA"  # pierre : zones en retrait, choix non sélectionnés, cases vides
   texte: "#1D1C19"           # encre : texte principal, bords forts, ombre de relief
   texte-2: "#4B4943"         # texte secondaire
   texte-3: "#5D5A52"         # mentions, aides, métadonnées
   filet: "#C9C5BA"           # séparateurs décoratifs (pas de contraste exigé)
   filet-fort: "#8C8980"      # bord des champs et des contrôles (contraste 3:1 au moins)
   accent: "#0F5A54"          # résine : action principale, en cours, aujourd'hui, focus
-  accent-presse: "#0B4540"   # bouton principal appuyé
-  accent-doux: "#D5E6E2"     # fond d'un élément fait ou sélectionné sans être l'action
+  accent-presse: "#0B4540"   # bouton principal appuyé ou survolé
+  accent-doux: "#D5E6E2"     # fond d'un élément fait, ou d'une zone de dépôt pendant un glisser
   sur-accent: "#FFFFFF"      # texte sur la résine
   relief: "#1D1C19"          # ombre dure des éléments en relief (= encre)
   annotation: "#7A4420"      # sépia : notes manuscrites, trait de topo
@@ -40,6 +40,8 @@ colors:
   chrono-repos-texte: "#FBFAF7"
   focus-sur-sombre: "#7FC4BA" # anneau de focus sur fond encre ou résine
 
+# Tailles sous 1 024 px ; au-dessus, voir § 3. Familles : --police-titre (Big Shoulders Display),
+# --police (Atkinson Hyperlegible Next), --police-fixe (Atkinson Hyperlegible Mono), --police-main (Gochi Hand).
 typography:
   affiche:
     fontFamily: Big Shoulders Display
@@ -127,14 +129,14 @@ typography:
     fontWeight: 400
     lineHeight: 1.2
 
-rounded:
+rounded:           # variables --rayon-etiquette, --rayon-controle, --rayon-carte, --rayon-bouton
   etiquette: 2px   # étiquettes, mentions, repères numérotés
-  champ: 4px       # champs, choix, cases du calendrier
-  carte: 6px       # cartes, panneaux
+  controle: 4px    # champs, choix, cases du plan
+  carte: 6px       # cartes, panneaux, feuilles
   bouton: 6px      # boutons
   rond: 999px      # anneau de focus des pastilles, points de jauge
 
-spacing:
+spacing:           # variables --espace-1 à --espace-8
   1: 4px
   2: 8px
   3: 12px
@@ -144,11 +146,17 @@ spacing:
   7: 48px
   8: 64px
 
-shadows:
-  relief-bouton: "0 4px 0 #1D1C19"     # bouton au repos
-  relief-bouton-appuye: "0 0 0 #1D1C19" # bouton appuyé : il descend de 4px
+shadows:                                # variables --ombre-bouton, --ombre-carte, --ombre-flottante
+  relief-bouton: "0 4px 0 #1D1C19"      # bouton au repos
+  relief-bouton-appuye: "0 0 0 #1D1C19" # bouton appuyé : il descend de 4px et perd son ombre
   relief-carte: "0 3px 0 #1D1C19"       # fiche, carte en relief
-  relief-flottant: "0 6px 0 #1D1C19"    # panneau d'assistant, menu, élément glissé
+  relief-flottant: "0 6px 0 #1D1C19"    # panneau latéral, fenêtre, menu, élément glissé
+
+motion:            # variables --duree-appui, --duree-etat, --duree-panneau, --courbe
+  appui: 100ms
+  etat: 180ms
+  panneau: 240ms
+  courbe: cubic-bezier(0.2, 0.8, 0.2, 1)
 
 components:
   bouton-principal:
@@ -158,7 +166,7 @@ components:
     shadow: "{shadows.relief-bouton}"
     typography: "{typography.bouton}"
     rounded: "{rounded.bouton}"
-    minHeight: 64px
+    minHeight: 64px          # 52 px en structure large
     padding: 14px 20px
   bouton-principal-appuye:
     backgroundColor: "{colors.accent-presse}"
@@ -184,7 +192,7 @@ components:
     border: 2px solid {colors.arret}
     shadow: 0 4px 0 {colors.arret}
     typography: "{typography.texte-fort}"
-    minHeight: 64px
+    minHeight: 64px          # 76 px dans le chrono
   bouton-desactive:
     backgroundColor: "{colors.surface-creuse}"
     textColor: "{colors.texte-3}"
@@ -231,7 +239,7 @@ components:
     backgroundColor: "{colors.surface}"
     textColor: "{colors.texte}"
     border: 2px solid {colors.filet-fort}
-    rounded: "{rounded.champ}"
+    rounded: "{rounded.controle}"
     minHeight: 52px
   choix-selectionne:
     backgroundColor: "{colors.texte}"
@@ -241,7 +249,7 @@ components:
     backgroundColor: "{colors.surface}"
     textColor: "{colors.texte}"
     border: 2px solid {colors.filet-fort}
-    rounded: "{rounded.champ}"
+    rounded: "{rounded.controle}"
     minHeight: 52px
     padding: 0 14px
   champ-focus:
@@ -257,46 +265,56 @@ components:
     backgroundColor: "{colors.avertissement-fond}"
     textColor: "{colors.texte}"
     bandeGauche: rubalise 12px, rayures à -45° de 6px, {colors.rubalise-avertissement} et {colors.texte}
-    rounded: "{rounded.champ}"
+    rounded: "{rounded.controle}"
     padding: 12px 14px 12px 22px
   signal-arret:
     backgroundColor: "{colors.arret-fond}"
     textColor: "{colors.texte}"
     bandeGauche: rubalise 12px, rayures à -45° de 6px, {colors.rubalise-arret} et {colors.surface}
-    rounded: "{rounded.champ}"
+    rounded: "{rounded.controle}"
   jauge-etapes:
     height: 8px
     gap: 4px
     fait: "{colors.texte}"
     en-cours: "{colors.accent}"
     a-faire: "{colors.surface-creuse}, bord 1px {colors.filet-fort}"
-  barre-onglets-telephone:
+  barre-bas:                 # sous 600 px
     backgroundColor: "{colors.surface}"
     borderTop: 2px solid {colors.texte}
     minHeight: 64px
-  barre-haut-bureau:
+  barre-haut:                # à partir de 600 px
     backgroundColor: "{colors.fond}"
     borderBottom: 2px solid {colors.texte}
     height: 64px
-  panneau-assistant:
+  panneau-lateral:           # structure large ; plein écran en dessous
+    backgroundColor: "{colors.fond}"
+    borderLeft: 2px solid {colors.texte}
+    shadow: "{shadows.relief-flottant}"
+    width: 560px
+  panneau-assistant:         # prévu, phase 5 ; structure large ; page plein écran en dessous
     backgroundColor: "{colors.surface}"
     border: 2px solid {colors.texte}
     shadow: "{shadows.relief-flottant}"
-    width: 420px
+    width: 404px
   calendrier-case:
     backgroundColor: "{colors.surface}"
     border: 1px solid {colors.filet-fort}
-    rounded: "{rounded.champ}"
+    rounded: "{rounded.controle}"
     minHeight: 72px
 ---
 
 # Topo, le système de design de Get me to 9a
 
-> (consolidation 17/11) L'app s'appelle « Get me to 9a » (décision du 18/11) : marque de la barre du haut, titre, icône. Fond clair validé, thème sombre du soir reporté après la phase 4 (B8). La période de 4 semaines s'appelle « Phase » (B9).
+État au 07/12/2026. Ce document décrit l'app telle qu'elle est et ce qui est prévu ; l'historique des décisions est dans `docs/decisions-phase-1.md` et l'historique Git.
 
-Ce document décrit l'identité visuelle de l'app : couleurs, polices, tailles, formes, composants et règles.
-Il fait foi pour tout écran. Les valeurs de l'en-tête deviennent les variables de `src/index.css`.
-Les maquettes `demo-*.html` du même dossier montrent le système appliqué.
+Ce document fait foi pour l'identité visuelle de **Get me to 9a** (nom de l'app, A2 : marque de la barre du haut, titre,
+icône) : couleurs, polices, tailles, formes, composants et règles. Les valeurs de l'en-tête sont les variables de
+`src/index.css`. La navigation, la mise en page selon la largeur et les règles d'UX RU-01 à RU-18 sont dans
+`organisation-par-usage.md` (cité « OU »), qui fait foi pour elles ; le contenu de chaque écran est dans
+`parcours-et-ecrans.md`. Fond clair (B8). À l'écran, la période de 4 semaines s'appelle « phase », jamais « bloc » (B9).
+
+Tout se fait sur tous les appareils (H1) : la largeur ne décide que de la mise en page. Ce document parle donc de
+**structure étroite** (moins de 1 024 px) et de **structure large** (1 024 px et plus), jamais d'appareils (§ 8).
 
 ## 1. Ambiance
 
@@ -308,7 +326,7 @@ barrées de rubalise comme un secteur fermé pendant l'ouverture des voies.
   Il reste neutre pour que les couleurs de prises gardent toute leur force.
 - **Encre** (`--texte`, `#1D1C19`) : texte, bords, ombres. Presque noire, jamais `#000`.
 - **Une seule famille de gris**, chaude (teinte pierre, environ 45°) : du fond au texte, tous les neutres ont la même
-  teinte, seule la clarté change. (L'audit a repéré un premier jet qui mélangeait des gris verdâtres et des gris chauds.)
+  teinte, seule la clarté change.
 - **Résine** (`--accent`, `#0F5A54`) : la seule couleur vive de l'interface. Elle dit « c'est ici qu'on agit ».
   Ce vert pétrole sombre ne ressemble à aucune couleur de prise courante.
 - **Relief** : une ombre dure, sans flou, **toujours verticale** (lumière du plafond de la salle).
@@ -321,10 +339,10 @@ barrées de rubalise comme un secteur fermé pendant l'ouverture des voies.
 
 | Signe | Origine en salle | Où il apparaît | Règle |
 |---|---|---|---|
-| **L'étiquette de voie** | La plaquette vissée au pied d'une voie : couleur, cotation, nom de l'ouvreur | Fiches de protocole, séance du jour, cases du constructeur | Bord encre 2 px, ombre dure, en haut une **étiquette** noire en chasse fixe (« DOIGTS · 7 MIN »), deux **vis** dessinées dans les coins hauts (cercle 8 px, bord encre, fente). Réservée aux objets « posés » : on ne visse pas une simple ligne de liste. |
+| **L'étiquette de voie** | La plaquette vissée au pied d'une voie : couleur, cotation, nom de l'ouvreur | Séance du jour, fiches d'exercice, fiches de séance du plan | Bord encre 2 px, ombre dure, en haut une **étiquette** noire en chasse fixe (« DOIGTS · 7 MIN »), deux **vis** dessinées dans les coins hauts (cercle 8 px, bord encre, fente). Réservée aux objets « posés » : on ne visse pas une simple ligne de liste. |
 | **La pastille de prise** | Une prise de couleur | Partout où une couleur de bloc est montrée (séance en groupe, débrief, salle) | Forme irrégulière (pas un rond, pas un carré), bord encre 1,5 px, toujours suivie du **nom** de la couleur. C'est le seul endroit où les couleurs de prises existent dans l'app. |
 | **La rubalise** | Le ruban rayé qui ferme un secteur pendant l'ouverture | Avertissements (ambre) et signaux d'arrêt (brique) | Bande de 12 px à gauche, rayures à −45° : ambre et encre pour avertir, brique et papier pour arrêter ; icône et titre en gras. Elle avertit, elle ne bloque jamais. |
-| **Le trait de topo** | La ligne pointillée qui dessine une voie sur un topo, avec ses relais | Annotations manuscrites, conseils de l'assistant, aide au premier usage | Feutre sépia (`--annotation`), police Gochi Hand, trait pointillé qui se termine par un **petit cercle** (le relais), jamais par une flèche. Une annotation par écran au plus. |
+| **Le trait de topo** | La ligne pointillée qui dessine une voie sur un topo, avec ses relais | Annotations manuscrites, aide au premier usage, conseils de l'entraîneur virtuel (prévu, phase 5) | Feutre sépia (`--annotation`), police Gochi Hand, trait pointillé qui se termine par un **petit cercle** (le relais), jamais par une flèche. Une annotation par écran au plus. |
 
 ## 2. Couleurs
 
@@ -343,31 +361,31 @@ Chaque couleur a **un seul rôle**. Une couleur n'est jamais le seul moyen de co
 | Filet | `--filet` | `#C9C5BA` | Séparateurs décoratifs uniquement | décoratif |
 | Filet fort | `--filet-fort` | `#8C8980` | Bord des champs et choix | 3,0:1 sur fond ; 3,4:1 sur surface (seuil 3:1 des contrôles) |
 | **Action** | `--accent` | `#0F5A54` | Bouton principal (un par écran), étape en cours, jour d'aujourd'hui, anneau de focus | blanc dessus 8,0:1 ; sur fond 7,0:1 ; sur surface 7,7:1 |
-| Action appuyée | `--accent-presse` | `#0B4540` | Bouton principal appuyé | 9,4:1 sur fond |
-| Action douce | `--accent-doux` | `#D5E6E2` | Fond d'un élément fait ou sélectionné | texte dessus 13,0:1 ; résine dessus 6,2:1 |
+| Action appuyée | `--accent-presse` | `#0B4540` | Bouton principal appuyé ou survolé | 9,4:1 sur fond |
+| Action douce | `--accent-doux` | `#D5E6E2` | Fond d'un élément fait ; zone de dépôt valable pendant un glisser | texte dessus 13,2:1 ; résine dessus 6,2:1 |
 | **Relief** | `--relief` | `#1D1C19` | Ombre dure des boutons et fiches | — |
-| **Annotation** | `--annotation` | `#7A4420` | Notes manuscrites, trait de topo, voix de l'assistant | 6,8:1 sur fond ; 7,5:1 sur surface |
-| **Avertissement** | `--avertissement` / `--avertissement-fond` | `#8A5200` / `#FBEFD5` | Avertissement de sécurité non bloquant | ambre sur son fond 5,6:1 ; texte sur ce fond 14,7:1 |
+| **Annotation** | `--annotation` | `#7A4420` | Notes manuscrites, trait de topo, voix de l'entraîneur virtuel | 6,8:1 sur fond ; 7,5:1 sur surface |
+| **Avertissement** | `--avertissement` / `--avertissement-fond` | `#8A5200` / `#FBEFD5` | Avertissement de sécurité non bloquant | ambre sur son fond 5,6:1 ; texte sur ce fond 14,9:1 |
 | **Arrêt** | `--arret` / `--arret-fond` | `#A32E1E` / `#F8E1DC` | Signaux d'arrêt, douleur, bouton « Stop, ça fait mal » | brique sur fond 6,2:1 ; sur son fond 5,7:1 |
-| Focus sur sombre | `--focus-sur-sombre` | `#7FC4BA` | Anneau de focus sur fond encre ou résine (chrono) | 8,5:1 sur encre |
+| Focus sur sombre | `--focus-sur-sombre` | `#7FC4BA` | Anneau de focus sur fond encre ou résine (chrono, fiche encre) | 8,5:1 sur encre |
 | Rubalise ambre | `--rubalise-avertissement` | `#E9A23B` | Rayures des avertissements et de la pause du chrono (avec l'encre) | décor : le sens est porté par l'icône et le texte |
 | Rubalise d'arrêt | `--rubalise-arret` | `#A32E1E` | Rayures des signaux d'arrêt (avec le papier) | décor |
 
-**Sélection** : un élément choisi (filtre, choix, onglet de vue, version solo ou groupe, semaine affichée) passe
-**en encre pleine** (fond `--texte`, texte `--fond`, 14,8:1). La résine reste réservée à l'action et à « en cours » :
-sinon elle se multiplie et l'action principale ne ressort plus (constat fait sur la démo du constructeur).
+**Sélection** : un élément choisi (filtre, choix, vue « Cycle · Phase · Semaine », version « SOLO | GROUPE », niveau de
+détail, semaine affichée) passe **en encre pleine** (fond `--texte`, texte `--fond`, 14,8:1). La résine reste réservée à
+l'action, à « en cours » et au focus : multipliée, elle ne fait plus ressortir l'action principale.
 
 **État** : il n'y a pas de couleur « succès » à part. Une chose **faite** prend l'encre pleine (jauge) ou le fond
 `--accent-doux` avec une coche ; une chose **en cours** prend la résine ; une chose **passée** prend des hachures
-sur `--surface-creuse`. On évite ainsi un vert « succès » qui se confondrait avec les prises vertes
-(distance mesurée : un vert lichen tombait à ΔE 21 du vert de prise, trop près).
+sur `--surface-creuse`. Un vert « succès » se confondrait avec les prises vertes (un vert lichen mesuré à ΔE 21 du vert
+de prise).
 
 ### Les couleurs de prises ne sont pas des couleurs d'interface
 
 Les couleurs de blocs viennent de la salle (`src/donnees/salles.ts`). Elles ne servent **que** dans une pastille de prise.
 
-- Distance de l'action (résine) à la couleur de prise la plus proche : ΔE 41 (noir) et 47 (vert). L'ancien accent jaune
-  `#E9F55B` était à ΔE 17 du jaune de prise : c'est la raison principale du changement.
+- Distance de l'action (résine) à la couleur de prise la plus proche : ΔE 41 (noir) et 47 (vert). Un accent jaune se
+  confondrait avec la prise jaune (`#E9F55B` : ΔE 17).
 - Le brique d'arrêt est proche du rouge de prise (ΔE 12) : c'est accepté, parce qu'un signal d'arrêt porte toujours la
   rubalise, une icône et un titre, et qu'il ne s'affiche jamais dans une grille de pastilles.
 - Sur le fond magnésie, le jaune de prise n'a que 1,3:1 : le bord encre de la pastille assure le contraste (14,8:1).
@@ -378,7 +396,7 @@ Les couleurs de blocs viennent de la salle (`src/donnees/salles.ts`). Elles ne s
 
 Trois phases, trois fonds, reconnaissables du coin de l'œil sans lire :
 
-| Phase | Fond | Chiffres et texte | Contraste | Barre du téléphone (`theme-color`) |
+| Phase | Fond | Chiffres et texte | Contraste | Barre d'état (`theme-color`) |
 |---|---|---|---|---|
 | Préparation | encre `#1D1C19` | craie `#F6F4EE` | 15,5:1 | `#1D1C19` |
 | **Effort** | craie `#F6F4EE` | encre `#1D1C19` | 15,5:1 | `#F6F4EE` |
@@ -386,19 +404,21 @@ Trois phases, trois fonds, reconnaissables du coin de l'œil sans lire :
 
 Le passage à l'effort est le plus grand saut de luminosité possible (sombre vers clair) : il se voit en vision
 périphérique, même pour une personne qui ne distingue pas les couleurs. Le mot de consigne (« SUSPENDS-TOI »,
-« REPOS ») est toujours écrit en plus. En pause, une bande de rubalise ambre traverse le haut de l'écran.
+« REPOS ») est toujours écrit en plus. En pause, une bande de rubalise ambre de 14 px traverse le haut de l'écran et
+le mot « En pause » remplace la consigne. Les écrans « prêt » et « terminé » du chrono restent sur le fond magnésie.
+Le `theme-color` est lu dans les variables, jamais écrit en dur.
 
 ## 3. Typographie
 
-Les trois familles sont sur Google Fonts et existent en paquets `@fontsource` (l'app doit marcher hors ligne :
-on embarque les polices, on n'appelle pas Google Fonts au lancement).
+Les polices sont embarquées (paquets `@fontsource`, importés par `src/main.tsx`) : l'app marche hors ligne et
+n'appelle pas Google Fonts.
 
-| Rôle | Police | Paquet à installer | Graisses |
-|---|---|---|---|
-| Titres et chrono | **Big Shoulders Display** | `@fontsource-variable/big-shoulders-display` | 800, 900 |
-| Texte | **Atkinson Hyperlegible Next** | `@fontsource-variable/atkinson-hyperlegible-next` | 400, 700 |
-| Chasse fixe | **Atkinson Hyperlegible Mono** | `@fontsource-variable/atkinson-hyperlegible-mono` | 500, 600, 700 |
-| Manuscrite | **Gochi Hand** | `@fontsource/gochi-hand` | 400 |
+| Rôle | Police | Variable | Paquet | Graisses |
+|---|---|---|---|---|
+| Titres et chrono | **Big Shoulders Display** | `--police-titre` | `@fontsource-variable/big-shoulders-display` | 800, 900 |
+| Texte | **Atkinson Hyperlegible Next** | `--police` | `@fontsource-variable/atkinson-hyperlegible-next` | 400, 700 |
+| Chasse fixe | **Atkinson Hyperlegible Mono** | `--police-fixe` | `@fontsource-variable/atkinson-hyperlegible-mono` | 500, 600, 700 |
+| Manuscrite | **Gochi Hand** | `--police-main` | `@fontsource/gochi-hand` | 400 |
 
 Pourquoi : Big Shoulders rappelle la signalétique des salles et permet des chiffres très hauts dans peu de largeur
 (chrono lisible de loin). Atkinson Hyperlegible a été dessinée pour distinguer les caractères proches (1, l, I ; 0, O) :
@@ -407,9 +427,9 @@ mais reste lisible.
 
 ### Échelle
 
-| Jeton | Police | Téléphone | Ordinateur (≥ 1024 px) | Graisse | Interligne | Emploi |
+| Jeton | Police | Sous 1 024 px | 1 024 px et plus | Graisse | Interligne | Emploi |
 |---|---|---|---|---|---|---|
-| `affiche` | Big Shoulders | 44 px | 64 px | 800 | 0,95 | Titre de l'écran Aujourd'hui, tableau de bord |
+| `affiche` | Big Shoulders | 44 px | 64 px | 800 | 0,95 | Titre de l'écran Aujourd'hui |
 | `titre-1` | Big Shoulders | 36 px | 44 px | 800 | 1,0 | Titre d'écran |
 | `titre-2` | Big Shoulders | 28 px | 32 px | 800 | 1,05 | Titre de section, nom de séance |
 | `titre-3` | Big Shoulders | 22 px | 24 px | 800 | 1,1 | Titre de carte, en capitales |
@@ -425,11 +445,16 @@ mais reste lisible.
 | `chrono-consigne` | Big Shoulders | 40 px | 56 px | 900 | 1,0 | « SUSPENDS-TOI », « REPOS » |
 | `manuscrit` | Gochi Hand | 20 px | 22 px | 400 | 1,2 | Annotations |
 
+Classes de `src/index.css` : `affiche` = `.titre`, `titre-2` = `.titre.moyen`, `titre-3` = `.sous-titre`,
+`mention` = `.mention` (ou `.surtitre`), `donnee` = `.donnee`, `chiffre-cle` = `.chiffres-cles b`,
+`manuscrit` = `.annotation`, chrono = `.chrono-nombre` et `.chrono-consigne`.
+
 Règles :
 - Tous les nombres qui changent ou qui s'alignent : `font-variant-numeric: tabular-nums` (Atkinson Mono l'est déjà).
 - **Chrono** : Big Shoulders n'a pas de chiffres tabulaires (mesuré : le « 1 » fait 55 % de la largeur des autres chiffres).
   Le nombre du chrono est donc découpé : chaque chiffre dans un `<span class="c">` de `0.5em` de large, centré ; le
-  deux-points dans un `<span class="dp">` de `0.24em`. Le nombre ne bouge plus d'une seconde à l'autre.
+  deux-points dans un `<span class="dp">` de `0.24em`. Le nombre ne bouge pas d'une seconde à l'autre. « 10:00 » tient
+  sans retour à la ligne ni débordement à 360 px de large.
 - Titres : `text-wrap: balance`. Paragraphes : `text-wrap: pretty`, largeur maximale 65 caractères (`max-width: 65ch`).
 - Capitales réservées à `titre-3`, `mention`, `chrono-consigne`. Le reste en phrase normale (pas de Majuscule À Chaque Mot).
 - Big Shoulders jamais sous 22 px : en dessous, la police de texte en gras prend le relais.
@@ -438,66 +463,76 @@ Règles :
 ## 4. Espacements, grille, formes
 
 - **Base 4 px** : 4, 8, 12, 16, 24, 32, 48, 64 (`--espace-1` à `--espace-8`).
-- **Téléphone** : marges latérales 20 px, colonne max 480 px, 24 px entre blocs d'un écran, 12 px dans un bloc.
-- **Ordinateur** : conteneur max 1280 px centré, marges 32 px, grille de 12 colonnes, gouttière 24 px.
-- (pivot 30/11, H1) Ces deux lignes décrivent des largeurs, pas des usages : « téléphone » = structure étroite (moins de 600 px ; de 600 à 1 023 px, même structure dans une colonne de 720 px), « ordinateur » = structure large (1 024 px et plus). Tout se fait à toutes les largeurs (`docs/specs/design/organisation-par-usage.md` § 3).
+- **Moins de 600 px** : marges latérales 20 px, colonne de 480 px au plus, 24 px entre les blocs d'un écran, 12 px dans
+  un bloc. **De 600 à 1 023 px** : même structure, dans une colonne de 720 px au plus.
+- **1 024 px et plus** : conteneur de 1 280 px au plus, centré, marges 32 px, grille de 12 colonnes, gouttière 24 px.
 - **Rayons** : 2 px (étiquettes, repères), 4 px (champs, choix, cases), 6 px (cartes, boutons). Rien de plus rond :
   les prises sont rondes, l'interface reste « vissée ».
 - **Bords** : 2 px encre pour ce qui est en relief ou cliquable ; 1 px filet pour les séparateurs.
 - **Ombres** : seulement des ombres dures verticales en encre (voir l'en-tête). Pas de flou, pas de rotation, pas d'ombre diagonale.
 - **Texture** : grain de magnésie, une petite tuile SVG de bruit (`feTurbulence`, fréquence 0,9, opacité 0,06) répétée en
   `background-image` du `body`, **sans** `background-attachment: fixed` (coûteux sur téléphone). Jamais sur les cartes,
-  jamais sur le chrono. Valeur exacte : variable `--grain` de `docs/archives/maquettes/demo-aujourdhui.html`.
+  jamais sur le chrono. Valeur exacte : variable `--grain` de `src/index.css`.
 - **Échelle de profondeur** (`z-index`) : contenu 0, barre d'onglets 10, panneau latéral 20, menu 30, fenêtre de confirmation 40, bandeau de mise à jour 50.
 
 ## 5. Composants
 
-Chaque composant existe dans `src/index.css` sous une classe en français. Les états sont tous obligatoires : (pivot 30/11, R-10 du backlog : les composants restent dans `src/index.css` ; le CSS propre à un écran ou à une zone va dans `src/styles/`, avec les seules variables de `index.css`.)
+Chaque composant existe dans `src/index.css` sous une classe en français. Le CSS propre à un écran ou à une zone va dans
+`src/styles/`, avec les seules variables de `index.css` (règle R-10 du backlog). Les états sont tous obligatoires :
 repos, survol (souris), appuyé, focus clavier, désactivé.
 
 ### Boutons
-- **Principal** (`.bouton.principal`) : résine, texte blanc, bord encre 2 px, ombre `0 4px 0` encre, hauteur 64 px
-  (téléphone) ou 52 px (ordinateur). Appuyé : descend de 4 px, ombre nulle, fond `--accent-presse`.
+- **Principal** (`.bouton.principal`) : résine, texte blanc, bord encre 2 px, ombre `0 4px 0` encre, hauteur 64 px ;
+  52 px en structure large. Appuyé : descend de 4 px, ombre nulle, fond `--accent-presse`.
   Survol : fond `--accent-presse`. **Un seul par écran.**
-- **Second** (`.bouton.second`) : papier, texte encre, même bord et même ombre. 56 px de haut.
-- **Discret** (`.bouton-discret`) : texte souligné 2 px, 48 px de zone tactile.
-- **Arrêt** (`.bouton.arret`) : fond `--arret-fond`, texte et bord brique, ombre brique. Pour « Stop, ça fait mal » seulement. (consolidation 02/12, audit phase 4 bis, M-10) 64 px de haut au moins, aussi quand il est collé en haut d'une séance (`.stop-seance`, qui le ramenait à 48 px) : c'est une action de séance (« Zones tactiles », plus bas).
+- **Second** (`.bouton-second`) : papier, texte encre, même bord et même ombre. 56 px de haut.
+- **Discret** (`.bouton-discret` ; `.bouton-texte`, centré sur toute la largeur) : texte souligné 2 px, 48 px de zone tactile.
+- **Arrêt** (`.bouton.arret`) : fond `--arret-fond`, texte et bord brique, ombre brique. Pour « Stop, ça fait mal »
+  seulement. 64 px de haut au moins, aussi quand il est collé en haut d'une séance solo, en groupe ou en bref
+  (`.stop-seance`) : c'est une action de séance (« Zones tactiles », § 8). 76 px dans le chrono.
 - **Désactivé** : fond creux, bord pointillé, pas d'ombre, texte `--texte-3`, avec en dessous une phrase qui dit ce qui manque.
 - Libellé = verbe + objet (« Lancer le chrono », « Garder cette séance »), jamais « OK » ni « Continuer » seul.
 
 ### Fiche (étiquette de voie)
 Fond papier, bord encre 2 px, ombre `0 3px 0`, rayon 6 px, deux vis en haut (décor `aria-hidden`) ; **une seule vis**
-(en haut à droite) quand les fiches sont nombreuses (bibliothèque, constructeur), pour ne pas charger l'écran.
+(en haut à droite) quand les fiches sont nombreuses (page Exercices, rail de la vue Semaine), pour ne pas charger l'écran.
 En haut à gauche une **étiquette** noire en chasse fixe : qualité et durée (« DOIGTS · 7 MIN »).
 Titre en `titre-3`, consigne en `texte`, pied de fiche en `donnee` (preuve, matériel). Sert à : séance du jour,
-fiche protocole, case de séance du constructeur.
+fiche d'exercice, fiche de séance du plan.
+
+**Fiche encre** (`.fiche.encre`) : fond encre, texte magnésie, vis claires, focus `--focus-sur-sombre`. Réservée au
+rappel de sécurité « À respecter » d'une séance dure ou maximale (`parcours-et-ecrans.md`, T-16).
 
 ### Carte simple
-Fond papier, bord filet 1 px, sans ombre, sans vis. Pour regrouper des informations qui ne se manipulent pas.
+Fond papier, bord filet 1 px, sans ombre, sans vis (`.carte`). Pour regrouper des informations qui ne se manipulent pas.
 
 ### Lignes et listes
 Ligne de 56 px minimum, filet en haut, libellé à gauche en `texte-fort`, valeur à droite en `donnee` couleur `--texte-3`.
 Une ligne cliquable affiche un chevron à droite et change de fond au survol (`--surface-creuse`).
 
 ### Repère numéroté
-Carré encre de 28 px, chiffre craie en chasse fixe, rayon 2 px. Numérote les étapes d'une séance et les semaines d'un bloc.
-(Pas de cercle : c'est volontairement différent des numéros encerclés de notre inspiration.)
+Carré encre de 28 px, chiffre craie en chasse fixe, rayon 2 px (`.repere`). Numérote les étapes d'une séance et les
+semaines d'une phase. L'étape en cours a son repère en résine. Pas de cercle : les numéros encerclés sont un signe de
+notre inspiration (§ 10).
 
 ### Champs
-Fond papier, bord `--filet-fort` 2 px, 52 px de haut, libellé au-dessus en `texte-fort`, aide en dessous en `texte-petit`.
-Focus : bord résine et anneau résine 3 px décalé de 2 px. Erreur : bord brique et message en dessous, avec icône,
-qui dit quoi corriger. Les listes déroulantes natives gardent `background-color` et `color` explicites.
+Fond papier, bord `--filet-fort` 2 px, 52 px de haut, texte en 16 px au moins (RU-11), libellé au-dessus en
+`texte-fort`, aide en dessous en `texte-petit`. Focus : bord résine et anneau résine 3 px décalé de 2 px. Erreur : bord
+brique et message en dessous, avec icône, qui dit quoi corriger. Les listes déroulantes natives gardent
+`background-color` et `color` explicites.
 
 ### Choix (boutons à valeur unique ou multiple)
 Grille de boutons de 52 px, fond papier, bord `--filet-fort`. Sélectionné : fond encre, texte magnésie, bord encre.
-Utilise `aria-pressed` (ou `role="radio"` dans un `role="radiogroup"`). Les filtres de la bibliothèque, l'interrupteur
-« seulement ceux qui me conviennent », les vues (12 semaines, bloc, semaine) et la bascule solo / groupe suivent la même règle.
+Utilise `aria-pressed` (ou `role="radio"` dans un `role="radiogroup"`). Les filtres de la page Exercices, l'interrupteur
+« Seulement ceux qui me conviennent », le choix de vue « Cycle · Phase · Semaine », le niveau de détail et la bascule
+« SOLO | GROUPE » suivent la même règle.
 
 ### Pastille de prise
 Forme de prise de 30 × 24 px (rayons `64% 36% 58% 42% / 42% 60% 40% 58%`, tournée de −12°), bord encre 1,5 px,
 avec au centre son **trou de vis** (rond de 6 px, fond papier, bord encre). Toujours suivie du nom de la couleur.
-Dans un bouton de choix de couleur, la sélection se marque par le bord encre 3 px du bouton et un coin encre avec
-une coche en haut à droite, jamais par un changement de la couleur de la pastille. Grille de 3 colonnes
+Composant `PastillePrise`, classe `.prise` ; la petite (`.prise.petite`, 20 × 16 px, trou de 4 px) sert dans le tableau
+du débrief. Dans un bouton de choix de couleur, la sélection se marque par le bord encre 3 px du bouton et un coin encre
+avec une coche en haut à droite, jamais par un changement de la couleur de la pastille. Grille de 3 colonnes
 `repeat(3, minmax(0, 1fr))` pour que le nom ne déborde pas.
 
 ### Étiquette et mention
@@ -507,52 +542,87 @@ Pour la qualité, le matériel, la preuve (« ÉTUDE », « AVIS DE COACH »), �
 ### Jauges
 - **Étapes** : segments de 8 px, 4 px d'écart. Fait = encre pleine, en cours = résine, à faire = creux bordé, passé = hachures.
 - **Objectif de groupe** : même jauge, un segment par bloc visé.
-- **Charge de semaine** (ordinateur) : barre horizontale de 12 px, graduée ; au-delà du repère prudent, la partie en trop
+- **Charge de semaine** : barre horizontale de 12 px, graduée ; au-delà du repère prudent, la partie en trop
   prend la rubalise ambre, avec un texte « Au-dessus du repère : 3 séances dures, repère 2 ».
 - Toute jauge a un `role="img"` et un `aria-label` qui dit la valeur en mots.
 
 ### Onglets
-- **Téléphone** : barre en bas, fond papier, filet encre 2 px en haut, 4 onglets de 64 px, icône 24 px au-dessus du nom.
-  L'onglet actif : nom en gras, icône pleine, trait résine de 4 px au-dessus. `aria-current="page"`.
-- **Ordinateur** : barre en haut de 64 px, liens en `texte-fort`, l'actif souligné résine 3 px.
-- (pivot 30/11, H1) **Une seule barre, quatre destinations** (Aujourd'hui, Plan, Progression, Profil), les mêmes partout : en bas sous 600 px (forme « Téléphone » ci-dessus), en haut à partir de 600 px (forme « Ordinateur », avec l'icône à côté du nom, la marque et l'état de synchronisation). Plus de bouton « Assistant ». Composant `BarreNavigation` (`docs/specs/design/organisation-par-usage.md` § 4.2).
+Une seule barre (`BarreNavigation`), **quatre destinations, les mêmes partout** : Aujourd’hui, Plan, Progression,
+Profil (OU § 4.2). Aucun bouton « Assistant ».
+- **Moins de 600 px** : barre en bas, fond papier, filet encre 2 px en haut, 4 onglets de 64 px, icône 24 px au-dessus
+  du nom. L'onglet actif : nom en gras, icône pleine, trait résine de 4 px au-dessus. `aria-current="page"`.
+- **À partir de 600 px** : barre en haut de 64 px, fond magnésie, filet encre 2 px en bas : la marque « Get me to 9a »,
+  les 4 entrées (icône à côté du nom, 48 px, `texte-fort`), l'état de synchronisation à droite. L'actif est souligné
+  résine 3 px.
 
-### Repli (pivot 30/11, H2)
-Une ligne de 56 px (filet en haut) : à gauche le libellé de ce qui est caché, en `texte-fort`, suivi de son résumé chiffré en `donnee` (« Réglages du cycle · 4 séances par semaine ») ; à droite un chevron vers le bas qui se retourne quand c'est ouvert. Bouton `aria-expanded`. Un seul niveau (le « Pourquoi ? » d'un avertissement est le seul second niveau). Sur large, la ligne devient le titre d'une section ouverte. Jamais pour un signal d'arrêt, « Stop, ça fait mal », un statut de séance ou « BROUILLON » (RU-04).
+### Repli
+Une ligne de 56 px (filet en haut) : à gauche le libellé de ce qui est caché, en `texte-fort`, suivi de son résumé
+chiffré en `donnee` (« Réglages du cycle · 4 séances par semaine ») ; à droite un chevron vers le bas qui se retourne
+quand c'est ouvert. Bouton `aria-expanded` (composant `Repli`). Un seul niveau (le « Pourquoi ? » d'un avertissement
+est le seul second niveau). En structure large, la ligne devient le titre d'une section ouverte. Jamais pour un signal
+d'arrêt, « Stop, ça fait mal », un statut de séance ou « BROUILLON » (RU-04).
 
-### Feuille (pivot 30/11)
-Petite tâche liée à l'écran (choisir un jour, ajouter un exercice, filtres, menu « … »). Sous 600 px : collée en bas, pleine largeur, 85 % de la hauteur au plus, coins du haut arrondis, fond papier, bord encre en haut, voile encre comme la fenêtre de confirmation ; titre et croix (48 px) en haut ; le corps défile seul ; pied d'actions toujours visible. À partir de 600 px : fenêtre centrée de 560 px. Une seule à la fois. Échap, croix ou fond la ferment ; une saisie non enregistrée demande confirmation.
+### Feuille
+Petite tâche liée à l'écran (choisir un jour, ajouter un exercice, filtres, menu « … »), composant `Feuille`. Moins de
+600 px : collée en bas, pleine largeur, 85 % de la hauteur au plus, coins du haut arrondis, fond papier, bord encre en
+haut, voile encre comme la fenêtre de confirmation ; titre et croix (48 px) en haut ; le corps défile seul ; pied
+d'actions toujours visible. À partir de 600 px : fenêtre centrée de 560 px. Une seule à la fois. Échap, croix ou fond la
+ferment ; une saisie non enregistrée demande confirmation.
 
-### En-tête de page (pivot 30/11)
-« ← {origine} » en bouton discret (48 px) en haut à gauche, puis une mention facultative, puis le titre de la page, qui reçoit le focus à l'ouverture.
+### En-tête de page
+« ← {origine} » en bouton discret (48 px) en haut à gauche, puis une mention facultative, puis le titre de la page, qui
+reçoit le focus à l'ouverture (composant `EnTetePage`).
 
 ### Avertissement (rubalise ambre) et signal d'arrêt (rubalise brique)
 Bloc à fond coloré clair, bande rayée de 12 px à gauche (rayures de 6 px à −45°), icône triangle (avertissement) ou main levée (arrêt),
-titre en `texte-fort`, une phrase d'explication, un lien « Pourquoi ? » qui déplie la règle et sa source.
-**Jamais bloquant** : il n'y a pas de bouton « J'accepte ». L'utilisateur peut continuer.
+titre en `texte-fort`, une phrase d'explication, un lien « Pourquoi ? » qui déplie la règle et sa source ; une correction
+en un clic peut suivre.
+**Jamais bloquant** : il n'y a pas de bouton « J’accepte ». L'utilisateur peut continuer.
 `role="status"` pour un avertissement apparu en direct, `role="alert"` réservé aux signaux d'arrêt.
+- **Information** : une ligne simple, icône « i » encre, texte `--texte-2`, sans fond ni rubalise, `role="status"`.
+- **« Je garde ce choix »** (avertissement ambre seulement, jamais un arrêt) le réduit à une ligne : bord gauche ambre,
+  icône, titre, « Gardé. » et « Revoir ». Il reste compté dans les résumés.
+- Dans une vue d'ensemble, un **repère** compact (icône et nombre, ambre, ou brique s'il compte un signal d'arrêt)
+  marque la semaine, la case ou la séance concernée (RU-04, RU-05).
 
-### Panneau de l'assistant
-Panneau latéral droit de 420 px sur ordinateur (plein écran sur téléphone), bord encre et ombre flottante.
+Composant `Avertissement`. Niveaux, textes et règles d'affichage : `parcours-et-ecrans.md` § 4.
+
+### Panneau latéral
+Composant `PanneauLateral` : 560 px à droite en structure large (fiche d'exercice, O-07), plein écran en dessous
+(OU § 4.3) ; fond magnésie, bord gauche encre 2 px, ombre flottante ; il glisse depuis la droite (240 ms).
+
+### Panneau de l'assistant (prévu, phase 5)
+Panneau « Entraîneur virtuel » (O-10) : 404 px à droite en structure large, le plan visible à côté ; page plein écran
+sous 1 024 px ; jamais dans la barre (OU § 13). Bord encre et ombre flottante.
 Les messages de l'assistant ont un liseré gauche sépia et une mention « BROUILLON ». Chaque proposition est une
 liste d'éléments ; chaque élément a trois boutons : **Garder**, **Modifier**, **Rejeter**. Les sources sont en bas de
 chaque proposition, en `texte-petit`, sous forme de liste numérotée. Les avertissements de sécurité y apparaissent
-avec la même rubalise qu'ailleurs. Voir `parcours-et-ecrans.md` pour le détail.
+avec la même rubalise qu'ailleurs. Détail : `parcours-et-ecrans.md` (O-10).
 
 ### Calendrier de plan
-- **Vue 12 semaines** : 3 colonnes de blocs, chacune avec 4 lignes de semaines ; la semaine allégée est hachurée
-  et porte l'étiquette « ALLÉGÉE ». Chaque semaine montre ses séances en petites étiquettes.
-- **Vue semaine** : 7 colonnes (lundi à dimanche), cases de 72 px minimum, une fiche par séance, glissable.
-- Case vide : fond creux et texte « Repos » ; case survolée pendant un glisser : bord résine pointillé 2 px.
+Mise en page des vues selon la largeur : OU § 7.4 à 7.6.
+- **Bande des 12 semaines** (`BandeSemaines`) : cases de 30 px de large et 48 px de haut ; faite = `--accent-doux`,
+  ouverte = encre avec un trait résine en bas, allégée = hachures, semaine en cours bordée de résine (`aria-current`).
+- **Vue Cycle** (O-03), structure large : 3 colonnes de phases (à partir de 1 200 px), chacune avec ses 4 lignes de
+  semaine ; la semaine allégée est hachurée et porte l'étiquette « ALLÉGÉE ». Chaque semaine montre ses séances en
+  petites étiquettes et sa barre de charge.
+- **Vue Phase** (O-04), structure large : tableau de 4 semaines × 7 jours, une étiquette compacte par séance.
+- **Vue Semaine** (O-05) : 7 lignes de jours, jour et date à gauche ; aujourd'hui marqué en résine. Jour de repos : bande
+  creuse « Repos ». Jour avec séance : fiche de séance (structure large) ou bouton de séance (structure étroite).
+- Case vide : fond creux. Pendant un glisser (structure large) : zones valables sur fond `--accent-doux`, bord pointillé
+  résine 2 px, avec un texte qui dit l'effet.
 
 ### Bandeaux
-- **Hors ligne** : bande encre en haut, texte magnésie « Hors ligne. Tes séances sont gardées sur ce téléphone. » (pivot 30/11, H1) Texte en vigueur, celui du code : « Hors ligne. Tout est gardé sur cet appareil, l’envoi se fera au retour du réseau. »
-- **Synchronisation** : mention discrète dans la barre du haut (« À jour », « Envoi en cours… »).
-- **Mise à jour** : bande résine, texte blanc, toute la largeur, 48 px.
+Sous la barre du haut, ou en haut du contenu sous 600 px ; jamais pendant une séance (OU § 4.2).
+- **Hors ligne** : bande encre, texte magnésie « Hors ligne. Tout est gardé sur cet appareil, l’envoi se fera au retour du réseau. »
+- **Synchronisation** : mention discrète (« À jour », « Envoi en cours… » ; « PAS DE COMPTE » sans compte), à droite de
+  la barre du haut ; sous 600 px, dans la ligne de date d'Aujourd’hui.
+- **Mise à jour** : bande résine, texte blanc, toute la largeur, 48 px : « Nouvelle version disponible · Mettre à jour ».
 
 ### Fenêtre de confirmation
-Remplace `window.confirm`. Fiche centrée, fond papier, ombre flottante, titre, une phrase, deux boutons : l'action
-(« Quitter la séance ») et « Rester ». `role="dialog"`, `aria-modal="true"`, focus sur « Rester », Échap ferme.
+Remplace `window.confirm` (composant `Confirmation`, `<dialog>` modal). Fiche centrée, fond papier, ombre flottante,
+titre, une phrase, deux boutons : l'action (« Quitter la séance ») et « Rester ». `role="dialog"`, `aria-modal="true"`,
+focus sur « Rester », Échap ferme.
 
 ### États de chargement, vide, erreur
 - **Chargement** : silhouettes de cartes en `--surface-creuse` (pas de rond qui tourne), affichées après 400 ms seulement.
@@ -563,42 +633,46 @@ Remplace `window.confirm`. Fiche centrée, fond papier, ombre flottante, titre, 
 
 - Jeu **Phosphor**, graisse « bold » (`@phosphor-icons/react`), 24 px dans les boutons et onglets, 20 px dans les lignes.
 - Trois icônes maison dans le même trait (2 px, bouts arrondis), dessinées en SVG dans `src/composants/Icone.tsx` :
-  **prise** (forme irrégulière), **poutre** (barre à réglettes), **vis** (cercle et fente, décor des fiches).
-- Correspondances : Aujourd'hui `Sun`, Programme `CalendarBlank`, Bilans `ChartLineUp`, Profil `User`, Bibliothèque
-  `Books`, Assistant `ChatCircleText`, Chrono `Timer`, Avertissement `Warning`, Arrêt `HandPalm`,
+  **prise** (forme irrégulière ; aussi la marque de la barre), **poutre** (barre à réglettes), **vis** (cercle et fente).
+- Correspondances (nom dans `Icone`) : Aujourd’hui `Sun` (`aujourdhui`), Plan `CalendarBlank` (`programme`),
+  Progression `ChartLineUp` (`bilans`), Profil `User`, Exercices `Books` (`bibliotheque`), Entraîneur virtuel
+  `ChatCircleText` (`assistant`, phase 5), Chrono `Timer`, Avertissement `Warning`, Arrêt `HandPalm`, Information `Info`,
   Hors ligne `CloudSlash`, Synchronisé `CloudCheck`, Glisser `DotsSixVertical`, Ajouter `Plus`, Fermer `X`,
-  Source `BookOpen`, Groupe `UsersThree`, Solo `UserCircle`, Filtre `Funnel`, Recherche `MagnifyingGlass`, Clé `Key`.
+  Source `BookOpen`, Groupe `UsersThree`, Solo `UserCircle`, Filtre `Funnel`, Recherche `MagnifyingGlass`, Clé `Key`,
+  Suivant `CaretRight`, Déplier `CaretDown`, Menu `DotsThree`.
 - Une icône seule dans un bouton porte un `aria-label`. Une icône à côté d'un texte porte `aria-hidden="true"`.
 - **Aucun emoji** dans l'interface.
 
 ## 7. Mouvement
 
-- Durées : 100 ms (appui), 180 ms (changement d'état), 240 ms (panneau qui s'ouvre). Courbe `cubic-bezier(0.2, 0.8, 0.2, 1)`.
-- On n'anime que `transform` et `opacity`. Jamais `transition: all`.
+- Durées : 100 ms (appui, `--duree-appui`), 180 ms (changement d'état, `--duree-etat`), 240 ms (panneau qui s'ouvre,
+  `--duree-panneau`). Courbe `cubic-bezier(0.2, 0.8, 0.2, 1)` (`--courbe`).
+- On n'anime que `transform` et `opacity`. Jamais `transition: all` (RU-17).
 - Appui : le bouton descend de 4 px et perd son ombre.
 - Glisser-déposer : la fiche saisie monte (ombre flottante, `scale(1.02)`), la case cible prend un bord pointillé résine.
 - Chrono : le changement de phase est **instantané** (pas de fondu : il doit se voir tout de suite), accompagné du bip
-  et de la vibration existants.
+  et de la vibration.
 - `prefers-reduced-motion: reduce` : plus aucun déplacement, seulement des changements de couleur.
 
 ## 8. Mise en page et adaptation
 
+Les points de rupture font foi dans OU § 3. Toutes les fonctions existent à toutes les largeurs ; seules changent la
+disposition, la densité (replis fermés sous 1 024 px) et la forme des conteneurs (page, feuille, fenêtre, panneau).
+
 | Largeur | Mise en page |
 |---|---|
-| < 600 px | Téléphone : une colonne, barre d'onglets en bas. |
-| 600 à 1023 px | Tablette : même mise en page que le téléphone, colonne de 560 px centrée. |
-| ≥ 1024 px | Bureau : barre en haut, écrans de planification en plusieurs colonnes, panneau d'assistant à droite. |
+| < 600 px | Structure étroite : une colonne de 480 px au plus, barre en bas. |
+| 600 à 1 023 px | Structure étroite : une colonne de 720 px au plus, barre en haut, feuilles en fenêtres centrées. |
+| ≥ 1 024 px | Structure large : barre en haut, conteneur de 1 280 px, écrans du plan en plusieurs colonnes, panneaux latéraux. |
 
-(pivot 30/11, H1) **Table amendée** (`docs/specs/design/organisation-par-usage.md` § 3, qui fait foi) : moins de 600 px, structure étroite, colonne de 480 px, barre **en bas** ; de 600 à 1 023 px, structure étroite aussi, colonne de **720 px** (au lieu de 560), barre **en haut** ; 1 024 px et plus, structure large, barre en haut. Toutes les fonctions existent à toutes les largeurs ; seules changent la disposition, la densité (replis fermés sous 1 024 px) et la forme des conteneurs (page, feuille, fenêtre, panneau).
+Les écrans de séance (chrono, séance solo, en groupe, en bref, trois questions, débrief) gardent à toutes les largeurs
+leur colonne de 480 px centrée ; le fond de phase du chrono couvre toute la fenêtre et la barre disparaît pendant la
+séance. En structure large, les écrans du plan ne sont pas « étirés » : ils ont leur propre disposition
+(`parcours-et-ecrans.md`) ; sous 1 024 px, ils ont leur version étroite (OU § 7).
 
-L'écran du chrono, la séance solo et la séance en groupe gardent la mise en page téléphone à toutes les largeurs
-(colonne de 480 px centrée, fond plein écran). Sur ordinateur, les écrans de planification ne sont pas « étirés » :
-ils ont leur propre disposition (voir `parcours-et-ecrans.md`).
-(pivot 30/11, H1) La séance se lance aussi sur l'ordinateur : le fond de phase du chrono couvre alors toute la fenêtre, la colonne reste de 480 px. Sous 1 024 px, les écrans de planification ont leur version étroite (`docs/specs/design/organisation-par-usage.md` § 7).
-
-Zones tactiles : **48 px minimum** partout, 64 px pour les actions de séance (on a de la magnésie sur les doigts).
-`touch-action: manipulation` sur tous les boutons. `env(safe-area-inset-*)` respecté en haut et en bas.
-Le zoom n'est jamais bloqué.
+**Zones tactiles** : **48 px minimum** partout, 64 px pour les actions de séance (on a de la magnésie sur les doigts) ;
+exceptions et écart entre cibles : RU-02. `touch-action: manipulation` sur tous les boutons. `env(safe-area-inset-*)`
+respecté en haut et en bas. Le zoom n'est jamais bloqué.
 
 ## 9. À faire et à éviter
 
@@ -643,12 +717,56 @@ Le nom, le logo et les textes de Sisyf ne sont repris nulle part.
 2. Aucune couleur écrite en dur dans un écran : uniquement `var(--…)`. Seule exception : la couleur d'une prise, qui vient des données de la salle.
 3. Nouveau couple de couleurs : vérifier le contraste avant de livrer (outil en ligne ou script).
 4. Nouveau composant : d'abord essayer avec fiche, carte simple, ligne, étiquette. N'ajouter une variable qu'en dernier recours.
+5. Un composant commun va dans `src/index.css` ; le CSS d'un seul écran ou d'une zone, dans `src/styles/` (R-10).
 
 ## 12. Limites connues
 
 - Les rapports de contraste sont calculés sur les valeurs exactes ; le grain de fond les baisse de moins de 0,1.
-- Big Shoulders n'a pas de chiffres tabulaires : voir la règle des cases de largeur fixe (section 3). Si cette règle
+- Big Shoulders n'a pas de chiffres tabulaires : voir la règle des cases de largeur fixe (§ 3). Si cette règle
   posait problème, le chrono passerait en Atkinson Hyperlegible Mono 800 (un peu moins haut à largeur égale).
-- Google Fonts n'a pas pu être joint depuis l'espace de conception : les captures des démos utilisent les mêmes polices,
-  tirées des paquets `@fontsource`. Les pages HTML, elles, chargent Google Fonts.
-- Pas de thème sombre en v2 : le chrono garde son plein écran contrasté. (consolidation 17/11) Thème sombre du soir reporté après la phase 4 (B8).
+- Pas de thème sombre : le thème sombre du soir est reporté sans phase fixée (B8). Le chrono garde son plein écran
+  contrasté.
+
+## 13. Écarts relevés avec le code (07/12)
+
+La spécification est gardée ; le code diverge sans qu'une décision l'explique. Fichier `src/index.css` sauf mention.
+
+**Tailles et typographie**
+- L'échelle « 1 024 px et plus » (§ 3) n'est pas appliquée : aucune taille de police ne change avec la largeur
+  (`src/index.css`, `src/styles/`). Le bouton principal garde 64 px en structure large (l. 109) au lieu de 52 px.
+- `titre-1` (36 px) et `texte-grand` (18 px) n'ont pas de classe : les titres d'écran prennent `.titre` (44 px, l. 95),
+  les titres de page `.titre.moyen` (28 px, l. 96 ; `src/composants/EnTetePage.tsx` l. 25).
+- Libellés de boutons : `.bouton strong` en 19 px (l. 110), `.bouton-second` en 15 px graisse 600 (l. 113),
+  `.bouton-discret` en 15 px (l. 129), au lieu de `bouton` (18 px, 700) et `texte-fort` (16 px).
+- `chrono-consigne` en 44 px (l. 201) au lieu de 40 px.
+- `chrono-nombre` de « 10:00 » à « 59:59 » : min(38vw, 150 px) (l. 210) au lieu de min(40vw, 160 px). Le code ajoute
+  min(30vw, 120 px) à partir de « 100:00 » (l. 211) et min(76vw, 34vh) sous 640 px de haut (l. 208).
+- Lignes : libellé en 15 px graisse 500 (l. 134) au lieu de `texte-fort`.
+
+**Formes et composants**
+- Repère numéroté : 24 px, chiffre en 13 px (l. 183), au lieu de 28 px en `donnee`.
+- Vis des fiches : 10 px (l. 174) au lieu de 8 px.
+- Fiche de la page Exercices : sa vis unique est en haut à gauche, et qualité et durée sont en mention, pas en étiquette
+  noire (`src/composants/FicheProtocole.tsx` l. 13-14).
+- Avertissement et signal d'arrêt : retrait gauche de 26 px (l. 307) au lieu de 22 px.
+- Le style du bouton Arrêt sert aussi à l'action des confirmations destructrices (`src/composants/Confirmation.tsx` l. 52,
+  prop `danger` : « Tout effacer », « Supprimer définitivement », « Quitter »…), alors qu'il est réservé à « Stop, ça fait mal ».
+- Onglet actif sous 600 px : l'icône reste au trait (`src/composants/BarreNavigation.tsx` l. 63) ; pas d'icône pleine.
+- Panneau latéral : ombre horizontale `-6px 0 0` (l. 511), alors que les ombres sont toujours verticales.
+- Charge de semaine : barre de 8 px, sans graduation, sans partie en rubalise ni texte « Au-dessus du repère… » (l. 424 ;
+  `src/ecrans/plan/VuePhase.tsx` l. 228, `PhaseEtroite.tsx` l. 134, `VueCycle.tsx` l. 438) ; son `aria-label` dit
+  seulement la charge en minutes.
+- Case de jour de la vue Phase : 128 px de haut, bords 1 px `--filet`, sans rayon (l. 444 et 452), au lieu du jeton
+  `calendrier-case`.
+- Échelle de profondeur (§ 4) non appliquée : fenêtres, feuilles et panneaux sont des `<dialog>` modaux (couche
+  supérieure du navigateur) ; les seuls `z-index` sont `.stop-seance` 2 (l. 253), le menu de case 5 (l. 466), le lien
+  d'évitement 10 (l. 385) et le fantôme du glisser 100 (l. 627).
+- Jeton `rond` (999 px) : ni variable ni emploi.
+- Espacements : 28 px entre les blocs d'un écran (`.ecran`, l. 87) au lieu de 24 ; 10 px dans `.pile` (l. 103) au lieu
+  de 12 ; gouttière du carrefour large de 32 px (`src/styles/accueil.css` l. 42) au lieu de 24.
+- Voile des fenêtres et des panneaux écrit en dur, `rgb(29 28 25 / 0.5)` (l. 371 et 513 ; le commentaire du code dit
+  que `::backdrop` ne lit pas les variables), en plus de la seule exception admise (§ 11).
+
+**Textes**
+- « Continuer » seul comme libellé de bouton : `src/ecrans/Chrono.tsx` l. 92 (prévu ainsi par la tâche D-05),
+  `Reprise.tsx` l. 163, `DeclarerDouleur.tsx` l. 58, `RenseignerSeance.tsx` l. 201, `Bienvenue.tsx` l. 104.
