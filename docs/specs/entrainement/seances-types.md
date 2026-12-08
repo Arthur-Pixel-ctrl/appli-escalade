@@ -1,60 +1,68 @@
 # C. Séances types
 
-Expert entraînement, 17 novembre 2026. Catalogue de séances prêtes à glisser dans un plan. Chaque séance a une version solo (déroulé ordonné de fiches de la bibliothèque) et une version groupe (1 à 3 objectifs globaux, plus un mini-bloc solo de 10 à 15 min si besoin).
+État au 07/12/2026. Ce document décrit l'app telle qu'elle est et ce qui est prévu ; l'historique des décisions est dans `docs/decisions-phase-1.md` et l'historique Git.
+
+Catalogue de séances prêtes à glisser dans un plan (`src/donnees/seancesTypes.ts`, objectifs de groupe dans `src/donnees/objectifsGroupe.ts`). Chaque séance a une version solo (déroulé ordonné de fiches de la bibliothèque) et, en général, une version groupe (1 à 3 objectifs de groupe, plus un mini-bloc solo de 10 à 15 min si besoin). Le générateur de plan, le menu « Ajouter une séance type » et l'assistant y piochent (banque d'exercices, F3).
 
 **Règles du catalogue**
-- Seuls des identifiants existants de `src/donnees/bibliotheque/` sont utilisés (contrôlé par script le 17/11 : 60 fiches, aucune inconnue, aucune fiche `exclureDeLaGeneration`).
-- Durées : celles des fiches (`dureeMin`), sauf réglage indiqué entre parenthèses. Le total est indicatif.
-- Marqueurs, prérequis et contre-indications de la séance : **déduits** des fiches (union), jamais saisis. Ils sont donnés ici pour relecture.
-- Chaque séance respecte les vérifications S du moteur (échauffement avant l'effort nerveux, effort nerveux avant le travail congestionnant, pan en début de séance, bloc nerveux de 60 min au plus, solo et groupe de même intensité).
+- Seules des fiches existantes de `src/donnees/bibliotheque/` et proposables par le générateur sont citées, aucune fiche `exclureDeLaGeneration` ni fiche de test (contrôlé par `seancesTypes.test.ts`).
+- Durées : celles des fiches (`dureeMin`), sauf réglage indiqué entre parenthèses. Le total est indicatif et déduit, jamais stocké.
+- Marqueurs, prérequis et contre-indications de la séance : **déduits** des fiches (union ; pour les prérequis, le plus exigeant de chaque champ), jamais saisis. Ils sont donnés ici pour relecture.
+- Chaque séance respecte les vérifications S du moteur : échauffement avant l'effort nerveux, effort nerveux avant le travail congestionnant, pan en début de séance, bloc nerveux de 60 min au plus, solo et groupe de même intensité.
 - Rôles : N (nerveuse), C (capacité), L (légère), H (hors grimpe) — voir `regles-planification.md`, A.3.3.
 - Sources : celles des fiches. Les assemblages sont des choix de conception [CDC] construits sur le gabarit de séance de la synthèse [SYN] (échauffement, technique, bloc nerveux, capacité, antagonistes, retour au calme).
+- Chaque séance a une **recommandation** d'une ligne (120 caractères au plus), affichée telle quelle au niveau Simple ; textes dans `docs/specs/niveaux-de-detail.md` § 2.5. Toute séance dont le solo porte `bloc_limite` dit « essais max ».
 
-> **(consolidation 30/11, audit de fin de phase 4, M-3)** La variante `lestee` de ST-DOI-02 gardait le nom (« réglette minimale ») et la recommandation de la version de base : au niveau simple, le téléphone disait « Suspensions max sur réglette minimale » alors que le plan prévoyait des suspensions lestées. Décisions :
-> - **Toute variante a sa propre recommandation** (champ obligatoire de `VarianteType`) : une variante change toujours le déroulé, et la recommandation de la séance ne peut pas le dire. Pourquoi : c'est le repli sur la recommandation de la séance qui a laissé passer M-3. Nouvelles : `lestee` de ST-DOI-02 et `poutre_entretien` de ST-PUI-02 (ci-dessous) ; `entretien` de ST-DOI-02 garde la sienne.
-> - **Le nom de la séance ne suit pas la variante** : un seul nom par séance type, vrai pour toutes ses variantes. ST-DOI-02 devient « Suspensions max + bloc limite ». Pourquoi : les étapes et la recommandation disent déjà quel protocole est prévu ; un nom par variante demanderait un champ de plus et du code dans la passerelle pour un gain nul.
-> - **Toute variante a un nom lisible** (`libelle`, champ obligatoire), affiché après le nom de la séance dans le menu « Ajouter une séance type » de l'ordinateur (O-05), au lieu de l'identifiant : `lestee` « lestée », `entretien` « entretien », `poutre_entretien` « avec poutre d'entretien ».
-> - Les plans déjà créés gardent le nom et la recommandation recopiés à leur création (champs de la séance planifiée, modifiables) : aucune reprise automatique, qui pourrait écraser un texte retouché par l'utilisateur.
-> Tâches de code : AUD4-03 (catalogue), AUD4-04 (menu).
+**Variantes**
+- Une variante donne le déroulé solo complet de remplacement et, si besoin, le mini-bloc de groupe de remplacement.
+- **Toute variante a sa propre recommandation** (champ obligatoire), différente de celle de la séance : une variante change toujours le déroulé, et la recommandation de la séance ne peut pas le dire.
+- **Toute variante a un nom lisible** (`libelle`, obligatoire, sans « _ »). Le menu « Ajouter une séance type » affiche « nom de la séance · nom de la variante » (par exemple « Suspensions max + bloc limite · lestée »), jamais l'identifiant.
+- **Le nom de la séance ne suit pas la variante** : un seul nom par séance type, vrai pour toutes ses variantes ; les étapes et la recommandation disent quel protocole est prévu.
+- Une séance planifiée garde le nom et la recommandation recopiés à sa création (champs modifiables) : un changement du catalogue ne les reprend jamais automatiquement, pour ne pas écraser un texte retouché par l'utilisateur.
 
-**Convention pour la version groupe** : l'échauffement se fait en commun, en grimpant (20 à 30 min, du plus facile au plus dur), avant le mini-bloc et les objectifs. Il n'est pas compté dans le mini-bloc. Le mini-bloc `avant` se fait après cet échauffement, doigts frais ; le mini-bloc `après` à la fin.
+**Convention pour la version groupe** : l'échauffement se fait en commun, en grimpant (20 à 30 min, du plus facile au plus dur ; texte affiché « Échauffement en commun : 20 à 30 min de grimpe de plus en plus dure »), avant le mini-bloc et les objectifs. Il n'est pas compté dans le mini-bloc ni stocké. Le mini-bloc `avant` se fait après cet échauffement, doigts frais ; le mini-bloc `après` à la fin.
 
 ---
 
 ## C.1 Objectifs de groupe
 
-Chaque objectif reprend la difficulté, le volume et le repos d'une fiche solo [CDC, d'après les fiches citées]. `cible` et `compte` suivent la forme existante (`src/donnees/seanceGroupeExemple.ts`) ; `ecartCotation` est donné par rapport au niveau maximal, seulement quand la fiche s'exprime ainsi [MOD].
+Chaque objectif reprend la difficulté, le volume et le repos d'une fiche (`ficheReference`) [CDC, d'après les fiches citées]. Les champs sont ceux de `ObjectifGroupe` (`cible`, `compte`, `ficheReference`, `blocs`, `essaisMaxParBloc`, `ecartCotation`, `reposConseilleS`, `accents`) ; la passerelle C-01 les convertit en version groupe enregistrée. `ecartCotation` est donné par rapport au niveau maximal, seulement quand la fiche s'exprime ainsi [MOD]. Les 21 objectifs sont proposés dans la fiche de la séance (3 au plus par séance).
 
-| Code | Libellé affiché | Fiche solo de référence | `cible` / `compte` | Volume et borne | `ecartCotation` | Repos conseillé | `accents` | `marqueurs` |
+| Code | Libellé affiché | Fiche de référence | `cible` / `compte` | Volume et borne | `ecartCotation` | Repos conseillé | `accents` | `marqueurs` |
 |---|---|---|---|---|---|---|---|---|
 | **OG-01** | 3 blocs à ta limite, 4 essais max chacun | `puissance-bloc-limite` | 3 / `blocs_notes` | 3 blocs × 4 essais ≈ 12 essais, l'équivalent des 40 min de la fiche à 4 min de repos | [+1, +2] | 240 s | doigts, traction_gainage, puissance | maximale, bloc_limite |
 | **OG-02** | 6 blocs connus, 3 passages chacun | `puissance-intervalles-force` | 6 / `blocs_notes` | 6 × 3 passages | [−2, −1] | 180 s | puissance, traction_gainage | maximale |
-| **OG-03** | Flasher 3 blocs juste sous ton niveau | — (lecture : Medernach et Memmert, synthèse) | 3 / `flashs` | 3 blocs, 1 essai compté chacun | — | 120 s | — (volet technique) | — |
+| **OG-03** | Flasher 3 blocs juste sous ton niveau | `groupe-flash-defi` | 3 / `flashs` | 3 blocs, 1 essai compté chacun | — | 120 s | — (volet technique) | — |
 | **OG-04** | 6 blocs triplés à ton niveau flash | `resistance-boulder-triples` | 6 / `blocs_notes` | 6 blocs × 3 passages, 1 min entre passages | — (niveau flash, terrain raide) | 180 s entre blocs | resistance | — |
 | **OG-05** | 4 séries de 4 blocs enchaînés | `resistance-4x4-blocs` | 4 / `blocs_notes` (une série = un bloc noté) | 4 séries | — (un peu sous ton niveau à vue) | 240 s | resistance | — |
 | **OG-06** | Traversée à deux : 1 min chacun, 10 fois | `endurance-1-on-1-off` | 10 / `blocs_notes` | 10 passages d'une minute ; le repos est le passage de l'autre | — (2 cotations sous ton niveau à vue) | 60 s | endurance | — |
 | **OG-07** | 15 min de blocs faciles enchaînés en relais | `endurance-continuite-fin-de-seance` | 1 / `blocs_notes` | 10 à 20 min | — (facile, congestion à peine perceptible) | — | endurance | — |
-| **OG-08** | Pieds silencieux : l'autre compte les bruits | `technique-pieds-silencieux` (+ comptage des contacts, Kettle, synthèse) | 4 / `blocs_notes` | 4 blocs faciles ; on refait si un pied claque | — (2 à 3 cotations sous ton max) | 120 s | — (volet technique) | — |
+| **OG-08** | Pieds silencieux : l'autre compte les bruits | `groupe-contacts-a-deux` | 4 / `blocs_notes` | 4 blocs faciles ; on refait si un pied claque | [−3, −2] | 120 s | — (volet technique) | — |
 | **OG-09** | 4 blocs moyens, 4 fois chacun, de plus en plus propre | `technique-volume-blocs` | 4 / `blocs_notes` | 4 × 4 | — (difficulté moyenne) | 120 s, 300 s entre blocs | — (volet technique) | — |
 | **OG-10** | 5 blocs connus sans lâcher les pieds | `gainage-blocs-pieds-colles` | 5 / `blocs_notes` | 5 blocs | — (blocs connus, raides) | 120 s | traction_gainage | — |
 | **OG-11** | Flasher 3 blocs de ton niveau, 2 essais max | — (option manuelle pour alléger davantage une semaine allégée, A6-9) | 3 / `flashs` | 3 × 2 essais | — (niveau flash) | 240 s | puissance, doigts | — |
-| **OG-12** | 4 blocs jamais faits, 3 essais chacun | — (« Trois essais », Climb Strong, synthèse) | 4 / `blocs_notes` | 4 × 3 essais | — (niveau à vue +1 ou +2) | 180 s | — (volet technique) | — |
+| **OG-12** | 4 blocs jamais faits, 3 essais chacun | — (« Trois essais », Climb Strong, synthèse ; trou T-05) | 4 / `blocs_notes` | 4 × 3 essais | — (niveau à vue +1 ou +2) | 180 s | — (volet technique) | — |
 | **OG-13** | 3 blocs sur la planche, 4 essais max chacun | `puissance-planche` | 3 / `blocs_notes` | 3 tranches de 15 min, 4 essais au plus par tranche (15 min à 4 min de repos) | — | 240 s après un essai dur, 90 s après une chute rapide | puissance, doigts | maximale, bloc_limite |
 | **OG-14** | Un bloc facile sans les pieds, 4 séries de 3 | `puissance-bloc-sans-pieds` | 4 / `blocs_notes` | 4 × 3 passages | [−6, −5] | 180 s | puissance, traction_gainage | maximale |
 | **OG-15** | Bloc à la minute : 8 départs | `resistance-a-la-minute` | 8 / `blocs_notes` | 8 départs, chacun son chrono | — | reste de la minute | resistance | — |
 | **OG-16** | Blocs longs : 3 séries de 4 passages | `resistance-capacite-anaerobie` | 3 / `blocs_notes` | 3 × 4 passages de 30 à 50 s ; tomber sur un quart au plus | — | 120 s ; 600 s entre séries | resistance | — |
 | **OG-17** | Deux blocs enchaînés, 4 passages en relais | `resistance-enchainement-deux-blocs` | 4 / `blocs_notes` | 4 passages de 60 à 90 s | — (niveau à vue ou juste en dessous) | 300 s | resistance | — |
 | **OG-18** | Voies faciles : 3 séries de 3 voies | `endurance-4x4-voies` | 3 / `blocs_notes` | 3 × 3 voies | — (5 cotations sous ton niveau flash) | 480 s | endurance | — |
+| **OG-19** | 4 blocs déjà réussis, parmi tes plus durs : 3 essais max | `groupe-trois-essais-tour-de-role` | 4 / `blocs_notes` | 4 blocs × 3 essais = 12 essais durs au plus, comme OG-01 ; au moins 3 min entre deux de ses essais | [−1, 0] | 180 s | puissance, doigts | maximale, bloc_limite |
+| **OG-20** | Ajout de mouvement : 3 manches | `groupe-ajout-de-mouvement` | 3 / `blocs_notes` (une manche = un bloc noté) | 3 manches | [−3, −2] | 120 s | — (volet technique) | — |
+| **OG-21** | Beta miroir : 4 blocs | `groupe-beta-miroir` | 4 / `blocs_notes` | 4 blocs, 3 passages au plus chacun | — (niveau flash) | 120 s | — (volet technique) | — |
 
-**Champs `blocs` et `essaisMaxParBloc`** (exigés par S-22 pour les objectifs maximaux) : OG-01 → 3 et 4 ; OG-02 → 6 et 3 ; OG-13 → 3 et 4 ; OG-14 → 4 et 3 (une série notée comme un bloc). Pour les autres objectifs, `blocs` = `cible` et pas de `essaisMaxParBloc`, sauf OG-11 (3 et 2) et OG-12 (4 et 3).
+**Champs `blocs` et `essaisMaxParBloc`** : `blocs` vaut `cible` pour tous les objectifs. `essaisMaxParBloc` est la borne de sécurité affichée pendant la séance ; S-22 l'exige, avec `blocs`, pour tout objectif à marqueur maximal. Valeurs : OG-01 → 4 ; OG-02 → 3 ; OG-03 → 1 ; OG-11 → 2 ; OG-12 → 3 ; OG-13 → 4 ; OG-14 → 3 (une série notée comme un bloc) ; OG-19 → 3. Les autres n'en ont pas.
 
-Les marqueurs ne sont pas saisis : ils viennent de la fiche de référence (A6-2). OG-03 et OG-12 n'ont pas de fiche de référence (trou T-05) : marqueurs vides.
+Les marqueurs ne sont pas saisis : ils viennent de la fiche de référence (A6-2). OG-11 et OG-12 n'ont pas de fiche de référence : marqueurs vides. Les fiches `groupe-*` (OG-03, OG-08, OG-19 à OG-21) sont des jeux à plusieurs, sans élimination.
 
-**Note sur l'exemple existant** « 5 blocs durs à réglettes, 5 essais max chacun » (séance de groupe d'exemple) : il représente jusqu'à 25 essais durs, plus du double de la fiche solo de bloc limite. OG-01 le ramène à l'intention de la fiche. (consolidation 17/11) Décidé par Arthur (B20) : l'exemple devient « 3 blocs durs à réglettes, 4 essais max chacun » (tâche F2-01).
+**Exemple de séance de groupe** (`src/donnees/seanceGroupeExemple.ts`) : l'objectif dur est « 3 blocs durs à réglettes, 4 essais max chacun » (OG-01, B20). Un objectif « blocs durs » ne dépasse pas 12 essais durs, l'intention de la fiche solo de bloc limite.
 
 ---
 
 ## C.2 Catalogue
+
+26 séances, 3 variantes. Pas de version groupe pour ST-DOI-05, ST-TEC-03 et ST-HOR-01.
 
 ### Doigts
 
@@ -71,7 +79,7 @@ Les marqueurs ne sont pas saisis : ils viennent de la fiche de référence (A6-2
 Marqueurs : poutre, maximale, bloc_limite. Prérequis : 1 an. Contre-indications : doigts, poignet, coude, épaule, genou.
 Groupe : mini-bloc `avant` [`doigts-echelles-3-6-9`] (7 min) ; objectifs OG-01.
 
-**ST-DOI-02 · Suspensions max + bloc limite** — `doigts`, N, dure. (consolidation 30/11, audit phase 4, M-3 : ancien nom « Suspensions max (réglette minimale) + bloc limite », faux pour la variante `lestee`.)
+**ST-DOI-02 · Suspensions max + bloc limite** — `doigts`, N, dure.
 
 | # | Fiche | min |
 |---|---|---|
@@ -83,8 +91,8 @@ Groupe : mini-bloc `avant` [`doigts-echelles-3-6-9`] (7 min) ; objectifs OG-01.
 | | **Total** | **110** |
 
 Marqueurs : poutre, maximale, poutre_intensive, bloc_limite. Prérequis : 2 ans, poutre occasionnelle, 15 s sur 25 mm, adulte. Contre-indications : doigts, poignet, coude, épaule, genou.
-Variante `lestee` (poutre régulière) : `doigts-suspensions-max-lestees` à la place de l'étape 3 ; en groupe, même remplacement dans le mini-bloc. (consolidation 30/11, audit phase 4, M-3) Nom lisible « lestée » ; recommandation : « Suspensions max lestées sur 18 à 20 mm, 3 s de marge, puis bloc à ta limite : 4 essais max par bloc. » (la réglette et la marge de 3 s viennent de la fiche López : la marge est la borne de sécurité d'une suspension lestée).
-Variante `entretien` (semaine d'accent résistance ou endurance) : étape 4 réglée à 20 min (`reglages.dureeMin: 20`, « bloc limite court » [SYN]) → total 90. (consolidation 30/11) Nom lisible « entretien » ; recommandation inchangée (`niveaux-de-detail.md` § 2.5).
+Variante `lestee`, nom lisible « lestée » (poutre régulière) : `doigts-suspensions-max-lestees` à la place de l'étape 3 ; en groupe, même remplacement dans le mini-bloc. Prérequis : poutre régulière. Recommandation : « Suspensions max lestées sur 18 à 20 mm, 3 s de marge, puis bloc à ta limite : 4 essais max par bloc. » La réglette et la marge de 3 s viennent de la fiche López : la marge est la borne de sécurité d'une suspension lestée.
+Variante `entretien`, nom lisible « entretien » (semaine d'accent résistance ou endurance) : étape 4 réglée à 20 min (`reglages.dureeMin: 20`, « bloc limite court » [SYN]) → total 90 ; solo seulement. Recommandation : « Suspensions max sur réglette minimale, puis bloc limite court (20 min) : 4 essais max par bloc. »
 Groupe : mini-bloc `avant` [`echauffement-doigts-poutre`, `doigts-reglette-minimale-lopez`] (15 min) ; objectifs OG-01.
 
 **ST-DOI-03 · Réglette minimale (Hörst) + gainage** — `doigts`, N, dure.
@@ -101,7 +109,7 @@ Groupe : mini-bloc `avant` [`echauffement-doigts-poutre`, `doigts-reglette-minim
 Marqueurs : poutre, maximale, poutre_intensive, arque. Prérequis : 2 ans, poutre occasionnelle, 15 s sur 25 mm. Contre-indications : doigts, poignet, coude, épaule.
 Groupe : le protocole de Hörst (31 min) ne tient pas dans un mini-bloc : mini-bloc `avant` [`echauffement-doigts-poutre`, `doigts-reglette-minimale-lopez`] (15 min, même intention : suspension maximale sur réglette minimale) ; objectifs OG-10. Le prérequis `adulte` s'ajoute en groupe (fiche López).
 
-**ST-DOI-04 · Doigts en force-endurance + 1 min / 1 min** — `doigts`, C, dure. Utile en voie après un bloc de force [SYN].
+**ST-DOI-04 · Doigts en force-endurance + 1 min / 1 min** — `doigts`, C, dure. Utile en voie après une phase de force [SYN].
 
 | # | Fiche | min |
 |---|---|---|
@@ -125,7 +133,7 @@ Groupe : mini-bloc `avant` [`echauffement-doigts-poutre`, `doigts-repeaters-7-3`
 | | **Total** | **30** |
 
 Marqueurs : poutre, bidoigts. Prérequis : aucun. Contre-indications : doigts.
-Groupe : sans objet (séance à la maison). Voir la question Q8.
+Groupe : sans objet (séance à la maison, B19).
 
 ### Traction et gainage
 
@@ -196,7 +204,7 @@ Groupe : objectifs OG-01 ; mini-bloc `après` [`puissance-tractions-explosives`]
 | | **Total** | **100** |
 
 Marqueurs : maximale, bloc_limite. Prérequis : 2 ans, 6B en bloc. Contre-indications : doigts, poignet, coude, épaule, genou.
-Variante `poutre_entretien` (S1 d'un bloc puissance [SYN]) : insérer `echauffement-doigts-poutre` et `doigts-reglette-minimale-lopez` avant l'étape 2 → 115 min, bloc nerveux 52 min, prérequis de ST-DOI-02. En groupe, la variante ajoute le mini-bloc `avant` [`echauffement-doigts-poutre`, `doigts-reglette-minimale-lopez`] (15 min). (consolidation 30/11, audit phase 4, M-3) Nom lisible « avec poutre d'entretien » ; recommandation : « Suspensions max sur réglette minimale, puis bloc limite sur planche : 4 essais max par bloc, 4 min de repos. » (celle de la séance ne parlait pas de la poutre : au niveau simple, elle aurait disparu).
+Variante `poutre_entretien`, nom lisible « avec poutre d’entretien » (semaine 1 d'une phase puissance [SYN]) : `echauffement-doigts-poutre` et `doigts-reglette-minimale-lopez` insérés avant l'étape 2 → 115 min, bloc nerveux 52 min, prérequis de ST-DOI-02 en plus. En groupe, la variante ajoute le mini-bloc `avant` [`echauffement-doigts-poutre`, `doigts-reglette-minimale-lopez`] (15 min). Recommandation : « Suspensions max sur réglette minimale, puis bloc limite sur planche : 4 essais max par bloc, 4 min de repos. » (celle de la séance ne parle pas de la poutre).
 Groupe : objectifs OG-13.
 
 **ST-PUI-03 · Pan Güllich (initiation) + bloc limite** — `puissance`, N, dure. Adultes expérimentés seulement.
@@ -287,7 +295,7 @@ Groupe : objectifs OG-16.
 | 4 | `antagonistes-legers` | 10 |
 | | **Total** | **78** |
 
-Marqueurs : pan. Prérequis : 2 ans. Contre-indications : doigts, poignet, coude, épaule. Seule séance de résistance « longue » disponible en salle de bloc ; en voie, voir le trou T-06.
+Marqueurs : pan. Prérequis : 2 ans. Contre-indications : doigts, poignet, coude, épaule. Seule séance type de résistance « longue » en salle de bloc. En voie, les fiches de résistance existent dans la bibliothèque mais aucune séance type ne les utilise encore (T-06).
 Groupe : objectifs OG-17 ; mini-bloc `après` [`resistance-pan-pieds-poses`] (14 min).
 
 ### Endurance
@@ -343,7 +351,7 @@ Groupe : objectifs OG-18.
 | 3 | `antagonistes-legers` | 10 |
 | | **Total** | **125** |
 
-Marqueurs : aucun. Contexte : voie. L'audit estime la fiche plus proche de 100 min (M-11).
+Marqueurs : aucun. Contexte : voie. L'audit de la bibliothèque estime la fiche plus proche de 100 min.
 Groupe : objectifs OG-18.
 
 **ST-END-05 · Récupération active** — `endurance`, L, légère.
@@ -359,7 +367,9 @@ Groupe : objectifs OG-07.
 
 ### Technique (séances légères)
 
-**ST-TEC-01 · Technique en bloc** — `technique` (volet), L, légère. Qualité dominante à enregistrer : `endurance` si la séance doit compter dans une qualité physique (continuité finale), sinon voir Q1.
+Une phase peut avoir la technique pour accent (B13) : ces séances ont la qualité `technique`.
+
+**ST-TEC-01 · Technique en bloc** — `technique`, L, légère.
 
 | # | Fiche | min |
 |---|---|---|
@@ -396,7 +406,7 @@ Groupe : sans objet (le projet est individuel ; la version solo sert aussi quand
 
 ### Hors grimpe
 
-**ST-HOR-01 · Hanches** — `mobilite` (volet), H, légère. Cinquième séance de la semaine (A.3.7), séance séparée [SYN].
+**ST-HOR-01 · Hanches** — `mobilite` (volet), H, légère. Cinquième séance de la semaine, sans grimpe (A.3.7, B16), séance séparée [SYN].
 
 | # | Fiche | min |
 |---|---|---|
@@ -406,6 +416,10 @@ Groupe : sans objet (le projet est individuel ; la version solo sert aussi quand
 
 Contre-indications : genou. Groupe : sans objet.
 
+### Séances à ajouter
+
+Prévu (pas encore planifié) : une mise à jour du catalogue ajoutera les séances que permettent les fiches de la recherche B21 — échauffement court pour les séances non maximales (T-02), résistance en voie (T-06), objectifs de groupe à plusieurs — chacune avec sa recommandation.
+
 ---
 
 ## C.3 Assemblages de référence
@@ -414,14 +428,14 @@ Semaines construites avec ce catalogue, pour un bloqueur (profil de référence 
 
 ### Trois séances (mardi, jeudi, samedi)
 
-| Accent du bloc | Mardi | Jeudi | Samedi | Avertissements attendus |
+| Accent de la phase | Mardi | Jeudi | Samedi | Avertissements attendus |
 |---|---|---|---|---|
 | `doigts` | ST-DOI-02 | ST-TRA-02 | ST-END-02 | aucun |
 | `doigts`, poutre « aucune » | ST-DOI-01 | ST-TRA-01 | ST-END-02 | aucun |
-| `traction_gainage` | ST-TRA-02 | ST-TRA-03 | ST-END-02 | W-13 (doigts non entretenus) : ajouter la variante « poutre d'entretien » si voulu |
-| `puissance` | ST-PUI-02 (variante poutre d'entretien) | ST-TRA-02 | ST-END-02 | aucun |
-| `resistance` | ST-DOI-02 (variante entretien) | ST-RES-01 | ST-RES-03 | W-13 (traction et endurance non entretenues) : ajouter `endurance-continuite-fin-de-seance` en fin de ST-RES-03 si voulu |
-| `endurance` | ST-DOI-02 (variante entretien) | ST-END-02 | ST-END-01 | W-13 (traction non entretenue) |
+| `traction_gainage` | ST-TRA-02 | ST-TRA-03 | ST-END-02 | W-13 (doigts non entretenus) : ajouter la variante « avec poutre d’entretien » si voulu |
+| `puissance` | ST-PUI-02 (variante « avec poutre d’entretien ») | ST-TRA-02 | ST-END-02 | aucun |
+| `resistance` | ST-DOI-02 (variante « entretien ») | ST-RES-01 | ST-RES-03 | W-13 (traction et endurance non entretenues) : ajouter `endurance-continuite-fin-de-seance` en fin de ST-RES-03 si voulu |
+| `endurance` | ST-DOI-02 (variante « entretien ») | ST-END-02 | ST-END-01 | W-13 (traction non entretenue) |
 
 Lecture voie : samedi devient ST-END-03 (voies) [SYN].
 
@@ -430,36 +444,40 @@ Lecture voie : samedi devient ST-END-03 (voies) [SYN].
 | Accent | Lundi (N) | Mardi (L) | Jeudi (N ou C) | Samedi (C) | Avertissements attendus |
 |---|---|---|---|---|---|
 | `doigts` | ST-DOI-02 | ST-TEC-01 | ST-PUI-02 | ST-END-02 | W-13 (traction) |
-| `puissance` | ST-PUI-03 ou ST-PUI-01 | ST-END-01 | ST-PUI-02 (variante poutre) | ST-RES-01 | W-13 (traction) avec ST-PUI-03 |
-| `resistance` | ST-DOI-02 (variante entretien) | ST-TEC-01 | ST-RES-02 | ST-RES-01 | W-13 (traction) |
+| `puissance` | ST-PUI-03 ou ST-PUI-01 | ST-END-01 | ST-PUI-02 (variante « avec poutre d’entretien ») | ST-RES-01 | W-13 (traction) avec ST-PUI-03 |
+| `resistance` | ST-DOI-02 (variante « entretien ») | ST-TEC-01 | ST-RES-02 | ST-RES-01 | W-13 (traction) |
 
-Contrôle : dans chaque ligne, au plus 2 séances `bloc_limite`, au plus 2 `poutre_intensive`, au moins un jour sans séance maximale entre deux séances maximales, 3 séances dures au plus, 4 jours de doigts. Pour entretenir la traction, remplacer les antagonistes du samedi par `traction-simple-4x5` suivi des antagonistes, ou utiliser ST-TRA-02 le jeudi.
+Contrôle : dans chaque ligne, au plus 2 séances `bloc_limite`, au plus 2 `poutre_intensive`, au moins un jour sans séance maximale entre deux séances maximales, 3 séances dures au plus, 4 jours de doigts. Pour entretenir la traction, remplacer les antagonistes du samedi par `traction-simple-4x5` suivi des antagonistes, ou mettre ST-TRA-02 le jeudi.
 
 ### Semaine allégée (réduction 50 %)
 
-Mêmes séances que la semaine 3 du bloc, avec : séries divisées par deux, minutes des étapes multipliées par 0,5, note « niveau flash plutôt que projet » sur les étapes de bloc limite, nombre de blocs des objectifs de groupe divisé par deux (A.4, A6-9). Pas plus de séances maximales qu'en semaine 3.
+Mêmes séances que la semaine 3 de la phase, avec : séries divisées par deux, minutes des étapes multipliées par 0,5, note « niveau flash plutôt que projet » sur les étapes de bloc limite, nombre de blocs des objectifs de groupe divisé par deux (A.4, A6-9). Pas plus de séances maximales qu'en semaine 3.
 
 ---
 
 ## C.4 Trous de la bibliothèque
 
-> (consolidation 17/11, décision B21) Une recherche ciblée, vérifiée et auditée comblera T-01, T-02, T-03, T-04, T-06, T-08 (planche de gymnastique et front lever, B15), T-09 et T-10 avant la phase 3. Tâches qui en dépendent : `docs/backlog-v2.md`, dernière section.
+La recherche sourcée B21 (recherche, vérification à la source, audit ; décision F2) a comblé tout ou partie de T-01, T-02, T-03, T-04, T-06, T-08, T-09, T-10 et T-13. Une fiche que la recherche n'a pas pu fixer avec assez de sûreté existe mais reste **hors génération** (`exclureDeLaGeneration`, avec sa raison) : jamais proposée automatiquement, choisie à la main seulement, avec avertissement. Un trou encore ouvert ne se comble que par une recherche sourcée : on n'invente pas de fiche.
 
-Classés par effet sur la qualité des séances. Aucun n'est comblé ici : il faut une recherche sourcée avant d'écrire une fiche.
+| # | Manque | État | Reste à faire |
+|---|---|---|---|
+| **T-01** | **Tests repères** | Comblé : 9 fiches de test (`estTest`) — suspension maximale 7 s sur 20 mm, traction lestée sur 2 répétitions, tractions strictes au maximum, suspension bras fléchis, tractions cadencées à 15 par minute, endurance 8 blocs en 50 min, mobilité (montée de pied, écart debout, épaules mains dans le dos). Jamais placées dans une séance générée ; conditions strictes pour les tests maximaux ; repères Lattice affichés comme repères ; tests de fin de cycle pour la courbe seulement (F2). P-09 est active. | Courbes de progression : Prévu, phase 6 |
+| **T-02** | **Échauffement court** (15 à 20 min avec grimpe) | `echauffement-court` (18 min) existe, hors génération : réservé aux séances non maximales (F2), il attend que le moteur sache l'écarter avant une séance maximale | Toutes les séances types gardent l'échauffement complet de 35 min et dépassent donc 80 min. Priorité haute |
+| **T-03** | **Modules de 10 à 15 min** pour les objectifs spécifiques | Hanches : `mobilite-hanches-module` (12 min), utilisé par OS-06. Bidoigts : `doigts-bidoigts-module` (5 min, 8 tenues au départ), hors génération jusqu'à validation d'Arthur du volume et des prérequis ; OS-01 utilise `doigts-abrahangs` (10 min). Peur de la chute en voie : `mental-chute-module-voie` (15 min), hors génération jusqu'à validation du nombre de vols et de la durée ; OS-05 utilise `mental-ecole-de-vol` (20 min), que S-24 signale | Validation d'Arthur des deux fiches |
+| **T-04** | **Fiches de groupe** | Comblé : 5 fiches `groupe-*` (`contexte.groupe: 'adapte'`), jeux sans élimination : trois essais chacun son tour, ajout de mouvement, beta miroir, contacts comptés à deux, défi flash. OG-03, OG-08 et OG-19 à OG-21 y renvoient | — |
+| **T-05** | **Technique en bloc** : Trois essais, Prévision de méthode, Paresseux puis singe, Survol, Arrêts nets, Changements de pied, Pieds sous tension, Comptage des contacts | Partiel : Trois essais et Comptage des contacts existent à plusieurs (`groupe-trois-essais-tour-de-role`, `groupe-contacts-a-deux`) | Les autres, toutes décrites dans [SYN] ; OG-12 reste sans fiche. Priorité moyenne |
+| **T-06** | **Résistance en voie** | Comblé dans la bibliothèque : `resistance-voies-repetees` (60 min), `resistance-circuits-30-mouvements` (22 min), `resistance-capacity-power` (80 min) ; marqueur `resistance_voie`, plafond W-20 (1 séance par semaine en profil bloc, 2 en profil voie) | Aucune séance type ne les utilise : Prévu, mise à jour du catalogue (C.2) |
+| **T-07** | **Endurance de force** : superboulder, blocs à repos courts (Barrows), puissance anaérobie (Bechtel) | Ouvert : pas de format court et dense | [SYN], [VER 2]. Priorité basse |
+| **T-08** | **Gainage hors mur, front lever, planche (gymnastique)** | `gainage-ponts-sol` (16 min, au sol) proposable. `traction-front-lever-tenues` et `gainage-planche-gym-preparation` : fiches d'essai hors génération, à la main seulement (OS-08, OS-09, avec avertissement). L'objectif « planche complète » est retiré (F2) | Validation d'Arthur des deux fiches d'essai |
+| **T-09** | **Arqué à faible charge** | `doigts-arque-doux-mur` (15 min, au mur) : jamais proposé automatiquement (F2) ; OS-07 à la main seulement, après relecture de la fiche par un kiné | — |
+| **T-10** | **Peur de la chute en bloc** et **rappel de sécurité du bloc** | Rappel : `technique-rappel-securite-bloc`, affiché avant les séances de bloc limite et les fiches de chute (ce n'est pas un exercice). `technique-reception-bloc` (10 min) et `mental-chute-bloc-progressive` (15 min, 50, 80 puis 100 cm au plus) hors génération jusqu'à validation des hauteurs par Arthur ; OS-10 à la main seulement | Validation d'Arthur des hauteurs |
+| **T-11** | **Prévention du coude** | Ouvert : OS-04 ne travaille que les extenseurs du poignet (antagonistes) | Aucun protocole propre au coude dans les sources. Priorité basse |
+| **T-12** | **Musculation générale de Bechtel** (un mouvement polyarticulaire après le bloc) et **bloc cadencé** | Ouvert | [SYN]. Priorité basse |
+| **T-13** | **Fiches exclues à débloquer** | `resistance-capacity-power` est débloquée (T-06). Restent hors génération : `puissance-pan-gullich-stien` (quatre exercices de pan à relire dans Stien et al., 2021) et `doigts-intermittent-80-devise` (répétitions et réglage des 80 % à relire dans Devise et al., 2022) | Pas de pan Güllich structuré, pas d'intermittent à 80 % pour la voie (A5-4). Priorité moyenne |
+| **T-14** | **Retour au calme** | Ouvert : aucune fiche ; `endurance-regeneration-5x3` en tient lieu | Priorité basse |
 
-| # | Manque | Effet | Ce que disent les sources | Priorité |
-|---|---|---|---|---|
-| **T-01** | **Tests repères** : suspension maximale 7 s sur 20 mm, traction lestée sur 2 répétitions, tractions strictes au maximum, suspension bras fléchis, tractions cadencées, compteur d'endurance, tests de mobilité | Pas de test de fin de bloc ; la règle de décision du cycle suivant (A.2) et la vérification P-09 restent inactives ; le profil ne se met pas à jour | Protocoles décrits dans [SYN] et [VER 3] | Haute |
-| **T-02** | **Échauffement court** (15 à 20 min avec grimpe) | Toutes les séances dépassent 80 min à cause des 35 min d'échauffement complet | [AUD, couverture] ; prescription de Schweizer : 20 à 30 min, 3 à 4 voies ou 8 à 12 blocs [VER 6] | Haute |
-| **T-03** | **Modules de 10 à 15 min** pour les objectifs spécifiques : hanches (les deux fiches de mobilité font 20 et 25 min), peur de la chute (20 min), bidoigts dédiés | S-24 se déclenche ; modules trop longs | Routine C de la synthèse : maintiens de 60 s par zone, 10 min par zone et par semaine [SYN] | Haute |
-| **T-04** | **Fiches de groupe** : tour de rôle, bloc imposé, comptage des pieds à deux ; champ `contexte.groupe` vide sur toutes les fiches | Les objectifs de groupe pointent vers des fiches solo | [AUD, couverture groupe] | Moyenne |
-| **T-05** | **Technique en bloc** : Trois essais, Prévision de méthode, Paresseux puis singe, Survol, Arrêts nets, Changements de pied, Pieds sous tension, Comptage des contacts | Peu de variété pour le volet technique, OG-03 et OG-12 sans fiche | Toutes décrites dans [SYN] | Moyenne |
-| **T-06** | **Résistance en voie** : `resistance-capacity-power` est exclue (repos de 10 min non géré) ; rien d'autre en voie | Un grimpeur de voie n'a pas de séance de résistance longue | Voies répétées et pyramide 4-8-12-16 (La Fabrique Verticale), circuits de 30 mouvements (Barrows) [SYN], [VER 2] | Moyenne (haute pour la voie) |
-| **T-07** | **Endurance de force** : superboulder, blocs à repos courts (Barrows), puissance anaérobie (Bechtel) | Pas de format court et dense | [SYN], [VER 2] | Basse |
-| **T-08** | **Gainage hors mur, front lever, planche (gymnastique)** | Objectifs « front lever » et « planche » impossibles ; aucune séance de gainage à la maison | Le gainage au sol est un travail de soutien [SYN] ; aucun protocole chiffré dans les sources | Basse ; ne pas inventer |
-| **T-09** | **Arqué à faible charge** | Objectif « arqués » impossible | Hörst proscrit l'arqué complet sur poutre ; Nelson le pratique à faible charge sans protocole chiffré [SYN] | Basse ; prudence |
-| **T-10** | **Peur de la chute en bloc** et **rappel de sécurité du bloc** (tapis dégagé, désescalade, réception genoux fléchis) | Objectif « peur de la chute » limité à la voie | Rien de sourcé sur la peur en bloc [SYN] ; rappel de sécurité demandé par [SYN] et [AUD] | Moyenne pour le rappel ; basse pour la peur |
-| **T-11** | **Prévention du coude** | Seuls les extenseurs du poignet des antagonistes | Aucun protocole propre au coude dans les sources | Basse |
-| **T-12** | **Musculation générale de Bechtel** (un mouvement polyarticulaire après le bloc) et **bloc cadencé** | Moins de choix pour la traction | [SYN] | Basse |
-| **T-13** | **Fiches exclues à débloquer** : `puissance-pan-gullich-stien` (4 exercices à relire), `doigts-intermittent-80-devise` (réglages à relire), `resistance-capacity-power` (repos long à gérer) | Pas de bloc pan Güllich structuré, pas d'intermittent à 80 % pour la voie (A5-4) | [AUD I-2, I-9, I-10] | Moyenne |
-| **T-14** | **Retour au calme** | Aucune fiche ; `endurance-regeneration-5x3` en tient lieu | [AUD, couverture] | Basse |
+---
+
+## Écarts relevés avec le code (07/12)
+
+Aucun écart entre ce document et `src/donnees/seancesTypes.ts`, `src/donnees/objectifsGroupe.ts` et `src/donnees/objectifsSpecifiques.ts` : déroulés, durées, marqueurs, prérequis, contre-indications, variantes et objectifs ont été recalculés depuis le code. Seule nuance : le repos d'OG-13 est stocké en une valeur (`reposConseilleS: 240`, `src/donnees/objectifsGroupe.ts`, ligne 91) ; les « au moins 90 s après une chute rapide » ne sont que dans la consigne de la fiche `puissance-planche` (`src/donnees/bibliotheque/puissance.ts`, ligne 33).
