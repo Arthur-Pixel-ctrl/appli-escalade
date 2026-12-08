@@ -16,7 +16,7 @@ import { semaineDuJour } from './plan/Plan.outils.ts'
 import { casesDeLaBande, ETIQUETTES_STATUT, objectifsDeLaPhase, seancesDeLaSemaine } from './plan/seances.outils.ts'
 
 const MARQUES = {
-  fait: 'coche', aujourdhui: 'point', prevu: 'carre', repos: 'tiret', manque: 'pointille', saute: 'tiret',
+  fait: 'coche', aujourdhui: 'point', prevu: 'carre', repos: 'tiret', manque: 'pointille', remplace: 'tiret', saute: 'tiret',
 } as const
 
 const jourLong = new Intl.DateTimeFormat('fr-FR', { weekday: 'long', day: 'numeric', month: 'short' })

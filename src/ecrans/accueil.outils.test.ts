@@ -159,7 +159,7 @@ describe('jourMois et textes', () => {
   it('les textes datés reprennent OU § 5.4', () => {
     expect(TEXTES_ACCUEIL.aVenir.titre('20 novembre')).toBe('Ton cycle commence le 20 novembre')
     expect(TEXTES_ACCUEIL.termine.phrase('15 novembre')).toBe('Il s’est terminé le 15 novembre.')
-    expect(TEXTES_ACCUEIL.seanceManquee('lundi')).toBe('Séance de lundi pas faite. Elle n’est pas rattrapée : on continue le plan.')
+    expect(TEXTES_ACCUEIL.seanceManquee('lundi')).toBe('Lundi, ta séance n’a pas eu lieu. Rien à rattraper : la suite du plan t’attend.')
   })
 })
 

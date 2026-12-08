@@ -10,7 +10,7 @@ import { Questions } from './Questions.tsx'
 import {
   NOM_MAX, brouillonRenseigne, choixParDefaut, datesPossibles, dureeParDefaut, lireDuree, modeParDefaut,
 } from './RenseignerSeance.outils.ts'
-import { statutSeance } from '../donnees/plan.ts'
+import type { StatutSeance } from '../donnees/plan.ts'
 import { useRetourSysteme } from '../miseEnPage/retour.ts'
 
 const jourLong = new Intl.DateTimeFormat('fr-FR', { weekday: 'long', day: 'numeric' })
@@ -25,9 +25,11 @@ interface Choix { seance: SeancePlanifiee | null; mode: Mode; dureeMin: number; 
 
 // U-02 : renseigner une séance faite sans l'app, en deux temps (quelle séance ? puis les trois questions).
 // Elle devient une séance réalisée ordinaire : elle compte comme faite dans le plan, la charge, les quotas et les 48 h.
-export function RenseignerSeance({ profil, candidates, demandeeId, fiches, aujourdhui, onAnnuler, onEnregistree }: {
+export function RenseignerSeance({ profil, candidates, statuts, demandeeId, fiches, aujourdhui, onAnnuler, onEnregistree }: {
   profil: Profil
   candidates: SeancePlanifiee[]
+  /** Le statut de chaque séance proposée (`statutsDesSeances`) : « Pas faite », « Remplacée »… */
+  statuts: ReadonlyMap<string, StatutSeance>
   demandeeId?: string
   fiches: Record<string, FicheVerif>
   aujourdhui: DateISO
@@ -156,7 +158,7 @@ export function RenseignerSeance({ profil, candidates, demandeeId, fiches, aujou
         <div className="choix choix-seances">
           {candidates.map((s) => (
             <button key={s.id} aria-pressed={seance?.id === s.id} onClick={() => choisirSeance(s)}>
-              {majuscule(jourLong.format(enDate(s.date)))} · {s.solo.nom} · {ETIQUETTES_STATUT[statutSeance(s, [], aujourdhui)]}
+              {majuscule(jourLong.format(enDate(s.date)))} · {s.solo.nom} · {ETIQUETTES_STATUT[statuts.get(s.id) ?? 'manquee']}
             </button>
           ))}
           <button aria-pressed={seance === null} onClick={() => choisirSeance(null)}>Une séance hors plan</button>

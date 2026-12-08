@@ -338,6 +338,12 @@ describe('planVersVerif', () => {
     const p = planVersVerif(entrees([], { realisees: [realisee({ id: 'libre', mode: 'libre' }), realisee({ id: 'sup', supprimeLe: MAINTENANT })] }))
     expect(p.seances.map((s) => s.id)).toEqual(['libre'])
   })
+  it('une séance remplacée par une séance libre ne compte pas deux fois (H13) ; sans jour donné, rien n’est remplacé', () => {
+    const a = seance('a', '2026-11-17')
+    const libre = realisee({ id: 'libre', mode: 'libre', date: '2026-11-18' })
+    expect(planVersVerif(entrees([a], { realisees: [libre], aujourdhui: '2026-11-20' })).seances.map((s) => s.id)).toEqual(['libre'])
+    expect(planVersVerif(entrees([a], { realisees: [libre] })).seances.map((s) => s.id)).toEqual(['a', 'libre'])
+  })
   it('horsPlan : une séance réalisée qui cite une séance planifiée du plan donne une seule vue, sans horsPlan', () => {
     const a = seance('a', '2026-11-17')
     const p = planVersVerif(entrees([a], { realisees: [realisee({ id: 'ra', seancePlanifieeId: 'a' })] }))

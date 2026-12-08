@@ -68,7 +68,8 @@ Référence : `docs/specs/design/DESIGN.md`.
 ## 6. Où on en est
 
 - Phases 0 à 4 faites. **Phase 4 bis** (organisation par usage) codée et auditée ; corrections de l'audit (vague 4b.7) et reprise d'une séance interrompue (vague 4b.8) en ligne.
-- **À faire, dans l'ordre** : les mots d'un plan qui change sans sentiment d'échec (MOT-01, H13) ; la semaine réelle d'Arthur sur le téléphone seul (H9) ; la poutre au choix et la technique en phase 1 (PHI-01, PHI-02) ; puis la **phase 5** (assistant IA, import d'un plan, « Mes cycles », mise à jour des outils de développement).
+- Les mots d'un plan qui change sans sentiment d'échec (MOT-01, H13) sont en ligne depuis le 08/12.
+- **À faire, dans l'ordre** : la semaine réelle d'Arthur sur le téléphone seul (H9) ; la poutre au choix et la technique en phase 1 (PHI-01, PHI-02) ; puis la **phase 5** (assistant IA, import d'un plan, « Mes cycles », mise à jour des outils de développement).
 - Ensuite : phase 6 (bilans en courbes), phase 7 (mobilité et nutrition), phase 8 (Apple Watch, en option, décision séparée).
 - Reportés : la recette de la phase 2 et la mise en place réelle de Supabase (Arthur la lancera quand il voudra).
 

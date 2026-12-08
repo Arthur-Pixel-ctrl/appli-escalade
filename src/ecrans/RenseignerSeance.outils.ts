@@ -1,7 +1,7 @@
 import type { Brouillon } from '../donnees/base.ts'
 import type { DateISO, SeancePlanifiee, SeanceRealisee } from '../donnees/modele.ts'
 import { dureeVersionSolo } from '../donnees/niveaux.ts'
-import { ajouterJours, statutSeance } from '../donnees/plan.ts'
+import { ajouterJours, statutSeance, type StatutSeance } from '../donnees/plan.ts'
 import { marqueursVersionPlanifiee, type FicheVerif } from '../regles/index.ts'
 
 // Fonctions pures de « Renseigner une séance » (U-02) : l'écran lit la base, ici on décide quoi proposer et quoi enregistrer.
@@ -11,8 +11,9 @@ export const DUREE_MAX = 300
 export const NOM_MAX = 60
 
 /**
- * Les séances du plan qu'on peut encore renseigner : manquées, d'aujourd'hui ou sautées,
- * des 7 derniers jours et d'aujourd'hui, de la plus récente à la plus ancienne.
+ * Les séances du plan qu'on peut encore renseigner : pas faites, remplacées, d'aujourd'hui ou sautées,
+ * des 7 derniers jours et d'aujourd'hui, de la plus récente à la plus ancienne. Une séance remplacée reste proposée :
+ * la séance libre a pu être autre chose, et « Je l’ai faite : la renseigner » y mène aussi (§ 7.7).
  * Une séance déjà faite n'est jamais proposée : elle compterait deux fois.
  */
 export function seancesARenseigner(
@@ -21,8 +22,15 @@ export function seancesARenseigner(
   const debut = ajouterJours(aujourdhui, -7)
   return seances
     .filter((s) => !s.supprimeLe && s.date >= debut && s.date <= aujourdhui)
-    .filter((s) => ['manquee', 'aujourdhui', 'sautee'].includes(statutSeance(s, realisees, aujourdhui)))
+    .filter((s) => ['manquee', 'remplacee', 'aujourdhui', 'sautee'].includes(statutSeance(s, realisees, aujourdhui, seances)))
     .sort((a, b) => b.date.localeCompare(a.date))
+}
+
+/** Le statut de chaque séance proposée, pour le dire à côté de son nom (« Pas faite », « Remplacée »…). */
+export function statutsDesSeances(
+  candidates: SeancePlanifiee[], seances: SeancePlanifiee[], realisees: SeanceRealisee[], aujourdhui: DateISO,
+): Map<string, StatutSeance> {
+  return new Map(candidates.map((s) => [s.id, statutSeance(s, realisees, aujourdhui, seances)]))
 }
 
 /** Aujourd'hui et les 7 jours d'avant, du plus récent au plus ancien : jamais le futur. */
@@ -32,7 +40,7 @@ export function datesPossibles(aujourdhui: DateISO): DateISO[] {
 
 /**
  * Ce qui est coché à l'ouverture : la séance demandée ; sinon celle d'aujourd'hui si elle est à faire ;
- * sinon la plus récente manquée ; sinon « hors plan ». La date suit la séance (hors plan : aujourd'hui).
+ * sinon la plus récente passée (pas faite ou remplacée) ; sinon « hors plan ». La date suit la séance (hors plan : aujourd'hui).
  * `candidates` est déjà rangée de la plus récente à la plus ancienne.
  */
 export function choixParDefaut(
@@ -40,8 +48,8 @@ export function choixParDefaut(
 ): { seanceId: string | null; date: DateISO } {
   const demandee = candidates.find((s) => s.id === demandeeId)
   const duJour = candidates.find((s) => s.date === aujourdhui && !s.sauteeLe)
-  const manquee = candidates.find((s) => s.date < aujourdhui && !s.sauteeLe)
-  const choisie = demandee ?? duJour ?? manquee
+  const passee = candidates.find((s) => s.date < aujourdhui && !s.sauteeLe)
+  const choisie = demandee ?? duJour ?? passee
   return choisie ? { seanceId: choisie.id, date: choisie.date } : { seanceId: null, date: aujourdhui }
 }
 

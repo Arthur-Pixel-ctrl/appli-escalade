@@ -13,7 +13,7 @@ import type {
 import { dureeVersionSolo, niveauAffiche } from '../donnees/niveaux.ts'
 import { objectifGroupeParId } from '../donnees/objectifsGroupe.ts'
 import { objectifParId, objectifVersVerif } from '../donnees/objectifsSpecifiques.ts'
-import { debutSemaine } from '../donnees/plan.ts'
+import { debutSemaine, remplacements } from '../donnees/plan.ts'
 import { recommandationSeanceType, type EtapeType, type MiniBlocType, type SeanceType } from '../donnees/seancesTypes.ts'
 import type { EtapeSeance, ObjectifGroupe, ReglagesEtape } from '../moteur/types.ts'
 import { fichesDeLaBibliotheque, solliciteDoigtsPerso } from './adaptateur.ts'
@@ -380,12 +380,15 @@ export interface EntreesPlanVerif {
   origine: 'utilisateur' | 'assistant'
   fiches: Fiches // sert aux marqueurs des objectifs de groupe
   cycleSuivant?: Pick<Cycle, 'debut'>
+  /** Le jour local : sans lui, aucune séance n'est jugée « remplacée » (génération d'un plan neuf). */
+  aujourdhui?: DateISO
 }
 
 /**
  * Le plan d'un cycle dans la vue du moteur. Calculés ici, jamais stockés : le lundi de chaque semaine,
  * le mode (objectif daté ou accent tournant) et la réduction d'affûtage.
- * Une séance supprimée est exclue ; une séance sautée aussi, sauf si elle a été faite (« faite » l'emporte).
+ * Une séance supprimée est exclue ; une séance sautée aussi, sauf si elle a été faite (« faite » l'emporte) ;
+ * une séance remplacée par une séance libre aussi : la séance libre compte déjà, elle ne compte pas deux fois (H13).
  */
 export function planVersVerif(entrees: EntreesPlanVerif): PlanVerif {
   const { cycle, seances, realisees, objectifs } = entrees
@@ -404,8 +407,9 @@ export function planVersVerif(entrees: EntreesPlanVerif): PlanVerif {
       })),
   )
 
+  const remplacees = entrees.aujourdhui === undefined ? new Map() : remplacements(seances, realisees, entrees.aujourdhui)
   const planifiees = seances
-    .filter((s) => !s.supprimeLe)
+    .filter((s) => !s.supprimeLe && !remplacees.has(s.id))
     .map((s) => ({ s, realisee: faites.find((r) => r.seancePlanifieeId === s.id) }))
     .filter(({ s, realisee }) => !s.sauteeLe || realisee !== undefined)
   const idsPlanifiees = new Set(planifiees.map(({ s }) => s.id))

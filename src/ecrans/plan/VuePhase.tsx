@@ -185,7 +185,7 @@ export function VuePhase({ cycle, phases, seances, aujourdhui, ordre, selecteurV
                     const c: Case = { semaine, jour }
                     const dedans = dansLaCase(c)
                     const cle = `${semaine}-${jour}`
-                    // Pas d'ajout sur une case passée (I-2) : la séance y naîtrait « Manquée ».
+                    // Pas d'ajout sur une case passée (I-2) : la séance y naîtrait « Pas faite ».
                     const passee = !peutAjouterCeJour(dateDeLaCase(cycle, phase, semaine, jour), aujourdhui)
                     const zone = idZone('case', semaine, jour)
                     const duCase = entreesDesSeances(avertissements, dedans.map((x) => x.id))

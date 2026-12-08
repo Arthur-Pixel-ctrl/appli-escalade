@@ -311,7 +311,7 @@ export function Aujourdhui({
     <div className="accueil-cote">
       {blocMonPlan}
       <BlocMaProgression
-        large={large} seancesDuPlan={plan?.seances ?? null} realisees={realisees} aujourdhui={aujourdhui}
+        large={large} realisees={realisees} aujourdhui={aujourdhui}
         onAller={onAller} onOuvrirSeance={onOuvrirSeance}
       />
     </div>
@@ -326,7 +326,7 @@ export function Aujourdhui({
         {ficheSeanceGardee}
         {corps}
         {ligneForme}
-        {/* (consolidation 02/12, audit phase 4 bis, M-5) L'invitation et la séance manquée viennent après la séance du jour :
+        {/* (consolidation 02/12, audit phase 4 bis, M-5) L’invitation et la séance pas faite viennent après la séance du jour :
             en tête, elles la poussaient sous la barre du bas. */}
         {invitation}
       </div>

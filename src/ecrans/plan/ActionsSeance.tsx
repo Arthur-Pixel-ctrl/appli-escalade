@@ -126,7 +126,7 @@ export function ActionsSeance({
         <Confirmation
           ouverte={confirmerSaut}
           titre="Sauter cette séance ?"
-          texte="Elle ne sera pas rattrapée : on continue le plan. Tu pourras annuler jusqu’à la fin de son jour."
+          texte="Rien à rattraper : la suite du plan t’attend. Tu pourras annuler jusqu’à la fin de son jour."
           libelleAction="Sauter la séance"
           libelleRester="Garder la séance"
           onAction={() => { setConfirmerSaut(false); onSauter() }}

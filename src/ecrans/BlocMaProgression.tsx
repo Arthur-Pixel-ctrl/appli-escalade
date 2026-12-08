@@ -1,9 +1,9 @@
 // « Ma progression » de l'accueil carrefour (OU § 5.1, bloc 7) : le résumé de la semaine et le chemin vers Progression.
 // Sur large, les 3 dernières séances s'y ajoutent (mêmes données, aucune action en plus : RU-07, exception b).
-import type { SeancePlanifiee, SeanceRealisee } from '../donnees/modele.ts'
+import type { SeanceRealisee } from '../donnees/modele.ts'
 import type { Demande } from '../miseEnPage/navigation.ts'
 import { dernieresSeances } from './accueil.outils.ts'
-import { phraseResume, resumeDeLaSemaine } from './Progression.outils.ts'
+import { phraseRegularite, phraseResume, resumeDeLaSemaine } from './Progression.outils.ts'
 
 const jourCourt = new Intl.DateTimeFormat('fr-FR', { weekday: 'long', day: 'numeric', month: 'short' })
 function enJour(date: string): string {
@@ -14,8 +14,6 @@ function enJour(date: string): string {
 interface Props {
   /** Vrai à partir de 1 024 px. Reçu en prop pour pouvoir le tester sans navigateur. */
   large: boolean
-  /** Les séances du cycle en cours, ou `null` sans plan : la phrase ne parle alors pas de séances prévues. */
-  seancesDuPlan: SeancePlanifiee[] | null
   realisees: SeanceRealisee[]
   aujourdhui: string
   onAller: (demande: Demande) => void
@@ -23,12 +21,16 @@ interface Props {
   onOuvrirSeance: (seanceId: string) => void
 }
 
-export function BlocMaProgression({ large, seancesDuPlan, realisees, aujourdhui, onAller, onOuvrirSeance }: Props) {
+export function BlocMaProgression({ large, realisees, aujourdhui, onAller, onOuvrirSeance }: Props) {
   const dernieres = large ? dernieresSeances(realisees, 3) : []
+  // Avec ou sans plan, le même résumé : ce qui a été fait, jamais un ratio sur le prévu (H13).
+  const resume = resumeDeLaSemaine(realisees, aujourdhui)
+  const regularite = phraseRegularite(resume)
   return (
     <section className="accueil-bloc" aria-labelledby="titre-ma-progression">
       <h2 className="sous-titre" id="titre-ma-progression">Ma progression</h2>
-      <p className="mention">{phraseResume(resumeDeLaSemaine(seancesDuPlan, realisees, aujourdhui))}</p>
+      <p className="mention">{phraseResume(resume)}</p>
+      {regularite && <p className="texte-3">{regularite}</p>}
       {dernieres.length > 0 && (
         <div className="pile">
           <h3 className="mention">Dernières séances</h3>

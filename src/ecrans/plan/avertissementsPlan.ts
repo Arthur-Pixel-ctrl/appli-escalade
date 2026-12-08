@@ -70,7 +70,7 @@ export function calculerAvertissements(d: DonneesDeVerification): Avertissement[
   })
   const plan = planVersVerif({
     cycle: d.cycle, phases: d.phases, seances: d.seances, realisees: d.realisees, objectifs: d.objectifs,
-    origine: 'utilisateur', fiches: toutesLesFiches(d.exercicesPerso),
+    origine: 'utilisateur', fiches: toutesLesFiches(d.exercicesPerso), aujourdhui: d.aujourdhui,
   })
   return verifierPlan(plan, ctx)
 }

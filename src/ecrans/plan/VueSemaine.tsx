@@ -19,7 +19,7 @@ import { seanceDepuisType, toutesLesFiches } from '../../regles/index.ts'
 import { compter, joursDuGroupe, nombreDuRepere, nonRenseignesDe, phraseCompte, phraseProfilIncomplet, regrouperS03, scinderMessage, type AvertissementsDuPlan, type EntreeAvertissement } from './avertissementsPlan.ts'
 import { decalerAuLendemain } from './avertissementsPlan.ts'
 import { FicheDetail, type DonneesFiche } from '../exercices/FicheDetail.tsx'
-import { statutAMarquer } from './seances.outils.ts'
+import { marqueDeSeance } from './seances.outils.ts'
 import { ETIQUETTES_ACCENT, ETIQUETTES_TYPE_SEMAINE, dateCourte, resumeSemaine, semaineDuJour, semainesAPlat } from './Plan.outils.ts'
 import { JOURS_LONGS, dateDeLaCase, nouvelleSeanceVide, seancesDeLaCase } from './VuePhase.outils.ts'
 import type { ChangementSeances } from './VuePhase.tsx'
@@ -128,13 +128,13 @@ function AjouterA({ entree, jours, onAnnuler, onValider }: {
 }
 
 // Les actions de la séance au pied de sa fiche : les mêmes qu'à la page de séance, sans le bouton en résine (RU-01).
-function PiedDeFiche({ seance, cycle, realisees, aujourdhui, actions }: {
-  seance: SeancePlanifiee; cycle: Cycle; realisees: SeanceRealisee[]; aujourdhui: DateISO; actions: ActionsDeLaSemaine
+function PiedDeFiche({ seance, seances, cycle, realisees, aujourdhui, actions }: {
+  seance: SeancePlanifiee; seances: SeancePlanifiee[]; cycle: Cycle; realisees: SeanceRealisee[]; aujourdhui: DateISO; actions: ActionsDeLaSemaine
 }) {
   const realisee = realisees.find((r) => !r.supprimeLe && r.seancePlanifieeId === seance.id)
   return (
     <ActionsSeance
-      seance={seance} statut={statutSeance(seance, realisees, aujourdhui)} habituel={actions.habituel} niveau={niveauAffiche(seance, cycle)}
+      seance={seance} statut={statutSeance(seance, realisees, aujourdhui, seances)} habituel={actions.habituel} niveau={niveauAffiche(seance, cycle)}
       aujourdhui={aujourdhui} compteLie={actions.compteLie} principal={false} brouillon={cycle.etat === 'brouillon'} {...(realisee ? { realiseeId: realisee.id } : {})}
       onLancer={actions.onLancer} onRevoirDebrief={actions.onRevoirDebrief} onRenseigner={() => actions.onRenseigner(seance.id)}
       onDeplacer={(jour) => actions.onDeplacer(seance.id, jour)} onSauter={() => actions.onSauter(seance.id)} onAnnulerSaut={() => actions.onAnnulerSaut(seance.id)}
@@ -449,8 +449,8 @@ export function VueSemaine({ cycle, phases, seances, realisees, aujourdhui, nume
                     {j.seances.map((s) => (
                       <FicheSeance key={s.id} persos={persos} seance={s} cycle={cycle} fiches={fiches} entrees={parId} contexte={contexte.filtre} couleurs={couleurs}
                         remplacement={remplacement?.seanceId === s.id ? remplacement.index : null}
-                        glisse={glisseDe(s)} statut={statutAMarquer(s, realisees, aujourdhui)} onAnnoncer={setMessage}
-                        pied={realisees && <PiedDeFiche seance={s} cycle={cycle} realisees={realisees} aujourdhui={aujourdhui} actions={actionsSeance} />}
+                        glisse={glisseDe(s)} marque={marqueDeSeance(s, realisees, aujourdhui, seances)} onAnnoncer={setMessage}
+                        pied={realisees && <PiedDeFiche seance={s} seances={seances} cycle={cycle} realisees={realisees} aujourdhui={aujourdhui} actions={actionsSeance} />}
                         avertissements={actionsFiche(s)}
                         onGlisserEtape={(e, liste, index, titre) => glisse.demarrer(e, { type: 'etape', seanceId: s.id, liste, index, titre }, titre, rappelsGlisser)}
                         onChanger={ecrire} onSupprimer={() => setARetirer(s)} onVoirFiche={setFicheOuverte}

@@ -55,12 +55,13 @@ describe('BlocMonPlan', () => {
 
 describe('BlocMaProgression', () => {
   const rendu = (large: boolean) => renderToStaticMarkup(
-    <BlocMaProgression large={large} seancesDuPlan={[seance]} realisees={[realisee]} aujourdhui={AUJOURDHUI} onAller={rien} onOuvrirSeance={rien} />,
+    <BlocMaProgression large={large} realisees={[realisee]} aujourdhui={AUJOURDHUI} onAller={rien} onOuvrirSeance={rien} />,
   )
   it('la phrase du résumé et « Voir ma progression »', () => {
     const html = rendu(false)
     expect(html).toContain('Ma progression')
-    expect(html).toContain('Cette semaine : 1 séance faite sur 1 prévue')
+    expect(html).toContain('Cette semaine : 1 séance · charge')
+    expect(html).not.toContain('prévue')
     expect(html).toContain('Voir ma progression')
     expect(html).not.toContain('Dernières séances')
   })

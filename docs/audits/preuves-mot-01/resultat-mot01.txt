@@ -1,0 +1,35 @@
+— 390 px · séances passées de la semaine : 2026-12-08 Suspensions max + bloc limite
+carrefour :  Samedi, ta séance n’a pas eu lieu. Rien à rattraper : la suite du plan t’attend. / Je l’ai faite : la renseigner 
+carrefour : ? · 3 semaines d’affilée avec au moins une séance 
+carrefour, cases : ["Lundi, repos","Mardi, Suspensions max + bloc limite, remplacée","Mercredi, repos","Jeudi, aujourd’hui","Vendredi, repos","Samedi, 1 min / 1 min et continuité","Dimanche, repos"]
+carrefour : débordement false, principales 1, cibles < 48 px [], champs < 16 px 0
+progression : Cette semaine : 1 séance · charge 300  · 3 semaines d’affilée avec au moins une séance 
+progression : débordement false, principales 1, cibles < 48 px [], champs < 16 px 0
+semaine : Pas faite=0 Remplacée=1 Manquée=0 Rien à rattraper=0 Remplacée par ta séance libre de=0
+semaine : débordement false, principales 1, cibles < 48 px [], champs < 16 px 0
+page de séance : ← Semaine 3 / MARDI 8 DÉC. · REMPLACÉE / Suspensions max + bloc limite / Remplacée par ta séance libre de mercredi. / SÉANCE DURE / 1 h 50 / 1 / Échauffement complet / 35 min / 2 / Échauffement des doigts / 8 min / 3 / Suspensions max lestées (López) / 7 min /
+page-seance : débordement false, principales 0, cibles < 48 px [], champs < 16 px 0
+erreurs console : aucune
+— 768 px · séances passées de la semaine : 2026-12-08 Suspensions max + bloc limite
+carrefour :  Samedi, ta séance n’a pas eu lieu. Rien à rattraper : la suite du plan t’attend. / Je l’ai faite : la renseigner 
+carrefour : ? · 3 semaines d’affilée avec au moins une séance 
+carrefour, cases : ["Lundi, repos","Mardi, Suspensions max + bloc limite, remplacée","Mercredi, repos","Jeudi, aujourd’hui","Vendredi, repos","Samedi, 1 min / 1 min et continuité","Dimanche, repos"]
+carrefour : débordement false, principales 1, cibles < 48 px [], champs < 16 px 0
+progression : Cette semaine : 1 séance · charge 300  · 3 semaines d’affilée avec au moins une séance 
+progression : débordement false, principales 1, cibles < 48 px [], champs < 16 px 0
+semaine : Pas faite=0 Remplacée=1 Manquée=0 Rien à rattraper=0 Remplacée par ta séance libre de=0
+semaine : débordement false, principales 1, cibles < 48 px [], champs < 16 px 0
+page de séance : ← Semaine 3 / MARDI 8 DÉC. · REMPLACÉE / Suspensions max + bloc limite / Remplacée par ta séance libre de mercredi. / SÉANCE DURE / 1 h 50 / 1 / Échauffement complet / 35 min / 2 / Échauffement des doigts / 8 min / 3 / Suspensions max lestées (López) / 7 min /
+page-seance : débordement false, principales 0, cibles < 48 px [], champs < 16 px 0
+erreurs console : aucune
+— 1280 px · séances passées de la semaine : 2026-12-08 Suspensions max + bloc limite
+carrefour :  Samedi, ta séance n’a pas eu lieu. Rien à rattraper : la suite du plan t’attend. / Je l’ai faite : la renseigner 
+carrefour : ? · 3 semaines d’affilée avec au moins une séance 
+carrefour, cases : []
+carrefour : débordement false, principales 1, cibles < 48 px [], champs < 16 px 0
+progression : Cette semaine : 1 séance · charge 300  · 3 semaines d’affilée avec au moins une séance 
+progression : débordement false, principales 1, cibles < 48 px [], champs < 16 px 0
+semaine : Pas faite=0 Remplacée=1 Manquée=0 Rien à rattraper=0 Remplacée par ta séance libre de=1
+semaine : débordement false, principales 1, cibles < 48 px [], champs < 16 px 0
+fiche large : REMPLACÉE /  / Remplacée par ta séance libre de mercredi. · nom accessible : Séance : Suspensions max + bloc limite, remplacée
+erreurs console : aucune

@@ -1,6 +1,6 @@
 import type { SeanceRealisee } from '../donnees/base.ts'
 import { chargeSeance, lundiDe } from '../donnees/debrief.ts'
-import type { DateISO, SeancePlanifiee } from '../donnees/modele.ts'
+import type { DateISO } from '../donnees/modele.ts'
 import { ajouterJours } from '../donnees/plan.ts'
 
 // Fonctions pures de l'écran Progression : rien n'est stocké, tout se recalcule à l'affichage (R-8).
@@ -9,40 +9,53 @@ const nombre = new Intl.NumberFormat('fr-FR')
 
 export interface ResumeSemaine {
   faites: number
-  /** `null` sans plan en cours : on ne parle alors pas de séances prévues. */
-  prevues: number | null
   charge: number
+  /** Semaines d'affilée avec au moins une séance (`semainesDAffilee`). */
+  affilee: number
 }
 
 /**
- * La semaine en cours, du lundi au dimanche.
- * « Faites » compte toutes les séances réalisées (avec ou sans plan) ; « prévues » celles du cycle, sautées exclues.
- * Les séances supprimées ne comptent nulle part.
+ * La semaine en cours, du lundi au dimanche, avec ou sans plan (H13) : on compte ce qui a été fait, jamais un ratio
+ * sur le prévu. « Faites » compte toutes les séances réalisées (du plan ou libres). Les supprimées ne comptent pas.
  */
-export function resumeDeLaSemaine(
-  seancesDuPlan: SeancePlanifiee[] | null, realisees: SeanceRealisee[], aujourdhui: DateISO,
-): ResumeSemaine {
+export function resumeDeLaSemaine(realisees: SeanceRealisee[], aujourdhui: DateISO): ResumeSemaine {
   const lundi = lundiDe(aujourdhui)
   const dimanche = ajouterJours(lundi, 6)
-  const dansLaSemaine = (date: DateISO) => date >= lundi && date <= dimanche
-  const faites = realisees.filter((r) => !r.supprimeLe && dansLaSemaine(r.date))
-  const prevues = seancesDuPlan === null
-    ? null
-    : seancesDuPlan.filter((s) => !s.supprimeLe && !s.sauteeLe && dansLaSemaine(s.date)).length
-  return { faites: faites.length, prevues, charge: faites.reduce((total, s) => total + chargeSeance(s), 0) }
+  const faites = realisees.filter((r) => !r.supprimeLe && r.date >= lundi && r.date <= dimanche)
+  return {
+    faites: faites.length,
+    charge: faites.reduce((total, s) => total + chargeSeance(s), 0),
+    affilee: semainesDAffilee(realisees, aujourdhui),
+  }
 }
 
-/** « Cette semaine : 2 séances faites sur 4 prévues · charge 1 240 ». */
-export function phraseResume(r: ResumeSemaine): string {
-  const { faites, prevues, charge } = r
-  // Avec un plan : « sur 4 prévues ». Sans plan, ou si tout est sauté : on ne dit que ce qui est fait.
-  const avecPlan = prevues !== null && prevues > 0
+/**
+ * Le nombre de semaines consécutives (lundi à dimanche) qui ont au moins une séance réalisée, avec ou sans plan.
+ * On compte la semaine en cours si elle en a une, sinon on part de la semaine précédente : une semaine commencée
+ * ne casse rien. Calculé, jamais stocké (R-8). Aucun écran ne dit qu'une série s'est arrêtée (H13).
+ */
+export function semainesDAffilee(realisees: SeanceRealisee[], aujourdhui: DateISO): number {
+  const lundis = new Set(realisees.filter((r) => !r.supprimeLe && r.date <= aujourdhui).map((r) => lundiDe(r.date)))
+  let lundi = lundiDe(aujourdhui)
+  if (!lundis.has(lundi)) lundi = ajouterJours(lundi, -7)
+  let n = 0
+  while (lundis.has(lundi)) {
+    n += 1
+    lundi = ajouterJours(lundi, -7)
+  }
+  return n
+}
+
+/** « Cette semaine : 2 séances · charge 1 240 ». Sans séance, la charge vaut 0 : inutile de la dire. */
+export function phraseResume(r: Pick<ResumeSemaine, 'faites' | 'charge'>): string {
+  const { faites, charge } = r
   const seances = faites === 0 ? 'aucune séance' : faites === 1 ? '1 séance' : `${faites} séances`
-  let phrase = `Cette semaine : ${seances}`
-  if (avecPlan) phrase += `${faites > 1 ? ' faites' : ' faite'} sur ${prevues} prévue${prevues > 1 ? 's' : ''}`
-  // Sans séance faite, la charge vaut 0 : inutile de le dire.
-  if (faites > 0) phrase += ` · charge ${nombre.format(charge)}`
-  return phrase
+  return faites > 0 ? `Cette semaine : ${seances} · charge ${nombre.format(charge)}` : `Cette semaine : ${seances}`
+}
+
+/** « 3 semaines d’affilée avec au moins une séance », à partir de 2 ; `null` en dessous (rien n'est dit). */
+export function phraseRegularite(r: Pick<ResumeSemaine, 'affilee'>): string | null {
+  return r.affilee >= 2 ? `${r.affilee} semaines d’affilée avec au moins une séance` : null
 }
 
 export interface GroupeSemaine { lundi: DateISO; charge: number; seances: SeanceRealisee[] }

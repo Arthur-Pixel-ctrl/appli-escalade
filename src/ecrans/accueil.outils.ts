@@ -4,7 +4,7 @@ import type { Cycle, DateISO, PhaseCycle, SeancePlanifiee, SeanceRealisee } from
 import { cycleTermine, finCycle, statutSeance } from '../donnees/plan.ts'
 import { resumeSeanceEnCours, type SeanceEnCours } from '../donnees/seanceEnCours.ts'
 import { NOMS_QUALITES } from '../regles/reglesParDefaut.ts'
-import { prochaineAVenir, vueDuJour } from './Aujourdhui.outils.ts'
+import { majuscule, prochaineAVenir, vueDuJour } from './Aujourdhui.outils.ts'
 import { cycleAMontrer, ETIQUETTES_ACCENT, semaineDuJour } from './plan/Plan.outils.ts'
 import { nomDuJour, type EntreeAvertissement } from './plan/avertissementsPlan.ts'
 
@@ -68,7 +68,7 @@ export function arretsHorsPile(
 
 /**
  * Au carrefour, seulement les arrêts de ce qui reste à faire cette semaine :
- * ceux d'une séance faite, sautée ou manquée restent en entier dans la vue Semaine et sur sa page.
+ * ceux d'une séance faite, sautée, pas faite ou remplacée restent en entier dans la vue Semaine et sur sa page.
  * Une entrée sans séance (portée semaine) reste ; une séance introuvable est écartée.
  */
 export function arretsAVenir(
@@ -87,7 +87,7 @@ export function arretsAVenir(
 }
 
 /**
- * Le complément d'`arretsAVenir` : les arrêts d'une séance faite, sautée ou manquée cette semaine.
+ * Le complément d'`arretsAVenir` : les arrêts d'une séance faite, sautée, pas faite ou remplacée cette semaine.
  * Sur grand écran, « Avertissements ouverts » les montre en entier (§ 5.1, bloc 6) : sinon, au carrefour,
  * ils ne seraient lisibles nulle part.
  */
@@ -154,7 +154,8 @@ export const TEXTES_ACCUEIL = {
   invitationCompte: 'Crée ton compte pour retrouver ton plan sur tous tes appareils',
   annotationPremierLancement: 'Commence par ton cycle : l’app peut te le proposer.',
   seanceSansMode: 'Cette séance n’a pas encore d’étapes. Complète-la dans ton plan, ou fais une séance libre.',
-  seanceManquee: (jour: string) => `Séance de ${jour} pas faite. Elle n’est pas rattrapée : on continue le plan.`,
+  // H13 : une séance pas faite n'est pas un échec ; on ne parle ni de « manquée » ni de rattrapage.
+  seanceManquee: (jour: string) => `${majuscule(jour)}, ta séance n’a pas eu lieu. Rien à rattraper : la suite du plan t’attend.`,
   jeLAiFaite: 'Je l’ai faite : la renseigner',
   // Une séance gardée trop ancienne pour être rouverte d'office (H10, R-2) ; la phrase de D-5 si elle était illisible.
   seanceGardee: {

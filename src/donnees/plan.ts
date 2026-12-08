@@ -57,23 +57,59 @@ export function cycleTermine(cycle: Cycle, aujourdhui: DateISO): boolean {
   return !cycle.abandonneLe && aujourdhui > finCycle(cycle)
 }
 
-export type StatutSeance = 'faite' | 'sautee' | 'manquee' | 'aujourdhui' | 'a_venir'
+// `manquee` s'affiche « Pas faite » (H13) : le nom interne reste, seuls les mots changent.
+export type StatutSeance = 'faite' | 'sautee' | 'remplacee' | 'manquee' | 'aujourdhui' | 'a_venir'
+
+/**
+ * Les séances du plan remplacées par une séance libre (H13), avec la séance libre qui les remplace.
+ * Une séance du plan passée, ni faite ni sautée, est remplacée par une séance réalisée hors plan (non supprimée)
+ * datée du même jour ou du lendemain. Une séance libre ne remplace qu'une séance : la plus ancienne qui remplit
+ * la condition. On parcourt les séances libres dans l'ordre des dates pour que le résultat ne dépende pas de l'ordre
+ * des listes. Calculé à chaque lecture, jamais stocké (R-8).
+ */
+export function remplacements(
+  seances: SeancePlanifiee[], realisees: SeanceRealisee[], aujourdhui: DateISO,
+): Map<string, SeanceRealisee> {
+  const nonSupprimees = realisees.filter((r) => !r.supprimeLe)
+  const citees = new Set(nonSupprimees.map((r) => r.seancePlanifieeId))
+  const candidates = seances
+    .filter((s) => !s.supprimeLe && !citees.has(s.id) && !s.sauteeLe && s.date < aujourdhui)
+    .sort((a, b) => a.date.localeCompare(b.date) || a.id.localeCompare(b.id))
+  const libres = nonSupprimees
+    .filter((r) => r.seancePlanifieeId === undefined)
+    .sort((a, b) => a.date.localeCompare(b.date) || a.creeLe.localeCompare(b.creeLe))
+  const resultat = new Map<string, SeanceRealisee>()
+  for (const libre of libres) {
+    const veille = ajouterJours(libre.date, -1)
+    const remplacee = candidates.find((s) => !resultat.has(s.id) && (s.date === libre.date || s.date === veille))
+    if (remplacee) resultat.set(remplacee.id, libre)
+  }
+  return resultat
+}
 
 /**
  * Statut d'une séance planifiée, dans cet ordre de priorité :
  * faite (une séance réalisée non supprimée la cite), sautée (choix de l'utilisateur),
- * manquée (date passée), puis aujourd'hui ou à venir. « Faite » l'emporte donc sur « sautée ».
+ * remplacée (une séance libre du même jour ou du lendemain, voir `remplacements`), pas faite (`manquee`, date passée),
+ * puis aujourd'hui ou à venir. « Faite » l'emporte donc sur « sautée ».
+ * `seances` : les séances du plan, pour qu'une séance libre ne remplace que la plus ancienne ; sans elles, la séance
+ * est jugée seule.
  */
-export function statutSeance(s: SeancePlanifiee, realisees: SeanceRealisee[], aujourdhui: DateISO): StatutSeance {
+export function statutSeance(
+  s: SeancePlanifiee, realisees: SeanceRealisee[], aujourdhui: DateISO, seances: SeancePlanifiee[] = [s],
+): StatutSeance {
   if (realisees.some((r) => !r.supprimeLe && r.seancePlanifieeId === s.id)) return 'faite'
   if (s.sauteeLe) return 'sautee'
-  if (s.date < aujourdhui) return 'manquee'
+  if (s.date < aujourdhui) {
+    const liste = seances.some((x) => x.id === s.id) ? seances : [...seances, s]
+    return remplacements(liste, realisees, aujourdhui).has(s.id) ? 'remplacee' : 'manquee'
+  }
   return s.date === aujourdhui ? 'aujourdhui' : 'a_venir'
 }
 
 /**
  * Les jours où on peut déplacer une séance depuis la page de séance ou la fiche : ceux de sa semaine (du lundi au dimanche)
- * qui ne sont pas passés, sauf son jour actuel. Une séance manquée ou sautée n'en a aucun : pas de rattrapage (A3-6).
+ * qui ne sont pas passés, sauf son jour actuel. Une séance passée (pas faite, remplacée) ou sautée n'en a aucun : pas de rattrapage (A3-6).
  * Un jour qui a déjà une séance reste possible : les avertissements le diront, rien n'est bloqué.
  */
 export function joursPossibles(s: SeancePlanifiee, aujourdhui: DateISO): DateISO[] {

@@ -30,7 +30,7 @@ export function seancesDeLaCase(seances: SeancePlanifiee[], phase: PhaseCycle, c
 
 /**
  * Première case libre, dans l'ordre : semaine 1 lundi, mardi… puis semaine 2. `null` si aucune n'est libre à partir d'aujourd'hui.
- * (consolidation 02/12, audit phase 4 bis, I-2) Jamais un jour passé : la séance y naîtrait « Manquée » et ne se déplacerait plus (A3-6).
+ * (consolidation 02/12, audit phase 4 bis, I-2) Jamais un jour passé : la séance y naîtrait « Pas faite » et ne se déplacerait plus (A3-6).
  */
 export function premiereCaseLibre(seances: SeancePlanifiee[], phase: PhaseCycle, cycle: Cycle, aujourdhui: DateISO): { semaine: NumeroSemaine; jour: number } | null {
   for (const semaine of SEMAINES_DE_PHASE) {

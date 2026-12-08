@@ -1,0 +1,67 @@
+// MOT-01 : relevé du carrefour, de Progression, de la vue Semaine et de la page de séance à 390, 768 et 1280 px.
+import { ouvrir, preparer, pret, releve, journal, texte, DOSSIER } from './lib.mjs'
+const log = journal('mot01')
+const HEURE = '2026-12-10T09:00:00+01:00' // jeudi 10 décembre
+async function semer(p) {
+  await preparer(p, { cycles: [{ nom: 'Hiver', debut: '2026-11-23', etat: 'valide' }] })
+  const r = await p.evaluate(async () => {
+    const { base } = await import('/src/donnees/base.ts')
+    const stockage = await import('/src/donnees/stockage.ts')
+    const seances = (await base.seancesPlanifiees.toArray()).filter((s) => s.date >= '2026-12-07' && s.date < '2026-12-10').sort((a, b) => a.date.localeCompare(b.date))
+    const lendemain = (d) => { const [a, m, j] = d.split('-').map(Number); const x = new Date(a, m - 1, j + 1); return `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}` }
+    const libre = (id, date) => ({ id, versionFormat: 1, creeLe: `${date}T18:00:00.000Z`, modifieLe: `${date}T18:00:00.000Z`, date, mode: 'libre', nom: 'Séance libre',
+      durete: 'legere', dureeMin: 60, effortPercu: 5, peau: 3, douleur: false, etapes: [], objectifs: [], blocs: [] })
+    await stockage.ecrire('seancesRealisees', libre('l1', '2026-11-25'))
+    await stockage.ecrire('seancesRealisees', libre('l2', '2026-12-02'))
+    if (seances[0]) await stockage.ecrire('seancesRealisees', libre('l3', lendemain(seances[0].date)))
+    return seances.map((s) => `${s.date} ${s.solo.nom}`)
+  })
+  await p.reload(); await pret(p)
+  return r
+}
+for (const vp of [{ width: 390, height: 844 }, { width: 768, height: 1024 }, { width: 1280, height: 800 }]) {
+  const { navigateur, page: p, erreurs } = await ouvrir({ viewport: vp, heure: HEURE })
+  const passees = await semer(p)
+  log(`— ${vp.width} px · séances passées de la semaine : ${passees.join(' | ')}`)
+  const rel = async (nom) => {
+    const r = await releve(p)
+    log(`${nom} : débordement ${r.debordement}, principales ${r.principales}, cibles < 48 px ${JSON.stringify(r.ciblesTropPetites)}, champs < 16 px ${r.champsSous16px}`)
+    await p.screenshot({ path: `${DOSSIER}captures/${nom}-${vp.width}.png`, fullPage: true })
+  }
+  // Carrefour
+  await p.waitForTimeout(500)
+  const t1 = await texte(p)
+  log('carrefour :', (t1.match(/[^/]*n’a pas eu lieu[^/]*\/[^/]*/) ?? ['(pas de séance pas faite)'])[0])
+  log('carrefour :', (t1.match(/Cette semaine : [^/]*/) ?? ['?'])[0], '·', (t1.match(/\d+ semaines d’affilée[^/]*/) ?? ['(pas de régularité)'])[0])
+  log('carrefour, cases :', JSON.stringify(await p.$$eval('.semaine .jour', (l) => l.map((e) => e.getAttribute('aria-label')))))
+  await rel('carrefour')
+  // Progression
+  await p.getByRole('link', { name: 'Progression' }).or(p.getByRole('button', { name: 'Progression' })).first().click(); await pret(p)
+  const t2 = await texte(p)
+  log('progression :', (t2.match(/Cette semaine : [^/]*/) ?? ['?'])[0], '·', (t2.match(/\d+ semaines d’affilée[^/]*/) ?? ['(pas de régularité)'])[0])
+  await rel('progression')
+  // Plan, vue Semaine
+  await p.getByRole('link', { name: 'Plan' }).or(p.getByRole('button', { name: 'Plan' })).first().click(); await pret(p)
+  const t3 = await texte(p)
+  log('semaine :', ['Pas faite', 'Remplacée', 'Manquée', 'Rien à rattraper', 'Remplacée par ta séance libre de'].map((m) => `${m}=${t3.split(m).length - 1}`).join(' '))
+  await rel('semaine')
+  if (vp.width >= 1024) {
+    const f = p.locator('article.fiche-seance', { hasText: 'Remplacée' }).first()
+    if (await f.count()) { await f.scrollIntoViewIfNeeded(); await f.screenshot({ path: `${DOSSIER}captures/fiche-remplacee-1280.png` }) }
+    const t5 = await p.locator('article.fiche-seance', { hasText: 'Remplacée' }).first().innerText().catch(() => '')
+    log('fiche large :', t5.split('\n').slice(0, 3).join(' / '), '· nom accessible :', await f.getAttribute('aria-label').catch(() => '?'))
+  }
+  if (vp.width < 1024) {
+    // Page de la séance remplacée
+    const bouton = p.locator('button', { hasText: 'Remplacée' }).first()
+    if (await bouton.count()) {
+      await bouton.click(); await pret(p)
+      const t4 = await texte(p)
+      log('page de séance :', t4.slice(0, 260))
+      await rel('page-seance')
+    } else log('page de séance : bouton « Remplacée » introuvable')
+  }
+  log('erreurs console :', erreurs.length ? erreurs : 'aucune')
+  await navigateur.close()
+}
+log.ecrire()

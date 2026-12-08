@@ -45,12 +45,15 @@ export function vueDuJour(seances: SeancePlanifiee[], realisees: SeanceRealisee[
   return { type: 'repos', sautee: avec('sautee') !== undefined }
 }
 
-/** La séance manquée la plus récente, si elle date de moins d'une semaine : « Séance de lundi pas faite ». */
+/**
+ * La séance pas faite la plus récente, si elle date de moins d'une semaine : « Lundi, ta séance n’a pas eu lieu. »
+ * Une séance remplacée par une séance libre n'est pas signalée (H13).
+ */
 export function seanceManquee(
   seances: SeancePlanifiee[], realisees: SeanceRealisee[], aujourdhui: DateISO,
 ): { seance: SeancePlanifiee; jour: string } | undefined {
   const seance = [...seances]
-    .filter((s) => statutSeance(s, realisees, aujourdhui) === 'manquee' && s.date >= ajouterJours(aujourdhui, -6))
+    .filter((s) => s.date >= ajouterJours(aujourdhui, -6) && statutSeance(s, realisees, aujourdhui, seances) === 'manquee')
     .sort((a, b) => (a.date < b.date ? 1 : -1))[0]
   return seance ? { seance, jour: nomDuJour(seance.date) } : undefined
 }
@@ -64,7 +67,7 @@ export function prochaineAVenir(seances: SeancePlanifiee[], realisees: SeanceRea
 
 // ——— La semaine en 7 cases ———
 
-export type EtatJour = 'fait' | 'aujourdhui' | 'prevu' | 'manque' | 'saute' | 'repos'
+export type EtatJour = 'fait' | 'aujourdhui' | 'prevu' | 'manque' | 'remplace' | 'saute' | 'repos'
 
 export interface CaseJour { date: DateISO; initiale: string; etat: EtatJour; libelle: string }
 
@@ -74,7 +77,7 @@ export function joursDeLaSemaine(seances: SeancePlanifiee[], realisees: SeanceRe
   return JOURS.map((nom, i) => {
     const date = ajouterJours(lundi, i)
     const duJour = seances.filter((s) => s.date === date)
-    const statuts = duJour.map((s) => statutSeance(s, realisees, aujourdhui))
+    const statuts = duJour.map((s) => statutSeance(s, realisees, aujourdhui, seances))
     const premiere = duJour[0]?.solo.nom
     const jour = majuscule(nom)
     if (date === aujourdhui) {
@@ -84,9 +87,10 @@ export function joursDeLaSemaine(seances: SeancePlanifiee[], realisees: SeanceRe
     const etat: EtatJour = statuts.includes('faite') ? 'fait'
       : statuts.includes('a_venir') ? 'prevu'
         : statuts.includes('manquee') ? 'manque'
+          : statuts.includes('remplacee') ? 'remplace'
           : statuts.includes('sautee') ? 'saute' : 'repos'
     const mots: Record<EtatJour, string> = {
-      fait: `${jour}, ${premiere}, fait`, prevu: `${jour}, ${premiere}`, manque: `${jour}, ${premiere}, pas faite`,
+      fait: `${jour}, ${premiere}, fait`, prevu: `${jour}, ${premiere}`, manque: `${jour}, ${premiere}, pas faite`, remplace: `${jour}, ${premiere}, remplacée`,
       saute: `${jour}, ${premiere}, sautée`, repos: `${jour}, repos`, aujourdhui: '',
     }
     return { date, initiale: INITIALES[i], etat, libelle: mots[etat] }
@@ -153,7 +157,7 @@ export function avertissementsDeLaSeance(d: DonneesVerifJour, seanceId: string):
   })
   const plan = planVersVerif({
     cycle: d.cycle, phases: d.phases, seances: d.seances, realisees: d.realisees, objectifs: d.objectifs,
-    origine: 'utilisateur', fiches: toutesLesFiches(d.exercicesPerso),
+    origine: 'utilisateur', fiches: toutesLesFiches(d.exercicesPerso), aujourdhui: d.aujourdhui,
   })
   const gardes = new Set(d.cycle.avertissementsGardes)
   const resultat: AvertissementDuJour[] = []

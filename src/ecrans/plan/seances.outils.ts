@@ -4,8 +4,9 @@ import type {
   Cycle, DateISO, NiveauDetail, ObjectifSpecifique, PartieSeance, PhaseCycle, SeancePlanifiee, SeanceRealisee,
 } from '../../donnees/modele.ts'
 import { niveauAffiche } from '../../donnees/niveaux.ts'
-import { ajouterJours, cycleTermine, debutSemaine, statutSeance, type StatutSeance } from '../../donnees/plan.ts'
+import { ajouterJours, cycleTermine, debutSemaine, remplacements, statutSeance, type StatutSeance } from '../../donnees/plan.ts'
 import { partiesAffichees, recommandationAffichee, type FicheVerif } from '../../regles/index.ts'
+import { nomDuJour } from './avertissementsPlan.ts'
 import { semaineDuJour } from './Plan.outils.ts'
 import { positionDeLaSemaine } from './VueSemaine.outils.ts'
 
@@ -45,7 +46,10 @@ export interface LigneJour {
   statut: StatutSeance
 }
 
-/** Les séances d'une semaine du cycle, par date, avec leur statut calculé (faite, prévue, manquée…). */
+/**
+ * Les séances d'une semaine du cycle, par date, avec leur statut calculé (faite, pas faite, remplacée…).
+ * `seances` : toutes celles du cycle, pour qu'une séance libre ne remplace que la plus ancienne (H13).
+ */
 export function seancesDeLaSemaine(
   numero: number, phases: PhaseCycle[], seances: SeancePlanifiee[], realisees: SeanceRealisee[], aujourdhui: DateISO,
 ): LigneJour[] {
@@ -54,7 +58,7 @@ export function seancesDeLaSemaine(
   return seances
     .filter((s) => phase !== undefined && s.phaseId === phase.id && s.semaine === semaine)
     .sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0))
-    .map((seance) => ({ seance, statut: statutSeance(seance, realisees, aujourdhui) }))
+    .map((seance) => ({ seance, statut: statutSeance(seance, realisees, aujourdhui, seances) }))
 }
 
 /** La prochaine séance à faire : la première, d'aujourd'hui ou après, ni faite ni sautée. */
@@ -64,6 +68,7 @@ export function prochaineSeance(
   return [...seances]
     .sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0))
     .find((s) => {
+      // Seuls les jours non passés comptent ici : la liste des séances ne change donc rien.
       const statut = statutSeance(s, realisees, aujourdhui)
       return statut === 'aujourdhui' || statut === 'a_venir'
     })
@@ -95,23 +100,44 @@ export function objectifsDeLaPhase(phases: PhaseCycle[], objectifs: ObjectifSpec
     .sort((a, b) => (a.creeLe < b.creeLe ? -1 : a.creeLe > b.creeLe ? 1 : 0))
 }
 
+// Les mots d'un plan qui change sans échec (H13) : jamais « manquée », « ratée », « échec » ni « en retard ».
 export const ETIQUETTES_STATUT: Record<StatutSeance, string> = {
-  faite: 'Faite', sautee: 'Sautée', manquee: 'Manquée', aujourdhui: 'Aujourd’hui', a_venir: 'À venir',
+  faite: 'Faite', sautee: 'Sautée', remplacee: 'Remplacée', manquee: 'Pas faite', aujourdhui: 'Aujourd’hui', a_venir: 'À venir',
 }
 
 // Statut à marquer sur une fiche (O-05, audit de fin de phase 4, M-1) : mêmes mots à toutes les largeurs.
-export type StatutMarque = 'faite' | 'sautee' | 'manquee'
+export type StatutMarque = 'faite' | 'sautee' | 'remplacee' | 'manquee'
 
-/** Le statut à marquer sur une fiche ; `null` pour une séance du jour ou à venir, et tant que les séances faites ne sont pas lues. */
-export function statutAMarquer(s: SeancePlanifiee, realisees: SeanceRealisee[] | undefined, aujourdhui: DateISO): StatutMarque | null {
-  // Sans les séances faites, « Manquée » s'afficherait un instant sur une séance faite.
-  if (realisees === undefined) return null
-  const statut = statutSeance(s, realisees, aujourdhui)
-  return statut === 'faite' || statut === 'sautee' || statut === 'manquee' ? statut : null
+/** La marque d'une fiche : le statut et la phrase qui l'accompagne (RU-04 : jamais repliée). */
+export interface MarqueStatut {
+  statut: StatutMarque
+  phrase: string
 }
 
-export const PHRASES_STATUT_SEMAINE: Record<StatutMarque, string> = {
+export const PHRASES_STATUT_SEMAINE: Record<Exclude<StatutMarque, 'remplacee'>, string> = {
   faite: 'La modifier ne change pas la séance enregistrée.',
   sautee: 'Elle ne compte plus dans les avertissements de la semaine.',
-  manquee: 'Elle n’est pas rattrapée : on continue le plan.',
+  manquee: 'Rien à rattraper : la suite du plan t’attend.',
+}
+
+/** « Remplacée par ta séance libre de jeudi. » : le jour de la séance libre, qui peut être le lendemain. */
+export function phraseRemplacee(dateLibre: DateISO): string {
+  return `Remplacée par ta séance libre de ${nomDuJour(dateLibre)}.`
+}
+
+/**
+ * La marque d'une séance passée ou sautée ; `null` pour une séance du jour ou à venir, et tant que les séances faites
+ * ne sont pas lues. `seances` : toutes celles du cycle (une séance libre ne remplace que la plus ancienne).
+ */
+export function marqueDeSeance(
+  s: SeancePlanifiee, realisees: SeanceRealisee[] | undefined, aujourdhui: DateISO, seances: SeancePlanifiee[] = [s],
+): MarqueStatut | null {
+  // Sans les séances faites, « Pas faite » s'afficherait un instant sur une séance faite.
+  if (realisees === undefined) return null
+  const statut = statutSeance(s, realisees, aujourdhui, seances)
+  if (statut === 'remplacee') {
+    const libre = remplacements(seances.some((x) => x.id === s.id) ? seances : [...seances, s], realisees, aujourdhui).get(s.id)
+    return { statut, phrase: phraseRemplacee(libre?.date ?? s.date) }
+  }
+  return statut === 'faite' || statut === 'sautee' || statut === 'manquee' ? { statut, phrase: PHRASES_STATUT_SEMAINE[statut] } : null
 }

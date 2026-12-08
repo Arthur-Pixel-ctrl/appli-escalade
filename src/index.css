@@ -697,7 +697,7 @@ body.glisse-en-cours, body.glisse-en-cours * { user-select: none; -webkit-user-s
 
 /* D-22 · Aujourd’hui et le plan : récapitulatif de la semaine */
 .recommandation { font-family: var(--police-titre); font-size: 22px; font-weight: 700; line-height: 1.2; }
-.jour.manque, .jour.saute { color: var(--texte-3); }
+.jour.manque, .jour.remplace, .jour.saute { color: var(--texte-3); }
 .jour.manque { border-style: dashed; }
 .marque.pointille { width: 12px; height: 12px; border: 2px dashed var(--texte-3); border-radius: 2px; }
 .bouton-discret.retour { align-self: flex-start; padding-left: 0; }

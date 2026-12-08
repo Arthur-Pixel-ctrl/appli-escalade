@@ -7,9 +7,9 @@ import type { Profil } from '../donnees/profil.ts'
 import { surDonneesChangees, surEcriture } from '../donnees/stockage.ts'
 import { toutesLesFiches } from '../regles/index.ts'
 import { MisesEnGarde } from './MisesEnGarde.tsx'
-import { groupesParSemaine, libelleMode, phraseResume, resumeDeLaSemaine } from './Progression.outils.ts'
+import { groupesParSemaine, libelleMode, phraseRegularite, phraseResume, resumeDeLaSemaine } from './Progression.outils.ts'
 import { RenseignerSeance } from './RenseignerSeance.tsx'
-import { seancesARenseigner } from './RenseignerSeance.outils.ts'
+import { seancesARenseigner, statutsDesSeances } from './RenseignerSeance.outils.ts'
 import { useRetourSysteme } from '../miseEnPage/retour.ts'
 import '../styles/progression.css'
 
@@ -79,10 +79,12 @@ export function Progression({ profil, onOuvrir, renseigner }: {
   }
 
   if (saisie !== null && donnees) {
+    const candidates = donnees.planifiees ? seancesARenseigner(donnees.planifiees, donnees.seances, aujourdhui) : []
     return (
       <RenseignerSeance
         profil={profil}
-        candidates={donnees.planifiees ? seancesARenseigner(donnees.planifiees, donnees.seances, aujourdhui) : []}
+        candidates={candidates}
+        statuts={donnees.planifiees ? statutsDesSeances(candidates, donnees.planifiees, donnees.seances, aujourdhui) : new Map()}
         demandeeId={saisie.seancePlanifieeId}
         fiches={toutesLesFiches(donnees.exercicesPerso)}
         aujourdhui={aujourdhui}
@@ -99,7 +101,9 @@ export function Progression({ profil, onOuvrir, renseigner }: {
   const groupes = donnees ? groupesParSemaine(donnees.seances) : []
   const visibles = groupes.slice(0, semainesAffichees)
   const restantes = groupes.length - visibles.length
-  const charge = donnees === null ? null : phraseResume(resumeDeLaSemaine(donnees.planifiees, donnees.seances, aujourdhui))
+  // Avec ou sans plan, le même résumé (H13) : le nombre de séances, la charge, puis la régularité.
+  const resume = donnees === null ? null : resumeDeLaSemaine(donnees.seances, aujourdhui)
+  const regularite = resume === null ? null : phraseRegularite(resume)
   const vide = donnees !== null && groupes.length === 0
   const bouton = (
     <button ref={boutonRenseigner} className="bouton principal centre" onClick={() => setSaisie({})}>
@@ -122,7 +126,10 @@ export function Progression({ profil, onOuvrir, renseigner }: {
           </>
         ) : (
           <>
-            <p className="texte-2 resume-semaine">{charge}</p>
+            <div className="resume-semaine">
+              <p className="texte-2">{resume && phraseResume(resume)}</p>
+              {regularite && <p className="texte-3">{regularite}</p>}
+            </div>
             {/* L'action vient juste après le résumé : la liste dessous peut être longue (RU-01). */}
             {bouton}
             {vide && <p className="texte-2">Aucune séance enregistrée pour l’instant. Termine une séance, ou renseigne une séance faite sans l’app.</p>}

@@ -9,7 +9,7 @@ import {
   ajouterJours, annulerSaut, avecDate, avecSaut, sansSaut, cycleEnCours, deplacerSeance, joursPossibles, sauterSeance, cycleTermine, debutPhase, debutSemaine, dureeEtapes, enregistrerCycle,
   enregistrerExercicePerso, enregistrerPhase, enregistrerSallePerso, enregistrerSeancePlanifiee, finCycle,
   lireCycles, lireExercicesPerso, lirePlanDuCycle, lirePlanEnCours, lireSeancePlanifiee, lireSallesPerso, lireSeancesEntre, salleEffective,
-  statutSeance, supprimerCycle,
+  remplacements, statutSeance, supprimerCycle,
 } from './plan.ts'
 import { ARKOSE, MROC } from './salles.ts'
 
@@ -101,10 +101,52 @@ describe('statutSeance', () => {
   it('sautée, même si la date est passée', () => {
     expect(statutSeance({ ...seance, sauteeLe: 'x' }, [], '2026-11-20')).toBe('sautee')
   })
-  it('manquée, aujourd’hui, à venir', () => {
+  it('pas faite (manquee), aujourd’hui, à venir', () => {
     expect(statutSeance(seance, [], '2026-11-18')).toBe('manquee')
     expect(statutSeance(seance, [], '2026-11-17')).toBe('aujourdhui')
     expect(statutSeance(seance, [], '2026-11-16')).toBe('a_venir')
+  })
+})
+
+describe('statutSeance : remplacée par une séance libre (H13)', () => {
+  // La séance du plan est le mardi 17/11 ; on regarde le vendredi 20/11.
+  const libre = (id: string, date: string, extra: Partial<SeanceRealisee> = {}) =>
+    realisee({ id, date, mode: 'libre', creeLe: `${date}T18:00:00.000Z`, ...extra })
+  it('remplacée par une séance libre du même jour', () => {
+    expect(statutSeance(seance, [libre('l', '2026-11-17')], '2026-11-20')).toBe('remplacee')
+  })
+  it('remplacée par une séance libre du lendemain', () => {
+    expect(statutSeance(seance, [libre('l', '2026-11-18')], '2026-11-20')).toBe('remplacee')
+  })
+  it('pas remplacée par une séance libre du surlendemain, ni de la veille', () => {
+    expect(statutSeance(seance, [libre('l', '2026-11-19')], '2026-11-20')).toBe('manquee')
+    expect(statutSeance(seance, [libre('l', '2026-11-16')], '2026-11-20')).toBe('manquee')
+  })
+  it('pas remplacée par une séance libre supprimée', () => {
+    expect(statutSeance(seance, [libre('l', '2026-11-17', { supprimeLe: 'x' })], '2026-11-20')).toBe('manquee')
+  })
+  it('une séance du jour ou à venir n’est jamais remplacée : le jour n’est pas passé', () => {
+    expect(statutSeance(seance, [libre('l', '2026-11-17')], '2026-11-17')).toBe('aujourdhui')
+  })
+  it('faite et sautée passent avant', () => {
+    const rs = [libre('l', '2026-11-17'), realisee({ id: 'p', seancePlanifieeId: seance.id })]
+    expect(statutSeance(seance, rs, '2026-11-20')).toBe('faite')
+    expect(statutSeance({ ...seance, sauteeLe: 'x' }, [libre('l', '2026-11-17')], '2026-11-20')).toBe('sautee')
+  })
+  it('deux séances prévues pour une séance libre : seule la plus ancienne est remplacée', () => {
+    const mercredi = { ...seance, id: 'mercredi', date: '2026-11-18' }
+    const toutes = [mercredi, seance]
+    const rs = [libre('l', '2026-11-18')]
+    expect(statutSeance(seance, rs, '2026-11-20', toutes)).toBe('remplacee')
+    expect(statutSeance(mercredi, rs, '2026-11-20', toutes)).toBe('manquee')
+    // Une seconde séance libre le jeudi remplace alors celle du mercredi.
+    const deux = [...rs, libre('l2', '2026-11-19')]
+    expect(statutSeance(mercredi, deux, '2026-11-20', toutes)).toBe('remplacee')
+  })
+  it('remplacements donne la séance libre de chaque séance remplacée', () => {
+    const l = libre('l', '2026-11-18')
+    expect([...remplacements([seance], [l], '2026-11-20')]).toEqual([[seance.id, l]])
+    expect(remplacements([seance], [l], '2026-11-17').size).toBe(0)
   })
 })
 

@@ -28,6 +28,7 @@ import { VueSemaine } from './VueSemaine.tsx'
 import type { RetourSeance } from './ActionsSeance.tsx'
 import { EditeurSeance } from './EditeurSeance.tsx'
 import { PageSeance } from './PageSeance.tsx'
+import { marqueDeSeance } from './seances.outils.ts'
 import { PhaseEtroite } from './PhaseEtroite.tsx'
 import { SemaineEtroite } from './SemaineEtroite.tsx'
 import { phraseSeanceDeplacee } from './semaine.outils.ts'
@@ -94,7 +95,7 @@ async function lireDonneesMoteur(): Promise<DonneesMoteur> {
 // `semaineInitiale` : ouvre le Plan en vue Semaine sur ce numéro (borné au cycle) ; sans elle, la vue vient de `vueParDefaut`.
 // `preparerInitial` : ouvre le Plan sur U-04 « Comment préparer » (demande venue d'un autre espace).
 // `seanceInitialeId` : ouvre une séance (page U-03 sous 1 024 px ; sur large, sa semaine avec la fiche focalisée).
-// `onLancer`, `onOuvrirDebrief`, `onAller` : lancer une séance, revoir un débrief, aller renseigner une séance manquée.
+// `onLancer`, `onOuvrirDebrief`, `onAller` : lancer une séance, revoir un débrief, aller renseigner une séance pas faite.
 export function Plan({ onOuvrirProfil, semaineInitiale, preparerInitial, seanceInitialeId, onLancer, onOuvrirDebrief, onAller }: {
   onOuvrirProfil?: () => void
   semaineInitiale?: number
@@ -535,7 +536,7 @@ export function Plan({ onOuvrirProfil, semaineInitiale, preparerInitial, seanceI
     if (editeurId === seancePage.id) {
       return (
         <EditeurSeance
-          seance={seancePage} cycle={donnees.cycle} phases={donnees.phases} realisees={moteur.realisees} aujourdhui={aujourdhui}
+          seance={seancePage} seances={donnees.seances} cycle={donnees.cycle} phases={donnees.phases} realisees={moteur.realisees} aujourdhui={aujourdhui}
           avertissements={avertissements} onChangerSeances={changerSeances} onGarder={garderAvertissement} onDecaler={decalerSeance}
           onRetour={fermerEditeur} onSeanceRetiree={fermerApresRetrait}
         />
@@ -544,7 +545,8 @@ export function Plan({ onOuvrirProfil, semaineInitiale, preparerInitial, seanceI
     const realisee = moteur.realisees.find((r) => !r.supprimeLe && r.seancePlanifieeId === seancePage.id)
     return (
       <PageSeance
-        seance={seancePage} statut={statutSeance(seancePage, moteur.realisees, aujourdhui)} cycle={donnees.cycle} phases={donnees.phases}
+        seance={seancePage} statut={statutSeance(seancePage, moteur.realisees, aujourdhui, donnees.seances)}
+        marque={marqueDeSeance(seancePage, moteur.realisees, aujourdhui, donnees.seances)} cycle={donnees.cycle} phases={donnees.phases}
         numeroSemaine={numeroDeLaSeance(seancePage) ?? numeroSemaine} niveau={niveauAffiche(seancePage, donnees.cycle)}
         fiches={toutesLesFiches(moteur.exercicesPerso)} avertissements={avertissements} aujourdhui={aujourdhui}
         habituel={actionsSeance.habituel} compteLie={compteLie} {...(realisee ? { realiseeId: realisee.id } : {})}

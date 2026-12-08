@@ -13,7 +13,7 @@
 
 | Phase | Tâches qui restent | Fin de phase quand… |
 |---|---|---|
-| 4 bis. Organisation par usage | MOT-01 (H13), puis la semaine réelle (H9) | Une semaine réelle se prépare et se suit sur le téléphone seul |
+| 4 bis. Organisation par usage | la semaine réelle (H9) ; MOT-01 (H13) fait le 08/12 | Une semaine réelle se prépare et se suit sur le téléphone seul |
 | 5. Assistant IA | PHI-01 et PHI-02 (H11, H12) d'abord, puis 6 tâches en 4 vagues (C-06, E-12, E-13, E-15, C-07, D-23), plus M-3 et M-11 à spécifier | Un plan se crée avec l'entraîneur virtuel puis se retouche à la main, à toutes les largeurs |
 | 6. Bilans | 2 tâches en 2 vagues (C-08, D-24) | Les tests de fin de phase s'affichent en courbes |
 | 7. Mobilité et nutrition | Pas encore découpée | Les deux modules sont utilisables |
@@ -60,7 +60,7 @@ Les numéros R-2 à R-10 sont cités tels quels par les spécifications et `CLAU
 
 Tout le code de la phase 4 bis est en ligne : PIV-01 à PIV-14, les corrections de l'audit (AUD4B-01 à AUD4B-07) et la reprise d'une séance interrompue (REP-01 à REP-04). La condition de H9 est remplie : la semaine réelle peut commencer. Elle clôt la phase 4 bis (ligne « Phase 4 bis » du README à passer en « Fait » après).
 
-#### MOT-01 · Un plan qui change sans sentiment d'échec (H13)
+#### MOT-01 · Un plan qui change sans sentiment d'échec (H13) — fait le 08/12
 - **Modèle** : Sonnet · **Dépend de** : — · **À faire avant** : la semaine réelle (choix d'Arthur du 08/12).
 - **Objectif** : les mots et le résumé qui faisaient d'une séance non faite un échec. Le statut `manquee` s'affiche « Pas faite » ; nouveau statut calculé `remplacee` ; Progression et le carrefour comptent les séances et la régularité, plus « faites sur prévues ».
 - **Lire** : `docs/specs/design/organisation-par-usage.md` § 5.1 (bloc « Ma progression »), le tableau des textes du carrefour (ligne « Séance pas faite »), § 7.7, § 8.1 (résumé, comptes, statut « Remplacée ») et § 11.1 (Statuts) ; `docs/specs/design/parcours-et-ecrans.md` (fiche de séance de la vue Semaine) ; `docs/architecture-v2.md` § 3.5 (statut d'une séance planifiée).

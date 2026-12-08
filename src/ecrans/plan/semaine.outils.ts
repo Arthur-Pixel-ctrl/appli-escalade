@@ -59,7 +59,8 @@ export interface ActionsPossibles {
 
 /**
  * Ce qu'on propose pour une séance selon son statut (organisation-par-usage.md § 7.7), à toutes les largeurs.
- * Une séance manquée ne se déplace ni ne se saute jamais : pas de rattrapage (A3-6).
+ * Une séance pas faite ou remplacée ne se déplace ni ne se saute jamais : rien à rattraper (A3-6). Elle se renseigne
+ * si elle a été faite sans l'app (une séance remplacée aussi : la séance libre a pu être autre chose).
  */
 export function actionsDeSeance(statut: StatutSeance, s: SeancePlanifiee, aujourdhui: DateISO, brouillon = false): ActionsPossibles {
   // (consolidation 02/12, audit phase 4 bis, M-4) une séance de brouillon se prépare seulement : un brouillon n'apparaît jamais dans une séance (organisation-par-usage.md § 7.12).
@@ -74,7 +75,7 @@ export function actionsDeSeance(statut: StatutSeance, s: SeancePlanifiee, aujour
     sauter: aVenir,
     annulerSaut: statut === 'sautee' && s.date >= aujourdhui,
     revoirDebrief: statut === 'faite',
-    renseigner: statut === 'manquee',
+    renseigner: statut === 'manquee' || statut === 'remplacee',
   }
 }
 
@@ -82,7 +83,7 @@ export function actionsDeSeance(statut: StatutSeance, s: SeancePlanifiee, aujour
 export const PHRASE_SEANCE_BROUILLON = 'Cycle en brouillon : valide-le dans la vue Cycle pour faire cette séance.'
 
 // ——— Ajouter une séance : jamais sur un jour passé ———
-// (consolidation 02/12, audit phase 4 bis, I-2) On ne pose jamais une séance sur un jour passé : elle y naîtrait « Manquée »,
+// (consolidation 02/12, audit phase 4 bis, I-2) On ne pose jamais une séance sur un jour passé : elle y naîtrait « Pas faite »,
 // ne se déplacerait plus (A3-6) et fausserait le carrefour. Une séance faite sans l'app se renseigne (U-02).
 
 export type SansJourLibre = 'semaine_passee' | 'pas_de_jour_libre'

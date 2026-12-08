@@ -11,7 +11,7 @@ import type { FicheVerif } from '../../regles/index.ts'
 import { formaterDuree, libelleDurete, majuscule } from '../Aujourdhui.outils.ts'
 import { arretsEnPremier, decalerAuLendemain, nomDuJour, type AvertissementsDuPlan, type EntreeAvertissement } from './avertissementsPlan.ts'
 import { dateCourte } from './Plan.outils.ts'
-import { contenuDeLaSeance, ETIQUETTES_STATUT, PHRASES_STATUT_SEMAINE } from './seances.outils.ts'
+import { contenuDeLaSeance, ETIQUETTES_STATUT, type MarqueStatut } from './seances.outils.ts'
 import { ContenuFiche } from '../ElementsSeance.tsx'
 import type { DemandeLancement } from '../lancement.ts'
 import { ActionsSeance, type RetourSeance } from './ActionsSeance.tsx'
@@ -20,11 +20,13 @@ import { ActionsSeance, type RetourSeance } from './ActionsSeance.tsx'
 // montre les mêmes actions : la page n'y existe pas (RU-07, exception c). « Modifier la séance » ouvre l'éditeur en page ; sur large,
 // la fiche de la semaine est déjà éditable.
 export function PageSeance({
-  seance, statut, cycle, phases, numeroSemaine, niveau, fiches, avertissements, aujourdhui, habituel, compteLie, realiseeId, retour,
+  seance, statut, marque, cycle, phases, numeroSemaine, niveau, fiches, avertissements, aujourdhui, habituel, compteLie, realiseeId, retour,
   onRetour, onLancer, onRevoirDebrief, onRenseigner, onDeplacer, onSauter, onAnnulerSaut, onModifier, onDecaler, onGarder,
 }: {
   seance: SeancePlanifiee
   statut: StatutSeance
+  /** Faite, sautée, pas faite ou remplacée : la phrase du statut (`marqueDeSeance`) ; `null` sinon. */
+  marque: MarqueStatut | null
   cycle: Cycle
   phases: PhaseCycle[]
   numeroSemaine: number
@@ -54,7 +56,6 @@ export function PageSeance({
 
   const contenu = contenuDeLaSeance(seance, cycle, fiches)
   const duree = dureeVersionSolo(seance.solo)
-  const marque = statut === 'faite' || statut === 'sautee' || statut === 'manquee' ? statut : null
 
   // Les mêmes avertissements que la fiche de la semaine : ceux que le moteur vise sur cette séance, puis ceux d'une
   // voisine qui la citent (W-01). Un signal d'arrêt passe devant et ne se replie jamais (RU-04).
@@ -86,7 +87,7 @@ export function PageSeance({
 
       {marque && (
         // Le statut est déjà dit dans la mention de l'en-tête ; ici, sa phrase (jamais repliée, RU-04).
-        <p className="texte-2">{PHRASES_STATUT_SEMAINE[marque]}</p>
+        <p className="texte-2">{marque.phrase}</p>
       )}
 
       {entrees.length > 0 && (

@@ -293,8 +293,8 @@ Le même ordre à toutes les largeurs.
      débrief ; ou une phrase et l’action de l’état. Sous 1 024 px, la fiche montre au plus **4 lignes** d’étapes ou de
      parties, puis le repli « Voir les {n} autres étapes » (ou « parties ») avec leur durée. La recommandation d’une
      séance simple n’est jamais coupée ;
-   - enfin, dans tous les états où elle paraît, l’information « Séance de lundi pas faite. Elle n’est pas rattrapée : on
-     continue le plan. », avec le bouton discret « Je l’ai faite : la renseigner » (U-02 prérempli).
+   - enfin, dans tous les états où elle paraît, l’information « Lundi, ta séance n’a pas eu lieu. Rien à rattraper : la
+     suite du plan t’attend. » (H13 ; rien pour une séance remplacée), avec le bouton discret « Je l’ai faite : la renseigner » (U-02 prérempli).
 4. **Forme du jour** : la ligne « Forme du jour » (« À renseigner » ou « 2 voyants au rouge »), dans tous les états.
 5. **Invitation à créer un compte** (s’il n’y a pas de compte ; « × » la masque jusqu’à la fermeture de l’app), texte du
    § 5.4.
@@ -312,9 +312,9 @@ Le même ordre à toutes les largeurs.
 
 **Premier écran.** À 390 × 844, séance de 9 étapes, sans signal : en-tête, fiche (4 lignes et le repli), les deux
 boutons de mode. Sans signal, à 390 × 844 et à 1280 × 800, le bouton du mode habituel est visible sans défiler **même
-avec l’invitation, une séance manquée et le bandeau « Nouvelle version disponible »**. La fiche « Séance pas terminée »
+avec l’invitation, une séance pas faite et le bandeau « Nouvelle version disponible »**. La fiche « Séance pas terminée »
 ne repousse pas la séance du jour sous la ligne de flottaison à 390 plus que d’un bloc. Avec des signaux, ils passent
-d’abord : c’est voulu. Pourquoi cet ordre : placées en tête, l’invitation et la séance manquée poussaient le bouton de la
+d’abord : c’est voulu. Pourquoi cet ordre : placées en tête, l’invitation et la séance pas faite poussaient le bouton de la
 séance du jour sous la barre du bas ; et les arrêts d’une séance passée, qui ne peut plus se faire, le repoussaient de
 plusieurs écrans sans aider à rien.
 
@@ -1007,4 +1007,4 @@ la « Fin de phase 4 bis » : la semaine réelle d’Arthur sur le téléphone s
 
 La spécification est gardée ; le code diverge sans qu’une décision l’explique.
 
-Prévu, décision H13 du 08/12 : « Pas faite », le statut « Remplacée » et le résumé sans ratio de Progression ne sont pas encore codés (tâche MOT-01, avant la semaine réelle). Sinon, aucun écart ouvert au 08/12 (les signaux d’arrêt des séances passées de la semaine sont montrés en entier dans « Avertissements ouverts » depuis le 08/12).
+Aucun écart ouvert au 08/12 (H13 codée par MOT-01 le 08/12 : « Pas faite », « Remplacée », résumé sans ratio et régularité) (les signaux d’arrêt des séances passées de la semaine sont montrés en entier dans « Avertissements ouverts » depuis le 08/12).
