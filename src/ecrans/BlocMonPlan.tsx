@@ -6,7 +6,7 @@ import { Avertissement } from '../composants/Avertissement.tsx'
 import { Icone } from '../composants/Icone.tsx'
 import type { Cycle, ObjectifSpecifique, PhaseCycle, SeancePlanifiee, SeanceRealisee } from '../donnees/modele.ts'
 import type { Demande } from '../miseEnPage/navigation.ts'
-import { resumeMonPlan, TEXTES_ACCUEIL } from './accueil.outils.ts'
+import { arretsPasses, resumeMonPlan, TEXTES_ACCUEIL } from './accueil.outils.ts'
 import { joursDeLaSemaine } from './Aujourdhui.outils.ts'
 import {
   compter, formeDuRepere, joursDuGroupe, nonRenseignesDe, phraseCompte, phraseProfilIncomplet, regrouperS03, scinderMessage,
@@ -95,7 +95,7 @@ export function BlocMonPlan({ large, cycle, phases, seances, realisees, objectif
 
       {large && (
         <>
-          <AvertissementsOuverts entrees={delaSemaine} seances={seances} onAller={onAller} />
+          <AvertissementsOuverts entrees={delaSemaine} seances={seances} arrets={arretsPasses(delaSemaine, seances, realisees, aujourdhui)} onAller={onAller} />
           <ObjectifsDeLaPhase phases={phases} objectifs={objectifs} ordre={position?.phase ?? 1} />
         </>
       )}
@@ -120,10 +120,11 @@ function ListeDeLaSemaine({ numero, phases, seances, realisees, aujourdhui }: {
   )
 }
 
-// Les signaux d'arrêt de la semaine sont déjà en haut de l'écran, en entier et une seule fois (RU-04) :
-// ici, le compte les nomme, et les lignes montrent le reste (3 au plus, les S-03 identiques regroupés).
-function AvertissementsOuverts({ entrees, seances, onAller }: {
-  entrees: AvertissementsDuPlan['entrees']; seances: SeancePlanifiee[]; onAller: (demande: Demande) => void
+// Les arrêts des séances à venir sont déjà en haut de l'écran, en entier. Ici, d'abord ceux des séances passées
+// de la semaine, en entier et hors limite (RU-04, § 5.1 bloc 6) ; puis le reste (3 lignes au plus, S-03 identiques regroupés).
+function AvertissementsOuverts({ entrees, seances, arrets, onAller }: {
+  entrees: AvertissementsDuPlan['entrees']; seances: SeancePlanifiee[]; arrets: AvertissementsDuPlan['entrees']
+  onAller: (demande: Demande) => void
 }) {
   const ouverts = entrees.filter((e) => e.forme !== 'information')
   const autres = ouverts.filter((e) => e.forme !== 'arret')
@@ -142,6 +143,14 @@ function AvertissementsOuverts({ entrees, seances, onAller }: {
               <button type="button" className="bouton-texte bouton-en-ligne" onClick={() => onAller({ espace: 'Profil' })}>Compléter mon profil</button>
             </Avertissement>
           )}
+          {arrets.map((e) => {
+            const { titre, suite } = scinderMessage(e.avertissement.message)
+            return (
+              <Avertissement key={e.cle} niveau="arret" titre={titre}>
+                {suite}{suite ? ' ' : ''}{e.seanceId ? `(${joursDuGroupe([e.seanceId], seances)})` : ''}
+              </Avertissement>
+            )
+          })}
           {lignes.map((l) => l.type === 'groupe' ? (
             <Avertissement key={l.entrees[0].cle} niveau="avertissement" titre={scinderMessage(l.entrees[0].avertissement.message).titre}>
               Dans {l.seanceIds.length} séances ({joursDuGroupe(l.seanceIds, seances)}).

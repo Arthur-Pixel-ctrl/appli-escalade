@@ -67,7 +67,7 @@ export function arretsHorsPile(
 }
 
 /**
- * (consolidation 02/12, audit phase 4 bis, M-7) Au carrefour, seulement les arrêts de ce qui reste à faire cette semaine :
+ * Au carrefour, seulement les arrêts de ce qui reste à faire cette semaine :
  * ceux d'une séance faite, sautée ou manquée restent en entier dans la vue Semaine et sur sa page.
  * Une entrée sans séance (portée semaine) reste ; une séance introuvable est écartée.
  */
@@ -84,6 +84,22 @@ export function arretsAVenir(
     const statut = statutSeance(s, [...realisees], aujourdhui)
     return statut === 'aujourdhui' || statut === 'a_venir'
   })
+}
+
+/**
+ * Le complément d'`arretsAVenir` : les arrêts d'une séance faite, sautée ou manquée cette semaine.
+ * Sur grand écran, « Avertissements ouverts » les montre en entier (§ 5.1, bloc 6) : sinon, au carrefour,
+ * ils ne seraient lisibles nulle part.
+ */
+export function arretsPasses(
+  entrees: readonly EntreeAvertissement[],
+  seances: readonly SeancePlanifiee[],
+  realisees: readonly SeanceRealisee[],
+  aujourdhui: DateISO,
+): EntreeAvertissement[] {
+  const aVenir = new Set(arretsAVenir(entrees, seances, realisees, aujourdhui))
+  const connue = (id: string) => seances.some((s) => s.id === id)
+  return arretsHorsPile(entrees.filter((e) => e.seanceId !== undefined && connue(e.seanceId) && !aVenir.has(e)), [])
 }
 
 const FORMAT_JOUR_MOIS = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'long' })

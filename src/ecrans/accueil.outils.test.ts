@@ -3,7 +3,7 @@ import { EXEMPLE_CYCLE, EXEMPLE_PHASES, EXEMPLE_SEANCE_PLANIFIEE } from '../donn
 import type { Cycle, PhaseCycle, SeancePlanifiee, SeanceRealisee } from '../donnees/modele.ts'
 import type { EntreeAvertissement } from './plan/avertissementsPlan.ts'
 import type { SeanceEnCours } from '../donnees/seanceEnCours.ts'
-import { arretsAVenir, arretsHorsPile, dernieresSeances, etatAccueil, ficheSeanceGardee, jourMois, phraseProchaineSeance, resumeMonPlan, TEXTES_ACCUEIL } from './accueil.outils.ts'
+import { arretsAVenir, arretsHorsPile, arretsPasses, dernieresSeances, etatAccueil, ficheSeanceGardee, jourMois, phraseProchaineSeance, resumeMonPlan, TEXTES_ACCUEIL } from './accueil.outils.ts'
 
 // Le cycle d'exemple commence le lundi 2026-11-16 et finit le dimanche 2027-02-07 (12 semaines).
 const cycle = (extra: Partial<Cycle> = {}): Cycle => ({ ...EXEMPLE_CYCLE, ...extra })
@@ -126,6 +126,11 @@ describe('arretsAVenir : un jeudi 3 décembre 2026', () => {
   it('l’ordre reçu est gardé', () => {
     const [a, b, c] = [arretDe('sam', 'A'), arretDe('mar', 'B'), arretDe('jeu', 'C')]
     expect(arretsAVenir([a, b, c], seances, realisees, JEUDI)).toEqual([a, c])
+  })
+  it('arretsPasses : le complément, seulement les séances passées connues, sans doublon', () => {
+    const [mar, mer, jeu, sem, inconnue] = [arretDe('mar', 'A'), arretDe('mer', 'B'), arretDe('jeu', 'C'), arretDe(undefined, 'D'), arretDe('inconnue', 'E')]
+    const marBis = arretDe('mar', 'A')
+    expect(arretsPasses([mar, mer, jeu, sem, inconnue, marBis], seances, realisees, JEUDI)).toEqual([mar, mer])
   })
 })
 

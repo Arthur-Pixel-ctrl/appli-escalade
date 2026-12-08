@@ -47,6 +47,7 @@ Phases 0 à 4 faites (fondations, construire son plan, suivre le plan). Phase **
 | REP-03 | Reprise d’une séance : l’app garde la séance à chaque changement (et en quittant le premier plan), la rouvre si moins de 3 h, l’efface à l’enregistrement ou en quittant, date la séance du jour de son début ; lancer une autre séance demande confirmation (H10) | Fait |
 | REP-04 | Reprise d’une séance : au carrefour, la fiche « Séance pas terminée » (terminer et l’enregistrer, la reprendre, l’abandonner) au-dessus de la séance du jour, et l’information quand une séance gardée était illisible (H10) | Fait |
 | SPECS-A-JOUR | Spécifications réécrites à l’état actuel, sans leurs amendements empilés ; backlog réduit aux tâches ouvertes (phase 5 et au-delà), l’ancien et les fichiers de tâches dans `docs/archives/` | Fait |
+| ECARTS-0812 | Quatre écarts specs-code corrigés : arrêts des séances passées en entier dans « Avertissements ouverts » ; J-07 lit la dernière séance qui note la peau ; accueil sans nom d’appareil ; suppression du compte décrite comme le code la fait | Fait |
 | Phase 4 bis | Organisation par usage : corrections de l’audit (AUD4B-01 à AUD4B-07), puis semaine réelle sur le téléphone seul | En cours |
 
 ## Ouvrir l'app

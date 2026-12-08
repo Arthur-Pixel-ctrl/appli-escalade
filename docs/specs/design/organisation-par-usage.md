@@ -381,7 +381,7 @@ O-xx restent valables comme références de contenu (`parcours-et-ecrans.md`).
 
 | Écran | Espace | Structure étroite | Structure large | Visible d’emblée (étroit) | Replié (étroit) | Remarque |
 |---|---|---|---|---|---|---|
-| **T-01** Bienvenue | avant le profil | page | fiche de 480 px centrée | titre, 2 phrases, « Recevoir mon code de connexion », « Continuer sans compte » | — | Texte : « Prépare ton plan, suis tes séances et ta progression, sur ton téléphone comme sur ton ordinateur, même sans réseau. Tes séances restent à toi. » |
+| **T-01** Bienvenue | avant le profil | page | fiche de 480 px centrée | titre, 2 phrases, « Recevoir mon code de connexion », « Continuer sans compte » | — | Texte : « Prépare ton plan, suis tes séances et ta progression, partout où tu ouvres l’app, même sans réseau. Tes séances restent à toi. » |
 | **T-02, T-03** E-mail, code | Compte | pages | idem, 480 px | tout | — | = O-01 |
 | **T-04** Reprise (compte) | Compte | page | idem | tout | — | — |
 | **T-05** Profil au premier lancement | avant le carrefour | 3 pages courtes | idem | une page | — | Aucun champ de plus (H2) |
@@ -995,8 +995,4 @@ la « Fin de phase 4 bis » : la semaine réelle d’Arthur sur le téléphone s
 
 La spécification est gardée ; le code diverge sans qu’une décision l’explique.
 
-- **§ 5.1, bloc 6, « Avertissements ouverts » (structure large).** La spécification y met les signaux d’arrêt « en premier
-  et hors limite ». Le code n’y met aucun arrêt : ses lignes ne montrent que les avertissements ambre, les arrêts n’étant
-  que comptés dans la phrase de tête (`src/ecrans/BlocMonPlan.tsx`, lignes 123-131 : « déjà en haut de l’écran »). Or
-  seuls les arrêts des séances d’aujourd’hui et à venir sont en tête du carrefour (bloc 1) : ceux d’une séance passée de
-  la semaine n’y sont lisibles en entier nulle part.
+Aucun écart ouvert au 08/12 (les signaux d’arrêt des séances passées de la semaine sont montrés en entier dans « Avertissements ouverts » depuis le 08/12).

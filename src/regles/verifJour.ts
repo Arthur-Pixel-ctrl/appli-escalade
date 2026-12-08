@@ -126,10 +126,13 @@ export function verifierJour(
     }
   }
 
-  // J-07 : la dernière séance réalisée avec peau abîmée date d'hier ou d'aujourd'hui, et séance dure.
-  const peauAbimee = realisees
-    .filter((r) => r.realisee?.peau === 1)
+  // J-07 : la dernière séance réalisée (la plus récente qui note la peau) avait la peau abîmée,
+  // elle date d'hier ou d'aujourd'hui, et la séance du jour est dure. Une séance plus récente avec une
+  // meilleure peau l'emporte : c'est bien « la dernière séance » dont parle le message.
+  const derniereNotee = realisees
+    .filter((r) => r.realisee?.peau !== undefined)
     .sort((a, b) => Date.parse(b.realisee!.finLe) - Date.parse(a.realisee!.finLe))[0]
+  const peauAbimee = derniereNotee?.realisee?.peau === 1 ? derniereNotee : undefined
   if (peauAbimee && joursEntre(peauAbimee.date, aujourdhui) >= 0 && joursEntre(peauAbimee.date, aujourdhui) <= 1 && dure) {
     ajouter(
       'J-07',

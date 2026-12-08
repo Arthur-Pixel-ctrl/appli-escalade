@@ -130,7 +130,7 @@ Place et forme de chaque écran selon la largeur : tableau du § 6 de `organisat
 ### T-01 Bienvenue
 - **But** : dire en deux phrases ce que fait l’app et lancer la connexion.
 - **Contenu** : surtitre « Get me to 9a », titre `affiche` « Ton carnet d’entraînement », deux phrases (« Prépare ton
-  plan, suis tes séances et ta progression, sur ton téléphone comme sur ton ordinateur, même sans réseau. Tes séances
+  plan, suis tes séances et ta progression, partout où tu ouvres l’app, même sans réseau. Tes séances
   restent à toi. »), une annotation au trait de topo.
 - **Action principale** : « Recevoir mon code de connexion ».
 - **Autres actions** : bouton discret « Continuer sans compte » (B3) ; l’app reste alors sur l’appareil, et Profil

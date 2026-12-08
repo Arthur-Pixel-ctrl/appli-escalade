@@ -174,6 +174,12 @@ describe('J-07 peau abîmée', () => {
     const hier = realisee('hier', '2026-11-22', '2026-11-22T18:00:00.000Z', [], 1)
     expect(codes(ctx, seanceLegere(), [hier])).not.toContain('J-07')
   })
+  it('ne déclenche pas si une séance plus récente avait une meilleure peau', () => {
+    const ctx = contexteDeReference()
+    const hier = realisee('hier', '2026-11-22', '2026-11-22T10:00:00.000Z', [], 1)
+    const apres = realisee('apres', '2026-11-22', '2026-11-22T18:00:00.000Z', [], 3)
+    expect(codes(ctx, seanceDure(), [hier, apres])).not.toContain('J-07')
+  })
 })
 
 describe('séance dure sans exercice connu (décision F7, 23/11)', () => {
