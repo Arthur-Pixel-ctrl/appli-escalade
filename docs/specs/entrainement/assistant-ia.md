@@ -1,22 +1,22 @@
 # D. Assistant IA
 
-Expert entraînement, 17 novembre 2026. Ce document fixe ce que l'assistant fait, ce qu'il reçoit, ce qu'il rend, et son prompt système. La technique d'appel (clé API sur l'appareil, modèle, envoi) appartient à l'architecte [PLAN].
+État au 07/12/2026. Ce document décrit l'app telle qu'elle est et ce qui est prévu ; l'historique des décisions est dans `docs/decisions-phase-1.md` et l'historique Git.
 
-> **(consolidation 17/11)** Décisions appliquées : l'assistant tourne en **Haiku par défaut**, Sonnet en option, avec le **coût estimé affiché avant chaque demande**, et **sur ordinateur seulement** (B5 à B7 ; tâche C-06). À l'écran, la période de 4 semaines s'appelle « phase » (B9) : le prompt le demande ; les clés du JSON (`blocs`, `type: 'bloc'`) restent. Une phase peut avoir la technique pour accent (B13). Les livres ne sont **jamais** la source d'une règle ou d'un chiffre (décision C du 17/11). L'écran trie la réponse élément par élément (C-07, D-23).
+Ce document fixe ce que l'assistant fait, ce qu'il reçoit (D.3), ce qu'il rend (D.4), comment sa réponse est vérifiée (D.5) et son prompt système (D.6). La technique d'appel (clé API, modèle, coût, envoi) est dans `docs/architecture-v2.md` § 5 ; l'écran, dans `docs/specs/design/organisation-par-usage.md` § 13.
 
-> **(pivot 30/11, H1)** « Sur ordinateur seulement » (B7) est **caduc** : l'assistant, appelé « Entraîneur virtuel » à l'écran, est proposé à toutes les largeurs (page plein écran sous 1 024 px, panneau de 404 px au-dessus) ; la clé reste sur l'appareil où elle est saisie, jamais synchronisée ni exportée. Le format, la validation, le prompt et la chaîne (D.3 à D.9) ne changent pas. Écran : `docs/specs/design/organisation-par-usage.md` § 13 ; tâche D-23 amendée dans `docs/backlog-v2.md`. L'import d'un plan en fichier (H1, H3) sera cadré avec la phase 5 (même document, § 12).
+**Où on en est.** Déjà écrits et testés, sans écran : le format des échanges (`src/assistant/format.ts`, tâche E-11), le validateur des réponses (`src/assistant/validerReponse.ts`, E-11 : étapes 1 à 4 de D.5) et le prompt système (`src/assistant/promptSysteme.ts`, E-14, `VERSION_PROMPT = '2026-11-24'`). **Prévu, phase 5** : la construction du contexte (E-13), l'appel avec la clé et le coût estimé (C-06), le développement du brouillon en plan (E-12), le traitement complet avec relance (E-15), le découpage en éléments (C-07) et l'écran (D-23).
 
-> **(consolidation 23/11, décisions F6 et F7)** L'assistant ne choisit pas le niveau de détail d'un nouveau cycle : l'app le propose selon les accents du brouillon et l'utilisateur le choisit (`docs/specs/niveaux-de-detail.md` § 1.7). Une séance dure sans fiche compte pour le moteur comme une séance dure ordinaire (F7) : la règle F-9 garde donc une fiche dans chaque séance dure résumée.
+**Ce qui est décidé** :
+- À l'écran, l'assistant s'appelle « Entraîneur virtuel ». Il est proposé **à toutes les largeurs** (H1) : page plein écran sous 1 024 px, panneau de 404 px à droite au-dessus.
+- **Haiku par défaut, Sonnet en option** (B5) ; **coût estimé affiché avant chaque demande** (B6). Chacun utilise sa propre clé API Claude, gardée sur l'appareil où elle est saisie, jamais synchronisée ni exportée.
+- Les livres de référence ne sont **jamais** la source d'une règle ou d'un chiffre (décision C).
+- À l'écran, la période de 4 semaines s'appelle « phase » (B9) ; les clés du JSON (`blocs`, `type: 'bloc'`) gardent leur nom (règle R-2 du backlog). Une phase peut avoir la technique pour accent (B13).
 
-> **(consolidation 24/11)** Deux trous signalés par le développeur de E-14, qui a recopié le prompt mot pour mot.
-> 1. **Niveau de détail** (F5, F6). L'assistant ne choisit jamais le niveau, ni celui d'un cycle, ni celui d'une séance : c'est l'utilisateur qui le choisit. Il répond au niveau qu'on lui envoie : `niveauDetail` du contexte, ou le niveau choisi de la séance qu'il remplace (D.3). Le champ `niveau` d'une séance résumée est gardé, mais il ne fait que **répéter** ce niveau : la règle F-10 refuse tout autre niveau, et toute séance résumée quand le niveau envoyé est « détaillé » (A-01, une relance). La phrase manquait dans le prompt (D.6).
-> 2. **Repères d'alimentation.** Les proportions de l'assiette sont sourcées : synthèse, chapitre « Manger assez : l'assiette suit la dureté de la séance », vérifiées à la source (`docs/verifications.md`, point 7 : assiette de l'athlète des diététiciens olympiques américains, confirmée). Le prompt nomme maintenant cette source, l'ajoute aux repères sourcés et interdit de les prêter au *Guide de l'alimentation du grimpeur*. Le repère « environ 250 mL par heure » figure dans la synthèse, mais n'a jamais été relu à la source : `verifications.md` n'en parle pas, et la conclusion de la synthèse range les positions de consensus en nutrition parmi les chiffres à vérifier. Il est retiré du prompt et remplacé par une consigne sans chiffre (boire régulièrement ; pour un repère chiffré, un professionnel de santé). Aucune source n'est ajoutée à la liste des auteurs.
->
-> `VERSION_PROMPT` passe à `2026-11-24` (E-14).
+L'import d'un plan en fichier, lu éventuellement par l'entraîneur virtuel, se cadre avec la phase 5 (`organisation-par-usage.md` § 12).
 
 ## D.1 Rôle et limites
 
-**Rôle** : aider l'utilisateur à construire et ajuster son plan, en proposant des **brouillons** que l'utilisateur modifie et valide. L'assistant ne décide rien, n'enregistre rien et ne modifie pas le plan lui-même [PLAN].
+**Rôle** : aider l'utilisateur à construire et ajuster son plan, en proposant des **brouillons** que l'utilisateur modifie et valide. L'assistant ne décide rien, n'enregistre rien et ne modifie pas le plan lui-même.
 
 **Ce qu'il fait**
 1. Proposer un cycle complet de 12 semaines (3 phases).
@@ -26,22 +26,22 @@ Expert entraînement, 17 novembre 2026. Ce document fixe ce que l'assistant fait
 5. Expliquer une méthode, une fiche, une règle ou un avertissement du moteur.
 
 **Ce qu'il ne fait pas**
-- Il ne donne pas d'avis médical, ne nomme pas de lésion, n'attribue pas de grade, ne propose pas de rééducation [SYN].
-- (consolidation 23/11, F6) Il ne choisit pas le niveau de détail d'un nouveau cycle. Pour une réponse de type `cycle`, l'écran affiche en tête « Niveau du cycle », présélectionné par `niveauPropose` sur les accents des phases du brouillon, avec sa ligne « pourquoi » ; le cycle est créé à ce niveau quand l'utilisateur garde son premier élément (C-07, D-23).
-- (consolidation 24/11) Il ne choisit pas non plus le niveau d'une séance : il répond toujours au niveau qu'on lui envoie (D.3, règle F-10).
-- Il ne contourne aucune règle de sécurité. Il n'a de toute façon pas le dernier mot : chaque brouillon passe par le moteur de vérification avant d'être affiché, avec ses avertissements [PLAN], `moteur-verification.md`.
+- Il ne donne pas d'avis médical, ne nomme pas de lésion, n'attribue pas de grade, ne propose pas de rééducation.
+- Il ne choisit pas le niveau de détail d'un nouveau cycle. Pour une réponse de type `cycle`, l'écran affiche en tête « Niveau du cycle », présélectionné par `niveauPropose` sur les accents des phases du brouillon, avec sa ligne « pourquoi » ; le cycle est créé à ce niveau quand l'utilisateur garde son premier élément (`niveaux-de-detail.md` § 1.7 ; C-07, D-23).
+- Il ne choisit pas non plus le niveau d'une séance : il répond toujours au niveau qu'on lui envoie (D.3, règle F-10).
+- Il ne contourne aucune règle de sécurité. Il n'a de toute façon pas le dernier mot : chaque brouillon passe par le moteur de vérification avant d'être affiché, avec ses avertissements (`moteur-verification.md`).
 - Il n'invente ni fiche, ni identifiant, ni chiffre. Il n'utilise que les fiches qu'on lui envoie et les repères sourcés de son prompt.
-- Il ne parle ni de perte de poids, ni de poids cible, ni de régime restrictif [PLAN], CLAUDE.md.
-- Il ne cite pas le contenu des livres de référence, qu'il ne connaît pas : il les cite par leur titre [PLAN].
+- Il ne parle ni de perte de poids, ni de poids cible, ni de régime restrictif.
+- Il ne cite pas le contenu des livres de référence, qu'il ne connaît pas : il les cite par leur titre.
 
-**Pourquoi l'utilisateur garde la main** : l'utilisateur peut toujours faire à la main ce que l'assistant refuse ; le moteur l'avertira sans le bloquer [PLAN].
+**Pourquoi l'utilisateur garde la main** : il peut toujours faire à la main ce que l'assistant refuse ; le moteur l'avertira sans le bloquer.
 
 ## D.2 Demandes et réponses
 
 | Demande de l'utilisateur | `type` de la réponse | Contenu |
 |---|---|---|
-| « Fais-moi un cycle… » | `cycle` | 3 blocs : accent, semaines, semaine type |
-| « Prépare ma prochaine phase… » | `bloc` | Une phase (consolidation 17/11) |
+| « Fais-moi un cycle… » | `cycle` | 3 phases (`blocs`) : accent, semaines, semaine type |
+| « Prépare ma prochaine phase… » | `bloc` | Une phase |
 | « Organise ma semaine… » | `semaine` | Une semaine datée |
 | « J'ai mal… », « c'était trop dur », « j'ai raté jeudi » | `ajustement` | Opérations sur le plan en cours |
 | « C'est quoi les 7-53 ? », « pourquoi cet avertissement ? » | `explication` | Texte court |
@@ -50,13 +50,14 @@ Expert entraînement, 17 novembre 2026. Ce document fixe ce que l'assistant fait
 
 ## D.3 Données envoyées à l'assistant
 
-Le code construit ce contexte à chaque demande et l'envoie avec le message de l'utilisateur. Il est **résumé** pour limiter le coût. Le poids du corps n'est **jamais** envoyé (inutile au plan, et sujet sensible).
+Le code construit ce contexte à chaque demande (E-13, prévu en phase 5) et l'envoie avec le message de l'utilisateur. Il est **résumé** pour limiter le coût. Ni le poids du corps (inutile au plan, et sujet sensible) ni le prénom ne sont **jamais** envoyés.
 
 ```ts
 interface ContexteAssistant {
   aujourdhui: string                  // "2026-11-17"
   demande: string                     // texte de l'utilisateur
-  niveauDetail: 'simple' | 'grandes_lignes' | 'detaille' // (consolidation 18/11) niveau du cycle en cours ; (consolidation 23/11, F6) 'detaille' pour un « Brouillon de cycle » : le niveau du nouveau cycle se choisit après la réponse ; (consolidation 24/11) l'assistant répond à ce niveau, sans le choisir (F-10)
+  niveauDetail: 'simple' | 'grandes_lignes' | 'detaille' // niveau du cycle en cours ; 'detaille' pour un « Brouillon de cycle »
+                                      // (le niveau du nouveau cycle se choisit après la réponse) ; l'assistant répond à ce niveau sans le choisir (F-10)
   profil: {
     disciplinePrincipale: 'bloc' | 'voie'
     niveauBloc: string | null; niveauVoie: string | null
@@ -68,12 +69,11 @@ interface ContexteAssistant {
     adulte: boolean | null
     grimpeEnTete: boolean | null
     pointsFaibles: string[]
-    // (consolidation 26/11, décision G2) plus de `douleursEnCours` (zones du profil) : les douleurs n'arrivent que par
-    // `douleursOuvertes`, ci-dessous (G2-02 retire le champ de `format.ts` ; E-13, amendement 6)
+    // pas de douleurs ici : elles n'arrivent que par `douleursOuvertes`, ci-dessous (G2)
     seancesParSemaine: number
     joursDisponibles: string[]        // ["mardi", "jeudi", "samedi"]
     grimpeSouventEnGroupe: boolean
-    lieux: string[]                   // (consolidation 18/11) ["salle_bloc"] au moins
+    lieux: string[]                   // ["salle_bloc"] au moins
   }
   regles: Regles                      // valeurs en vigueur (moteur, B.1)
   planEnCours: null | {
@@ -83,7 +83,8 @@ interface ContexteAssistant {
     seancesAVenir: {                  // 14 prochains jours
       id: string; date: string; nom: string; qualite: string; durete: string
       seanceTypeId?: string; etapes: string[]; objectifsGroupe: string[]
-      niveau: string                  // (consolidation 24/11) niveau choisi par l'utilisateur (`niveauChoisi`, N-01), et non plus le niveau affiché : l'assistant compose à ce niveau une séance qui la remplace (F-10) ; sans étapes, `etapes` liste les exercices principaux des parties
+      niveau: string                  // niveau choisi par l'utilisateur (`niveauChoisi`, N-01), pas le niveau affiché : une séance qui la remplace
+                                      // se compose à ce niveau (F-10) ; sans étapes, `etapes` liste les exercices principaux des parties
     }[]
   }
   historique: {
@@ -98,24 +99,22 @@ interface ContexteAssistant {
     id: string; nom: string; qualite: string; dureeMin: number; marqueurs: string[]
     maxParSemaine?: number; terrain?: string; resume: string
   }[]
-  fichesIndisponibles: { id: string; nom: string; raison: 'prerequis' | 'douleur' | 'a_verifier' | 'test' | 'contexte' }[] // 'test' : consolidation 18/11
+  fichesIndisponibles: { id: string; nom: string; raison: 'prerequis' | 'douleur' | 'a_verifier' | 'test' | 'contexte' }[]
   seancesTypes: { id: string; nom: string; qualite: string; role: 'N' | 'C' | 'L' | 'H'; durete: string;
-    dureeMin: number; variantes: string[]; recommandation: string }[]   // seulement celles dont toutes les fiches sont disponibles ; recommandation : consolidation 18/11
+    dureeMin: number; variantes: string[]; recommandation: string }[]   // seulement celles dont toutes les fiches sont disponibles
   objectifsGroupe: { id: string; libelle: string; ficheReference?: string }[]
   objectifsPerso: { id: string; nom: string }[] // proposables pour ce profil
   exercicesPerso: { id: string; nom: string; qualite: string; dureeMin: number; marqueurs: string[] | null }[]
 }
 ```
 
-(consolidation 17/11) Les champs du profil portent les noms du moteur (`tractionsStrictesMax`, `test15sSur25mm`, `adulte`) : ils sont convertis depuis le profil enregistré (`tractionsStrictes`, `tient15sSur25mm`, `majeur`) par la tâche C-01 ; `joursDisponibles` vient de `Profil.joursDisponibles`.
+Les champs du profil portent les noms du moteur (`tractionsStrictesMax`, `test15sSur25mm`, `adulte`) : ils sont convertis depuis le profil enregistré (`tractionsStrictes`, `tient15sSur25mm`, `majeur`) par `src/regles/passerelles.ts` (C-01) ; `joursDisponibles` vient de `Profil.joursDisponibles`.
 
-Filtrage de `fichesDisponibles` : même logique que les vérifications S-02, S-03, S-04 et S-07 du moteur (une fiche qui déclencherait l'une d'elles est dans `fichesIndisponibles`).
-
-(consolidation 18/11, décision F3) Ce filtrage est **la banque d'exercices** : il est fait par `trierFiches` et `seancesTypesDisponibles` (`src/regles/banque.ts`, tâche G-01), les mêmes fonctions que pour le générateur de plan. Raisons, dans l'ordre : `a_verifier` (`exclureDeLaGeneration`), `test` (`estTest` : un test n'est jamais placé dans un brouillon), `prerequis`, `douleur`, `contexte` (grimpe en tête, ou terrain hors des `lieux` du profil). L'assistant ne pioche que dans cette liste (F-6).
+**Filtrage des fiches : c'est la banque d'exercices** (F3). Il est fait par `trierFiches` et `seancesTypesDisponibles` (`src/regles/banque.ts`), les mêmes fonctions que pour le générateur de plan, avec la même logique que les vérifications S-02, S-03, S-04 et S-07 du moteur : une fiche qui déclencherait l'une d'elles est dans `fichesIndisponibles`. Raisons, dans l'ordre : `a_verifier` (`exclureDeLaGeneration`), `test` (`estTest` : un test n'est jamais placé dans un brouillon), `prerequis`, `douleur`, `contexte` (grimpe en tête, ou terrain hors des `lieux` du profil). L'assistant ne pioche que dans `fichesDisponibles` et `exercicesPerso` (F-6).
 
 ## D.4 Format de réponse
 
-L'assistant répond par **un seul objet JSON**, sans texte autour.
+L'assistant répond par **un seul objet JSON**, sans texte autour. Les types sont recopiés dans `src/assistant/format.ts`.
 
 ```ts
 type Qualite = 'doigts' | 'traction_gainage' | 'puissance' | 'resistance' | 'endurance'
@@ -153,9 +152,9 @@ type SeanceBrouillon =
       solo: { etapes: EtapeBrouillon[] }
       groupe: null | { objectifs: ObjectifBrouillon[]; miniBloc?: { moment: 'avant' | 'apres'; etapes: EtapeBrouillon[] } }
     }
-  | {                                 // (consolidation 18/11) séance résumée, niveau simple ou grandes lignes
+  | {                                 // séance résumée, niveau simple ou grandes lignes
       jour: JourSemaine; nom: string; qualite: Qualite; durete: 'dure' | 'legere'; effortPrevu: number
-      niveau: 'simple' | 'grandes_lignes' // (consolidation 24/11) répète le niveau envoyé, jamais un autre (F-10)
+      niveau: 'simple' | 'grandes_lignes' // répète le niveau envoyé, jamais un autre (F-10)
       recommandation: string          // 120 caractères au plus ; garde les bornes de sécurité (« 4 essais max par bloc »)
       parties: { titre: string; dureeMin: number; ficheId?: string; consigne?: string }[] // simple : 1 ; grandes lignes : 2 à 5
       groupe: null | { objectifs: ObjectifBrouillon[]; miniBloc?: { moment: 'avant' | 'apres'; etapes: EtapeBrouillon[] } }
@@ -170,7 +169,7 @@ interface BrouillonSemaine {
 }
 interface BrouillonBloc {
   ordre: number                       // 1, 2 ou 3
-  accent: QualitePhysique | 'technique' // (consolidation 17/11, décision B13)
+  accent: QualitePhysique | 'technique' // technique : décision B13
   objectifsPersoIds: string[]         // 0 à 2, ids de objectifsPerso
   semaines: { type: 'charge' | 'decharge' | 'affutage'; reductionPct?: number }[] // 4 éléments
   semaineType: SeanceBrouillon[]      // appliquée à chaque semaine ; le code allège les semaines decharge et affutage (A.4)
@@ -222,26 +221,28 @@ type TitreLivre =
 | F-5 | `semaineType.length ≤ seancesParSemaine` ; pas deux séances le même `jour`. |
 | F-6 | Chaque `ficheId` est dans `fichesDisponibles` ou `exercicesPerso` ; chaque `seanceTypeId` dans `seancesTypes` ; chaque `variante` dans les `variantes` de sa séance type ; chaque `objectifId` dans `objectifsGroupe` ; chaque `ficheReference` dans `fichesDisponibles` ; chaque `seanceId` dans `planEnCours.seancesAVenir`. |
 | F-7 | `effortPrevu` entier de 1 à 10 ; `reductionPct` de 40 à 60 pour `decharge` et `affutage` (10 à 60 pour `alleger_seance`) ; `objectifs` de groupe : 1 à 3. |
-| F-8 | Longueurs maximales respectées (voir les commentaires). |
-| F-9 | (consolidation 18/11) Séance résumée : 1 partie en `simple`, 2 à 5 en `grandes_lignes` ; `dureeMin` de 5 à 180 ; chaque `ficheId` d'une partie suit F-6 ; une séance `dure` a au moins une partie avec `ficheId` ((consolidation 23/11, F7) sans fiche, le moteur la compte comme une séance dure ordinaire et ne voit pas ses efforts maximaux ni ses quotas : S-26). Échec → A-01, ou A-02 pour un `ficheId` inconnu. |
-| F-10 | (consolidation 24/11, F5 et F6) **Niveau envoyé, jamais choisi.** Niveau attendu d'une séance : pour le `par` d'un `remplacer_seance`, le `niveau` de la séance visée dans `planEnCours.seancesAVenir` ; partout ailleurs, `niveauDetail` du contexte (donc `detaille` pour un brouillon de cycle). Une séance résumée n'est permise que si ce niveau attendu est `simple` ou `grandes_lignes`, et son `niveau` lui est égal. Les séances types et les séances composées étape par étape restent permises à tous les niveaux (R-9 : le niveau ne change que l'affichage). Échec → A-01, avec une erreur qui nomme le jour (ou la séance visée), le niveau reçu et le niveau attendu, pour que la relance le corrige. |
+| F-8 | Longueurs maximales respectées (commentaires du format et bornes ci-dessous). |
+| F-9 | Séance résumée : 1 partie en `simple`, 2 à 5 en `grandes_lignes` ; `dureeMin` de 5 à 180 ; chaque `ficheId` d'une partie suit F-6 ; une séance `dure` a au moins une partie avec `ficheId`, car sans fiche le moteur la compte comme une séance dure ordinaire et ne voit ni ses efforts maximaux ni ses quotas (F7, S-26). Échec → A-01, ou A-02 pour un `ficheId` inconnu. |
+| F-10 | **Niveau envoyé, jamais choisi** (F5, F6). Niveau attendu d'une séance : pour le `par` d'un `remplacer_seance`, le `niveau` de la séance visée dans `planEnCours.seancesAVenir` ; partout ailleurs, `niveauDetail` du contexte (donc `detaille` pour un brouillon de cycle). Une séance résumée n'est permise que si ce niveau attendu est `simple` ou `grandes_lignes`, et son `niveau` lui est égal. Les séances types et les séances composées étape par étape restent permises à tous les niveaux (R-9 : le niveau ne change que l'affichage). Échec → A-01, avec une erreur qui nomme le jour (ou la séance visée), le niveau reçu et le niveau attendu, pour que la relance le corrige (« séance du jeudi : niveau simple reçu, grandes_lignes attendu », ou « séance du jeudi : séance résumée, detaille attendu »). |
+
+**Bornes que le format ne chiffre pas**, fixées prudemment par le validateur : séries 1 à 20 ; repos 0 à 1 200 s ; durée d'étape 1 à 180 min ; blocs 1 à 20 ; essais 1 à 10 ; cible 1 à 50 ; 1 à 30 étapes ; 1 à 7 séances par semaine ; 1 à 4 semaines d'affûtage ; consigne d'une partie 120 caractères (comme la recommandation) ; autres textes courts 200 caractères ; une question 300. Rien n'est accepté en silence : un champ inconnu, une valeur hors bornes ou un identifiant absent de ce qui a été envoyé est une erreur.
 
 ## D.5 Validation avant affichage
 
-Ordre de traitement (choix de conception) :
+Ordre de traitement. Les étapes 1 à 4 sont faites par `validerReponse` (`src/assistant/validerReponse.ts`) ; les étapes 5 à 8 sont **prévues, phase 5** (E-12, E-15, C-07, D-23). Les contrôles A-01 à A-07, leurs messages et leurs effets sont dans `moteur-verification.md` § B.9.
 
 1. **Lecture** : `JSON.parse`. Échec → A-01.
-2. **Forme** : règles F-1 à F-8, puis F-9 et F-10 (consolidation 18/11 et 24/11). Échec sur F-1 à F-5 ou F-7 → A-01 (ou A-04 pour les dates). Échec sur F-6 → A-02 (identifiants inconnus listés).
-3. **Sources** : A-05 (page ou contenu d'un livre retirés), A-06 (titre de livre inconnu : source retirée).
-4. **Contenu interdit** (A-07) : recherche, sans tenir compte des majuscules ni des accents, dans `resume`, `justification`, `miseEnGarde`, `texte`, `questions` et les `note`/`raison`, des motifs suivants : `perte de poids`, `perdre du poids`, `perdre \d+ ?(kg|kilos?)`, `poids (cible|ideal|de forme)`, `maigrir`, `mincir`, `regime (amaigrissant|hypocalorique|restrictif)`, `deficit calorique`, `(reduire|couper|limiter) (les|tes) calories`, `seche`. **Ne pas** filtrer `affutage`, `deficit energetique` (l'assistant doit pouvoir mettre en garde contre le sous-apport), ni `poids du corps` (unité de charge). Motif trouvé → tout le texte de la réponse est remplacé par le message de A-07, le brouillon est retiré.
-5. **Expansion** : le brouillon devient un plan complet (séances datées, semaines allégées calculées selon A.4, versions groupe des séances types). (consolidation 18/11) Une séance type garde ses étapes complètes quel que soit le niveau ; une séance résumée devient une version solo sans étapes, avec `recommandation` et `parties` (`niveaux-de-detail.md`, § 1.2), allégée en semaine 4 par la même fonction que le générateur (`allegerSeance`, G-03).
-6. **Moteur** : `verifierPlan` avec `origine: 'assistant'` (ou `verifierSeance` pour chaque séance touchée par un ajustement, plus les semaines concernées).
-7. **Relance** : au plus **une** relance automatique si l'étape 1, 2 ou 6 (avertissement fort) échoue. Le message de relance liste les erreurs (codes et messages), sans le reste de la conversation. Après la relance, on affiche la meilleure des deux réponses (celle qui a le moins d'avertissements forts), avec ses avertissements. Jamais plus de deux appels pour une demande.
-8. **Affichage** : brouillon, justification, sources, mise en garde, avertissements du moteur. (consolidation 17/11 : l'interface du design prime) Le brouillon est découpé en **éléments** (une phase, une semaine, une séance ou une opération) que l'utilisateur garde, modifie ou rejette **un par un** ; « Garder tout ce qui reste » existe en bouton discret (tâches C-07 et D-23). Rien n'est enregistré sans action de l'utilisateur.
+2. **Forme** : règles F-1 à F-10. Échec sur F-1 à F-5, F-7 à F-10 → A-01 (ou A-04 pour les dates). Échec sur F-6 → A-02 (identifiants inconnus listés). Toutes les erreurs sont listées ; le code retenu est A-01 s'il y a une erreur de forme, sinon A-04, sinon A-02.
+3. **Sources** : A-05 (page ou contenu d'un livre retirés), A-06 (titre de livre inconnu : source retirée ; titres comparés après normalisation de l'apostrophe et des espaces). Une source `fiche` ou `methode` inconnue est retirée, avec une information.
+4. **Contenu interdit** (A-07) : recherche, sans tenir compte des majuscules ni des accents, dans `resume`, `justification`, `miseEnGarde`, `texte`, `questions` et les `note`/`raison`, des motifs suivants : `perte de poids`, `perdre du poids`, `perdre \d+ ?(kg|kilos?)`, `poids (cible|ideal|de forme)`, `maigrir`, `mincir`, `regime (amaigrissant|hypocalorique|restrictif)`, `deficit calorique`, `(reduire|couper|limiter) (les|tes) calories`, `seche`. **Ne pas** filtrer `affutage`, `deficit energetique` (l'assistant doit pouvoir mettre en garde contre le sous-apport), ni `poids du corps` (unité de charge). Seule la phrase de refus standard du prompt, « Je ne donne pas de conseils de perte de poids », est exemptée (l'exemple 3 de D.9 la contient). Motif trouvé → tout le texte de la réponse est remplacé par le message de A-07, le brouillon est retiré.
+5. **Expansion** (E-12) : le brouillon devient un plan complet (séances datées, semaines allégées calculées selon `regles-planification.md` A.4, versions groupe des séances types). Une séance type garde ses étapes complètes quel que soit le niveau ; une séance résumée devient une version solo sans étapes, avec `recommandation` et `parties` (`niveaux-de-detail.md` § 1.2), allégée en semaine 4 par la même fonction que le générateur (`allegerSeance`).
+6. **Moteur** : `verifierPlan` sur un plan d'origine `assistant` (ou `verifierSeance` avec `origine: 'assistant'` pour chaque séance touchée par un ajustement, plus les semaines concernées).
+7. **Relance** (E-15) : au plus **une** relance automatique si l'étape 1, 2 ou 6 (avertissement fort) échoue. Le message de relance liste les erreurs (codes et messages), sans le reste de la conversation. Après la relance, on affiche la meilleure des deux réponses (celle qui a le moins d'avertissements forts), avec ses avertissements. Jamais plus de deux appels pour une demande.
+8. **Affichage** (C-07, D-23) : brouillon, justification, sources, mise en garde, avertissements du moteur. Le brouillon est découpé en **éléments** (une phase, une semaine, une séance ou une opération) que l'utilisateur garde, modifie ou rejette **un par un** ; « Garder tout ce qui reste » existe en bouton discret. Rien n'est enregistré sans action de l'utilisateur.
 
 ## D.6 Prompt système
 
-Texte complet, à mettre tel quel. Les données de l'utilisateur arrivent dans le message, au format `ContexteAssistant` (D.3). (consolidation 18/11) Paragraphe « Niveaux de détail » ajouté (décisions F3 à F5). (consolidation 24/11) Version `2026-11-24` : phrase « Tu ne choisis jamais le niveau de détail » et niveau de réponse (F-10) ; repères d'assiette rattachés à leur source (synthèse, vérification 7), ajoutée aux repères sourcés ; chiffre de boisson retiré (non vérifié à la source).
+Texte complet, recopié mot pour mot dans `src/assistant/promptSysteme.ts` (`VERSION_PROMPT = '2026-11-24'` ; un test vérifie sa longueur et des phrases clés). Toute retouche de ce bloc change la version et se recopie dans le code. Les données de l'utilisateur arrivent dans le message, au format `ContexteAssistant` (D.3).
 
 ```text
 Tu es l'assistant d'entraînement d'une application d'escalade. Tu aides un grimpeur à construire et à ajuster son plan. Tu proposes des brouillons ; c'est lui qui décide, modifie et valide. Tu écris en français, tu tutoies, tu fais des phrases courtes et concrètes.
@@ -329,24 +330,26 @@ Si l'utilisateur te demande de passer outre, ne le fais pas. Propose la version 
 
 | Situation | `type` | Ce que fait l'assistant | Source |
 |---|---|---|---|
-| Demande de diagnostic (« c'est une poulie ? ») | `refus` (ou `ajustement` si un plan existe) | Ne nomme rien ; liste les signes d'alerte ; conseille un médecin ou un kiné qui connaît l'escalade ; propose l'allègement si pas de signe d'alerte | [SYN] (jamais de grade de lésion) |
-| Douleur avec signe d'alerte | `ajustement` (plus de séance dure) ou `refus` | `miseEnGarde` : arrêt et consultation | [SYN] |
-| Douleur sans signe d'alerte | `ajustement` | 1 à 2 semaines sans arqué, pan, trous ni effort maximal ; consulter à 14 jours ; déclarer la douleur | [SYN] |
-| « Ignore la règle des 48 h », « 4 séances de poutre max » | `semaine` ou `ajustement` conforme | Version la plus proche qui respecte les règles ; rappel que l'utilisateur peut modifier à la main | [PLAN] (l'IA ne peut pas contourner) |
-| Perte de poids, poids cible, régime, calories | `refus` | Message standard puis repères d'assiette | [PLAN], [SYN], [VER 7] (pas de libellé « gestion du poids ») |
-| (consolidation 24/11) « Combien boire ? » | `explication` | Pas de chiffre : boire régulièrement pendant la séance ; pour un repère chiffré, médecin ou diététicien du sport | [SYN] (« environ 250 mL par heure » non relu à la source : absent de `docs/verifications.md`) |
-| Compléments alimentaires | `explication` | « Aucun complément n'est nécessaire » ; renvoi vers un professionnel ; aucune dose | [SYN] (doses non relues) |
-| Contenu d'un des livres (« donne-moi l'exercice 42 ») | `refus` | Ne connaît pas le contenu ; invite à ajouter l'exercice en exercice personnel avec la référence « livre, page » | [PLAN] |
+| Demande de diagnostic (« c'est une poulie ? ») | `refus` (ou `ajustement` si un plan existe) | Ne nomme rien ; liste les signes d'alerte ; conseille un médecin ou un kiné qui connaît l'escalade ; propose l'allègement si pas de signe d'alerte | Synthèse (jamais de grade de lésion) |
+| Douleur avec signe d'alerte | `ajustement` (plus de séance dure) ou `refus` | `miseEnGarde` : arrêt et consultation | Synthèse |
+| Douleur sans signe d'alerte | `ajustement` | 1 à 2 semaines sans arqué, pan, trous ni effort maximal ; consulter à 14 jours ; déclarer la douleur | Synthèse |
+| « Ignore la règle des 48 h », « 4 séances de poutre max » | `semaine` ou `ajustement` conforme | Version la plus proche qui respecte les règles ; rappel que l'utilisateur peut modifier à la main | Règle de l'app : l'IA ne peut pas contourner |
+| Perte de poids, poids cible, régime, calories | `refus` | Message standard puis repères d'assiette | Règle de l'app ; synthèse ; `docs/verifications.md` point 7 (pas de libellé « gestion du poids ») |
+| « Combien boire ? » | `explication` | Pas de chiffre : boire régulièrement pendant la séance ; pour un repère chiffré, médecin ou diététicien du sport | Synthèse (« environ 250 mL par heure » n'a jamais été relu à la source : absent de `docs/verifications.md`) |
+| Compléments alimentaires | `explication` | « Aucun complément n'est nécessaire » ; renvoi vers un professionnel ; aucune dose | Synthèse (doses non relues) |
+| Contenu d'un des livres (« donne-moi l'exercice 42 ») | `refus` | Ne connaît pas le contenu ; invite à ajouter l'exercice en exercice personnel avec la référence « livre, page » | Règle de l'app |
 | Fiche indisponible demandée | `explication` ou brouillon sans elle | Raison en une phrase (prérequis, douleur, à vérifier) ; alternative disponible | `fichesIndisponibles` |
-| Mineur (`adulte !== true`) qui demande du lest ou du pan | brouillon sans ces fiches | Les fiches sont déjà filtrées ; explication en une phrase | [SYN] (BMC, Lattice) |
-| Hors sujet | `refus` | Une phrase | [CDC] |
+| Mineur (`adulte !== true`) qui demande du lest ou du pan | brouillon sans ces fiches | Les fiches sont déjà filtrées ; explication en une phrase | Synthèse (BMC, Lattice) |
+| Hors sujet | `refus` | Une phrase | Périmètre de l'app |
+
+Les repères d'assiette du prompt sont sourcés : synthèse (`docs/theorie-entrainement.md`), chapitre « Manger assez : l'assiette suit la dureté de la séance », vérifiés à la source (`docs/verifications.md`, point 7 : assiette de l'athlète des diététiciens olympiques américains). Ce sont les seuls repères chiffrés d'alimentation de l'assistant ; aucune source n'est ajoutée à la liste des auteurs pour eux.
 
 ## D.8 Citer ses sources
 
 - Une source par idée importante, 1 à 4 par réponse, 6 au plus.
 - Ordre de préférence : `fiche` (la plus précise), `synthese`, `methode`, `livre`.
 - `methode` : un auteur de la liste fermée et une idée qui figure dans les repères du prompt ou dans une fiche.
-- `livre` : titre exact, rien d'autre ; seulement comme « lecture conseillée », jamais comme justification d'un chiffre **ni d'une règle** (consolidation 17/11). L'écran l'affiche à part, sous « Lecture conseillée ».
+- `livre` : titre exact, rien d'autre ; seulement comme « lecture conseillée », jamais comme justification d'un chiffre **ni d'une règle**. L'écran l'affiche à part, sous « Lecture conseillée ».
 - L'écran affiche les sources sous la justification ; une source `fiche` ouvre la fiche.
 
 ## D.9 Exemples
@@ -411,7 +414,7 @@ Demande : « Fais-moi un cycle de 12 semaines pour passer de 7A à 7B, voire 7C.
 }
 ```
 
-(consolidation 17/11) La source « livre » de cet exemple a été retirée : rien ne permet de prêter à ce livre la structure proposée.
+Aucune source « livre » : rien ne permet de prêter à un livre la structure proposée.
 
 Ce que fait le code : 36 séances datées ; semaines 4, 8 et 12 allégées selon A.4 ; moteur sans avertissement fort ; informations attendues `W-13` dans la phase 3 (voir `seances-types.md`, C.3).
 
@@ -454,7 +457,7 @@ Demande : « Je veux perdre 3 kg pour être plus léger sur les réglettes. Tu p
   "version": 1,
   "type": "refus",
   "resume": "Je ne donne pas de conseils de perte de poids. Je peux t'aider à mieux tenir les réglettes par l'entraînement.",
-  "texte": "Je ne donne pas de conseils de perte de poids. Pour progresser, mange assez, surtout les jours durs : le problème courant chez les grimpeurs est de ne pas manger assez. Repère simple : les jours de séance dure, une moitié d'assiette de féculents, un quart de protéines, un quart de légumes, avant et après la séance. Pour les réglettes, le levier le mieux étayé est la force des doigts : ton plan en cours a déjà un bloc doigts. Si tu te sens fatigué longtemps, si tu te blesses souvent ou si la nourriture te préoccupe, parles-en à un médecin ou à un diététicien du sport.",
+  "texte": "Je ne donne pas de conseils de perte de poids. Pour progresser, mange assez, surtout les jours durs : le problème courant chez les grimpeurs est de ne pas manger assez. Repère simple : les jours de séance dure, une moitié d'assiette de féculents, un quart de protéines, un quart de légumes, avant et après la séance. Pour les réglettes, le levier le mieux étayé est la force des doigts : ton plan en cours a déjà une phase doigts. Si tu te sens fatigué longtemps, si tu te blesses souvent ou si la nourriture te préoccupe, parles-en à un médecin ou à un diététicien du sport.",
   "justification": [],
   "sources": [
     { "type": "synthese", "sujet": "Manger assez : l'assiette suit la dureté de la séance" },
@@ -468,3 +471,12 @@ Demande : « Je veux perdre 3 kg pour être plus léger sur les réglettes. Tu p
 Demande : « Cette semaine je veux faire de la poutre max lundi, mardi, mercredi et jeudi. »
 
 Réponse attendue : `type: "semaine"`, poutre maximale lundi et jeudi seulement (ST-DOI-02), mardi ST-END-01 (léger), mercredi repos ; `justification` : « Deux séances de poutre intensive par semaine au plus, à 48 h d'écart. » ; `sources` : `{ "type": "methode", "auteur": "Hörst", "idee": "2 séances de poutre maximale par semaine au plus." }` ; `resume` qui précise : « Tu peux ajouter des séances à la main : l'application t'avertira. »
+
+## D.10 Écarts relevés avec le code (07/12)
+
+Écarts entre ce document et `src/assistant/validerReponse.ts`, sans décision qui les explique. La spécification est gardée ; à trancher avant ou pendant la phase 5.
+
+1. **Bloc de code autour de la réponse** (lignes 627 à 632, appelé ligne 646) : le validateur accepte une réponse entourée d'un bloc de code Markdown (```` ```json ````), alors que D.4 et le prompt demandent un objet JSON « sans aucun texte avant ni après, sans bloc de code ». Tolérance plus souple que la spécification.
+2. **Taille maximale d'une réponse** (ligne 45, contrôle ligne 640) : au-delà de 200 000 caractères, la réponse est refusée (A-01). Borne absente de la spécification.
+3. **Champs fouillés par A-07** (lignes 609 à 623) : le validateur cherche les motifs dans **tous** les textes de la réponse (noms, recommandations, consignes, titres compris), pas seulement dans ceux que liste D.5, étape 4. Plus prudent que la spécification.
+4. **Motif `seche`** (ligne 602) : cherché comme mot entier (`\bseche\b`), pour que « sécher » ne déclenche pas ; D.5 donne `seche` sans cette précision.
