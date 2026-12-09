@@ -105,9 +105,11 @@ describe('bibliothèque de protocoles', () => {
     'test-suspension-max-7s-20mm', 'test-traction-lestee-2rm', 'test-tractions-strictes-max',
     'test-suspension-bras-flechis', 'test-tractions-cadencees-15-par-min', 'test-endurance-8-blocs-50-min',
     'test-mobilite-montee-de-pied', 'test-mobilite-ecart-debout', 'test-mobilite-epaules-mains-dans-le-dos',
+    // Bilan de départ (H14, TEST-01)
+    'test-suspension-poids-du-corps-30mm', 'test-powerslap', 'test-blocs-reperes',
   ]
 
-  it('les 9 tests sont présents, marqués estTest, et aucun n’est générable', () => {
+  it('les 12 tests sont présents, marqués estTest, et aucun n’est générable', () => {
     for (const id of IDS_TESTS) {
       const p = protocoleParId(id)
       expect(p, id).toBeDefined()
@@ -117,6 +119,16 @@ describe('bibliothèque de protocoles', () => {
     }
     // Un test marqué estTest est toujours exclu, même si on oublie le texte d'exclusion.
     for (const p of BIBLIOTHEQUE) if (p.estTest) expect(peutEtreGeneree(p), p.id).toBe(false)
+  })
+
+  it('les tests du bilan de départ ont une source et ne demandent pas d’avoir choisi la poutre (H11, H14)', () => {
+    for (const id of ['test-suspension-poids-du-corps-30mm', 'test-powerslap', 'test-blocs-reperes']) {
+      const p = protocoleParId(id)!
+      expect(p.source.auteur, id).not.toBe('')
+      expect(p.prerequis.experiencePoutreMin, id).toBeUndefined()
+    }
+    // Le powerslap est un effort maximal : la règle des 48 h doit le voir.
+    expect(protocoleParId('test-powerslap')!.marqueurs).toContain('maximale')
   })
 
   it('les deux tests maximaux gardent leurs prérequis stricts', () => {

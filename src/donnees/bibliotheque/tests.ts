@@ -1,6 +1,8 @@
 import type { Protocole } from './types.ts'
 
 // Tests de fin de phase (4 semaines) et de fin de cycle (12 semaines) : ils servent à tracer ta courbe.
+// Les mêmes tests forment aussi le bilan de départ, fait avant chaque cycle (décision H14,
+// regles-planification.md A.5) : on compare ainsi le début et la fin du cycle.
 // Un test n'est JAMAIS placé dans une séance générée (décision F2-1) : seule la fonction « faire mes tests » le propose.
 // Les repères publiés (moyennes de clients Lattice) ne sont que des repères, jamais un objectif ni un seuil :
 // Lattice les appelle des « étalons », l'appli a choisi de les présenter autrement.
@@ -217,6 +219,71 @@ export const TESTS: Protocole[] = [
     maxParSemaine: 1,
     progression: 'Pas de course au plus petit écart : le but est de rester près d’une longueur de main des deux côtés.',
     aVerifier: 'Article de kiné sans étude lue ; interprétation (une longueur de main) non chiffrée plus finement. Le meilleur résultat n’est ni la hausse ni la baisse : contrôle facultatif, sans courbe ni règle de décision.',
+    estTest: true,
+    exclureDeLaGeneration: RAISON_TEST,
+  },
+
+  // ——— Bilan de départ (H14) : trois tests sans lest ni capteur, faits aussi en fin de cycle ———
+  {
+    id: 'test-suspension-poids-du-corps-30mm',
+    nom: 'Test : suspension sur 30 mm',
+    qualite: 'doigts',
+    resume: '1 essai chronométré',
+    consigne: 'Suspends-toi à deux bras, au poids du corps, sur une réglette fixe de 30 mm, prise au choix mais jamais en arqué complet. Tiens jusqu’à ce que tes doigts glissent et note les secondes. Une réglette de salle suffit : pas besoin d’avoir choisi la poutre.',
+    forme: 'essais',
+    reposS: 300,
+    dureeMin: 10,
+    preuve: 'Étude',
+    source: { auteur: 'Batterie IRCRA (Draper et al.) ; Langer et al., 2023, revue des tests physiques en escalade', adresse: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC10203485/' },
+    prerequis: { anneesPratiqueMin: 1, adulte: true },
+    contexte: { terrain: 'poutre' },
+    contreIndications: ['doigts', 'poignet', 'coude', 'epaule'],
+    marqueurs: ['poutre'], // compte dans le plafond de poutre ; effort long sous le maximum, donc pas « maximale »
+    maxParSemaine: 1,
+    progression: 'Refais le test à la fin du cycle, sur la même réglette et avec la même prise.',
+    aVerifier: 'Résultat très variable d’une fois sur l’autre (11 à 32 %) : garder la même réglette, la même prise et le même échauffement. Aucun repère par niveau publié : seule ta progression compte.',
+    estTest: true,
+    exclureDeLaGeneration: RAISON_TEST,
+  },
+  {
+    id: 'test-powerslap',
+    nom: 'Test : powerslap',
+    qualite: 'puissance',
+    resume: '3 essais par main',
+    consigne: 'Fixe un mètre ruban au mur au-dessus d’une barre. Suspendu bras tendus, mains à largeur d’épaules, fais une traction explosive, lâche une main et touche le ruban le plus haut possible. Note la hauteur au-dessus de la barre, en centimètres. 3 essais par main, 2 min de repos, garde le meilleur.',
+    forme: 'essais',
+    reposS: 120,
+    dureeMin: 15,
+    preuve: 'Étude',
+    source: { auteur: 'Draper et al., 2011 ; Langer et al., 2023 (fidélité 0,95 à 0,98)', adresse: 'https://pure.cardiffmet.ac.uk/en/publications/sport-specific-power-assessment-for-rock-climbing/' },
+    prerequis: { tractionsStrictesMin: 5 },
+    contexte: { terrain: 'barre' },
+    contreIndications: ['epaule', 'coude', 'doigts'],
+    marqueurs: ['maximale'], // effort explosif maximal : la règle des 48 h s'applique
+    maxParSemaine: 1,
+    progression: 'Refais le test à la fin du cycle, sur la même barre, avec la même largeur de mains.',
+    aVerifier: 'Le test d’origine se fait sur une planche graduée dédiée : la version barre et mètre ruban est une adaptation de l’app. Aucun repère par niveau publié.',
+    estTest: true,
+    exclureDeLaGeneration: RAISON_TEST,
+  },
+  {
+    id: 'test-blocs-reperes',
+    nom: 'Test : 2 blocs repères',
+    qualite: 'puissance',
+    resume: '2 blocs, 4 essais chacun',
+    consigne: 'Choisis deux blocs proches de ta limite qui resteront en place jusqu’à la fin du cycle : sur une planche d’entraînement si tu peux, sinon note la couleur et le secteur. 4 essais par bloc au plus, 3 min de repos. Note pour chacun « enchaîné » et en combien d’essais, ou le nombre de mouvements réussis d’affilée.',
+    forme: 'essais',
+    reposS: 180,
+    dureeMin: 30,
+    preuve: 'Synthèse',
+    source: { auteur: 'Synthèse de l’app (tableau de bord : blocs repères retentés en fin de phase et de cycle), docs/theorie-entrainement.md' },
+    prerequis: {},
+    contexte: { terrain: 'bloc' },
+    contreIndications: ['doigts', 'epaule'],
+    marqueurs: ['bloc_limite'],
+    maxParSemaine: 1,
+    progression: 'Retente les mêmes blocs à la fin du cycle. Un bloc démonté ne se compare pas : l’app le dit.',
+    aVerifier: 'Pas de protocole publié : nombre d’essais et repos sont des choix de l’app, alignés sur le bloc limite (3 à 5 min entre essais maximaux).',
     estTest: true,
     exclureDeLaGeneration: RAISON_TEST,
   },

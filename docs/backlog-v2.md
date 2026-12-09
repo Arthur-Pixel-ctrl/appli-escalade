@@ -125,7 +125,7 @@ Spécifications : `docs/specs/entrainement/assistant-ia.md` (D.1 à D.10), `docs
 - **Critères** : tests du générateur (B.11) : chaque profil, avec et sans poutre, donne un plan sans avertissement fort ; aucune fiche de poutre générée sans poutre choisie ; W-13 ne signale pas les doigts quand la poutre n'est pas choisie ; une phase technique a au moins une séance dure par semaine de charge ; relevé RU du Profil et de O-13.
 
 
-#### TEST-01 · Trois fiches de test pour le bilan de départ (H14)
+#### TEST-01 · Trois fiches de test pour le bilan de départ (H14) — fait le 09/12
 - **Modèle** : Sonnet · **Dépend de** : — · **Fichiers** : `src/donnees/bibliotheque/tests.ts`, `bibliotheque.test.ts`.
 - **Objectif** : créer les trois fiches qui manquent à la batterie de `regles-planification.md` A.5 « Bilan de départ », au format des fiches existantes (`estTest: true`, `exclureDeLaGeneration: RAISON_TEST`, source, `aVerifier`, valeurs prudentes). Mettre à jour le commentaire d'en-tête : les tests servent aussi au bilan de départ (H14).
   1. `test-suspension-poids-du-corps-30mm` : qualité `doigts` ; une suspension à deux bras au poids du corps sur une réglette fixe de 30 mm, prise au choix mais jamais en arqué complet, jusqu'à ce que les doigts glissent ; note les secondes. Prérequis : 1 an de pratique, adulte ; contexte : `poutre` ou réglette en salle, sans exiger la poutre choisie ; contre-indications doigts, poignet, coude, épaule ; aucun marqueur `maximale` (effort sous-maximal long). Source : batterie IRCRA, Langer et al., 2023 (`docs/theorie-entrainement.md`, « Tester et situer sa force »). `aVerifier` : grande variabilité d'une fois sur l'autre (11 à 32 %), garder la même réglette et la même prise ; aucun repère par niveau.
