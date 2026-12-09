@@ -167,6 +167,9 @@ export function NouveauCycle({ chemin, profil, onProposer, onCommencerVide, onAn
           <p className="texte-3">Tu pourras changer le niveau du cycle ou d’une séance à tout moment. Rien n’est effacé.</p>
         </fieldset>
 
+        {/* Bilan de départ (H14) : hors plan, il se fait avant la première séance, depuis Aujourd’hui. */}
+        <p className="annotation">Avant ta première séance, fais ton bilan de départ pour voir tes progrès à la fin du cycle : l’app te le proposera sur Aujourd’hui.</p>
+
         {echec && <p className="message-erreur" role="alert">Le plan n’a pas pu être enregistré. Réessaie.</p>}
 
         <div className="confirmation-actions">

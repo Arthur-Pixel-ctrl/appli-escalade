@@ -295,9 +295,9 @@ Ce plafond s'ajoute à la règle des 48 h, qui ne vise que les séances maximale
 
 Chaque cycle s'ouvre par un **bilan de départ** : une série de tests faite avant le cycle, pour comparer le début et la fin [ARTHUR] (H14). Il est **hors plan** : aucune séance de test n'est placée dans le cycle, et la règle F2 (un test n'est jamais dans une séance générée) reste vraie.
 
-- **Rappel, sans blocage** : à la création du cycle (O-13), une ligne « Fais ton bilan de départ avant ta première séance, pour voir tes progrès à la fin du cycle. » avec l'action « Faire mon bilan » ; sur Aujourd'hui, la même ligne tant que le bilan n'est pas fait et que la première semaine n'est pas finie. « Plus tard » la masque pour la journée. Le cycle démarre de toute façon [CDC].
+- **Rappel, sans blocage** : à la création du cycle (O-13), une annotation dit que l'app proposera le bilan sur Aujourd'hui (le cycle n'existe pas encore quand la fenêtre est ouverte). Sur Aujourd'hui : avant le début du cycle, la fiche « Fais ton bilan de départ » porte l'action principale « Faire mon bilan » ; pendant la semaine 1, une information avec le même bouton, sous la séance du jour. Même chose pour le bilan de fin, de la dernière semaine à 28 jours après la fin. « Plus tard » masque le rappel pour la journée. Le cycle démarre de toute façon [CDC].
 - **Reprise du bilan de fin** : pour chaque test, un résultat enregistré dans les **28 jours** avant le début du cycle compte comme résultat de départ ; l'app ne propose que les tests qui manquent. Si rien ne manque : « Ton bilan de fin de cycle du {date} sert de départ. » Aucun résultat n'est recopié : le départ se calcule à partir des dates [ARTHUR] (règle « fin d'un cycle = début du suivant »), 28 jours : [CDC].
-- **Repos avant la première séance** : si le bilan contient un test maximal (suspension maximale, traction lestée), l'app conseille 48 h avant la première séance dure ; le bilan s'enregistre comme une séance renseignée hors plan (H5), donc la règle des 48 h joue [CDC, conséquence de A3-1].
+- **Repos avant la première séance** : si le bilan contient un test maximal (suspension maximale, traction lestée, powerslap), l'app conseille 48 h avant la première séance dure. « Terminer mon bilan » mène aux trois questions (effort, peau, douleur) et enregistre une séance renseignée hors plan, dure, avec les marqueurs des tests faits (H5) : la règle des 48 h et les quotas la voient [CDC, conséquence de A3-1].
 - **Comparer** : à la fin du cycle, le bilan de fin montre chaque test « départ → fin » en texte, avec le sens du progrès ; les courbes restent en phase 6.
 
 **La batterie, dans l'ordre de passage** (environ 1 h 30 tout compris ; elle peut se faire en deux jours, tests 1 à 3 puis 4 à 7). Un test sans ses prérequis n'est pas proposé ; « Je n'ai pas fait ce test » est toujours possible.
@@ -313,7 +313,7 @@ Chaque cycle s'ouvre par un **bilan de départ** : une série de tests faite ava
 | 6 | Suspension bras fléchis | Tous | existante | [SYN] (batterie IRCRA) |
 | 7 | Grille technique | Tous | à créer par PHI-01 | [ARTHUR] (H12) |
 
-Le **bilan de fin de cycle** reprend la même batterie, dans la dernière semaine allégée, plus les tests de fin de cycle (8 blocs en 50 minutes, tractions cadencées), trop longs pour la même séance que le bilan de départ.
+Le **bilan de fin de cycle** reprend la même batterie, dans la dernière semaine allégée, avec la même traction qu'au départ, plus les tractions cadencées. Le test de 8 blocs en 50 minutes (somme de cotations) et la grille technique (PHI-01) s'y ajouteront quand leur saisie existera (C-08).
 
 ### Tests de fin de phase (en fin de semaine allégée)
 

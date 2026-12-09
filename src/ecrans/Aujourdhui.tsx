@@ -9,7 +9,9 @@ import { resumeForme } from '../donnees/formes.ts'
 import { dureeVersionSolo, niveauAffiche } from '../donnees/niveaux.ts'
 import { douleursOuvertes, signalDouleur as calculerSignal } from '../donnees/douleurs.ts'
 import type { Profil } from '../donnees/profil.ts'
-import { lireEtat, surDonneesChangees, surEcriture } from '../donnees/stockage.ts'
+import { ecrireAppareil, lireAppareil, lireEtat, surDonneesChangees, surEcriture } from '../donnees/stockage.ts'
+import type { Cycle } from '../donnees/modele.ts'
+import { bilanDuMoment, etatDuBilan, type TypeBilan } from './Bilan.outils.ts'
 import { itemsRouges, toutesLesFiches } from '../regles/index.ts'
 import { etatSynchroCourt, surEtatSynchro, synchroEnCours } from '../synchro/automatique.ts'
 import { compterEnAttente } from '../synchro/synchro.ts'
@@ -68,6 +70,8 @@ interface Props {
   /** Revoir le débrief d'une séance déjà faite. */
   onOuvrirSeance: (seanceId: string) => void
   onMisesEnGarde: () => void
+  /** Ouvre le bilan de départ ou de fin du cycle (H14). Absent : pas de rappel du bilan. */
+  onOuvrirBilan?: (type: TypeBilan, cycle: Cycle) => void
   /** Ouvre un autre espace, à un endroit précis. */
   onAller: (demande: Demande) => void
   /** Une séance commencée et pas terminée, trop ancienne pour être rouverte d'office (H10, R-2). */
@@ -86,7 +90,7 @@ const RANG = { arret: 0, avertissement: 1, information: 2 } as const
 // L'accueil carrefour (U-01) : la séance du jour à un toucher, puis un chemin vers le plan et la progression.
 // Un seul écran à toutes les largeurs : seule la disposition change (OU § 5).
 export function Aujourdhui({
-  profil, onCompte, onLancer, onOuvrirSeance, onMisesEnGarde, onAller,
+  profil, onCompte, onLancer, onOuvrirSeance, onMisesEnGarde, onOuvrirBilan, onAller,
   seanceGardee, onTerminerSeanceGardee, onReprendreSeanceGardee, onAbandonnerSeanceGardee, reprisePerdue,
 }: Props) {
   const large = useEcranLarge()
@@ -139,6 +143,9 @@ export function Aujourdhui({
     }, donnees.realisees, plan && etat?.type === 'seance' ? { seance: etat.seance, cycle: plan.cycle } : undefined)
   }, [donnees, plan, etat, profil, aujourdhui, maintenant])
   const [formeOuverte, setFormeOuverte] = useState(false)
+  // « Plus tard » sur le rappel du bilan : masqué jusqu'au lendemain, sur cet appareil.
+  const [bilanPlusTard, setBilanPlusTard] = useState<string | undefined>(undefined)
+  useEffect(() => { lireAppareil<string>('bilanPlusTard').then(setBilanPlusTard).catch(() => {}) }, [])
   const [confirmeAbandon, setConfirmeAbandon] = useState(false)
 
   if (!donnees || !etat) {
@@ -159,6 +166,23 @@ export function Aujourdhui({
   const habituel = profil.grimpeSouventEnGroupe ? 'groupe' : 'solo'
   const autre = habituel === 'groupe' ? 'solo' : 'groupe'
   const libre = (mode: 'solo' | 'groupe') => onLancer({ type: 'libre', mode })
+
+  // Bilan de départ ou de fin (H14) : rappelé sans jamais bloquer, tant qu'il n'est pas fait et que « Plus tard » n'a pas servi aujourd'hui.
+  const cycleDuBilan = plan?.cycle ?? (etat.type === 'a_venir' || etat.type === 'termine' ? etat.cycle : null)
+  const typeBilan = cycleDuBilan && onOuvrirBilan ? bilanDuMoment(cycleDuBilan, aujourdhui) : null
+  const bilanAFaire = cycleDuBilan && typeBilan && bilanPlusTard !== aujourdhui
+    && !etatDuBilan(profil, cycleDuBilan, typeBilan, donnees.resultatsTests, realisees).termine
+    ? { type: typeBilan, cycle: cycleDuBilan } : null
+  const plusTard = () => { setBilanPlusTard(aujourdhui); void ecrireAppareil('bilanPlusTard', aujourdhui).catch(() => {}) }
+  const ouvrirBilan = () => bilanAFaire && onOuvrirBilan?.(bilanAFaire.type, bilanAFaire.cycle)
+  // Dans les états où la séance du jour garde l'action principale : une information, avec son bouton.
+  const rappelBilan = bilanAFaire && (
+    <div className="pile">
+      <Avertissement niveau="information" titre={T.bilan[bilanAFaire.type].titre}>{T.bilan[bilanAFaire.type].phrase}</Avertissement>
+      <button className="bouton centre" onClick={ouvrirBilan}><strong>{T.bilan.faire}</strong></button>
+      <button className="bouton-texte" onClick={plusTard}>{T.bilan.plusTard}</button>
+    </div>
+  )
 
   const invitation = afficherInvitation && (
     <div className="invitation-compte">
@@ -316,7 +340,8 @@ export function Aujourdhui({
       />
     </div>
   )
-  const page = (titre: string, corps: ReactNode) => (
+  const pageSansRappel = (titre: string, corps: ReactNode) => page(titre, corps, false)
+  const page = (titre: string, corps: ReactNode, avecRappel = true) => (
     <main className="ecran accueil" aria-labelledby="titre-jour">
       <div className="accueil-principal">
         {signalDouleur}
@@ -325,6 +350,7 @@ export function Aujourdhui({
         {entete(titre)}
         {ficheSeanceGardee}
         {corps}
+        {avecRappel && rappelBilan}
         {ligneForme}
         {/* (consolidation 02/12, audit phase 4 bis, M-5) L’invitation et la séance pas faite viennent après la séance du jour :
             en tête, elles la poussaient sous la barre du bas. */}
@@ -433,6 +459,26 @@ export function Aujourdhui({
     ))
   }
   if (etat.type === 'a_venir') {
+    // Avant le cycle, le bilan de départ est l'action principale (H14) ; la séance libre reste à un toucher.
+    if (bilanAFaire) {
+      return pageSansRappel(T.aVenir.titre(jourMois(etat.cycle.debut)), (
+        <>
+          <article className="fiche" aria-label={T.bilan.depart.titre}>
+            <span className="vis g" aria-hidden="true" />
+            <span className="vis d" aria-hidden="true" />
+            <div className="fiche-tete"><span className="etiquette">Bilan · avant le cycle</span></div>
+            <div className="pile">
+              <h2 className="sous-titre">{T.bilan.depart.titre}</h2>
+              <p>{T.bilan.depart.phrase}</p>
+              <p className="annotation">{T.bilan.enDeuxFois}</p>
+              <button className="bouton principal centre" onClick={ouvrirBilan}><strong>{T.bilan.faire}</strong></button>
+              <button className="bouton-texte" onClick={plusTard}>{T.bilan.plusTard}</button>
+            </div>
+          </article>
+          {boutonsSeanceLibre(false, false)}
+        </>
+      ))
+    }
     return page(T.aVenir.titre(jourMois(etat.cycle.debut)), (
       <>
         <p className="texte-2">{T.aVenir.phrase}</p>

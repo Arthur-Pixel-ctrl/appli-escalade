@@ -195,6 +195,14 @@ export const TEXTES_ACCUEIL = {
     titre: (date: string) => `Ton cycle commence le ${date}`,
     phrase: 'En attendant, fais une séance libre.',
   },
+  // Bilan de départ et de fin (H14) : un rappel, jamais un blocage.
+  bilan: {
+    depart: { titre: 'Fais ton bilan de départ', phrase: 'Avant ta première séance, pour voir tes progrès à la fin du cycle.' },
+    fin: { titre: 'Fais ton bilan de fin', phrase: 'Les mêmes tests qu’au départ, pour voir tes progrès.' },
+    enDeuxFois: 'Il peut se faire en deux fois.',
+    faire: 'Faire mon bilan',
+    plusTard: 'Plus tard',
+  },
   termine: {
     titre: 'Ton cycle est fini',
     phrase: (date: string) => `Il s’est terminé le ${date}.`,

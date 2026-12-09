@@ -1,0 +1,18 @@
+/* Bilan de départ et de fin (H14) : une colonne de 720 px au plus, à toutes les largeurs. */
+.ecran.bilan { width: 100%; max-width: 720px; margin: 0 auto; gap: 20px; }
+.bilan-liste { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 16px; }
+.bilan-liste .fiche { display: flex; flex-direction: column; gap: 10px; }
+.bilan-liste .fiche-tete { margin-bottom: 0; }
+.bilan-fait { background: var(--accent-doux); }
+.bilan-ouvert { outline: 3px solid var(--accent); outline-offset: 3px; }
+.bilan-coche { font-size: 14px; font-weight: 700; color: var(--accent); }
+.bilan-progres { color: var(--accent); }
+.bilan-nom { font-family: var(--police-titre); font-size: 22px; font-weight: 800; line-height: 1.1; letter-spacing: 0.03em; text-transform: uppercase; }
+.bilan-jauge { height: 10px; border: 2px solid var(--texte); border-radius: var(--rayon-etiquette); background: var(--surface-creuse); }
+.bilan-jauge span { display: block; height: 100%; background: var(--accent); }
+.bilan-saisie { display: flex; align-items: center; gap: 8px; }
+.bilan-saisie input { max-width: 140px; font-family: var(--police-fixe); font-size: 22px; font-weight: 700; }
+.bilan-chiffre { font-family: var(--police-fixe); font-size: 32px; font-weight: 700; line-height: 1; color: var(--accent); }
+.bilan-chrono-nombre { font-family: var(--police-titre); font-size: 72px; font-weight: 900; line-height: 1; text-align: center; }
+.bilan-liste .bouton-discret { align-self: flex-start; }
+.bilan-liste .fiche-tete .donnee { white-space: nowrap; }

@@ -2,8 +2,8 @@
 // Un seul chemin vers le plan : `lirePlanEnCours` (amendement 7 de D-22), jamais `lireSeancesEntre`.
 import { useCallback, useEffect, useState } from 'react'
 import type {
-  Cycle, DateISO, DouleurDeclaree, ExercicePerso, FormeDuJour, ObjectifSpecifique, PhaseCycle, Reglages, SeancePlanifiee,
-  SeanceRealisee,
+  Cycle, DateISO, DouleurDeclaree, ExercicePerso, FormeDuJour, ObjectifSpecifique, PhaseCycle, Reglages, ResultatTest,
+  SeancePlanifiee, SeanceRealisee,
 } from '../donnees/modele.ts'
 import { comptesDisponibles } from '../compte/client.ts'
 import { useSession } from '../compte/session.ts'
@@ -21,17 +21,20 @@ export interface DonneesDuJour {
   formes: FormeDuJour[]
   objectifs: ObjectifSpecifique[]
   reglages: Reglages | undefined
+  /** Les résultats de tests : servent au rappel du bilan de départ et de fin (H14). */
+  resultatsTests: ResultatTest[]
 }
 
 async function lire(aujourdhui: DateISO): Promise<DonneesDuJour> {
   const plan = await lirePlanEnCours(aujourdhui)
   const cycles = (await lireCycles()).filter((c) => !c.supprimeLe)
-  const [realisees, exercicesPerso, douleurs, formes, objectifs, reglages] = await Promise.all([
+  const [realisees, exercicesPerso, douleurs, formes, objectifs, reglages, resultatsTests] = await Promise.all([
     lireTous<SeanceRealisee>('seancesRealisees'), lireExercicesPerso(), lireTous<DouleurDeclaree>('douleurs'),
     lireTous<FormeDuJour>('formes'), lireTous<ObjectifSpecifique>('objectifsSpecifiques'), lireUn<Reglages>('reglages', 'reglages'),
+    lireTous<ResultatTest>('resultatsTests'),
   ])
   const idsPhases = new Set(plan?.phases.map((p) => p.id))
-  return { cycles, plan, realisees, exercicesPerso, douleurs, formes, objectifs: objectifs.filter((o) => idsPhases.has(o.phaseId)), reglages }
+  return { cycles, plan, realisees, exercicesPerso, douleurs, formes, objectifs: objectifs.filter((o) => idsPhases.has(o.phaseId)), reglages, resultatsTests }
 }
 
 /** Les données du plan en cours ; `donnees` reste `undefined` pendant la première lecture. Relues après chaque écriture ou arrivée du serveur. */

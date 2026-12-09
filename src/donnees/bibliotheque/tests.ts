@@ -271,7 +271,7 @@ export const TESTS: Protocole[] = [
     nom: 'Test : 2 blocs repères',
     qualite: 'puissance',
     resume: '2 blocs, 4 essais chacun',
-    consigne: 'Choisis deux blocs proches de ta limite qui resteront en place jusqu’à la fin du cycle : sur une planche d’entraînement si tu peux, sinon note la couleur et le secteur. 4 essais par bloc au plus, 3 min de repos. Note pour chacun « enchaîné » et en combien d’essais, ou le nombre de mouvements réussis d’affilée.',
+    consigne: 'Choisis deux blocs proches de ta limite qui resteront en place jusqu’à la fin du cycle : sur une planche d’entraînement si tu peux, sinon note la couleur et le secteur. 4 essais par bloc au plus, 3 min de repos. Note pour chacun le nombre de mouvements réussis d’affilée : tous les mouvements, c’est enchaîné.',
     forme: 'essais',
     reposS: 180,
     dureeMin: 30,

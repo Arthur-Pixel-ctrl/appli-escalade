@@ -51,6 +51,7 @@ Phases 0 à 4 faites (fondations, construire son plan, suivre le plan). Phase **
 | MOT-01 | Un plan qui change sans échec (H13) : « Manquée » devient « Pas faite » (« Rien à rattraper : la suite du plan t’attend. ») ; nouveau statut « Remplacée » (séance libre du même jour ou du lendemain, ne compte pas deux fois dans les quotas) ; Progression et le carrefour : « Cette semaine : {n} séances · charge {c} » et « {r} semaines d’affilée avec au moins une séance » | Fait |
 | SPEC-PHI | Philosophies de plan (H15 à H17) : « Linéaire, une qualité après l’autre » (présélectionné au premier cycle, filet minimal : technique, une séance dure, antagonistes) ou « Accent tournant » au choix dans O-13 ; blocs remis à plus tard. Spécifié, à coder (PHI-03) | Fait |
 | TEST-01 | Bilan de départ (H14) : trois fiches de test sans lest ni capteur, `test-suspension-poids-du-corps-30mm`, `test-powerslap` (effort maximal) et `test-blocs-reperes` ; jamais générées, sans poutre choisie exigée | Fait |
+| TEST-02 | Bilan de départ et de fin (H14) : écran « Bilan » (tests dans l’ordre de passage, résultats gardés au fur et à mesure, chronomètre, départ → fin), « Terminer mon bilan » par les trois questions ; rappel sur Aujourd’hui et annotation dans Nouveau cycle ; un résultat de moins de 28 jours sert de départ (`src/ecrans/Bilan.tsx`, `Bilan.outils.ts`) | Fait |
 | Phase 4 bis | Organisation par usage : corrections de l’audit (AUD4B-01 à AUD4B-07), puis semaine réelle sur le téléphone seul | En cours |
 
 ## Ouvrir l'app

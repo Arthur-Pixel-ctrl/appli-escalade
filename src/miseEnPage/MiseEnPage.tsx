@@ -12,6 +12,8 @@ import { Profil } from '../ecrans/Profil.tsx'
 import { Progression } from '../ecrans/Progression.tsx'
 import type { FicheSeanceGardee } from '../ecrans/accueil.outils.ts'
 import type { DemandeLancement } from '../ecrans/lancement.ts'
+import type { TypeBilan } from '../ecrans/Bilan.outils.ts'
+import type { Cycle } from '../donnees/modele.ts'
 import type { Demande, Espace } from './navigation.ts'
 
 const ID_CONTENU = 'contenu'
@@ -27,6 +29,8 @@ export interface ActionsEcrans {
   onOuvrirSeance: (seanceId: string) => void
   onEnregistrerProfil: (p: TypeProfil) => Promise<void>
   onMisesEnGarde: () => void
+  /** Ouvrir le bilan de départ ou de fin d'un cycle (H14). */
+  onOuvrirBilan: (type: TypeBilan, cycle: Cycle) => void
   onCompte: () => void
   onDonneesImportees: () => void
   /** La séance pas terminée du carrefour (H10) : sa fiche, ses trois actions, et l'information « illisible » (D-5). */
@@ -48,7 +52,7 @@ interface Props extends ActionsEcrans {
 // les bandeaux, puis l'espace ouvert. La largeur ne décide que de la disposition (H1).
 export function MiseEnPage({
   espace, onChoisirEspace, demande, avecCompte, profil, majPrete,
-  onLancer, onAller, onOuvrirSeance, onEnregistrerProfil, onMisesEnGarde, onCompte, onDonneesImportees,
+  onLancer, onAller, onOuvrirSeance, onEnregistrerProfil, onMisesEnGarde, onOuvrirBilan, onCompte, onDonneesImportees,
   seanceGardee, onTerminerSeanceGardee, onReprendreSeanceGardee, onAbandonnerSeanceGardee, reprisePerdue,
 }: Props) {
   const enLigne = useEnLigne()
@@ -76,6 +80,7 @@ export function MiseEnPage({
                 onLancer={onLancer}
                 onOuvrirSeance={onOuvrirSeance}
                 onMisesEnGarde={onMisesEnGarde}
+                onOuvrirBilan={onOuvrirBilan}
                 onAller={onAller}
                 {...(seanceGardee ? { seanceGardee } : {})}
                 {...(onTerminerSeanceGardee ? { onTerminerSeanceGardee } : {})}
