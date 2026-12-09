@@ -107,7 +107,7 @@ Spécifications : `docs/specs/entrainement/assistant-ia.md` (D.1 à D.10), `docs
 - spécifier les deux tâches à part ci-dessous, **M-3** et **M-11** ;
 - spécifier **l'import d'un plan en fichier** (`organisation-par-usage.md` § 12 : format accepté, exercice inconnu de la banque, niveau de détail) et le découper en tâches ;
 - aligner les textes de O-10 sur le mot « l’entraîneur » (`parcours-et-ecrans.md` O-10, `organisation-par-usage.md` § 1.5) ;
-- spécifier et découper **PHI-01** et **PHI-02** ci-dessous (H11, H12), à faire avant les vagues de l'assistant, qui reprend ces règles ;
+- spécifier et découper **PHI-01** et **PHI-02** ci-dessous (H11, H12), puis **PHI-03** (H15, H16), à faire avant les vagues de l'assistant, qui reprend ces règles ;
 - spécifier l'écran de **TEST-02** (bilan de départ, H14) ; TEST-01 peut partir tout de suite ;
 - trancher les écarts de `assistant-ia.md` D.10 (validateur plus souple ou plus strict que la spécification) et l'écart 5 de `architecture-v2.md` § 13 (conseils à la saisie de la clé, peut-être avec C-06).
 
@@ -137,6 +137,15 @@ Spécifications : `docs/specs/entrainement/assistant-ia.md` (D.1 à D.10), `docs
 - **Modèle** : spécification d'écran par Opus (O-13, Aujourd'hui, écran « Bilan »), code par Sonnet · **Dépend de** : TEST-01 ; avance une partie de C-08 (le type `TestRepere` et le catalogue), que C-08 complète en phase 6.
 - **Objectif** : appliquer `regles-planification.md` A.5 « Bilan de départ ». Catalogue `src/donnees/testsReperes.ts` (`TestRepere` de C-08) limité d'abord aux tests de la batterie ; fonction pure `testsDuBilan(profil, resultats, debutCycle)` qui rend, dans l'ordre de passage, les tests proposés (prérequis, poutre choisie) et ceux déjà couverts par un résultat de moins de 28 jours ; écran « Bilan » (une étape par test : consigne de la fiche, chrono si besoin, champ de résultat, « Je n'ai pas fait ce test »), chaque résultat enregistré en `ResultatTest` par `ecrire()` ; à la fin, une séance renseignée hors plan (H5) ; rappel dans O-13 et sur Aujourd'hui ; au bilan de fin, chaque test « départ → fin » en texte.
 - **Critères** : tests de `testsDuBilan` (sans poutre : pas de suspension maximale ; bilan de fin de 20 jours : rien à refaire ; de 35 jours : tout à refaire ; test manquant seul proposé) ; aucun bouton désactivé, « Plus tard » toujours possible ; relevé RU à 390, 768 et 1280 px.
+
+#### PHI-03 · Choisir la philosophie du cycle : linéaire ou accent tournant
+- **Modèle** : Sonnet · **Dépend de** : PHI-02 (même générateur, même fenêtre O-13).
+- **Objectif** : appliquer H15 et H16. `Cycle.philosophie?: 'lineaire' | 'accent_tournant'` (absent = `accent_tournant` ; `architecture-v2.md` § 3) ; le choix dans O-13 avant les accents, avec présélection et ligne « pourquoi » (A1b-2), et dans les réglages du cycle ; `accentsDeDepart` prend la philosophie et suit le tableau linéaire de `regles-planification.md` A.1 bis ; en linéaire, le générateur ne place pas les séances d'entretien (A.3.2) et garde le filet (A1b-4) ; W-13 et W-14 suivent la philosophie, et la nouvelle information « pas de séance dure » est numérotée dans `moteur-verification.md` ; le prompt système et le contexte de l'assistant reçoivent la philosophie.
+- **Critères** : tests du générateur (B.11) : chaque profil, dans les deux philosophies et avec ou sans poutre, donne un plan sans avertissement fort ; en linéaire, chaque semaine de charge a une séance dure, de la technique à chaque séance et des antagonistes, et aucun W-13 sur les qualités hors accent ; un cycle sans `philosophie` se comporte comme avant ; relevé RU de O-13.
+
+#### PHI-04 · Philosophie en blocs (plus tard, H17)
+- **Modèle** : recherche sourcée et spécification par Opus, effort extra-élevé · **Dépend de** : PHI-03.
+- **Objectif** : décider si l'app propose une troisième philosophie « en blocs » (López, ATR : accumulation, transformation, réalisation) pour grimpeurs avancés : durées, qualités compatibles dans un bloc, effets résiduels, qui la voit proposée. Rien à coder avant la décision d'Arthur.
 
 #### M-3 · « Mes cycles » : voir et ouvrir chaque cycle, supprimer un brouillon
 - **Modèle** : spécification par Opus au cadrage, code par Sonnet · **Dépend de** : — · **À faire avant** : les vagues qui créent des brouillons (l'entraîneur et l'import en créeront).

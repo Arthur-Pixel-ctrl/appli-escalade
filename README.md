@@ -49,6 +49,7 @@ Phases 0 à 4 faites (fondations, construire son plan, suivre le plan). Phase **
 | SPECS-A-JOUR | Spécifications réécrites à l’état actuel, sans leurs amendements empilés ; backlog réduit aux tâches ouvertes (phase 5 et au-delà), l’ancien et les fichiers de tâches dans `docs/archives/` | Fait |
 | ECARTS-0812 | Quatre écarts specs-code corrigés : arrêts des séances passées en entier dans « Avertissements ouverts » ; J-07 lit la dernière séance qui note la peau ; accueil sans nom d’appareil ; suppression du compte décrite comme le code la fait | Fait |
 | MOT-01 | Un plan qui change sans échec (H13) : « Manquée » devient « Pas faite » (« Rien à rattraper : la suite du plan t’attend. ») ; nouveau statut « Remplacée » (séance libre du même jour ou du lendemain, ne compte pas deux fois dans les quotas) ; Progression et le carrefour : « Cette semaine : {n} séances · charge {c} » et « {r} semaines d’affilée avec au moins une séance » | Fait |
+| SPEC-PHI | Philosophies de plan (H15 à H17) : « Linéaire, une qualité après l’autre » (présélectionné au premier cycle, filet minimal : technique, une séance dure, antagonistes) ou « Accent tournant » au choix dans O-13 ; blocs remis à plus tard. Spécifié, à coder (PHI-03) | Fait |
 | Phase 4 bis | Organisation par usage : corrections de l’audit (AUD4B-01 à AUD4B-07), puis semaine réelle sur le téléphone seul | En cours |
 
 ## Ouvrir l'app

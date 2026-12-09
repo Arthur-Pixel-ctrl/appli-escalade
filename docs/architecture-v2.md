@@ -315,6 +315,7 @@ export interface Cycle extends Document {
   abandonneLe?: DateISO          // arrêté avant la fin ; le cycle reste dans l'historique
   assistant?: TraceAssistant
   niveauDetail?: NiveauDetail    // niveau par défaut, choisi à la création (O-13) ; absent = 'detaille'
+  philosophie?: 'lineaire' | 'accent_tournant' // prévu PHI-03 (H15) ; absent = 'accent_tournant'
   avertissementsGardes: string[] // clés des avertissements repliés par « Je garde ce choix » (C-01)
 }
 

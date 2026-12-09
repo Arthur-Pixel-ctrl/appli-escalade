@@ -668,7 +668,12 @@ Fenêtre plein écran sous 600 px, centrée de 560 px au-dessus (`organisation-p
   « Nouveau cycle » dans les réglages du cycle.
 - **Contenu**, dans cet ordre (F6 : le niveau vient après les accents) : nom ; date de début (un lundi ; par défaut le
   lundi suivant) ; séances par semaine (2 à 5, profil par défaut) ; jours (rappel de `joursDisponibles`, « Modifier dans
-  ton profil ») ; lieux (rappel, même lien) ; **accents** des 3 phases, proposés selon ton profil (modifiables) ;
+  ton profil ») ; lieux (rappel, même lien) ; **organisation du cycle** (H15, prévu PHI-03), « Comment veux-tu organiser ton cycle ? »,
+  deux choix encre, chacun avec sa ligne d’exemple :
+  « Linéaire, une qualité après l’autre — Technique, puis force, puis puissance. Simple à suivre. » ;
+  « Accent tournant — Une qualité mise en avant par phase, les autres entretenues chaque semaine. » ;
+  présélection selon A1b-2, avec sa ligne « pourquoi » (« Premier cycle : le linéaire est le plus simple à suivre. ») ;
+  **accents** des 3 phases, proposés selon ton profil et l’organisation choisie (modifiables) ;
   **niveau de détail** en trois choix encre, chacun avec sa ligne d’exemple :
   « Simple — Jeudi · Doigts · dure · 1 h 30 : Bloc limite sur réglettes, 4 essais max. » ;
   « Grandes lignes — Échauffement 30 min · Bloc limite 45 min · Antagonistes 15 min. » ;

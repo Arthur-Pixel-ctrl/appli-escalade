@@ -39,7 +39,7 @@ Toute valeur chiffrée vient d'une de ces sources ou d'une décision d'Arthur (B
 | A1-2 | Dans chaque phase : semaines 1 à 3 de charge, semaine 4 allégée. | [PLAN], [SYN] (Lattice : 3 de charge, 1 de décharge) |
 | A1-3 | La semaine allégée est réglable (réduction de 40 à 60 %, 50 % par défaut) et désactivable. Quand elle est désactivée, la semaine 4 est une semaine de charge et aucun avertissement « semaine allégée oubliée » n'est émis. | [SYN] (Lattice : 40 à 60 % ; décharge inutile en rééducation, en entretien ou pour un débutant complet), [MOD] (`dechargeReductionPct` 50, plage 40 à 60) |
 | A1-4 | Une semaine de transition est conseillée entre deux cycles : grimpe libre, pas de séance maximale, pas de test. | [SYN] (« une semaine de transition entre cycles ») ; contenu de la semaine : [CDC] |
-| A1-5 | Accent tournant : chaque phase met en avant **une** qualité (son « accent ») ; les quatre autres sont entretenues chaque semaine de charge (voir A.3). | [PLAN], [SYN] (non linéaire à accent tournant ; Rucci : un objectif mis en avant, les autres entretenus) |
+| A1-5 | Philosophie du cycle (H15) : en **accent tournant**, chaque phase met en avant **une** qualité (son « accent ») et les quatre autres sont entretenues chaque semaine de charge (voir A.3) ; en **linéaire**, chaque phase travaille une seule qualité et seul le filet minimal est gardé (A.1 bis, H16). | [PLAN], [SYN] (non linéaire à accent tournant ; Rucci : un objectif mis en avant, les autres entretenus) |
 | A1-6 | Deux priorités au plus en même temps : l'accent de la phase et, éventuellement, un volet mis en avant (technique, mental). Une phase peut aussi avoir la **technique** pour accent : c'est souvent ce qui limite autour du 7A ; c'est l'accent proposé pour la phase 1 (H12, A.2). | [SYN] (Bechtel : deux priorités non concurrentes au plus) ; accent technique : décisions B13 et H12 |
 | A1-7 | Un même protocole d'accent est gardé toute la phase (pas de changement de méthode au milieu d'une phase). | [SYN] (López : changer trop tôt coûte ; tendon plus lent que le muscle, maintien d'un même protocole plusieurs semaines) |
 
@@ -55,6 +55,31 @@ Le générateur ne construit pas ce mode : l'affûtage se règle à la main, en 
 | A1-11 | La puissance passe en accent dans les 2 à 6 semaines qui précèdent l'affûtage ; pour un objectif en voie, le travail lactique (résistance) occupe les 3 à 8 dernières semaines, après la puissance. | [SYN] (Lattice : puissance 2 à 6 semaines avant l'objectif ; consensus minimal : lactique 3 à 8 semaines avant ; Bechtel : phase lactique après la puissance, juste avant la performance) |
 | A1-12 | Moins de 12 semaines disponibles : 8 à 11 semaines → 2 phases (la première de 4 semaines avec semaine allégée, la seconde raccourcie et terminée par l'affûtage) ; moins de 8 semaines → une seule phase d'accent spécifique puis l'affûtage, sans protocole nouveau. | [CDC] (dérivé de A1-9 et A1-10) |
 
+## A.1 bis Philosophie du cycle : linéaire ou accent tournant
+
+Décisions H15, H16 et H17 du 08/12. **Prévu** : rien n'est codé, tâche PHI-03 (`backlog-v2.md`). La philosophie en blocs est remise à plus tard (PHI-04).
+
+| # | Règle | Source |
+|---|---|---|
+| A1b-1 | Un cycle a une philosophie : `lineaire` ou `accent_tournant` (`Cycle.philosophie`). Absente (cycles existants) : `accent_tournant`. Elle se choisit à la création du cycle (O-13), avant les accents, et se change dans les réglages du cycle. | [ARTHUR] (H15) |
+| A1b-2 | Présélection : `lineaire` pour le premier cycle (aucun cycle validé avant), `accent_tournant` ensuite, avec sa ligne « pourquoi ». Jamais imposée. | [ARTHUR] (H15) ; [SYN] (Rucci : linéaire pour débuter, conjugué pour les intermédiaires) |
+| A1b-3 | **Linéaire** : chaque phase travaille une seule qualité ; les séances de la semaine servent l'accent de la phase, et la structure (3 phases de 4 semaines, semaine allégée, A1-1 à A1-4) ne change pas. | [ARTHUR] (H15) ; [SYN] (Rucci : un seul objectif par cycle de 3 à 4 semaines) |
+| A1b-4 | **Filet minimal du linéaire**, chaque semaine de charge : technique 10 à 20 min en début de chaque séance (A3-11) ; au moins une séance dure (bloc limite ; traction et gainage avant un an de pratique) ; antagonistes (A3-10). Les autres qualités ne sont pas entretenues : A.3.2 ne s'applique pas. | [ARTHUR] (H16) ; séance dure gardée : H12 ; défaut du linéaire long (niveau en bloc qui baisse) : retours d'utilisateurs, [Mountain Project] |
+| A1b-5 | Ordre linéaire des accents : voir le tableau ci-dessous. Toutes les règles de sécurité (A3-1 à A3-13, A.8) valent pour les deux philosophies. | [ARTHUR] ; ordre base → force → puissance → résistance : [SYN] (Anderson, Bechtel) |
+| A1b-6 | Objectif daté : il suit l'ordre linéaire (tableau A.2, ligne « Objectif daté ») avec le filet minimal, puis l'affûtage (A1-9). Ce n'est pas une troisième philosophie. | [ARTHUR] (H15) |
+
+**Ordre linéaire des accents (premier cycle et suivants)** :
+
+| Profil | Phase 1 | Phase 2 | Phase 3 | Source |
+|---|---|---|---|---|
+| Bloc | `technique` (avec base de volume facile) | `doigts` si la poutre est choisie, sinon `traction_gainage` | `puissance` | [ARTHUR] (H11, H12, H15) ; base, force, puissance : [SYN] (Anderson) |
+| Voie | `technique` (avec continuité) | `doigts` si la poutre est choisie, sinon `traction_gainage` | `resistance` longue | [ARTHUR] (H11, H12, H15) ; [SYN] (Bechtel : lactique en dernier) |
+| Moins d'un an de pratique | `technique` | `traction_gainage` | `endurance` | [ARTHUR] (H12) ; [AUD M-8] |
+
+Technique et volume aérobie se réunissent dans une même séance (A3-9) : la phase 1 linéaire est la base de volume classique, où la technique se pratique (Anderson).
+
+**Vérifications en linéaire** : W-13 (qualité non entretenue) et W-14 (accent) ne portent que sur l'accent de la phase et le filet ; une semaine de charge sans séance dure donne une information (« Cette semaine n’a pas de séance dure : garde un bloc limite pour ne pas perdre ton niveau. »), à numéroter dans `moteur-verification.md` par PHI-03.
+
 ---
 
 ## A.2 Ordre des accents selon le profil
@@ -62,6 +87,8 @@ Le générateur ne construit pas ce mode : l'affûtage se règle à la main, en 
 Règle générale : force en premier, puissance ensuite, résistance en dernier, l'endurance de base avant tout travail congestionnant. [SYN] (Lattice : force en période de base ; Bechtel : capacités lentes, puissances rapides, lactique juste avant la performance ; consensus : base aérobie facile avant le travail congestionnant, jamais de sacrifice de la force).
 
 ### Tableau de départ (premier cycle)
+
+Ce tableau vaut pour l'**accent tournant** ; en linéaire, voir A.1 bis (H15).
 
 Décisions H11 et H12 du 08/12 : la phase 1 a la **technique** pour accent, et l'accent `doigts` (poutre) n'est proposé que si la poutre est choisie (`Profil.poutreChoisie`). C'est un choix d'Arthur (principe « l'habileté d'abord ») qui s'écarte de la règle générale « force en premier » des sources : il est marqué [ARTHUR]. **Prévu** : le code suit encore l'ancien tableau (replié sous les deux paragraphes qui suivent) jusqu'à la tâche PHI-02.
 
