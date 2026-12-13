@@ -1,0 +1,36 @@
+/* Fin de séance : les trois questions et le débrief (retour d'Arthur du 13/12).
+   Comme le cadre de navigation : 480 px sous 600 px, 720 px jusqu'à 1 023 px, puis la structure large.
+   Écrit pour l'écran étroit d'abord ; les media queries ajoutent les largeurs plus grandes.
+   Les colonnes du débrief sont des piles : sous 1 024 px, elles s'empilent avec l'espacement de l'écran. */
+
+.debrief-seance, .debrief-suite { display: flex; flex-direction: column; gap: 28px; min-width: 0; }
+
+@media (min-width: 600px) {
+  .app.fin-seance { max-width: 720px; }
+  /* L'effort tient sur une ligne : 10 chiffres côte à côte, plus besoin de deux rangées. */
+  .questions .question-effort .choix.cinq { grid-template-columns: repeat(10, 1fr); }
+}
+
+@media (min-width: 1024px) {
+  .app.fin-seance { max-width: 1120px; }
+  .app.fin-seance .ecran { padding: var(--espace-7) var(--espace-6) var(--espace-6); }
+
+  /* Trois questions : le titre et l'effort sur toute la largeur, la peau et la douleur côte à côte,
+     le bouton d'enregistrement centré dessous. Une seule action principale, comme sur téléphone. */
+  .ecran.questions {
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--espace-7); row-gap: var(--espace-6);
+    align-content: start;
+  }
+  .ecran.questions > .pile:first-child,
+  .ecran.questions > .question-effort,
+  .ecran.questions > .bas { grid-column: 1 / -1; }
+  .ecran.questions > .bas { width: 100%; max-width: 480px; justify-self: center; margin-top: var(--espace-5); }
+
+  /* Débrief : la séance à gauche (chiffres, objectifs, étapes, blocs), la semaine et la suite à droite. */
+  .ecran.debrief {
+    display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); column-gap: var(--espace-7);
+    align-items: start; align-content: start;
+  }
+  /* La colonne de droite reste à l'écran pendant qu'on lit la gauche : « Terminer » toujours à portée. */
+  .debrief-suite { position: sticky; top: 0; }
+}

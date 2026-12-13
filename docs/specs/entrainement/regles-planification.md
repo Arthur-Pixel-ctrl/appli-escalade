@@ -294,10 +294,10 @@ Chaque cycle s'ouvre par un **bilan de départ** : une série de tests faite ava
 | 1 | Suspension maximale 7 s sur 20 mm | Poutre choisie (H11) et prérequis de A.5 | existante | [SYN] (Lattice) |
 | 2 | 2 blocs repères | Tous | `test-blocs-reperes` (à créer) | [SYN] |
 | 3 | Powerslap : hauteur touchée d'une main après une traction explosive | Au moins 5 tractions strictes | `test-powerslap` (à créer) | [SYN] (Draper et al., 2011 ; Langer et al., 2023) |
-| 4 | Traction lestée sur 2 répétitions si ses prérequis sont remplis, sinon tractions strictes au maximum | Tous | existantes | [VER 3], [SYN] |
-| 5 | Suspension au poids du corps sur 30 mm, jusqu'à l'échec | Au moins 1 an de pratique, adulte ; pas besoin de choisir la poutre : une réglette fixe suffit | `test-suspension-poids-du-corps-30mm` (à créer) | [SYN] (batterie IRCRA ; Langer et al., 2023) |
+| 4 | Traction lestée sur 2 répétitions si ses prérequis sont remplis, sinon tractions strictes au maximum. Le profil ne demande plus les tractions (UX-01) : sans nombre connu, les tractions strictes sont proposées pour le mesurer ; si elles atteignent 10 et que les autres prérequis sont remplis, la traction lestée s’ajoute juste après (13/12) | Tous (sauf 0 traction déclarée) | existantes | [VER 3], [SYN] |
+| 5 | Suspension au poids du corps sur 20 mm, jusqu'à l'échec (13/12, retour d'Arthur : sur 30 mm, un grimpeur confirmé mesure surtout son endurance). Au bilan de fin, 30 mm si le départ s'est fait sur 30 mm | Au moins 1 an de pratique, adulte ; pas besoin de choisir la poutre : une réglette fixe suffit | `test-suspension-poids-du-corps-20mm` (`-30mm` gardé pour comparer) | [SYN] (batterie IRCRA ; Langer et al., 2023 ; bord de 20 mm : Pérez-Cordero et al., 2025) |
 | 6 | Suspension bras fléchis | Tous | existante | [SYN] (batterie IRCRA) |
-| 7 | Grille technique : 10 points notés de 1 à 5, total sur 50 | Tous | `test-grille-technique` (PHI-01) | [ARTHUR] (H12) ; grille : [SYN] |
+| 7 | Grille technique : 10 points notés de 1 à 5, total sur 50. L'écran montre les 10 points, chacun noté d'un toucher, et calcule le total ; seul le total est enregistré (13/12) | Tous | `test-grille-technique` (PHI-01) | [ARTHUR] (H12) ; grille : [SYN] |
 
 Le **bilan de fin de cycle** reprend la même batterie, dans la dernière semaine allégée, avec la même traction qu'au départ, plus les tractions cadencées. La grille technique en fait partie (PHI-01). Le test de 8 blocs en 50 minutes (somme de cotations) s'y ajoutera quand sa saisie existera (C-08).
 

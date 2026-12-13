@@ -107,9 +107,11 @@ describe('bibliothèque de protocoles', () => {
     'test-mobilite-montee-de-pied', 'test-mobilite-ecart-debout', 'test-mobilite-epaules-mains-dans-le-dos',
     // Bilan de départ (H14, TEST-01)
     'test-suspension-poids-du-corps-30mm', 'test-powerslap', 'test-blocs-reperes',
+    // Retour d'Arthur du 13/12 : le temps au poids du corps sur 20 mm
+    'test-suspension-poids-du-corps-20mm',
   ]
 
-  it('les 12 tests sont présents, marqués estTest, et aucun n’est générable', () => {
+  it('les 13 tests sont présents, marqués estTest, et aucun n’est générable', () => {
     for (const id of IDS_TESTS) {
       const p = protocoleParId(id)
       expect(p, id).toBeDefined()
@@ -122,7 +124,7 @@ describe('bibliothèque de protocoles', () => {
   })
 
   it('les tests du bilan de départ ont une source et ne demandent pas d’avoir choisi la poutre (H11, H14)', () => {
-    for (const id of ['test-suspension-poids-du-corps-30mm', 'test-powerslap', 'test-blocs-reperes']) {
+    for (const id of ['test-suspension-poids-du-corps-20mm', 'test-suspension-poids-du-corps-30mm', 'test-powerslap', 'test-blocs-reperes']) {
       const p = protocoleParId(id)!
       expect(p.source.auteur, id).not.toBe('')
       expect(p.prerequis.experiencePoutreMin, id).toBeUndefined()

@@ -223,8 +223,32 @@ export const TESTS: Protocole[] = [
     exclureDeLaGeneration: RAISON_TEST,
   },
 
-  // ——— Bilan de départ (H14) : trois tests sans lest ni capteur, faits aussi en fin de cycle ———
+  // ——— Bilan de départ (H14) : tests sans lest ni capteur, faits aussi en fin de cycle ———
   {
+    // Retour d'Arthur du 13/12 : remplace le 30 mm dans le bilan. Sur 30 mm, un grimpeur confirmé tient longtemps
+    // et le test mesure surtout l'endurance ; 20 mm est le bord de référence des tests de doigts.
+    id: 'test-suspension-poids-du-corps-20mm',
+    nom: 'Test : suspension sur 20 mm',
+    qualite: 'doigts',
+    resume: '1 essai chronométré',
+    consigne: 'Suspends-toi à deux bras, au poids du corps, sur une réglette fixe de 20 mm, en semi-arqué ou main ouverte, jamais en arqué complet. Tiens jusqu’à ce que tes doigts glissent et note les secondes. Une réglette de salle suffit : pas besoin d’avoir choisi la poutre.',
+    forme: 'essais',
+    reposS: 300,
+    dureeMin: 10,
+    preuve: 'Synthèse',
+    source: { auteur: 'Bord de 20 mm en semi-arqué : configuration de test la plus fiable (Pérez-Cordero et al., 2025) ; suspension jusqu’à l’échec : batterie IRCRA, Langer et al., 2023', adresse: 'https://www.frontiersin.org/articles/10.3389/fspor.2025.1650198/full' },
+    prerequis: { anneesPratiqueMin: 1, adulte: true },
+    contexte: { terrain: 'poutre' },
+    contreIndications: ['doigts', 'poignet', 'coude', 'epaule'],
+    marqueurs: ['poutre'], // compte dans le plafond de poutre ; effort long sous le maximum, donc pas « maximale »
+    maxParSemaine: 1,
+    progression: 'Refais le test à la fin du cycle, sur la même réglette et avec la même prise.',
+    aVerifier: 'Adaptation de l’app : la suspension jusqu’à l’échec vient de la batterie IRCRA, le bord de 20 mm de la revue de Pérez-Cordero (tests de force maximale). Résultat variable d’une fois sur l’autre : garder la même réglette, la même prise et le même échauffement. Aucun repère par niveau publié : seule ta progression compte.',
+    estTest: true,
+    exclureDeLaGeneration: RAISON_TEST,
+  },
+  {
+    // Gardé pour les bilans de départ faits sur 30 mm (avant le 13/12) : leur bilan de fin le reprend pour comparer.
     id: 'test-suspension-poids-du-corps-30mm',
     nom: 'Test : suspension sur 30 mm',
     qualite: 'doigts',

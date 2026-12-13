@@ -409,7 +409,7 @@ export default function App() {
   if (vue.nom === 'questions') {
     const { brouillon } = vue
     return (
-      <div className="app">
+      <div className="app fin-seance">
         <Questions
           contexte={`${brouillon.nom} · ${brouillon.mode === 'groupe' ? 'en groupe' : 'seul'}`}
           erreur={erreurEnregistrement}
@@ -468,7 +468,7 @@ export default function App() {
   }
 
   if (vue.nom === 'debrief') {
-    return <div className="app"><Debrief seanceId={vue.seanceId} salle={salle} onFermer={accueil} /></div>
+    return <div className="app fin-seance"><Debrief seanceId={vue.seanceId} salle={salle} onFermer={accueil} /></div>
   }
 
   // Une séance n'est pas terminée (R-2) : lancer une autre demande confirmation, avertir sans bloquer (R-5).

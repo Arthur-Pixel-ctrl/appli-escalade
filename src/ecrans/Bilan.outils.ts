@@ -37,6 +37,8 @@ export const TESTS_REPERES: TestRepere[] = [
   { id: 'test-powerslap', nom: 'Powerslap', unite: 'cm', sensProgres: 'hausse', qualite: 'puissance', ficheId: 'test-powerslap' },
   { id: 'test-traction-lestee-2rm', nom: 'Traction lestée sur 2 répétitions', unite: 'kg', sensProgres: 'hausse', qualite: 'traction_gainage', ficheId: 'test-traction-lestee-2rm', decimales: true },
   { id: 'test-tractions-strictes-max', nom: 'Tractions propres', unite: 'tractions', sensProgres: 'hausse', qualite: 'traction_gainage', ficheId: 'test-tractions-strictes-max' },
+  // Retour d'Arthur du 13/12 : le temps au poids du corps se prend sur 20 mm. Le 30 mm reste pour comparer un départ fait dessus.
+  { id: 'test-suspension-poids-du-corps-20mm', nom: 'Suspension sur 20 mm', unite: 's', sensProgres: 'hausse', qualite: 'doigts', ficheId: 'test-suspension-poids-du-corps-20mm', chrono: true },
   { id: 'test-suspension-poids-du-corps-30mm', nom: 'Suspension sur 30 mm', unite: 's', sensProgres: 'hausse', qualite: 'doigts', ficheId: 'test-suspension-poids-du-corps-30mm', chrono: true },
   { id: 'test-suspension-bras-flechis', nom: 'Suspension bras fléchis', unite: 's', sensProgres: 'hausse', qualite: 'traction_gainage', ficheId: 'test-suspension-bras-flechis', chrono: true },
   { id: 'test-tractions-cadencees-15-par-min', nom: 'Tractions cadencées', unite: 'tractions', sensProgres: 'hausse', qualite: 'traction_gainage', ficheId: 'test-tractions-cadencees-15-par-min' },
@@ -78,13 +80,19 @@ export function resultatDansFenetre(resultats: ResultatTest[], testId: string, f
 /**
  * Les étapes du bilan, dans l'ordre de passage (A.5), avec celles qui ne sont pas proposées.
  * Un test sans ses prérequis n'est pas proposé ; la suspension maximale demande en plus la poutre choisie (H11).
- * Traction : la lestée si ses prérequis sont remplis, sinon les tractions propres ; au bilan de fin, celle du départ.
+ * Traction (« pour tous », A.5) : la lestée si ses prérequis sont remplis, sinon les tractions propres ; au bilan de fin,
+ * celle du départ. Le profil ne demande plus les tractions (UX-01) : c'est le test des tractions propres qui les mesure,
+ * donc il est proposé même quand le nombre n'est pas connu. S'il en trouve 10 ou plus, la lestée s'ajoute juste après.
+ * `mesures` : les tests qui ont déjà un résultat dans la fenêtre du bilan.
  */
 export function etapesDuBilan(
-  profil: Profil, type: TypeBilan, departs: ResultatTest[] = [],
+  profil: Profil, type: TypeBilan, departs: ResultatTest[] = [], mesures: ReadonlySet<string> = new Set(),
 ): { etapes: EtapeBilan[]; nonProposees: EtapeNonProposee[] } {
   const verif = profilVersVerif(profil)
+  const tractionsInconnues = verif.tractionsStrictesMax === null
   const manques = (ficheId: string) => manquesPrerequis(protocoleParId(ficheId)!.prerequis, verif)
+    // Sans nombre de tractions, le bilan dit où le trouver plutôt que « non renseigné ».
+    .map((m) => m.replace('(non renseigné)', '(ton test de tractions propres le dira)'))
   const etapes: EtapeBilan[] = []
   const nonProposees: EtapeNonProposee[] = []
   const proposer = (e: EtapeBilan) => {
@@ -106,10 +114,19 @@ export function etapesDuBilan(
   const departStrict = departs.some((r) => r.testId === 'test-tractions-strictes-max')
   // Au bilan de fin, on compare ce qui est comparable : la même traction qu'au départ.
   if (type === 'fin' && departStrict && !departLeste) proposer(strictes)
-  else if (manques(lestee.ficheId).length === 0) etapes.push(lestee)
+  else if (manques(lestee.ficheId).length === 0) {
+    // Les tractions propres faites dans ce bilan restent affichées : elles ont ouvert la lestée.
+    if (mesures.has('test-tractions-strictes-max')) etapes.push(strictes)
+    etapes.push(lestee)
+  } else if (tractionsInconnues) etapes.push(strictes)
   else proposer(strictes)
 
-  proposer(etape('test-suspension-poids-du-corps-30mm', 'Suspension sur 30 mm', 'test-suspension-poids-du-corps-30mm'))
+  // Suspension au poids du corps : 20 mm ; au bilan de fin, 30 mm si le départ s'est fait sur 30 mm (même bord pour comparer).
+  const depart30 = departs.some((r) => r.testId === 'test-suspension-poids-du-corps-30mm')
+  const depart20 = departs.some((r) => r.testId === 'test-suspension-poids-du-corps-20mm')
+  if (type === 'fin' && depart30 && !depart20) {
+    proposer(etape('test-suspension-poids-du-corps-30mm', 'Suspension sur 30 mm', 'test-suspension-poids-du-corps-30mm'))
+  } else proposer(etape('test-suspension-poids-du-corps-20mm', 'Suspension sur 20 mm', 'test-suspension-poids-du-corps-20mm'))
   proposer(etape('test-suspension-bras-flechis', 'Suspension bras fléchis', 'test-suspension-bras-flechis'))
   if (type === 'fin') proposer(etape('test-tractions-cadencees-15-par-min', 'Tractions cadencées', 'test-tractions-cadencees-15-par-min'))
   proposer(etape('test-grille-technique', 'Grille technique', 'test-grille-technique'))
@@ -131,10 +148,9 @@ export function etatDuBilan(
 ): EtatBilan {
   const fenetre = fenetreDuBilan(cycle, type)
   const departs = type === 'fin' ? resultatsDeDepart(cycle, resultats) : []
-  const { etapes, nonProposees } = etapesDuBilan(profil, type, departs)
-  const faites = new Set(
-    etapes.flatMap((e) => e.mesures).filter((m) => resultatDansFenetre(resultats, m.id, fenetre)).map((m) => m.id),
-  )
+  const mesures = new Set(TESTS_REPERES.filter((t) => resultatDansFenetre(resultats, t.id, fenetre)).map((t) => t.id))
+  const { etapes, nonProposees } = etapesDuBilan(profil, type, departs, mesures)
+  const faites = new Set(etapes.flatMap((e) => e.mesures).map((m) => m.id).filter((id) => mesures.has(id)))
   const toutFait = etapes.every((e) => e.mesures.every((m) => faites.has(m.id)))
   const seanceTerminee = realisees.some((s) => !s.supprimeLe && s.nom === NOM_BILAN[type] && s.date >= fenetre.du && s.date <= fenetre.au)
   return { etapes, nonProposees, faites, termine: toutFait || seanceTerminee }
@@ -185,4 +201,10 @@ export function profilApresTractions(profil: Profil, resultats: Pick<ResultatTes
   if (!tractions) return null
   const nombre = Math.max(0, Math.min(40, Math.round(tractions.valeur)))
   return nombre === profil.tractionsStrictes ? null : { ...profil, tractionsStrictes: nombre }
+}
+
+/** Les notes de la grille technique (de 1 à 5, une par point) donnent le total sur 50 ; null tant qu'un point manque. */
+export function totalGrille(notes: (number | undefined)[], nbPoints: number): number | null {
+  const donnees = notes.slice(0, nbPoints).filter((n): n is number => n !== undefined)
+  return donnees.length === nbPoints ? donnees.reduce((total, n) => total + n, 0) : null
 }

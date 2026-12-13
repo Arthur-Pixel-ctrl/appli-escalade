@@ -388,8 +388,8 @@ O-xx restent valables comme références de contenu (`parcours-et-ecrans.md`).
 | **T-06** Aujourd’hui | Aujourd’hui | U-01, § 5 | U-01 large | § 5.1 | étapes au-delà de 4 ; « Pourquoi ? » | = U-01, avec O-02 |
 | **T-07** Programme | Plan | vue Semaine en liste (§ 7.6) et page de séance U-03 | vue Semaine (O-05) | voir O-05 | voir O-05 | = vue Semaine, avec O-05 |
 | **T-08, T-09, T-10, T-16** Séances | Faire | colonne de 480 px | colonne de 480 px centrée | tout ; « Stop, ça fait mal » en haut | — | Reprise après fermeture : § 9.1 |
-| **T-11** Trois questions | Faire (fin) ; U-02 | prend la date de la séance pour une douleur précisée | idem | les 3 questions | — | Réutilisé par U-02 |
-| **T-12** Débrief | Faire ; Progression | une séance sans étapes ni blocs n’affiche jamais « 0/0 » ; « Enregistrée sur cet appareil » | idem, colonne de 640 px | chiffres clés, signal de douleur | — | — |
+| **T-11** Trois questions | Faire (fin) ; U-02 | prend la date de la séance pour une douleur précisée ; à partir de 600 px, colonne de 720 px et effort sur une ligne de 10 | titre et effort sur toute la largeur, peau et douleur côte à côte, « Enregistrer et voir le débrief » centré dessous (13/12) | les 3 questions | — | Réutilisé par U-02 |
+| **T-12** Débrief | Faire ; Progression | une séance sans étapes ni blocs n’affiche jamais « 0/0 » ; « Enregistrée sur cet appareil » ; à partir de 600 px, colonne de 720 px | deux colonnes (13/12) : la séance à gauche (chiffres clés, objectifs, étapes, blocs), « Ta semaine », « La suite » et « Terminer » à droite, qui reste à l’écran | chiffres clés, signal de douleur | — | — |
 | **T-13** Bilans | Progression | § 8.1 | § 8.1 | titre, résumé de la semaine, « Renseigner une séance », 4 dernières semaines | semaines plus anciennes (« Voir les {n} semaines précédentes ») | = Progression, avec O-11 |
 | **T-14** Profil | Profil | § 10 | sommaire à gauche, sections à droite | titre, résumé du profil, douleurs déclarées | Mon profil, Règles, Entraîneur virtuel, Compte, À savoir et données | = Profil, avec O-12 |
 | **T-15** Mises en garde | transverse | page | idem | tout | — | — |

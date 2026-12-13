@@ -3,6 +3,7 @@ import { Avertissement } from '../composants/Avertissement.tsx'
 import { jourLocal, type SeanceRealisee } from '../donnees/base.ts'
 import type { DateISO } from '../donnees/modele.ts'
 import { DeclarerDouleur } from './DeclarerDouleur.tsx'
+import '../styles/fin-seance.css'
 
 type Reponses = Pick<SeanceRealisee, 'effortPercu' | 'peau' | 'douleur'>
 
@@ -33,13 +34,13 @@ export function Questions({ contexte, onValider, erreur, douleurInitiale, date }
   if (precision) return <DeclarerDouleur date={date ?? jourLocal()} onFini={() => setPrecision(false)} />
 
   return (
-    <main className="ecran">
+    <main className="ecran questions">
       <div className="pile">
         <p className="surtitre">{contexte}</p>
         <h1 className="titre moyen">Trois questions</h1>
       </div>
 
-      <fieldset className="question">
+      <fieldset className="question question-effort">
         <legend>La séance était dure comment ?</legend>
         <div className="choix cinq">
           {Array.from({ length: 10 }, (_, i) => i + 1).map((n) => (

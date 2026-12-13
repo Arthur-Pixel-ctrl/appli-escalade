@@ -9,7 +9,7 @@ import type { Profil } from '../donnees/profil.ts'
 import { ecrire, lireTous, surDonneesChangees, surEcriture } from '../donnees/stockage.ts'
 import {
   comparer, etatDuBilan, profilApresTractions, FENETRE_REPRISE_JOURS, fenetreDuBilan, formaterValeur, NOM_BILAN, resultatDansFenetre, resultatsDeDepart,
-  type EtapeBilan, type TestRepere, type TypeBilan,
+  totalGrille, type EtapeBilan, type TestRepere, type TypeBilan,
 } from './Bilan.outils.ts'
 import '../styles/bilan.css'
 
@@ -17,6 +17,9 @@ import '../styles/bilan.css'
 // Chaque résultat est enregistré dès qu'on le valide : on peut s'arrêter et finir un autre jour.
 // « Terminer mon bilan » mène aux trois questions, comme une séance : le bilan compte alors comme une séance dure
 // renseignée hors plan (H5), et la règle des 48 h voit ses tests maximaux.
+
+// La grille technique se note point par point : son total n'est pas tapé à la main.
+const GRILLE = 'test-grille-technique'
 
 const jourMois = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'short' })
 const dateCourte = (jour: string) => jourMois.format(new Date(`${jour}T12:00:00`))
@@ -64,6 +67,44 @@ function Chronometre({ onArret }: { onArret: (secondes: number) => void }) {
   )
 }
 
+/**
+ * La grille technique (H12) : les 10 points de la fiche, chacun noté de 1 (souvent raté) à 5 (automatique).
+ * Le total sur 50 remplit le résultat ; seul le total est enregistré, comme pour les autres tests.
+ */
+function GrilleTechnique({ points, onTotal }: { points: string[]; onTotal: (total: number | null) => void }) {
+  const [notes, setNotes] = useState<(number | undefined)[]>([])
+  const noter = (i: number, note: number) => {
+    const suite = [...notes]
+    suite[i] = note
+    setNotes(suite)
+    onTotal(totalGrille(suite, points.length))
+  }
+  const notees = notes.filter((n) => n !== undefined).length
+  const total = totalGrille(notes, points.length)
+  return (
+    <div className="pile bilan-grille">
+      <p className="texte-3">1 = souvent raté · 3 = ça dépend des jours · 5 = automatique</p>
+      <ol className="bilan-grille-points">
+        {points.map((point, i) => (
+          <li key={point}>
+            <fieldset className="question">
+              <legend>{point}</legend>
+              <div className="choix cinq">
+                {[1, 2, 3, 4, 5].map((n) => (
+                  <button key={n} type="button" className="chiffres" aria-pressed={notes[i] === n} onClick={() => noter(i, n)}>{n}</button>
+                ))}
+              </div>
+            </fieldset>
+          </li>
+        ))}
+      </ol>
+      <p className="donnee" aria-live="polite">
+        {total !== null ? <>Total : <b>{total}</b> sur {points.length * 5}</> : `${notees} sur ${points.length} points notés`}
+      </p>
+    </div>
+  )
+}
+
 export function Bilan({ profil, cycle, type, onQuitter, onStop, onTerminer, onProfil }: {
   profil: Profil
   onProfil?: (p: Profil) => Promise<void> // le test des tractions met à jour le prérequis du profil (UX-01)
@@ -104,7 +145,7 @@ export function Bilan({ profil, cycle, type, onQuitter, onStop, onTerminer, onPr
     const aEcrire: ResultatTest[] = []
     for (const m of e.mesures) {
       const n = lireNombre(saisies[m.id] ?? '', m.decimales === true)
-      if (n === null) { nouvelles[m.id] = `Écris un nombre, en ${m.unite}.`; continue }
+      if (n === null) { nouvelles[m.id] = m.id === GRILLE ? 'Note chacun des 10 points pour avoir ton total.' : `Écris un nombre, en ${m.unite}.`; continue }
       const note = saisies[`${m.id}:note`]?.trim()
       const maintenant = new Date().toISOString()
       aEcrire.push({ id: crypto.randomUUID(), versionFormat: 1, creeLe: maintenant, modifieLe: maintenant, testId: m.id, date: aujourdhui, valeur: n, ...(note ? { note } : {}) })
@@ -154,22 +195,25 @@ export function Bilan({ profil, cycle, type, onQuitter, onStop, onTerminer, onPr
   return (
     <main className="ecran bilan">
       <button className="bouton arret centre stop-seance" onClick={() => onStop(brouillon())}>Stop, ça fait mal</button>
-      <EnTetePage origine="Aujourd’hui" onRetour={onQuitter} mention={mention} titre={NOM_BILAN[type]} />
-      <div className="pile">
-        <p className="texte-2">
-          {type === 'depart' ? 'Les mêmes tests à la fin du cycle te montreront tes progrès.' : 'Tes résultats de départ, puis ceux d’aujourd’hui.'}
-        </p>
-        <p className="donnee">{nbFaites} {nbFaites > 1 ? 'tests faits' : 'test fait'} sur {etat.etapes.length}</p>
-        <div className="bilan-jauge" aria-hidden="true"><span style={{ width: `${etat.etapes.length ? (100 * nbFaites) / etat.etapes.length : 0}%` }} /></div>
-        <p className="annotation">Chaque résultat est gardé : tu peux finir un autre jour.</p>
-      </div>
+      {/* Grand écran : l'en-tête, l'avancée et « Terminer mon bilan » à gauche, les tests à droite (bilan.css). */}
+      <div className="bilan-tete">
+        <EnTetePage origine="Aujourd’hui" onRetour={onQuitter} mention={mention} titre={NOM_BILAN[type]} />
+        <div className="pile">
+          <p className="texte-2">
+            {type === 'depart' ? 'Les mêmes tests à la fin du cycle te montreront tes progrès.' : 'Tes résultats de départ, puis ceux d’aujourd’hui.'}
+          </p>
+          <p className="donnee">{nbFaites} {nbFaites > 1 ? 'tests faits' : 'test fait'} sur {etat.etapes.length}</p>
+          <div className="bilan-jauge" aria-hidden="true"><span style={{ width: `${etat.etapes.length ? (100 * nbFaites) / etat.etapes.length : 0}%` }} /></div>
+          <p className="annotation">Chaque résultat est gardé : tu peux finir un autre jour.</p>
+        </div>
 
-      {comparaisons.length > 0 && (
-        <article className="fiche">
-          <p className="bilan-chiffre">{comparaisons.filter((c) => c.progres).length} sur {comparaisons.length}</p>
-          <p>{comparaisons.filter((c) => c.progres).length > 1 ? 'tests en progrès' : 'test en progrès'} depuis le bilan de départ</p>
-        </article>
-      )}
+        {comparaisons.length > 0 && (
+          <article className="fiche">
+            <p className="bilan-chiffre">{comparaisons.filter((c) => c.progres).length} sur {comparaisons.length}</p>
+            <p>{comparaisons.filter((c) => c.progres).length > 1 ? 'tests en progrès' : 'test en progrès'} depuis le bilan de départ</p>
+          </article>
+        )}
+      </div>
 
       <ol className="bilan-liste">
         {etat.etapes.map((e, i) => {
@@ -214,11 +258,31 @@ export function Bilan({ profil, cycle, type, onQuitter, onStop, onTerminer, onPr
               <h2 className="bilan-nom">{e.titre}</h2>
               {/* Une étape faite de plusieurs fiches (la mobilité) montre la consigne de chacune au-dessus de son champ. */}
               {fiche && unSeulTest && <p>{fiche.consigne}</p>}
+              {/* Une fiche en liste montre ses repères (traçage, côtés…) ; la grille technique, ses 10 points à noter. */}
+              {fiche && unSeulTest && fiche.forme === 'liste' && e.ficheId !== GRILLE && (
+                <ol className="bilan-etapes">{fiche.elements.map((el) => <li key={el}>{el}</li>)}</ol>
+              )}
               {e.mesures.map((m) => {
                 const d = depart(m)
+                if (m.id === GRILLE && fiche?.forme === 'liste') {
+                  return (
+                    <div key={m.id} className="pile">
+                      {d && <p className="texte-3">Au départ : {formaterValeur(d.valeur)} {m.unite}</p>}
+                      <GrilleTechnique
+                        points={fiche.elements}
+                        onTotal={(t) => setSaisies((avant) => ({ ...avant, [m.id]: t === null ? '' : String(t) }))}
+                      />
+                      {erreurs[m.id] && <p className="message-erreur">{erreurs[m.id]}</p>}
+                    </div>
+                  )
+                }
+                const ficheMesure = protocoleParId(m.ficheId)
                 return (
                   <div key={m.id} className="pile">
-                    {!unSeulTest && <p>{protocoleParId(m.ficheId)?.consigne}</p>}
+                    {!unSeulTest && <p>{ficheMesure?.consigne}</p>}
+                    {!unSeulTest && ficheMesure?.forme === 'liste' && (
+                      <ol className="bilan-etapes">{ficheMesure.elements.map((el) => <li key={el}>{el}</li>)}</ol>
+                    )}
                     {m.ficheId === 'test-blocs-reperes' && (
                       <label className="champ">Quel bloc ? <span className="texte-3">(couleur, secteur, ou planche et cotation)</span>
                         <input
@@ -256,14 +320,16 @@ export function Bilan({ profil, cycle, type, onQuitter, onStop, onTerminer, onPr
         })}
       </ol>
 
-      {etat.nonProposees.map((n) => (
-        <p key={n.titre} className="texte-3">Pas proposé : {n.titre.toLowerCase()}, parce que {n.raison}.</p>
-      ))}
-      {type === 'depart' && <p className="texte-3">Tu as déjà des résultats de moins de {FENETRE_REPRISE_JOURS} jours ? Ils comptent : seuls les tests qui manquent restent à faire.</p>}
+      <div className="bilan-pied">
+        {etat.nonProposees.map((n) => (
+          <p key={n.titre} className="texte-3">Pas proposé : {n.titre.toLowerCase()}, parce que {n.raison}.</p>
+        ))}
+        {type === 'depart' && <p className="texte-3">Tu as déjà des résultats de moins de {FENETRE_REPRISE_JOURS} jours ? Ils comptent : seuls les tests qui manquent restent à faire.</p>}
 
-      <div className="pile bas">
-        {maximalFait && <p className="annotation">Un test d’effort maximal est fait : garde 48 h avant ta prochaine séance dure.</p>}
-        <button className="bouton principal centre" onClick={() => onTerminer(brouillon())}><strong>Terminer mon bilan</strong></button>
+        <div className="pile bas">
+          {maximalFait && <p className="annotation">Un test d’effort maximal est fait : garde 48 h avant ta prochaine séance dure.</p>}
+          <button className="bouton principal centre" onClick={() => onTerminer(brouillon())}><strong>Terminer mon bilan</strong></button>
+        </div>
       </div>
     </main>
   )

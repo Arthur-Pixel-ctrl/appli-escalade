@@ -49,8 +49,10 @@ export function manquesPrerequis(prerequis: Prerequis, profil: ProfilVerif): str
   }
   if (tractionsStrictesMin !== undefined) {
     const faites = profil.tractionsStrictesMax
-    if (faites === null) manques.push(`${tractionsStrictesMin} tractions strictes (non renseigné)`)
-    else if (faites < tractionsStrictesMin) manques.push(`${tractionsStrictesMin} tractions strictes (tu en fais ${faites})`)
+    // « 1 traction stricte », « 10 tractions strictes »
+    const nombre = tractionsStrictesMin > 1 ? `${tractionsStrictesMin} tractions strictes` : `${tractionsStrictesMin} traction stricte`
+    if (faites === null) manques.push(`${nombre} (non renseigné)`)
+    else if (faites < tractionsStrictesMin) manques.push(`${nombre} (tu en fais ${faites})`)
   }
   if (prerequis.test15sSur25mm && profil.test15sSur25mm !== true) {
     manques.push('tenir 15 s sur une réglette de 25 mm')
