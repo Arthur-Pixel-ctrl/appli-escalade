@@ -79,8 +79,6 @@ export function SeanceGroupe({
         <span className="surtitre chiffres">{minutes} min · {blocs.length} {blocs.length > 1 ? 'blocs notés' : 'bloc noté'}</span>
       </div>
 
-      <button className="bouton arret centre stop-seance" onClick={() => setGardeOuverte(true)}>Stop, ça fait mal</button>
-
       {repriseAnnoncee && <AnnonceReprise />}
 
       {rappelBloc && <RappelSecuriteBloc />}
@@ -160,6 +158,8 @@ export function SeanceGroupe({
       </div>
 
       <button className="bouton-texte bas" onClick={terminer}>Terminer la séance</button>
+      {/* (H22, 13/12) En groupe, on grimpe du début à la fin : « Stop » reste là, mais discret, au pied de l'écran. */}
+      <button className="bouton-second stop-discret" onClick={() => setGardeOuverte(true)}>Stop, ça fait mal</button>
 
       <Confirmation
         ouverte={confirmeVide}

@@ -251,6 +251,8 @@ button.ligne::after { content: ''; position: absolute; right: 6px; top: 50%; wid
 /* Stop, ça fait mal : collé en haut de l'écran de séance, toujours à portée du pouce.
    64 px : action de séance, doigts magnésiés (RU-02, audit de fin de phase 4 bis, M-10). */
 .stop-seance { position: sticky; top: 0; z-index: 2; min-height: 64px; }
+/* (H22) Séance libre et en groupe : le même geste, en bouton second brique, au pied de l'écran. */
+.bouton-second.stop-discret { flex: none; color: var(--arret); border-color: var(--arret); }
 .essais { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .essais .bouton-second { grid-column: 1 / -1; }
 .grand-chiffre { font-family: var(--police-fixe); font-size: 30px; font-weight: 700; line-height: 1.1; }

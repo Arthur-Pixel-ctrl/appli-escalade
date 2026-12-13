@@ -297,6 +297,7 @@ export default function App() {
         <SeanceSolo
           seance={lancement.seance}
           rappelBloc={rappelBlocPour(lancement)}
+          stopDiscret={!lancement.lien}
           {...vue.reprise}
           onChangement={(etat, douleurSignalee) => garder(douleurSignalee, { vue: 'seance_solo', lancement, etat })}
           onQuitter={quitter}

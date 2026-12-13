@@ -38,11 +38,13 @@ interface Props {
   onChangement?: (etat: EtatSeanceSolo, douleurSignalee: boolean) => void
   douleurInitiale?: boolean
   repriseAnnoncee?: boolean
+  // (H22, 13/12) Séance libre : « Stop, ça fait mal » en bouton discret au pied de l'écran, pas en grand en tête.
+  stopDiscret?: boolean
 }
 
 // Séance guidée : la liste des étapes, celle en cours ouverte avec son action principale.
 export function SeanceSolo({
-  seance, onTerminer, onQuitter, rappelBloc, libelleTerminer = 'Terminer la séance', etatInitial, onChangement, douleurInitiale = false, repriseAnnoncee,
+  seance, onTerminer, onQuitter, rappelBloc, libelleTerminer = 'Terminer la séance', etatInitial, onChangement, douleurInitiale = false, repriseAnnoncee, stopDiscret = false,
 }: Props) {
   const [etat, setEtat] = useState(() => etatInitial ?? demarrerSeanceSolo(seance, Date.now()))
   const [chronoOuvert, setChronoOuvert] = useState(false)
@@ -89,7 +91,7 @@ export function SeanceSolo({
       <MisesEnGarde apresDouleur onFermer={() => setGardeOuverte(false)} onTerminer={() => terminer(true)} />
     )}
     <main className="ecran serre" hidden={gardeOuverte}>
-      {pendantLEffort && <button className="bouton arret centre stop-seance" onClick={() => setGardeOuverte(true)}>Stop, ça fait mal</button>}
+      {pendantLEffort && !stopDiscret && <button className="bouton arret centre stop-seance" onClick={() => setGardeOuverte(true)}>Stop, ça fait mal</button>}
       {repriseAnnoncee && <AnnonceReprise />}
       <div className="pile">
         <div className="entete">
@@ -147,6 +149,7 @@ export function SeanceSolo({
           {enCours === -1 ? <strong>{libelleTerminer}</strong> : libelleTerminer}
         </button>
       </div>
+      {pendantLEffort && stopDiscret && <button className="bouton-second stop-discret" onClick={() => setGardeOuverte(true)}>Stop, ça fait mal</button>}
     </main>
     </>
   )
