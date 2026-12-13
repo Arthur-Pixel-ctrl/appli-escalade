@@ -94,6 +94,9 @@ describe('PHI-03 : le générateur dans les deux philosophies', () => {
 })
 
 describe('PHI-03 : le filet minimal du linéaire (A1b-4, H16)', () => {
+  // Deux tests génèrent un cycle complet par profil et par accent : environ 3 s ici, plus de 5 s sur le serveur de
+  // publication quand tous les fichiers tournent en même temps. On leur laisse 20 s plutôt que les 5 s par défaut.
+  const LONG_MS = 20_000
   const qualitesDe = (s: { solo: { etapes: { origine?: { refId: string } }[] } }) => s.solo.etapes.map((e) => fiches[e.origine!.refId].qualite)
 
   it('chaque semaine de charge a une séance dure, avec ou sans poutre, quel que soit l’accent', () => {
@@ -109,7 +112,7 @@ describe('PHI-03 : le filet minimal du linéaire (A1b-4, H16)', () => {
         expect(plan.avertissements.filter((a) => a.code === 'W-21'), `${nom} ${accent}`).toEqual([])
       }
     }
-  })
+ }, LONG_MS)
 
   it('de la technique à chaque séance de grimpe, des antagonistes chaque semaine de charge', () => {
     for (const { nom, profil: p } of PROFILS) {
@@ -144,7 +147,7 @@ describe('PHI-03 : le filet minimal du linéaire (A1b-4, H16)', () => {
         for (const a of w13) expect(a.message, `${nom} ${accent}`).toMatch(new RegExp(`rien pour : ${NOMS_QUALITES[accent]}\\.`))
       }
     }
-  })
+ }, LONG_MS)
 
   it('pas de séance d’entretien : la phase n’a que sa qualité, la technique et le dur du filet', () => {
     const plan = genererCycle(entrees(profil({ seancesParSemaine: 4, poutreChoisie: true }), 'lineaire', { accents: ['puissance', 'puissance', 'puissance'] }))
