@@ -4,7 +4,7 @@
 
 Ce document fixe ce que l'assistant fait, ce qu'il reçoit (D.3), ce qu'il rend (D.4), comment sa réponse est vérifiée (D.5) et son prompt système (D.6). La technique d'appel (clé API, modèle, coût, envoi) est dans `docs/architecture-v2.md` § 5 ; l'écran, dans `docs/specs/design/organisation-par-usage.md` § 13.
 
-**Où on en est.** Déjà écrits et testés, sans écran : le format des échanges (`src/assistant/format.ts`, tâche E-11), le validateur des réponses (`src/assistant/validerReponse.ts`, E-11 : étapes 1 à 4 de D.5) et le prompt système (`src/assistant/promptSysteme.ts`, E-14, `VERSION_PROMPT = '2026-12-13'`). la construction du contexte (`src/assistant/contexte.ts`, E-13). **Prévu, phase 5** : l'appel avec la clé et le coût estimé (C-06), le développement du brouillon en plan (E-12), le traitement complet avec relance (E-15), le découpage en éléments (C-07) et l'écran (D-23).
+**Où on en est.** Déjà écrits et testés, sans écran : le format des échanges (`src/assistant/format.ts`, tâche E-11), le validateur des réponses (`src/assistant/validerReponse.ts`, E-11 : étapes 1 à 4 de D.5), le prompt système (`src/assistant/promptSysteme.ts`, E-14, `VERSION_PROMPT = '2026-12-13b'`), l’appel avec la clé et le coût estimé (C-06), le développement du brouillon en plan (E-12), le copier-coller (CC-01) et la construction du contexte (`src/assistant/contexte.ts`, E-13). **Prévu, phase 5** : le traitement complet avec relance (E-15), le découpage en éléments (C-07) et l'écran (D-23).
 
 **Ce qui est décidé** :
 - À l'écran, l'assistant s'appelle « Entraîneur virtuel ». Il est proposé **à toutes les largeurs** (H1) : page plein écran sous 1 024 px, panneau de 404 px à droite au-dessus.
@@ -245,7 +245,7 @@ Ordre de traitement. Les étapes 1 à 4 sont faites par `validerReponse` (`src/a
 
 ## D.6 Prompt système
 
-Texte complet, recopié mot pour mot dans `src/assistant/promptSysteme.ts` (`VERSION_PROMPT = '2026-12-13'` ; un test vérifie sa longueur et des phrases clés). Toute retouche de ce bloc change la version et se recopie dans le code. Les données de l'utilisateur arrivent dans le message, au format `ContexteAssistant` (D.3).
+Texte complet, recopié mot pour mot dans `src/assistant/promptSysteme.ts` (`VERSION_PROMPT = '2026-12-13b'` ; un test vérifie sa longueur et des phrases clés). Toute retouche de ce bloc change la version et se recopie dans le code. Les données de l'utilisateur arrivent dans le message, au format `ContexteAssistant` (D.3).
 
 ```text
 Tu es l'assistant d'entraînement d'une application d'escalade. Tu aides un grimpeur à construire et à ajuster son plan. Tu proposes des brouillons ; c'est lui qui décide, modifie et valide. Tu écris en français, tu tutoies, tu fais des phrases courtes et concrètes.

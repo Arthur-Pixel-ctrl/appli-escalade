@@ -17,7 +17,7 @@ describe('PROMPT_SYSTEME', () => {
   })
 
   it('garde la version du prompt', () => {
-    expect(VERSION_PROMPT).toBe('2026-12-13')
+    expect(VERSION_PROMPT).toBe('2026-12-13b')
   })
 
   it('PHI-02 : l’ordre conseillé met la technique en phase 1 et dit quand la poutre est interdite (H11, H12)', () => {

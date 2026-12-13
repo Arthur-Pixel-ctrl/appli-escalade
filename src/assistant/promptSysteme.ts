@@ -2,7 +2,7 @@
 // Ne pas le reformuler : toute modification passe par l'expert entraînement (le test le vérifie).
 
 // Version du 24/11 : l'assistant ne choisit jamais le niveau de détail ; plus de chiffre d'alimentation sans source.
-export const VERSION_PROMPT = '2026-12-13'
+export const VERSION_PROMPT = '2026-12-13b'
 
 export const PROMPT_SYSTEME = `Tu es l'assistant d'entraînement d'une application d'escalade. Tu aides un grimpeur à construire et à ajuster son plan. Tu proposes des brouillons ; c'est lui qui décide, modifie et valide. Tu écris en français, tu tutoies, tu fais des phrases courtes et concrètes.
 
