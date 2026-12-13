@@ -146,7 +146,7 @@ Spécifications : `docs/specs/entrainement/assistant-ia.md` (D.1 à D.10), `docs
 - **Modèle** : recherche sourcée et spécification par Opus, effort extra-élevé · **Dépend de** : PHI-03.
 - **Objectif** : décider si l'app propose une troisième philosophie « en blocs » (López, ATR : accumulation, transformation, réalisation) pour grimpeurs avancés : durées, qualités compatibles dans un bloc, effets résiduels, qui la voit proposée. Rien à coder avant la décision d'Arthur.
 
-#### M-3 · « Mes cycles » : voir et ouvrir chaque cycle, supprimer un brouillon
+#### M-3 · « Mes cycles » : voir et ouvrir chaque cycle, supprimer un brouillon — fait le 13/12
 - **Modèle** : spécification par Opus au cadrage, code par Sonnet · **Dépend de** : — · **À faire avant** : les vagues qui créent des brouillons (l'entraîneur et l'import en créeront).
 - **Constat** (`docs/audits/audit-phase-4-bis.md`, M-3) : avec deux cycles brouillons A puis B, le Plan montre B ; avec un cycle en cours, la ligne « Tu prépares aussi … » alterne entre le cycle en cours et B ; **A n'est jamais atteint**, et aucun écran ne permet de supprimer ou d'abandonner un cycle. `organisation-par-usage.md` § 7.3 ne prévoit qu'un « autre cycle utile » ; le cas de trois cycles n'est pas traité (`src/ecrans/plan/Plan.outils.ts`, `cycleDuPlan`).
 - **Piste de l'audit** : une liste « Mes cycles » (dans « Réglages du cycle ») avec « Ouvrir » et « Supprimer le brouillon », à décider au cadrage. La spécification dira où vit la liste à chaque largeur, ce que devient un cycle terminé, et la confirmation de suppression (R-4).

@@ -9,7 +9,7 @@ import {
   ajouterJours, annulerSaut, avecDate, avecSaut, sansSaut, cycleEnCours, deplacerSeance, joursPossibles, sauterSeance, cycleTermine, debutPhase, debutSemaine, dureeEtapes, enregistrerCycle,
   enregistrerExercicePerso, enregistrerPhase, enregistrerSallePerso, enregistrerSeancePlanifiee, finCycle,
   lireCycles, lireExercicesPerso, lirePlanDuCycle, lirePlanEnCours, lireSeancePlanifiee, lireSallesPerso, lireSeancesEntre, salleEffective,
-  remplacements, statutSeance, supprimerCycle,
+  remplacements, statutSeance, supprimerBrouillon, supprimerCycle,
 } from './plan.ts'
 import { ARKOSE, MROC } from './salles.ts'
 
@@ -212,6 +212,45 @@ describe('lecture et écriture dans la base', () => {
     const objectif = await base.objectifsSpecifiques.get('o1')
     expect(objectif?.supprimeLe).toBeTruthy()
     expect(objectif?.aEnvoyer).toBe(1) // la suppression doit partir au serveur
+  })
+
+  describe('supprimerBrouillon (M-3)', () => {
+    const brouillon: Cycle = { ...cycle, etat: 'brouillon' }
+
+    it('masque le brouillon, ses phases, ses objectifs et ses séances, sans toucher aux autres ni aux séances réalisées', async () => {
+      await enregistrerCycle(brouillon)
+      await enregistrerPhase(phase1)
+      await enregistrerSeancePlanifiee(seance)
+      await base.objectifsSpecifiques.put({ id: 'o1', phaseId: phase1.id, libelle: 'Bidoigts', versionFormat: 1, creeLe: 'x', modifieLe: 'x', aEnvoyer: 0 })
+      await enregistrerCycle({ ...cycle, id: 'garde', nom: 'À garder', etat: 'brouillon' })
+      await enregistrerSeancePlanifiee({ ...seance, id: 'autre', cycleId: 'garde' })
+      await base.seancesRealisees.put({ ...realisee({ id: 'fait', seancePlanifieeId: seance.id }), aEnvoyer: 0 })
+
+      await supprimerBrouillon(cycle.id)
+
+      expect((await lireCycles()).map((c) => c.id)).toEqual(['garde'])
+      expect(await lirePlanDuCycle(cycle.id)).toEqual({ phases: [], seances: [] })
+      expect((await lirePlanDuCycle('garde')).seances.map((s) => s.id)).toEqual(['autre'])
+      const objectif = await base.objectifsSpecifiques.get('o1')
+      expect(objectif?.supprimeLe).toBeTruthy()
+      expect(objectif?.aEnvoyer).toBe(1) // la suppression part au serveur
+      const faite = await base.seancesRealisees.get('fait')
+      expect(faite?.supprimeLe).toBeUndefined() // la séance réalisée reste dans l'historique
+      expect(faite?.seancePlanifieeId).toBe(seance.id)
+    })
+
+    it('refuse un cycle validé : rien n’est supprimé', async () => {
+      await enregistrerCycle({ ...cycle, etat: 'valide' })
+      await enregistrerPhase(phase1)
+      await enregistrerSeancePlanifiee(seance)
+      await expect(supprimerBrouillon(cycle.id)).rejects.toThrow()
+      expect((await lireCycles()).map((c) => c.id)).toEqual([cycle.id])
+      expect((await lirePlanDuCycle(cycle.id)).seances).toHaveLength(1)
+    })
+
+    it('refuse un cycle inconnu', async () => {
+      await expect(supprimerBrouillon('inconnu')).rejects.toThrow()
+    })
   })
 
   it('enregistre et relit exercices et salles personnels', async () => {

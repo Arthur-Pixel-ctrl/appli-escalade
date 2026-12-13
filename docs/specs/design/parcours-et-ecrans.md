@@ -726,10 +726,10 @@ Fenêtre plein écran sous 600 px, centrée de 560 px au-dessus, comme O-13 (mê
   montré dans le Plan ; à droite, « Ouvrir » (bouton en ligne). Une ligne de brouillon a en plus « Supprimer » (bouton en
   ligne, texte brique). Aucune action en résine dans cette fenêtre.
 - **Ouvrir** : ferme la fenêtre ; le cycle devient le cycle choisi du Plan (§ 7.3 de `organisation-par-usage.md`), dans
-  la vue Cycle. Un cycle terminé s’ouvre comme les autres : il se lit et se modifie, rien n’est verrouillé.
+  la vue Cycle. Un cycle terminé ou arrêté s’ouvre comme les autres : il se lit et se modifie, rien n’est verrouillé (`cycleDuPlan` montre un cycle arrêté quand il est choisi, jamais de lui-même).
 - **Supprimer un brouillon** : confirmation (R-4, `Confirmation`, `danger`) : titre « Supprimer ce brouillon ? »,
-  texte « « {nom} » et ses séances prévues disparaîtront, sur tous tes appareils. Les séances que tu as déjà faites
-  restent dans ton historique. », actions « Supprimer » et « Garder ». Après la suppression, la fenêtre reste ouverte
+  texte « « {nom} » et ses séances prévues disparaîtront. Les séances que tu as déjà faites restent dans ton
+  historique. » (aucun texte affiché ne nomme un appareil), actions « Supprimer » et « Garder ». Après la suppression, la fenêtre reste ouverte
   sur la liste à jour ; si c’était le cycle montré, le Plan revient à la règle de `cycleDuPlan`.
 - **Ce qui ne se supprime pas ici** : un cycle validé (en cours, à venir ou terminé). Il fait partie de l’historique des
   bilans ; l’arrêter avant la fin reste une autre tâche.

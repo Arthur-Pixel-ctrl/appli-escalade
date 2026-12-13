@@ -217,6 +217,18 @@ export async function supprimerCycle(id: string): Promise<void> {
   await supprimer('cycles', id)
 }
 
+/**
+ * Supprime un cycle brouillon (M-3, O-14) : le cycle, ses phases, leurs objectifs et ses séances planifiées, en suppression
+ * douce synchronisée. Refuse un cycle validé (il fait partie de l'historique) ou inconnu. Les séances réalisées ne sont
+ * jamais touchées : elles restent dans l'historique.
+ */
+export async function supprimerBrouillon(cycleId: string): Promise<void> {
+  const cycle = (await lireCycles()).find((c) => c.id === cycleId && !c.supprimeLe)
+  if (!cycle) throw new Error('Ce cycle n’existe pas.')
+  if (cycle.etat !== 'brouillon') throw new Error('Un cycle validé ne se supprime pas.')
+  await supprimerCycle(cycleId)
+}
+
 // Déplacer, sauter, annuler le saut (C-05, organisation-par-usage.md § 7.14) : le document entier est réécrit ;
 // si un autre appareil modifie la même séance sans réseau, la modification la plus récente gagne.
 

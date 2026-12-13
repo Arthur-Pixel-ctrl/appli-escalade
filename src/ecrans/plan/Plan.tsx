@@ -5,7 +5,7 @@ import { jourLocal, lireProfil } from '../../donnees/base.ts'
 import type { AccentPhase, Cycle, DouleurDeclaree, ExercicePerso, FormeDuJour, NiveauDetail, ObjectifSpecifique, PhaseCycle, Profil, Reglages, SeancePlanifiee, SeanceRealisee } from '../../donnees/modele.ts'
 import { PROFIL_VIDE, poutreEffective } from '../../donnees/profil.ts'
 import { niveauAffiche } from '../../donnees/niveaux.ts'
-import { avecDate, avecSaut, enregistrerCycle, enregistrerPhase, enregistrerSeancePlanifiee, lireCycles, lireExercicesPerso, lirePlanDuCycle, sansSaut, statutSeance, supprimerCycle } from '../../donnees/plan.ts'
+import { avecDate, avecSaut, enregistrerCycle, enregistrerPhase, enregistrerSeancePlanifiee, lireCycles, lireExercicesPerso, lirePlanDuCycle, sansSaut, statutSeance, supprimerBrouillon, supprimerCycle } from '../../donnees/plan.ts'
 import { ecrire, lireTous, lireUn, supprimer, surDonneesChangees } from '../../donnees/stockage.ts'
 import { genererCycle, toutesLesFiches } from '../../regles/index.ts'
 import { useEcranLarge } from '../../miseEnPage/useEcranLarge.ts'
@@ -19,8 +19,10 @@ import { CommentPreparer, type CheminDePreparation } from './CommentPreparer.tsx
 import '../../styles/plan.css'
 import { Bibliotheque } from '../exercices/Bibliotheque.tsx'
 import { NouveauCycle } from './NouveauCycle.tsx'
+import { LigneAutreCycle, MesCycles } from './MesCycles.tsx'
+import { nombreDeCycles } from './MesCycles.outils.ts'
 import { estPremierCycle, phraseBandeauPlanPropose } from './NouveauCycle.outils.ts'
-import { cycleDuPlan, nouveauCycleVide, phraseAutreCycle, vueParDefaut, type DemandeCycle } from './Plan.outils.ts'
+import { cycleDuPlan, nouveauCycleVide, vueParDefaut, type DemandeCycle } from './Plan.outils.ts'
 import { positionDeLaSemaine, semaineAChange } from './VueSemaine.outils.ts'
 import { VueCycle, type ObjectifChoisi } from './VueCycle.tsx'
 import { VuePhase, type ChangementSeances } from './VuePhase.tsx'
@@ -58,18 +60,20 @@ function SelecteurVue({ vue, onChoisir }: { vue: Vue; onChoisir: (v: Vue) => voi
 interface Donnees {
   cycle: Cycle
   autre: Cycle | undefined // l'autre cycle utile, proposé en une ligne (cycle en cours ou brouillon)
+  cycles: Cycle[] // tous les cycles : « Mes cycles » (O-14)
   phases: PhaseCycle[]
   seances: SeancePlanifiee[]
   objectifs: ObjectifSpecifique[]
 }
 
 async function lireDonnees(choisiId: string | undefined): Promise<Donnees | null> {
-  const { montre: cycle, autre } = cycleDuPlan(await lireCycles(), jourLocal(), choisiId)
+  const cycles = await lireCycles()
+  const { montre: cycle, autre } = cycleDuPlan(cycles, jourLocal(), choisiId)
   if (!cycle) return null
   const { phases, seances } = await lirePlanDuCycle(cycle.id)
   const ids = new Set(phases.map((p) => p.id))
   const objectifs = (await lireTous<ObjectifSpecifique>('objectifsSpecifiques')).filter((o) => ids.has(o.phaseId))
-  return { cycle, autre, phases, seances, objectifs }
+  return { cycle, autre, cycles, phases, seances, objectifs }
 }
 
 // Ce que le moteur a besoin de savoir en plus du plan : douleurs, forme du jour, séances faites, réglages, exercices perso.
@@ -134,6 +138,8 @@ export function Plan({ onOuvrirProfil, onEnregistrerProfil, semaineInitiale, pre
   const [page, setPage] = useState<Page>(preparerInitial ? 'preparer' : 'plan')
   // Le chemin choisi dans U-04 : il ouvre la fenêtre « Nouveau cycle » (null = fermée).
   const [chemin, setChemin] = useState<CheminDePreparation | null>(null)
+  // La fenêtre « Mes cycles » (O-14, M-3).
+  const [mesCycles, setMesCycles] = useState(false)
   // Le cycle choisi dans cette visite (après une création, ou par « Ouvrir ») : une ref suffit, rien ne s'affiche avec lui.
   const choisiId = useRef<string | undefined>(undefined)
   // Vrai tant que la vue d'ouverture reste à choisir : au premier chargement, puis quand on change de cycle.
@@ -325,6 +331,22 @@ export function Plan({ onOuvrirProfil, onEnregistrerProfil, semaineInitiale, pre
   }
   // « Ouvrir » de la ligne « autre cycle » : il devient le cycle montré, avec sa vue d'ouverture.
   const ouvrirAutreCycle = (cycleId: string) => { montrerLeNouveau(cycleId, true) }
+  // « Ouvrir » de « Mes cycles » : le cycle devient le cycle montré, dans la vue Cycle (O-14).
+  const ouvrirDepuisMesCycles = (cycleId: string) => {
+    setMesCycles(false)
+    setVue('cycle')
+    montrerLeNouveau(cycleId, false)
+  }
+  // « Supprimer » un brouillon : la suppression est écrite tout de suite (pas de file), puis le plan se relit.
+  // Si c'était le cycle montré, `cycleDuPlan` reprend la main ; s'il ne reste aucun cycle, la fenêtre se ferme.
+  const supprimerUnBrouillon = async (cycleId: string) => {
+    await supprimerBrouillon(cycleId)
+    if (choisiId.current === cycleId) choisiId.current = undefined
+    for (const cle of [...enAttente.current.keys()]) if (cle === `cycle-${cycleId}`) enAttente.current.delete(cle)
+    if (nombreDeCycles(await lireCycles()) === 0) setMesCycles(false)
+    if (donnees?.cycle.id === cycleId) vueAChoisir.current = true // le cycle montré a disparu : on rouvre le suivant à sa vue du jour
+    recharger()
+  }
 
   // « Proposer un plan » : le générateur compose, puis on enregistre tout. Rien n'est écrit tant qu'il n'a pas fini.
   const proposer = async (demande: DemandeCycle) => {
@@ -537,10 +559,10 @@ export function Plan({ onOuvrirProfil, onEnregistrerProfil, semaineInitiale, pre
   const selecteurVue = (
     <div className="plan-commun">
       {donnees.autre && (
-        <div className="plan-autre-cycle">
-          <p className="mention">{phraseAutreCycle(donnees.autre, jourLocal())}</p>
-          <button type="button" className="bouton-texte" onClick={() => ouvrirAutreCycle(donnees.autre!.id)}>Ouvrir</button>
-        </div>
+        <LigneAutreCycle
+          autre={donnees.autre} aujourdhui={jourLocal()} nombreDeCycles={nombreDeCycles(donnees.cycles)}
+          onOuvrir={() => ouvrirAutreCycle(donnees.autre!.id)} onMesCycles={() => setMesCycles(true)}
+        />
       )}
       <div className="plan-commun-vues">
         <SelecteurVue vue={vue} onChoisir={setVue} />
@@ -599,6 +621,12 @@ export function Plan({ onOuvrirProfil, onEnregistrerProfil, semaineInitiale, pre
   return (
     <main className="ecran plan-ecran">
       {feuilleAvant}
+      {mesCycles && (
+        <MesCycles
+          cycles={donnees.cycles} aujourdhui={aujourdhui} montreId={donnees.cycle.id}
+          onOuvrir={ouvrirDepuisMesCycles} onSupprimer={supprimerUnBrouillon} onFermer={() => setMesCycles(false)}
+        />
+      )}
       {echecEcriture && (
         <Avertissement niveau="avertissement" titre="Changement pas encore enregistré">Nouvel essai dans quelques secondes. Tes changements restent à l’écran.</Avertissement>
       )}
@@ -690,6 +718,8 @@ export function Plan({ onOuvrirProfil, onEnregistrerProfil, semaineInitiale, pre
           onObjectifs={changerObjectifs}
           onNiveau={changerNiveau}
           onNouveauCycle={() => aller('preparer', 'plan-nouveau-cycle')}
+          nombreDeCycles={nombreDeCycles(donnees.cycles)}
+          onMesCycles={() => setMesCycles(true)}
           onOuvrirSemaine={ouvrirSemaine}
           selecteurVue={selecteurVue}
           avertissements={avertissements}

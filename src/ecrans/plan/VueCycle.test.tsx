@@ -92,3 +92,22 @@ describe('VueCycle, organisation du cycle (H15)', () => {
     expect(html).toContain('Linéaire, une qualité après l’autre')
   })
 })
+
+describe('VueCycle, ligne « Mes cycles » (M-3)', () => {
+  const avec = (extra: { nombreDeCycles?: number; onMesCycles?: () => void }) => renderToStaticMarkup(
+    <VueCycle
+      cycle={cycle} phases={phases} seances={seances} objectifs={[]} aujourdhui="2026-12-02"
+      onCycle={rien} onPhase={rien} onObjectifs={rien} onNiveau={rien} onNouveauCycle={rien} onOuvrirSemaine={rien}
+      selecteurVue={<p>Choix de la vue</p>} avertissements={AUCUN_AVERTISSEMENT} onGarder={rien} {...extra}
+    />,
+  ).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ')
+  it('dit « Mes cycles · 3 cycles » avec « Voir »', () => {
+    const texte = avec({ nombreDeCycles: 3, onMesCycles: rien })
+    expect(texte).toContain('Mes cycles · 3 cycles')
+    expect(texte).toContain('Voir')
+  })
+  it('un seul cycle : « 1 cycle » ; sans la fenêtre, pas de ligne', () => {
+    expect(avec({ nombreDeCycles: 1, onMesCycles: rien })).toContain('Mes cycles · 1 cycle ')
+    expect(avec({})).not.toContain('Mes cycles')
+  })
+})

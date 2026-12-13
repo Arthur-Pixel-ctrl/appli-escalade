@@ -1,0 +1,20 @@
+/* Fenêtre « Mes cycles » (O-14, R-10). Variables de index.css uniquement. */
+.mes-cycles h2:focus { outline: none; }
+.mes-cycles h2:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+.mes-cycles-tete { display: flex; justify-content: space-between; align-items: center; gap: var(--espace-3); margin: calc(-1 * var(--espace-2)) 0 0; }
+.mes-cycles-tete .bouton-discret { padding-left: 0; text-decoration: none; color: var(--texte-2); }
+.mes-cycles-groupe { display: flex; flex-direction: column; gap: var(--espace-1); }
+.mes-cycles-liste { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; }
+.mes-cycles-ligne { display: flex; flex-direction: column; gap: var(--espace-1); padding: var(--espace-2) 0; border-top: 1px solid var(--filet); }
+.mes-cycles-liste > :last-child { border-bottom: 1px solid var(--filet); }
+.mes-cycles-info { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.mes-cycles-info p { margin: 0; overflow-wrap: anywhere; }
+.mes-cycles-actions { display: flex; flex-wrap: wrap; gap: var(--espace-2); }
+.mes-cycles-actions .bouton-texte { width: auto; padding: 0 var(--espace-3); }
+/* « Supprimer » : texte brique, jamais en résine. */
+.bouton-texte.texte-danger { color: var(--arret); }
+/* À partir de 600 px, les actions passent à droite de la ligne. */
+@media (min-width: 600px) {
+  .mes-cycles-ligne { flex-direction: row; align-items: center; justify-content: space-between; gap: var(--espace-3); }
+  .mes-cycles-actions { flex: none; flex-wrap: nowrap; }
+}

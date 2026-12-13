@@ -202,11 +202,11 @@ export function cycleAMontrer(cycles: Cycle[]): Cycle | undefined {
 
 /**
  * Le cycle que le Plan montre, et « l'autre » cycle utile à proposer en une ligne (OU § 7.3).
- * Montré : le cycle choisi dans cette visite s'il est encore là (ni supprimé ni abandonné), sinon le cycle en cours,
+ * Montré : le cycle choisi dans cette visite s'il est encore là (pas supprimé ; un cycle arrêté se choisit dans « Mes cycles »), sinon le cycle en cours,
  * sinon le plus récemment modifié. Pourquoi : un brouillon du cycle suivant ne doit pas cacher la semaine qu'on fait.
  */
 export function cycleDuPlan(cycles: Cycle[], aujourdhui: DateISO, choisiId?: string): { montre: Cycle | undefined; autre: Cycle | undefined } {
-  const choisi = choisiId === undefined ? undefined : cycles.find((c) => c.id === choisiId && !c.supprimeLe && !c.abandonneLe)
+  const choisi = choisiId === undefined ? undefined : cycles.find((c) => c.id === choisiId && !c.supprimeLe)
   const enCours = cycleEnCours(cycles, aujourdhui)
   const recent = cycleAMontrer(cycles)
   const montre = choisi ?? enCours ?? recent

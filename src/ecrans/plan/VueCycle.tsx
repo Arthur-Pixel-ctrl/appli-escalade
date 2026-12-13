@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from 'react'
 import { Avertissement } from '../../composants/Avertissement.tsx'
 import { BandeSemaines } from '../../composants/BandeSemaines.tsx'
+import { phraseNombreDeCycles } from './MesCycles.outils.ts'
 import { Confirmation } from '../../composants/Confirmation.tsx'
 import { philosophieEffective, type AccentPhase, type Cycle, type DateISO, type NiveauDetail, type ObjectifSpecifique, type PhaseCycle, type SemainePlan, type SeancePlanifiee } from '../../donnees/modele.ts'
 import { ETIQUETTES_GUIDAGE, type Guidage } from '../../donnees/niveaux.ts'
@@ -38,6 +39,9 @@ interface Props {
   /** Change le niveau du cycle ; `effacerNiveauxPropres` remet aussi les séances au niveau du cycle. */
   onNiveau: (niveau: NiveauDetail, effacerNiveauxPropres: boolean) => void
   onNouveauCycle: () => void
+  /** (M-3, O-14) « Mes cycles · n cycles » avec « Voir » dans les réglages ; sans eux, la ligne n'est pas montrée. */
+  nombreDeCycles?: number
+  onMesCycles?: () => void
   /** Mène à la vue Semaine (« Ouvrir la semaine N », clic sur une semaine). */
   onOuvrirSemaine: (numero: number) => void
   /** L'en-tête commun du Plan (autre cycle, choix « Cycle · Phase · Semaine », « Exercices »), tenu par Plan.tsx. */
@@ -54,7 +58,7 @@ const TYPES_CHOISIS: SemainePlan['type'][] = ['charge', 'allegee', 'affutage']
 
 // Écran O-03 : la structure du cycle. Sur large, trois colonnes de phases ; sous 1 024 px (OU § 7.4), l'essentiel d'abord,
 // les réglages et les phases dans des replis. Mêmes données, mêmes mots, mêmes fonctions : seule la disposition change.
-export function VueCycle({ cycle, phases, seances, objectifs, aujourdhui, onCycle, onPhase, onObjectifs, onNiveau, onNouveauCycle, onOuvrirSemaine, selecteurVue, avertissements, onGarder, onOuvrirProfil }: Props) {
+export function VueCycle({ cycle, phases, seances, objectifs, aujourdhui, onCycle, onPhase, onObjectifs, onNiveau, onNouveauCycle, nombreDeCycles, onMesCycles, onOuvrirSemaine, selecteurVue, avertissements, onGarder, onOuvrirProfil }: Props) {
   // Ici seuls les avertissements de plan et de phase s'ouvrent : pas de séance, donc pas de correction en un clic.
   const actionsPlan: AvertissementsFiche = {
     propres: [], liees: [], peutDecaler: () => false, onDecaler: () => {},
@@ -81,6 +85,9 @@ export function VueCycle({ cycle, phases, seances, objectifs, aujourdhui, onCycl
   // ils se lisent ici une seule fois.
   const objectifsCycle = objectifsDuCycle(objectifs)
   const reglageObjectifs = <ObjectifsDuCycle objectifs={objectifsCycle} onChoisir={() => setObjectifsOuverts(true)} />
+  const reglageMesCycles = nombreDeCycles !== undefined && onMesCycles && nombreDeCycles > 0
+    ? <MesCyclesReglage nombre={nombreDeCycles} onVoir={onMesCycles} />
+    : null
 
   // Les deux réglages à boutons, les mêmes dans l'en-tête large et dans le repli étroit.
   const reglageSeances = <SeancesParSemaine cycle={cycle} onCycle={onCycle} />
@@ -109,6 +116,7 @@ export function VueCycle({ cycle, phases, seances, objectifs, aujourdhui, onCycl
         {reglageNiveau}
         <ObjectifDuCycle cycle={cycle} onChanger={(objectif) => onCycle({ ...cycle, objectif })} />
         {reglageObjectifs}
+        {reglageMesCycles}
       </div>
 
       <div className="plan-actions">
@@ -196,6 +204,7 @@ export function VueCycle({ cycle, phases, seances, objectifs, aujourdhui, onCycl
             {reglageNiveau}
             <ObjectifDuCycle cycle={cycle} onChanger={(objectif) => onCycle({ ...cycle, objectif })} />
             {reglageObjectifs}
+            {reglageMesCycles}
             <button type="button" id="plan-nouveau-cycle" className="bouton-second" onClick={onNouveauCycle}>Nouveau cycle</button>
           </div>
         </Repli>
@@ -694,6 +703,18 @@ function objectifsDuCycle(objectifs: ObjectifSpecifique[]): ObjectifChoisi[] {
 }
 
 // Les objectifs du cycle, lus comme une information ; « Choisir » ou « Changer » ouvre la fenêtre O-09.
+// (M-3, O-14) Une ligne lue « Mes cycles · 3 cycles », « Voir » à côté : la fenêtre liste chaque cycle.
+function MesCyclesReglage({ nombre, onVoir }: { nombre: number; onVoir: () => void }) {
+  return (
+    <div className="reglage">
+      <div className="reglage-ligne">
+        <p className="libelle reglage-valeur">Mes cycles · {phraseNombreDeCycles(nombre)}</p>
+        <button type="button" id="plan-mes-cycles" className="bouton-discret" aria-label="Voir mes cycles" onClick={onVoir}>Voir</button>
+      </div>
+    </div>
+  )
+}
+
 function ObjectifsDuCycle({ objectifs, onChoisir }: { objectifs: ObjectifChoisi[]; onChoisir: () => void }) {
   if (objectifs.length === 0) {
     return <button type="button" className="bouton-texte bouton-aligne" onClick={onChoisir}>Ajouter un point à travailler</button>

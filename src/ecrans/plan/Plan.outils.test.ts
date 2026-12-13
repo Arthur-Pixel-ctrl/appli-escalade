@@ -118,11 +118,14 @@ describe('cycleDuPlan', () => {
     expect(montre?.id).toBe('brouillon')
     expect(autre?.id).toBe('en-cours')
   })
-  it('oublie un cycle choisi qui a été supprimé ou abandonné', () => {
+  it('oublie un cycle choisi qui a été supprimé', () => {
     const supprime = { ...brouillon, supprimeLe: '2026-11-29T10:00:00.000Z' }
     expect(cycleDuPlan([enCours, supprime], AUJOURDHUI, 'brouillon').montre?.id).toBe('en-cours')
+  })
+  it('montre un cycle arrêté quand on l’a choisi dans « Mes cycles » (O-14), mais jamais de lui-même', () => {
     const abandonne = { ...brouillon, abandonneLe: '2026-11-29T10:00:00.000Z' }
-    expect(cycleDuPlan([enCours, abandonne], AUJOURDHUI, 'brouillon').montre?.id).toBe('en-cours')
+    expect(cycleDuPlan([enCours, abandonne], AUJOURDHUI, 'brouillon').montre?.id).toBe('brouillon')
+    expect(cycleDuPlan([enCours, abandonne], AUJOURDHUI).montre?.id).toBe('en-cours')
   })
   it('un choix inconnu est ignoré', () => {
     expect(cycleDuPlan([enCours], AUJOURDHUI, 'inconnu').montre?.id).toBe('en-cours')
