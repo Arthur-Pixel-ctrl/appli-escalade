@@ -82,5 +82,5 @@
   /* Progression et le Profil gardent une colonne lisible, collée à gauche. */
   .espace-progression { max-width: 640px; }
 }
-/* Le profil de la structure large (sommaire + sections) a besoin de plus de place. */
-.espace-profil { max-width: 920px; }
+/* Le profil de la structure large : deux colonnes (UX-01). */
+.espace-profil { max-width: 1216px; }

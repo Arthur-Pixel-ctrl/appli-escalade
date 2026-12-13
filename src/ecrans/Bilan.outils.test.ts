@@ -3,7 +3,7 @@ import { protocoleParId } from '../donnees/bibliotheque/index.ts'
 import type { Cycle, ResultatTest, SeanceRealisee } from '../donnees/modele.ts'
 import { completerProfil, type Profil } from '../donnees/profil.ts'
 import {
-  bilanDuMoment, comparer, etapesDuBilan, etatDuBilan, fenetreDuBilan, NOM_BILAN, testRepere, TESTS_REPERES,
+  bilanDuMoment, comparer, etapesDuBilan, etatDuBilan, fenetreDuBilan, NOM_BILAN, profilApresTractions, testRepere, TESTS_REPERES,
 } from './Bilan.outils.ts'
 
 // Un grimpeur adulte, 3 ans de pratique, 8 tractions, sans poutre régulière : le cas d'Arthur sans poutre.
@@ -99,5 +99,16 @@ describe('bilan de départ et de fin (H14)', () => {
     expect(comparer(testRepere('test-tractions-strictes-max')!, 12, 15)).toEqual({ texte: '12 → 15 tractions', ecart: '+3', progres: true })
     expect(comparer(testRepere('test-mobilite-ecart-debout')!, 31, 28)).toEqual({ texte: '31 → 28 cm', ecart: '−3 cm', progres: true })
     expect(comparer(testRepere('test-suspension-bras-flechis')!, 38, 38).ecart).toBe('=')
+  })
+})
+
+describe('profilApresTractions', () => {
+  it('le test des tractions propres remplit le prérequis du profil', () => {
+    expect(profilApresTractions(completerProfil({ tractionsStrictes: null }), [{ testId: 'test-tractions-strictes-max', valeur: 11 }])?.tractionsStrictes).toBe(11)
+    expect(profilApresTractions(profil, [{ testId: 'test-tractions-strictes-max', valeur: 52 }])?.tractionsStrictes).toBe(40)
+  })
+  it('rien à enregistrer sans résultat de tractions ou avec le même nombre', () => {
+    expect(profilApresTractions(profil, [{ testId: 'test-powerslap', valeur: 3 }])).toBeNull()
+    expect(profilApresTractions(profil, [{ testId: 'test-tractions-strictes-max', valeur: 8 }])).toBeNull()
   })
 })

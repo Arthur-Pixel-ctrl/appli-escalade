@@ -1,29 +1,42 @@
-/* L'espace Profil : sections sous 1 024 px, sommaire et sections ouvertes au-dessus (R-10).
-   Variables de index.css uniquement. */
+/* L'espace Profil : sections sous 1 024 px ; au-dessus (UX-01, 13/12), deux colonnes : « Mon profil » à gauche,
+   les autres sections en fiches à droite. Variables de index.css uniquement (R-10). */
 
 .profil { min-width: 0; }
-.profil-corps { min-width: 0; }
+.profil-corps { min-width: 0; display: flex; flex-direction: column; gap: var(--espace-5); }
+.profil-principal { min-width: 0; }
 
 /* Les sections se suivent à la même distance, repliées ou ouvertes. */
 .profil-sections { display: flex; flex-direction: column; gap: var(--espace-5); min-width: 0; }
 /* Le contenu d'un repli ouvert : ses blocs ne se touchent pas. */
-.profil-sections .repli-zone { display: flex; flex-direction: column; gap: var(--espace-4); padding-top: var(--espace-3); }
-/* Le sommaire fait défiler jusqu'au titre : on garde un peu d'air au-dessus. */
-.profil-sections h2 { scroll-margin-top: var(--espace-5); }
+.profil .repli-zone { display: flex; flex-direction: column; gap: var(--espace-4); padding-top: var(--espace-3); }
+
+/* Sans douleur ouverte : le titre, « Aucune en ce moment » et « Déclarer une douleur » sur une ou deux lignes. */
+.profil-douleurs-vide { display: flex; flex-wrap: wrap; align-items: center; column-gap: var(--espace-3); border-top: 1px solid var(--filet); padding-top: var(--espace-2); }
+.profil-douleurs-vide h2 { margin: 0; font-family: var(--police-titre); font-size: 17px; font-weight: 700; text-transform: none; letter-spacing: 0; }
+.profil-douleurs-vide .texte-2 { margin: 0; flex: 1; }
 
 /* Constat de PIV-04 : la case à cocher gardait la taille du navigateur (13 px) au lieu de celle du texte (RU-11).
    Pour toutes les `.case` : celles de « Mémoriser la clé » et celles de « Préciser la douleur » (signaux d'arrêt). */
 .case input { font-size: 16px; }
 
 /* Les textes d'aide ne dépassent pas la largeur de la colonne. */
-.profil-sections p { overflow-wrap: anywhere; }
+.profil-corps p { overflow-wrap: anywhere; }
 
-/* Sommaire : seulement sur large (RU-07, exception d), à gauche, collé en haut pendant le défilement. */
+/* Le formulaire du profil, sur une colonne jusqu'à 768 px, puis sur deux : les champs courts côte à côte,
+   les groupes longs (jours, lieux, fiche des exercices exigeants, bouton) sur toute la largeur. */
+@media (min-width: 768px) {
+  .profil-formulaire { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--espace-5) var(--espace-6); align-items: start; }
+  .profil-formulaire > .pleine { grid-column: 1 / -1; }
+}
+
 @media (min-width: 1024px) {
-  .profil-corps { display: grid; grid-template-columns: 180px minmax(0, 640px); gap: var(--espace-6); align-items: start; }
-  .profil-sommaire { position: sticky; top: var(--espace-5); display: flex; flex-direction: column; align-items: flex-start; }
-  .profil-sommaire .bouton-texte { width: auto; text-align: left; padding: 0; text-decoration: none; color: var(--texte-2); }
+  .profil-corps { display: grid; grid-template-columns: minmax(0, 2fr) minmax(300px, 1fr); gap: var(--espace-6); align-items: start; }
+  /* Les sections de droite deviennent des fiches. */
+  .profil-sections > section, .profil-sections > div { background: var(--surface); border: 2px solid var(--texte); border-radius: var(--rayon-carte); box-shadow: var(--ombre-carte); padding: var(--espace-4) var(--espace-5); }
+  .profil-sections .sous-titre { margin: 0; }
+  .profil-douleurs-vide { border-top: 2px solid var(--texte); padding-top: var(--espace-4); }
 }
-@media (hover: hover) and (min-width: 1024px) {
-  .profil-sommaire .bouton-texte:hover { color: var(--texte); text-decoration: underline; }
-}
+
+/* « Où tu t’entraînes » : des libellés longs, une option par ligne quand la colonne est étroite. */
+.profil-formulaire .choix.lieux { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
+.profil-formulaire .choix.lieux button { padding: var(--espace-2) var(--espace-3); }

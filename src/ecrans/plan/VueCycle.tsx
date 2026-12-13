@@ -246,30 +246,50 @@ function NomDuCycle({ nom, avecLibelle = false, onChanger }: { nom: string; avec
 // Séances par semaine : quatre choix, enregistrés aussitôt (les avertissements se recalculent dans `Plan`).
 function SeancesParSemaine({ cycle, onCycle }: { cycle: Cycle; onCycle: (c: Cycle) => void }) {
   return (
-    <fieldset className="question">
-      <legend className="libelle">Séances par semaine</legend>
-      <div className="choix quatre">
+    <Reglage libelle="Séances par semaine" valeur={String(cycle.seancesParSemaine)}>
+      <div className="choix quatre" role="group" aria-label="Séances par semaine">
         {[2, 3, 4, 5].map((n) => (
           <button key={n} type="button" aria-pressed={cycle.seancesParSemaine === n}
             onClick={() => n !== cycle.seancesParSemaine && onCycle({ ...cycle, seancesParSemaine: n })}>{n}</button>
         ))}
       </div>
-    </fieldset>
+    </Reglage>
+  )
+}
+
+// (UX-01, retour d'Arthur du 13/12) Un réglage déjà choisi se lit comme une information ; ses choix n'apparaissent
+// qu'après « Changer ». On distingue ainsi ce qui est décidé de ce qui reste à choisir.
+function Reglage({ libelle, valeur, children, libelleChanger = 'Changer', ouvertAuDepart = false }: {
+  libelle: string; valeur: ReactNode; children: ReactNode; libelleChanger?: string; ouvertAuDepart?: boolean
+}) {
+  const [ouvert, setOuvert] = useState(ouvertAuDepart)
+  const idZone = useId()
+  return (
+    <div className="reglage">
+      <div className="reglage-ligne">
+        <p className="mention">{libelle}</p>
+        <p className="libelle reglage-valeur">{valeur}</p>
+        <button type="button" className="bouton-discret" aria-expanded={ouvert} aria-controls={idZone}
+          aria-label={ouvert ? `Fermer : ${libelle}` : `${libelleChanger} : ${libelle}`} onClick={() => setOuvert(!ouvert)}>
+          {ouvert ? 'Fermer' : libelleChanger}
+        </button>
+      </div>
+      {ouvert && <div className="reglage-zone pile" id={idZone}>{children}</div>}
+    </div>
   )
 }
 
 // Niveau : changer demande d'abord confirmation (fenêtre `ChangerNiveau`).
 function NiveauDuCycle({ niveau, onDemander }: { niveau: NiveauDetail; onDemander: (n: NiveauDetail) => void }) {
   return (
-    <fieldset className="question">
-      <legend className="libelle">Niveau : {ETIQUETTES_NIVEAU[niveau]}</legend>
-      <div className="choix trois">
+    <Reglage libelle="Détail des séances" valeur={ETIQUETTES_NIVEAU[niveau]}>
+      <div className="choix trois" role="group" aria-label="Détail des séances">
         {NIVEAUX_DETAIL.map((n) => (
           <button key={n} type="button" aria-pressed={niveau === n}
             onClick={() => n !== niveau && onDemander(n)}>{ETIQUETTES_NIVEAU[n]}</button>
         ))}
       </div>
-    </fieldset>
+    </Reglage>
   )
 }
 
@@ -316,17 +336,37 @@ function ObjectifDuCycle({ cycle, onChanger }: { cycle: Cycle; onChanger: (o: Cy
     const nouveau = propre === '' ? undefined : { libelle: propre, ...(d ? { date: d } : {}) }
     if (JSON.stringify(nouveau) !== JSON.stringify(cycle.objectif)) onChanger(nouveau)
   }
-  return (
+  // (UX-01) Facultatif, donc caché tant qu'il n'y en a pas : un bouton « Ajouter un objectif » ouvre les deux champs.
+  const [ouvert, setOuvert] = useState(false)
+  const objectif = cycle.objectif
+  const champs = (
     <div className="deux-champs plan-objectif">
-      <label className="champ">Objectif (facultatif)
-        <input value={libelle} maxLength={80} placeholder="Ex. Enchaîner mon 7a" onChange={(e) => setLibelle(e.target.value)}
+      <label className="champ">Ton objectif
+        <input value={libelle} maxLength={80} placeholder="Ex. Enchaîner mon 7a" autoFocus={ouvert} onChange={(e) => setLibelle(e.target.value)}
           onBlur={() => enregistrer(libelle, libelle.trim() === '' ? '' : date)} />
       </label>
-      <label className="champ">Date de l’objectif
+      <label className="champ">Pour quand (facultatif)
         <input type="date" value={date} disabled={libelle.trim() === ''}
           onChange={(e) => { setDate(e.target.value); enregistrer(libelle, e.target.value) }} />
       </label>
     </div>
+  )
+  if (!objectif && !ouvert) {
+    return <button type="button" className="bouton-texte bouton-aligne" onClick={() => setOuvert(true)}>Ajouter un objectif</button>
+  }
+  if (!objectif) {
+    return (
+      <div className="pile">
+        {champs}
+        <button type="button" className="bouton-texte bouton-aligne" onClick={() => { setOuvert(false); setLibelle(''); setDate('') }}>Pas d’objectif</button>
+      </div>
+    )
+  }
+  return (
+    <Reglage libelle="Objectif" libelleChanger="Modifier"
+      valeur={<>{objectif.libelle}{objectif.date ? <span className="texte-3"> · {dateLongue(objectif.date)}</span> : null}</>}>
+      {champs}
+    </Reglage>
   )
 }
 
@@ -350,6 +390,7 @@ function ColonnePhase({ etroit, cycle, phase, seances, objectifs, minutesMax, nu
   const idTitre = useId()
   const idAideObjectifs = useId()
   const pleine = objectifs.length >= NB_OBJECTIFS_MAX
+  const [reglerSemaines, setReglerSemaines] = useState(false)
   const debut = debutPhase(cycle, phase)
   // Rattachés à la phase seule (ni semaine ni séance) : on les ouvre ici, au niveau le plus précis.
   // Étroit : les arrêts de portée phase ne sont pas répétés dans un repli (le compte de la phase les porte).
@@ -377,12 +418,15 @@ function ColonnePhase({ etroit, cycle, phase, seances, objectifs, minutesMax, nu
         <p className="donnee">{dateCourte(debut)} → {dateCourte(ajouterJours(debut, 27))}</p>
       </div>
 
-      <label className="champ">Accent de la phase
-        <select value={phase.accent ?? ''} onChange={(e) => onPhase({ ...phase, accent: e.target.value === '' ? null : (e.target.value as AccentPhase) })}>
-          <option value="">Pas encore choisi</option>
-          {ACCENTS.map((a) => <option key={a} value={a}>{ETIQUETTES_ACCENT[a]}</option>)}
-        </select>
-      </label>
+      {/* (UX-01) L'accent choisi se lit ; le menu n'apparaît qu'après « Changer », ou d'emblée s'il reste à choisir. */}
+      <Reglage libelle="Accent" valeur={phase.accent === null ? 'Pas encore choisi' : ETIQUETTES_ACCENT[phase.accent]} ouvertAuDepart={phase.accent === null}>
+        <label className="champ">Accent de la phase {phase.ordre}
+          <select value={phase.accent ?? ''} onChange={(e) => onPhase({ ...phase, accent: e.target.value === '' ? null : (e.target.value as AccentPhase) })}>
+            <option value="">Pas encore choisi</option>
+            {ACCENTS.map((a) => <option key={a} value={a}>{ETIQUETTES_ACCENT[a]}</option>)}
+          </select>
+        </label>
+      </Reglage>
       {phase.accent === null && <p className="annotation">Choisis l’accent de la phase</p>}
 
       <div className="pile">
@@ -439,6 +483,7 @@ function ColonnePhase({ etroit, cycle, phase, seances, objectifs, minutesMax, nu
                 <span style={{ width: `${Math.round(chargeRelative(resume.minutes, minutesMax) * 100)}%` }} />
               </div>
               <button type="button" className="bouton-texte semaine-ouvrir" onClick={() => onOuvrirSemaine(numero)}>Ouvrir la semaine {numero}</button>
+              {reglerSemaines && <>
               <label className="champ semaine-type">Type de semaine {numero}
                 <select value={s.type} onChange={(e) => changerSemaine(s.numero, { type: e.target.value as SemainePlan['type'] })}>
                   {TYPES_CHOISIS.concat(s.type === 'transition' ? ['transition'] : []).map((t) => (
@@ -457,10 +502,15 @@ function ColonnePhase({ etroit, cycle, phase, seances, objectifs, minutesMax, nu
                   </div>
                 </fieldset>
               )}
+              </>}
             </li>
           )
         })}
       </ol>
+      {/* (UX-01) Le type de chaque semaine et la réduction de la semaine allégée sont déjà proposés : on les règle à la demande. */}
+      <button type="button" className="bouton-texte bouton-aligne" aria-expanded={reglerSemaines} onClick={() => setReglerSemaines(!reglerSemaines)}>
+        {reglerSemaines ? 'Fermer le réglage des semaines' : 'Régler les semaines'}
+      </button>
     </section>
   )
 }

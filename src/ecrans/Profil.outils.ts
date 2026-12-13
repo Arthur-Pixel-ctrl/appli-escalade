@@ -19,17 +19,12 @@ export function resumeProfil(p: Pick<Profil, 'prenom' | 'disciplinePrincipale' |
  * liste vide (jours, lieux). Les choix qui ont toujours une valeur (niveau, salle…) ne comptent pas.
  */
 export function champsACompleter(p: Profil): number {
+  // (UX-01, 13/12) Le facultatif (poids, point faible, objectif) et les exercices exigeants (réglés à la demande,
+  // tractions remplies par le bilan) ne comptent plus : seul ce qui sert au plan attend une réponse.
   const attendent = [
     p.prenom.trim() === '',
-    p.poidsCorpsKg === null,
-    p.pointsFaibles.trim() === '',
-    p.objectif.trim() === '',
     p.joursDisponibles.length === 0,
     p.lieux.length === 0,
-    p.tractionsStrictes === null,
-    p.tient15sSur25mm === null,
-    p.majeur === null,
-    p.grimpeEnTete === null,
   ]
   return attendent.filter(Boolean).length
 }

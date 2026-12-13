@@ -558,6 +558,8 @@ form.pile-large { gap: 24px; }
 .rail-vider { width: auto; align-self: flex-start; padding: 0; }
 .rail-remplacement { align-items: center; justify-content: space-between; padding: var(--espace-2); border: 2px dashed var(--accent); border-radius: var(--rayon-controle); background: var(--accent-doux); color: var(--texte); }
 .bouton-texte.bouton-en-ligne { display: inline; width: auto; min-height: 48px; padding: 0 var(--espace-1); }
+/* Un bouton texte aligné à gauche, à la largeur de son texte (« Ajouter un objectif », « Changer les phases »). */
+.bouton-texte.bouton-aligne { width: auto; align-self: flex-start; padding-left: 0; }
 .avertissement-ligne { max-width: 640px; }
 .semaine-colonne { min-width: 0; }
 .semaine-resume { display: flex; align-items: flex-end; justify-content: space-between; flex-wrap: wrap; gap: var(--espace-3); }

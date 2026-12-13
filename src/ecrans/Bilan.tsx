@@ -8,7 +8,7 @@ import { finCycle } from '../donnees/plan.ts'
 import type { Profil } from '../donnees/profil.ts'
 import { ecrire, lireTous, surDonneesChangees, surEcriture } from '../donnees/stockage.ts'
 import {
-  comparer, etatDuBilan, FENETRE_REPRISE_JOURS, fenetreDuBilan, formaterValeur, NOM_BILAN, resultatDansFenetre, resultatsDeDepart,
+  comparer, etatDuBilan, profilApresTractions, FENETRE_REPRISE_JOURS, fenetreDuBilan, formaterValeur, NOM_BILAN, resultatDansFenetre, resultatsDeDepart,
   type EtapeBilan, type TestRepere, type TypeBilan,
 } from './Bilan.outils.ts'
 import '../styles/bilan.css'
@@ -64,8 +64,9 @@ function Chronometre({ onArret }: { onArret: (secondes: number) => void }) {
   )
 }
 
-export function Bilan({ profil, cycle, type, onQuitter, onStop, onTerminer }: {
+export function Bilan({ profil, cycle, type, onQuitter, onStop, onTerminer, onProfil }: {
   profil: Profil
+  onProfil?: (p: Profil) => Promise<void> // le test des tractions met à jour le prérequis du profil (UX-01)
   cycle: Cycle
   type: TypeBilan
   onQuitter: () => void
@@ -112,6 +113,9 @@ export function Bilan({ profil, cycle, type, onQuitter, onStop, onTerminer }: {
     if (Object.keys(nouvelles).length > 0) return
     try {
       for (const r of aEcrire) await ecrire('resultatsTests', r)
+      // Le nombre de tractions mesuré devient celui du profil : il débloque (ou non) les exercices qui l'exigent.
+      const suite = profilApresTractions(profil, aEcrire)
+      if (suite && onProfil) await onProfil(suite).catch(() => {})
       setEchec(false)
       setChoisie(null)
     } catch {

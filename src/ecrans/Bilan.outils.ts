@@ -180,3 +180,15 @@ export function comparer(test: TestRepere, depart: number, fin: number): { texte
     progres: test.sensProgres === 'hausse' ? diff > 0 : diff < 0,
   }
 }
+
+/**
+ * (UX-01, retour d'Arthur du 13/12) Le test des tractions propres remplit le prérequis du profil : on ne le demande
+ * plus à la création du profil, puisque le bilan de départ le mesure. Rend le profil à enregistrer, ou null si rien
+ * ne change (pas de résultat de tractions, ou même nombre). Le profil plafonne à 40, comme son compteur.
+ */
+export function profilApresTractions(profil: Profil, resultats: Pick<ResultatTest, 'testId' | 'valeur'>[]): Profil | null {
+  const tractions = resultats.find((r) => r.testId === 'test-tractions-strictes-max')
+  if (!tractions) return null
+  const nombre = Math.max(0, Math.min(40, Math.round(tractions.valeur)))
+  return nombre === profil.tractionsStrictes ? null : { ...profil, tractionsStrictes: nombre }
+}

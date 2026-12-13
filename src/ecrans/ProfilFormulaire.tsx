@@ -60,15 +60,19 @@ export function ProfilFormulaire({ initial, titre, libelleValider, onValider, pr
   }
 
   const basculer = <V extends string>(liste: V[], valeur: V): V[] => (liste.includes(valeur) ? liste.filter((v) => v !== valeur) : [...liste, valeur])
+  // (UX-01, retour d'Arthur du 13/12) Le facultatif n'apparaît pas d'office : ouvert seulement s'il est déjà rempli.
+  const [precisions, setPrecisions] = useState(() => initial.poidsCorpsKg !== null || initial.pointsFaibles.trim() !== '' || initial.objectif.trim() !== '')
+  // Les prérequis des exercices exigeants : le bilan de départ mesure les tractions, le reste se règle à la demande.
+  const [exigeants, setExigeants] = useState(false)
 
   return (
-    <form className="pile-large" noValidate onSubmit={(e) => {
+    <form className="pile-large profil-formulaire" noValidate onSubmit={(e) => {
       e.preventDefault()
       // Sans prénom, on ne valide pas : message sous le champ et focus dessus.
       if (p.prenom.trim() === '') { setPrenomManquant(true); champPrenom.current?.focus(); return }
       onValider(p, zonesDouleur); setEnregistre(true)
     }}>
-      {titre && <h1 className="titre moyen">{titre}</h1>}
+      {titre && <h1 className="titre moyen pleine">{titre}</h1>}
 
       <label className={prenomManquant ? 'champ erreur' : 'champ'}>Prénom
         <input ref={champPrenom} name="prenom" autoComplete="off" aria-invalid={prenomManquant} aria-describedby={prenomManquant ? 'erreur-prenom' : undefined} value={p.prenom}
@@ -111,7 +115,7 @@ export function ProfilFormulaire({ initial, titre, libelleValider, onValider, pr
         options={[{ valeur: true, nom: 'Oui' }, { valeur: false, nom: 'Non' }]} />
 
       {premierLancement && (
-        <fieldset className="question">
+        <fieldset className="question pleine">
           <legend>Une douleur en ce moment ?</legend>
           <div className="choix trois">
             {ZONES.map((z) => (
@@ -130,7 +134,7 @@ export function ProfilFormulaire({ initial, titre, libelleValider, onValider, pr
 
       {!premierLancement && (
         <>
-          <fieldset className="question">
+          <fieldset className="question pleine">
             <legend>Jours disponibles</legend>
             <div className="choix sept">
               {JOURS.map((j) => (
@@ -141,9 +145,9 @@ export function ProfilFormulaire({ initial, titre, libelleValider, onValider, pr
             <p className="texte-3">Rien de coché : tous les jours sont possibles.</p>
           </fieldset>
 
-          <fieldset className="question">
+          <fieldset className="question pleine">
             <legend>Où tu t’entraînes</legend>
-            <div className="choix trois">
+            <div className="choix lieux">
               {LIEUX.map((l) => (
                 <button type="button" key={l.valeur} aria-pressed={p.lieux.includes(l.valeur)}
                   onClick={() => modifier('lieux', basculer(p.lieux, l.valeur))}>{l.nom}</button>
@@ -154,6 +158,10 @@ export function ProfilFormulaire({ initial, titre, libelleValider, onValider, pr
         </>
       )}
 
+      {!precisions && (
+        <button type="button" className="bouton-texte bouton-aligne pleine" onClick={() => setPrecisions(true)}>Ajouter des précisions (facultatif)</button>
+      )}
+      {precisions && <>
       <label className="champ">Poids du corps en kg (facultatif)
         <input name="poids" inputMode="decimal" autoComplete="off" placeholder="Par exemple 68…" value={p.poidsCorpsKg ?? ''}
           onChange={(e) => { const n = Number(e.target.value.replace(',', '.')); modifier('poidsCorpsKg', e.target.value.trim() === '' || Number.isNaN(n) ? null : n) }} />
@@ -167,14 +175,17 @@ export function ProfilFormulaire({ initial, titre, libelleValider, onValider, pr
       <label className="champ">Ton objectif (facultatif)
         <input name="objectif" autoComplete="off" placeholder="Par exemple 7B en bloc…" value={p.objectif} onChange={(e) => modifier('objectif', e.target.value)} />
       </label>
+      </>}
 
-      {/* Prérequis (F2-05) : regroupés sur une fiche pour les distinguer du reste du profil. */}
-      <section className="fiche pile-large" aria-labelledby="titre-prerequis">
-      {/* Un niveau sous le titre de l'écran : h2 s'il y a un h1 ici (premier lancement), h3 sous « Mon profil ». */}
-      {titre
-        ? <h2 className="sous-titre" id="titre-prerequis">Pour débloquer les exercices exigeants</h2>
-        : <h3 className="sous-titre" id="titre-prerequis">Pour débloquer les exercices exigeants</h3>}
-      <p className="texte-3">Si tu ne sais pas, laisse “Je ne sais pas” : par prudence, les exercices concernés ne te seront pas proposés.</p>
+      {/* Prérequis (F2-05). (UX-01, 13/12) Plus au premier lancement : le bilan de départ, fait avant la première séance,
+          mesure les tractions. Dans Profil, ils se règlent à la demande, sur une fiche à part. Non renseigné = prudence. */}
+      {!premierLancement && !exigeants && (
+        <button type="button" className="bouton-texte bouton-aligne pleine" aria-expanded={false} onClick={() => setExigeants(true)}>Exercices exigeants : ce que tu sais faire</button>
+      )}
+      {!premierLancement && exigeants && (
+      <section className="fiche pile-large pleine" aria-labelledby="titre-prerequis">
+      <h3 className="sous-titre" id="titre-prerequis">Exercices exigeants</h3>
+      <p className="texte-3">Ton bilan de départ remplit tes tractions. Pour le reste, laisse “Je ne sais pas” si tu n’es pas sûr : par prudence, les exercices concernés ne te seront pas proposés.</p>
       {modifieLe && (
         <p className="texte-3">Profil mis à jour le {new Intl.DateTimeFormat('fr-FR', { dateStyle: 'long' }).format(new Date(modifieLe))}.</p>
       )}
@@ -198,21 +209,21 @@ export function ProfilFormulaire({ initial, titre, libelleValider, onValider, pr
       <Choix<Reponse3> legende="Tu sais grimper et chuter en tête ?" colonnes="trois" valeur={versReponse3(p.grimpeEnTete)} onChange={(v) => modifier('grimpeEnTete', depuisReponse3(v))}
         options={[{ valeur: 'oui', nom: 'Oui' }, { valeur: 'non', nom: 'Non' }, { valeur: 'inconnu', nom: 'Je ne sais pas' }]} />
 
-      {!premierLancement && (
-        <fieldset className="question">
-          <legend>Repère de traction dans tes bilans</legend>
-          <div className="choix trois">
-            {REPERES.map((r) => (
-              <button type="button" key={r.valeur} aria-pressed={p.repereTraction === r.valeur} onClick={() => modifier('repereTraction', r.valeur)}>{r.nom}</button>
-            ))}
-          </div>
-          <p className="texte-3">Facultatif. C’est une moyenne de population, pas un objectif.</p>
-        </fieldset>
-      )}
+      <fieldset className="question">
+        <legend>Repère de traction dans tes bilans</legend>
+        <div className="choix trois">
+          {REPERES.map((r) => (
+            <button type="button" key={r.valeur} aria-pressed={p.repereTraction === r.valeur} onClick={() => modifier('repereTraction', r.valeur)}>{r.nom}</button>
+          ))}
+        </div>
+        <p className="texte-3">Facultatif. C’est une moyenne de population, pas un objectif.</p>
+      </fieldset>
+      <button type="button" className="bouton-texte bouton-aligne" onClick={() => setExigeants(false)}>Fermer</button>
       </section>
+      )}
 
-      <button className="bouton principal centre" type="submit"><strong>{libelleValider}</strong></button>
-      <p className="texte-3" role="status" aria-live="polite">{enregistre ? 'Profil enregistré.' : ''}</p>
+      <button className="bouton principal centre pleine" type="submit"><strong>{libelleValider}</strong></button>
+      <p className="texte-3 pleine" role="status" aria-live="polite">{enregistre ? 'Profil enregistré.' : ''}</p>
     </form>
   )
 }

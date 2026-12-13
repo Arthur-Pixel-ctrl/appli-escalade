@@ -11,7 +11,6 @@ import { lireDouleursOuvertes, marquerResolue } from '../donnees/douleurs.ts'
 import type { DouleurDeclaree } from '../donnees/modele.ts'
 import { ZONES } from '../donnees/profil.ts'
 import { lireUn } from '../donnees/stockage.ts'
-import { useEcranLarge } from '../miseEnPage/useEcranLarge.ts'
 import { DeclarerDouleur } from './DeclarerDouleur.tsx'
 import { champsACompleter, resumeChampsACompleter, resumeProfil } from './Profil.outils.ts'
 import { ProfilFormulaire } from './ProfilFormulaire.tsx'
@@ -24,16 +23,6 @@ const dateLisible = (jour: string) => {
   return jourLong.format(new Date(a, m - 1, j))
 }
 
-// Le sommaire de la structure large : les sections, dans l'ordre de la page (RU-07, exception d).
-const SOMMAIRE = [
-  { id: 'section-profil', nom: 'Mon profil' },
-  { id: 'section-douleurs', nom: 'Douleurs déclarées' },
-  { id: 'section-regles', nom: 'Règles' },
-  { id: 'section-entraineur', nom: 'Entraîneur virtuel' },
-  { id: 'section-compte', nom: 'Compte' },
-  { id: 'section-donnees', nom: 'À savoir et données' },
-]
-
 interface Props {
   profil: TypeProfil
   onEnregistrer: (p: TypeProfil) => void
@@ -43,10 +32,9 @@ interface Props {
 }
 
 // Espace Profil, le même à toutes les largeurs (OU § 10) : mon profil, douleurs déclarées, règles, entraîneur virtuel,
-// compte, données. Sous 1 024 px les sections sont des replis (sauf les douleurs) ; sur large, elles sont ouvertes
-// et un sommaire les relie.
+// compte, données. Sous 1 024 px les sections sont des replis (sauf les douleurs) ; sur large (UX-01, 13/12), deux
+// colonnes : « Mon profil » à gauche, sur toute sa largeur, et les autres sections en fiches à droite.
 export function Profil({ profil, onEnregistrer, onMisesEnGarde, onDonneesImportees, onCompte }: Props) {
-  const large = useEcranLarge()
   const { email, chargement } = useSession()
   const [message, setMessage] = useState('')
   const fichier = useRef<HTMLInputElement>(null)
@@ -74,15 +62,6 @@ export function Profil({ profil, onEnregistrer, onMisesEnGarde, onDonneesImporte
       setAResoudre(null)
       setErreurDouleurs('La douleur n’a pas pu être marquée comme résolue. Réessaie.')
     }
-  }
-
-  // Sommaire : le titre de la section reçoit le focus, pour les lecteurs d'écran (RU-14).
-  const aller = (id: string) => {
-    const titre = document.getElementById(id)?.querySelector<HTMLElement>('h2')
-    if (!titre) return
-    titre.setAttribute('tabindex', '-1')
-    titre.scrollIntoView({ block: 'start' })
-    titre.focus({ preventScroll: true })
   }
 
   const exporter = async () => {
@@ -119,25 +98,21 @@ export function Profil({ profil, onEnregistrer, onMisesEnGarde, onDonneesImporte
       <h1 className="titre moyen">Profil</h1>
       {resume && <p className="texte-2">{resume}</p>}
       <div className="profil-corps">
-        {large && (
-          <nav className="profil-sommaire" aria-label="Sections du profil">
-            {SOMMAIRE.filter((s) => s.id !== 'section-compte' || comptesDisponibles).map((s) => (
-              <button type="button" key={s.id} className="bouton-texte" onClick={() => aller(s.id)}>{s.nom}</button>
-            ))}
-          </nav>
-        )}
+        <div className="profil-principal" id="section-profil">
+          <Repli titre="Mon profil" resume={resumeChampsACompleter(champsACompleter(profil))}>
+            <ProfilFormulaire initial={profil} libelleValider="Enregistrer le profil" onValider={onEnregistrer} modifieLe={modifieLe} />
+          </Repli>
+        </div>
         <div className="profil-sections">
-          <div id="section-profil">
-            <Repli titre="Mon profil" resume={resumeChampsACompleter(champsACompleter(profil))}>
-              <ProfilFormulaire initial={profil} libelleValider="Enregistrer le profil" onValider={onEnregistrer} modifieLe={modifieLe} />
-            </Repli>
-          </div>
 
           {/* Jamais repliée (RU-04) : une douleur déclarée change les avertissements du plan. */}
-          <section className="pile-large" id="section-douleurs" aria-labelledby="titre-douleurs">
-            <h2 id="titre-douleurs" className="sous-titre">Douleurs déclarées</h2>
-            <p className="texte-3">Tant qu’elle n’est pas marquée comme résolue, une douleur déclarée compte dans les avertissements de ton plan et du jour.</p>
-            {douleurs && douleurs.length === 0 && <p className="texte-2">Aucune douleur déclarée.</p>}
+          {/* (UX-01, 13/12) Sans douleur, une seule ligne ; avec des douleurs ouvertes, la liste entière et son explication. */}
+          <section className={douleurs && douleurs.length > 0 ? 'pile-large' : 'profil-douleurs-vide'} id="section-douleurs" aria-labelledby="titre-douleurs">
+            <h2 id="titre-douleurs" className="sous-titre">Douleurs</h2>
+            {douleurs && douleurs.length > 0 && (
+              <p className="texte-3">Tant qu’elle n’est pas marquée comme résolue, une douleur déclarée compte dans les avertissements de ton plan et du jour.</p>
+            )}
+            {douleurs && douleurs.length === 0 && <p className="texte-2">Aucune en ce moment.</p>}
             {douleurs?.map((d) => (
               <div key={d.id} className="pile">
                 <p className="texte-2">{ZONES.find((z) => z.valeur === d.zone)?.nom ?? d.zone} · depuis le {dateLisible(d.date)}</p>
@@ -148,7 +123,7 @@ export function Profil({ profil, onEnregistrer, onMisesEnGarde, onDonneesImporte
               </div>
             ))}
             {erreurDouleurs && <p className="texte-3" role="alert">{erreurDouleurs}</p>}
-            <button className="bouton-second" onClick={() => setDeclaration(true)}>Déclarer une douleur</button>
+            <button className={douleurs && douleurs.length > 0 ? 'bouton-second' : 'bouton-texte bouton-aligne'} onClick={() => setDeclaration(true)}>Déclarer une douleur</button>
             <Confirmation
               ouverte={aResoudre !== null}
               titre="Douleur résolue ?"

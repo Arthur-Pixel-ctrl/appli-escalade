@@ -30,3 +30,13 @@
 /* I-1 : dans la vue d'ensemble, le compte des signaux d'arrêt est en brique, jamais en ambre. */
 .resume-avertissements.resume-arret { color: var(--arret); }
 .phase-avec-arret .repli-bouton .donnee { color: var(--arret); font-weight: 700; }
+
+/* (UX-01) Un réglage déjà choisi : libellé, valeur et « Changer » sur une ligne ; les choix en dessous, à la demande. */
+.reglage { min-width: 0; }
+.reglage-ligne { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: 'libelle action' 'valeur action'; align-items: center; column-gap: var(--espace-5); }
+.reglage-ligne .mention { grid-area: libelle; margin: 0; }
+.reglage-valeur { grid-area: valeur; margin: 0; overflow-wrap: anywhere; }
+.reglage-ligne .bouton-discret { grid-area: action; padding: 0 var(--espace-2); }
+.reglage-zone { padding-top: var(--espace-2); }
+/* Dans l'en-tête large, « Changer » reste près de sa valeur au lieu de partir au bout de la colonne. */
+.plan-entete-grille .reglage-ligne { grid-template-columns: minmax(0, max-content) auto; justify-content: start; }

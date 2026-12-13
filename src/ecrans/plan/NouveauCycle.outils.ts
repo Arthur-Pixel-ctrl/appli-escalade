@@ -58,3 +58,19 @@ export function saisieModifiee(depart: SaisieCycle, actuelle: SaisieCycle): bool
     || depart.accents.length !== actuelle.accents.length
     || depart.accents.some((a, i) => a !== actuelle.accents[i])
 }
+
+// ——— Parcours en écrans successifs (UX-01) ———
+
+/** Les étapes du parcours « Nouveau cycle », une question par écran, puis le récapitulatif. */
+export const ETAPES_CYCLE = ['debut', 'seances', 'phases', 'recap'] as const
+export type EtapeCycle = typeof ETAPES_CYCLE[number]
+
+/**
+ * Un nom proposé d'après la saison du début, pour qu'il n'y ait rien à écrire : « Cycle d’hiver 2026 ».
+ * Décembre à février : hiver ; mars à mai : printemps ; juin à août : été ; septembre à novembre : automne.
+ */
+export function nomPropose(debut: DateISO): string {
+  const [annee, mois] = debut.split('-').map(Number)
+  const saison = mois === 12 || mois <= 2 ? 'd’hiver' : mois <= 5 ? 'de printemps' : mois <= 8 ? 'd’été' : 'd’automne'
+  return `Cycle ${saison} ${annee}`
+}

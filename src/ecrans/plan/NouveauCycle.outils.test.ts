@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { Avertissement } from '../../regles/types.ts'
-import { accentsPreselectionnes, phraseBandeauPlanPropose, rappelJours, rappelLieux, saisieModifiee, type SaisieCycle } from './NouveauCycle.outils.ts'
+import { accentsPreselectionnes, nomPropose, phraseBandeauPlanPropose, rappelJours, rappelLieux, saisieModifiee, type SaisieCycle } from './NouveauCycle.outils.ts'
 
 const avertissement = (niveau: 'fort' | 'information'): Avertissement =>
   ({ code: 'W-01', niveau, message: 'm', portee: 'plan', source: 's' })
@@ -61,5 +61,15 @@ describe('saisieModifiee', () => {
     expect(saisieModifiee(depart, avec({ seancesParSemaine: 4 }))).toBe(true)
     expect(saisieModifiee(depart, avec({ accents: ['doigts', 'endurance', 'resistance'] }))).toBe(true)
     expect(saisieModifiee(depart, avec({ niveauChoisi: 'detaille' }))).toBe(true)
+  })
+})
+
+describe('nomPropose', () => {
+  it('nomme le cycle d’après la saison et l’année du début', () => {
+    expect(nomPropose('2026-12-14')).toBe('Cycle d’hiver 2026')
+    expect(nomPropose('2027-02-01')).toBe('Cycle d’hiver 2027')
+    expect(nomPropose('2027-03-01')).toBe('Cycle de printemps 2027')
+    expect(nomPropose('2027-07-05')).toBe('Cycle d’été 2027')
+    expect(nomPropose('2027-11-29')).toBe('Cycle d’automne 2027')
   })
 })

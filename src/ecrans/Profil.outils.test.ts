@@ -32,15 +32,15 @@ describe('champsACompleter', () => {
   it('profil complet : zéro', () => {
     expect(champsACompleter(complet)).toBe(0)
   })
-  it('profil vide : tous les champs qui attendent une réponse', () => {
-    expect(champsACompleter(PROFIL_VIDE)).toBe(10)
+  it('profil vide : prénom, jours et lieux attendent une réponse', () => {
+    expect(champsACompleter(PROFIL_VIDE)).toBe(3)
   })
   it('un champ après l’autre', () => {
-    expect(champsACompleter({ ...complet, poidsCorpsKg: null })).toBe(1)
-    expect(champsACompleter({ ...complet, poidsCorpsKg: null, lieux: [], majeur: null })).toBe(3)
+    expect(champsACompleter({ ...complet, lieux: [] })).toBe(1)
+    expect(champsACompleter({ ...complet, lieux: [], joursDisponibles: [] })).toBe(2)
   })
-  it('une réponse « non » ou zéro traction est une réponse', () => {
-    expect(champsACompleter({ ...complet, majeur: false, tractionsStrictes: 0 })).toBe(0)
+  it('le facultatif et les exercices exigeants ne comptent pas (UX-01)', () => {
+    expect(champsACompleter({ ...complet, poidsCorpsKg: null, objectif: '', majeur: null, tractionsStrictes: null })).toBe(0)
   })
 })
 

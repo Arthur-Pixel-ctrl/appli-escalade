@@ -1,92 +1,117 @@
-import { useEffect, useId, useRef, useState } from 'react'
+import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
 import { Confirmation } from '../../composants/Confirmation.tsx'
 import { jourLocal } from '../../donnees/base.ts'
 import { NIVEAUX_DETAIL, type AccentPhase, type NiveauDetail, type Profil } from '../../donnees/modele.ts'
 import { ETIQUETTES_NIVEAU, EXEMPLES_NIVEAU, niveauPropose } from '../../donnees/niveaux.ts'
+import { ajouterJours } from '../../donnees/plan.ts'
 import {
-  ACCENTS, ETIQUETTES_ACCENT, estUnLundi, lundiSuivant, phraseNiveau, type DemandeCycle,
+  ACCENTS, ETIQUETTES_ACCENT, dateLongue, estUnLundi, lundiSuivant, phraseNiveau, type DemandeCycle,
 } from './Plan.outils.ts'
 import { useRetourSysteme } from '../../miseEnPage/retour.ts'
-import { accentsPreselectionnes, rappelJours, rappelLieux, saisieModifiee, type SaisieCycle } from './NouveauCycle.outils.ts'
+import {
+  ETAPES_CYCLE, accentsPreselectionnes, nomPropose, rappelJours, rappelLieux, saisieModifiee,
+  type EtapeCycle, type SaisieCycle,
+} from './NouveauCycle.outils.ts'
 import type { CheminDePreparation } from './CommentPreparer.tsx'
+import '../../styles/nouveau-cycle.css'
 
-// Fenêtre O-13 « Nouveau cycle », bâtie comme la fenêtre de Confirmation (<dialog> natif, focus piégé, Échap annule).
-// Ordre : nom, début, séances par semaine, rappel du profil, accents des 3 phases, puis le niveau de détail EN DERNIER
-// (décision F6) : il est présélectionné d'après les accents, avec la phrase qui dit pourquoi, et jamais imposé.
-// Le chemin choisi dans U-04 décide de l'action principale : « Proposer un plan » (le générateur remplit le cycle)
-// avec l'entraîneur, « Commencer vide » (cycle sans séance) sur mesure. L'autre reste là, en second.
-// Sous 600 px, la fenêtre occupe tout l'écran (parcours de création, RU-10).
+// Parcours O-13 « Nouveau cycle » en écrans successifs (UX-01, retour d'Arthur du 13/12) : une question par écran,
+// tout est déjà proposé, on n'a qu'à confirmer. Puis un récapitulatif où chaque choix se relit en une ligne avec
+// « Changer ». Le niveau de détail et le nom ne sont pas des questions : ils sont proposés et se changent au récapitulatif.
+// Le chemin choisi dans U-04 décide de l'action principale : « Proposer mon plan » avec l'entraîneur, « Commencer vide »
+// sur mesure ; l'autre reste là, en second. Sous 600 px, la fenêtre occupe tout l'écran (RU-10).
 export function NouveauCycle({ chemin, profil, onProposer, onCommencerVide, onAnnuler, onOuvrirProfil }: {
   chemin: CheminDePreparation
   profil: Profil | null
   onProposer: (demande: DemandeCycle) => Promise<void>
   onCommencerVide: (demande: DemandeCycle) => Promise<void>
   onAnnuler: () => void
-  onOuvrirProfil?: () => void // absent : la fenêtre ne montre pas le lien
+  onOuvrirProfil?: () => void // absent : le récapitulatif ne montre pas le lien
 }) {
   const seancesParSemaineProfil = profil?.seancesParSemaine ?? 3
   const dialogue = useRef<HTMLDialogElement>(null)
-  const champNom = useRef<HTMLInputElement>(null)
-  const champDebut = useRef<HTMLInputElement>(null)
+  const titre = useRef<HTMLHeadingElement>(null)
   const idTitre = useId()
-  const idAideNiveau = useId()
-  const idPourquoi = useId()
-  const idErreurNom = useId()
-  const idErreurDebut = useId()
 
-  const [nom, setNom] = useState('')
-  const [debut, setDebut] = useState(() => lundiSuivant(jourLocal()))
+  // Les deux lundis proposés : le prochain et celui d'après. Toute autre date passe par « Une autre date ».
+  const [lundis] = useState(() => { const l = lundiSuivant(jourLocal()); return [l, ajouterJours(l, 7)] })
+  const [etape, setEtape] = useState<EtapeCycle>('debut')
+  // Vrai quand on vient du récapitulatif par « Changer » : « Continuer » y ramène directement.
+  const [depuisRecap, setDepuisRecap] = useState(false)
+  const [debut, setDebut] = useState(lundis[0])
+  const [autreDate, setAutreDate] = useState(false)
+  const [erreurDebut, setErreurDebut] = useState('')
   const [seances, setSeances] = useState(() => Math.min(5, Math.max(2, seancesParSemaineProfil)))
   const [accents, setAccents] = useState<AccentPhase[]>(() => accentsPreselectionnes(profil))
-  // null = l'utilisateur n'a pas encore choisi : la présélection suit les accents.
+  const [changerAccents, setChangerAccents] = useState(false)
+  // null = l'utilisateur n'a pas encore choisi : le niveau suit les accents.
   const [niveauChoisi, setNiveauChoisi] = useState<NiveauDetail | null>(null)
-  const [erreurNom, setErreurNom] = useState('')
-  const [erreurDebut, setErreurDebut] = useState('')
+  const [changerNiveau, setChangerNiveau] = useState(false)
+  // null = le nom proposé d'après la date ; une chaîne = le nom écrit par l'utilisateur.
+  const [nomEcrit, setNomEcrit] = useState<string | null>(null)
+  const [changerNom, setChangerNom] = useState(false)
   const [echec, setEchec] = useState(false)
   const [enCours, setEnCours] = useState(false)
   const [confirmer, setConfirmer] = useState(false)
-  // La saisie à l'ouverture : on ne demande confirmation que si l'utilisateur a changé quelque chose.
-  const [depart] = useState<SaisieCycle>(() => ({ nom, debut, seancesParSemaine: seances, accents, niveauChoisi }))
-  const actuelle: SaisieCycle = { nom, debut, seancesParSemaine: seances, accents, niveauChoisi }
 
-  // « Annuler », Échap et le retour du système : une saisie non enregistrée demande d'abord confirmation (RU-09).
-  // Pendant l'enregistrement, rien.
+  const nom = nomEcrit ?? nomPropose(debut)
+  const niveauAffiche = niveauChoisi ?? niveauPropose(accents).niveau
+  // La saisie à l'ouverture : on ne demande confirmation que si l'utilisateur a changé quelque chose.
+  const [depart] = useState<SaisieCycle>(() => ({ nom: '', debut, seancesParSemaine: seances, accents, niveauChoisi }))
+  const actuelle: SaisieCycle = { nom: nomEcrit ?? '', debut, seancesParSemaine: seances, accents, niveauChoisi }
+
+  const avecEntraineur = chemin === 'entraineur'
+  const actionPrincipale = avecEntraineur ? onProposer : onCommencerVide
+  const actionSeconde = avecEntraineur ? onCommencerVide : onProposer
+  const libellePrincipal = avecEntraineur ? 'Proposer mon plan' : 'Commencer vide'
+  const libelleSecond = avecEntraineur ? 'Commencer vide' : 'Proposer un plan'
+
+  const rang = ETAPES_CYCLE.indexOf(etape)
+
+  // Quitter : une saisie non enregistrée demande d'abord confirmation (RU-09). Pendant l'enregistrement, rien.
   const annuler = () => {
     if (enCours) return
     if (saisieModifiee(depart, actuelle)) setConfirmer(true)
     else onAnnuler()
   }
-  // Rendre `false` : si la fenêtre se ferme, son démontage défait l'entrée (comme EnTetePage).
-  useRetourSysteme(() => { annuler(); return false })
-
-  const niveauAffiche = niveauChoisi ?? niveauPropose(accents).niveau
-  const avecEntraineur = chemin === 'entraineur'
-  const actionPrincipale = avecEntraineur ? onProposer : onCommencerVide
-  const actionSeconde = avecEntraineur ? onCommencerVide : onProposer
-  const libellePrincipal = avecEntraineur ? 'Proposer un plan' : 'Commencer vide'
-  const libelleSecond = avecEntraineur ? 'Commencer vide' : 'Proposer un plan'
+  // « Précédent » remonte d'une étape ; à la première, il quitte (avec confirmation si besoin).
+  const precedent = () => {
+    if (enCours) return
+    if (depuisRecap) { setDepuisRecap(false); setEtape('recap'); return }
+    if (rang === 0) annuler()
+    else setEtape(ETAPES_CYCLE[rang - 1])
+  }
+  // Le retour du système fait comme « Précédent ». Rendre `false` : la fenêtre reste ouverte, son démontage défait l'entrée.
+  useRetourSysteme(() => { precedent(); return false })
 
   // Ouverture à l'affichage ; le focus revient à l'élément d'origine à la fermeture.
   useEffect(() => {
     const retour = document.activeElement as HTMLElement | null
     dialogue.current?.showModal()
-    champNom.current?.focus()
     return () => { retour?.focus() }
   }, [])
+  // À chaque étape, le focus va sur son titre (RU-14) et la fenêtre remonte en haut.
+  useEffect(() => {
+    titre.current?.focus({ preventScroll: true })
+    dialogue.current?.scrollTo?.({ top: 0 })
+  }, [etape])
 
-  // Vérifie nom et début, puis lance l'action demandée avec ce que la fenêtre affiche.
+  const continuer = () => {
+    if (etape === 'debut' && !estUnLundi(debut)) {
+      setErreurDebut('Choisis un lundi : le cycle commence toujours en début de semaine.')
+      return
+    }
+    if (depuisRecap || etape === 'phases') { setDepuisRecap(false); setEtape('recap'); return }
+    setEtape(ETAPES_CYCLE[rang + 1])
+  }
+  const allerA = (e: EtapeCycle) => { setDepuisRecap(true); setEtape(e) }
+
+  // Lance l'action demandée avec ce que le récapitulatif affiche.
   const lancer = async (action: (demande: DemandeCycle) => Promise<void>) => {
-    const nomPropre = nom.trim()
-    const manqueNom = nomPropre === ''
-    const debutInvalide = !estUnLundi(debut)
-    setErreurNom(manqueNom ? 'Donne un nom à ton cycle.' : '')
-    setErreurDebut(debutInvalide ? 'Choisis un lundi : le cycle commence toujours en début de semaine.' : '')
-    if (manqueNom) { champNom.current?.focus(); return }
-    if (debutInvalide) { champDebut.current?.focus(); return }
+    const nomPropre = nom.trim() || nomPropose(debut)
     setEnCours(true)
     setEchec(false)
     try {
-      // Le niveau écrit est toujours celui qui est affiché dans la fenêtre.
       await action({ nom: nomPropre, debut, seancesParSemaine: seances, accents, niveauDetail: niveauAffiche })
     } catch {
       setEchec(true)
@@ -94,99 +119,189 @@ export function NouveauCycle({ chemin, profil, onProposer, onCommencerVide, onAn
     }
   }
 
+  const titreEtape: Record<EtapeCycle, string> = {
+    debut: 'Quand commences-tu ?',
+    seances: 'Combien de séances par semaine ?',
+    phases: 'Tes trois phases',
+    recap: 'Ton cycle',
+  }
+
   return (
     <>
     <dialog
       ref={dialogue}
-      className="confirmation fenetre-large plein-ecran-etroit"
+      className="confirmation fenetre-large plein-ecran-etroit nouveau-cycle"
       aria-labelledby={idTitre}
-      onCancel={(e) => { e.preventDefault(); annuler() }}
+      onCancel={(e) => { e.preventDefault(); precedent() }}
     >
-      <form className="fiche pile-large" noValidate onSubmit={(e) => { e.preventDefault(); void lancer(actionPrincipale) }}>
-        <h2 id={idTitre} className="titre moyen">Nouveau cycle</h2>
-
-        <div className={erreurNom ? 'champ erreur' : 'champ'}>
-          <label htmlFor="cycle-nom">Nom du cycle</label>
-          <input id="cycle-nom" ref={champNom} value={nom} placeholder="Cycle d’hiver" maxLength={60}
-            aria-invalid={erreurNom !== ''} aria-describedby={erreurNom ? idErreurNom : undefined}
-            onChange={(e) => { setNom(e.target.value); setErreurNom('') }} />
-          {erreurNom && <p className="message-erreur" id={idErreurNom}>{erreurNom}</p>}
+      <form className="fiche pile-large" noValidate onSubmit={(e) => {
+        e.preventDefault()
+        if (etape === 'recap') void lancer(actionPrincipale)
+        else continuer()
+      }}>
+        <div className="nouveau-cycle-tete">
+          <button type="button" className="bouton-discret" onClick={precedent} disabled={enCours}>
+            {rang === 0 && !depuisRecap ? 'Annuler' : '← Précédent'}
+          </button>
+          {etape !== 'recap' && <p className="mention">Étape {rang + 1} sur 3</p>}
         </div>
+        <h2 id={idTitre} ref={titre} tabIndex={-1} className="titre moyen">{titreEtape[etape]}</h2>
 
-        <div className={erreurDebut ? 'champ erreur' : 'champ'}>
-          <label htmlFor="cycle-debut">Début (un lundi)</label>
-          <input id="cycle-debut" ref={champDebut} type="date" value={debut}
-            aria-invalid={erreurDebut !== ''} aria-describedby={erreurDebut ? idErreurDebut : undefined}
-            onChange={(e) => { setDebut(e.target.value); setErreurDebut('') }} />
-          {erreurDebut && <p className="message-erreur" id={idErreurDebut}>{erreurDebut}</p>}
-        </div>
-
-        <fieldset className="question">
-          <legend>Séances par semaine</legend>
-          <div className="choix quatre">
-            {[2, 3, 4, 5].map((n) => (
-              <button key={n} type="button" aria-pressed={seances === n} onClick={() => setSeances(n)}>{n}</button>
-            ))}
-          </div>
-        </fieldset>
-
-        <div className="pile" aria-label="Ton profil">
-          <p className="texte-3">{rappelJours(profil?.joursDisponibles ?? [])}</p>
-          <p className="texte-3">{rappelLieux(profil?.lieux ?? [])}</p>
-          {onOuvrirProfil && (
-            <button type="button" className="bouton-texte" onClick={onOuvrirProfil} disabled={enCours}>Modifier dans ton profil</button>
-          )}
-        </div>
-
-        <fieldset className="question">
-          <legend>Accent de chaque phase</legend>
-          <p className="texte-3">Proposés d’après ton profil. Tu pourras les changer ensuite.</p>
-          {accents.map((accent, i) => (
-            <label key={i} className="champ">Phase {i + 1}
-              <select value={accent} onChange={(e) => {
-                const valeur = e.target.value as AccentPhase
-                setAccents(accents.map((a, j) => (j === i ? valeur : a)))
-              }}>
-                {ACCENTS.map((a) => <option key={a} value={a}>{ETIQUETTES_ACCENT[a]}</option>)}
-              </select>
-            </label>
-          ))}
-        </fieldset>
-
-        <fieldset className="question">
-          <legend id={idAideNiveau}>Niveau de détail des séances</legend>
-          <div className="choix-niveau" role="group" aria-labelledby={idAideNiveau} aria-describedby={idPourquoi}>
-            {NIVEAUX_DETAIL.map((n) => (
-              <button key={n} type="button" aria-pressed={niveauAffiche === n} onClick={() => setNiveauChoisi(n)}>
-                <strong>{ETIQUETTES_NIVEAU[n]}</strong>
-                <span>{EXEMPLES_NIVEAU[n]}</span>
+        {etape === 'debut' && (
+          <>
+            <p className="texte-2">Un cycle dure 12 semaines et commence un lundi.</p>
+            <div className="choix-colonne" role="group" aria-label="Date de début">
+              {lundis.map((l, i) => (
+                <button key={l} type="button" aria-pressed={!autreDate && debut === l}
+                  onClick={() => { setAutreDate(false); setDebut(l); setErreurDebut('') }}>
+                  <strong>{i === 0 ? 'Lundi prochain' : 'Le lundi suivant'}</strong>
+                  <span>{dateLongue(l)}</span>
+                </button>
+              ))}
+              <button type="button" aria-pressed={autreDate} onClick={() => setAutreDate(true)}>
+                <strong>Une autre date</strong>
               </button>
-            ))}
-          </div>
-          <p className="texte-2" id={idPourquoi} aria-live="polite">{phraseNiveau(accents, niveauChoisi)}</p>
-          <p className="texte-3">Tu pourras changer le niveau du cycle ou d’une séance à tout moment. Rien n’est effacé.</p>
-        </fieldset>
+            </div>
+            {autreDate && (
+              <div className={erreurDebut ? 'champ erreur' : 'champ'}>
+                <label htmlFor="cycle-debut">Début (un lundi)</label>
+                <input id="cycle-debut" type="date" value={debut} autoFocus aria-invalid={erreurDebut !== ''}
+                  aria-describedby={erreurDebut ? 'cycle-debut-erreur' : undefined}
+                  onChange={(e) => { setDebut(e.target.value); setErreurDebut('') }} />
+                {erreurDebut && <p className="message-erreur" id="cycle-debut-erreur">{erreurDebut}</p>}
+              </div>
+            )}
+          </>
+        )}
 
-        {/* Bilan de départ (H14) : hors plan, il se fait avant la première séance, depuis Aujourd’hui. */}
-        <p className="annotation">Avant ta première séance, fais ton bilan de départ pour voir tes progrès à la fin du cycle : l’app te le proposera sur Aujourd’hui.</p>
+        {etape === 'seances' && (
+          <>
+            <p className="texte-2">Choisis ce que tu peux tenir chaque semaine, pas ton maximum.</p>
+            <div className="choix quatre choix-grand" role="group" aria-label="Séances par semaine">
+              {[2, 3, 4, 5].map((n) => (
+                <button key={n} type="button" aria-pressed={seances === n} onClick={() => setSeances(n)}>{n}</button>
+              ))}
+            </div>
+          </>
+        )}
 
-        {echec && <p className="message-erreur" role="alert">Le plan n’a pas pu être enregistré. Réessaie.</p>}
+        {etape === 'phases' && (
+          <>
+            <p className="texte-2">Quatre semaines chacune. L’app te les propose d’après ton profil.</p>
+            {!changerAccents ? (
+              <>
+                <ol className="liste-phases">
+                  {accents.map((a, i) => (
+                    <li key={i}><span className="mention">Phase {i + 1}</span><strong>{ETIQUETTES_ACCENT[a]}</strong></li>
+                  ))}
+                </ol>
+                <button type="button" className="bouton-texte bouton-aligne" onClick={() => setChangerAccents(true)}>Changer les phases</button>
+              </>
+            ) : (
+              <div className="pile">
+                {accents.map((accent, i) => (
+                  <label key={i} className="champ">Phase {i + 1}
+                    <select value={accent} onChange={(e) => {
+                      const valeur = e.target.value as AccentPhase
+                      setAccents(accents.map((a, j) => (j === i ? valeur : a)))
+                    }}>
+                      {ACCENTS.map((a) => <option key={a} value={a}>{ETIQUETTES_ACCENT[a]}</option>)}
+                    </select>
+                  </label>
+                ))}
+              </div>
+            )}
+          </>
+        )}
+
+        {etape === 'recap' && (
+          <>
+            <dl className="recap-cycle">
+              <LigneRecap terme="Dates" onChanger={() => allerA('debut')} libelleChanger="Changer la date">
+                {dateLongue(debut)} → {dateLongue(ajouterJours(debut, 12 * 7 - 1))}
+              </LigneRecap>
+              <LigneRecap terme="Séances" onChanger={() => allerA('seances')} libelleChanger="Changer le nombre de séances">
+                {seances} par semaine
+              </LigneRecap>
+              <LigneRecap terme="Phases" onChanger={() => allerA('phases')} libelleChanger="Changer les phases">
+                {accents.map((a) => ETIQUETTES_ACCENT[a]).join(' · ')}
+              </LigneRecap>
+              <LigneRecap terme="Détail des séances" onChanger={() => setChangerNiveau(!changerNiveau)}
+                libelleChanger="Changer le niveau de détail" ouvert={changerNiveau}>
+                {ETIQUETTES_NIVEAU[niveauAffiche]}
+              </LigneRecap>
+              {changerNiveau && (
+                <div className="recap-detail pile">
+                  <div className="choix-niveau" role="group" aria-label="Niveau de détail des séances">
+                    {NIVEAUX_DETAIL.map((n) => (
+                      <button key={n} type="button" aria-pressed={niveauAffiche === n} onClick={() => setNiveauChoisi(n)}>
+                        <strong>{ETIQUETTES_NIVEAU[n]}</strong>
+                        <span>{EXEMPLES_NIVEAU[n]}</span>
+                      </button>
+                    ))}
+                  </div>
+                  <p className="texte-3" aria-live="polite">{phraseNiveau(accents, niveauChoisi)} Tu pourras le changer séance par séance.</p>
+                </div>
+              )}
+              <LigneRecap terme="Nom" onChanger={() => setChangerNom(!changerNom)} libelleChanger="Changer le nom" ouvert={changerNom}>
+                {nom}
+              </LigneRecap>
+              {changerNom && (
+                <div className="recap-detail champ">
+                  <label htmlFor="cycle-nom">Nom du cycle</label>
+                  <input id="cycle-nom" value={nomEcrit ?? nom} maxLength={60} autoFocus
+                    onChange={(e) => setNomEcrit(e.target.value)} />
+                </div>
+              )}
+            </dl>
+
+            <p className="texte-3">
+              {rappelJours(profil?.joursDisponibles ?? [])} {rappelLieux(profil?.lieux ?? [])}
+              {onOuvrirProfil && <> <button type="button" className="bouton-texte bouton-en-ligne" onClick={onOuvrirProfil} disabled={enCours}>Modifier dans ton profil</button></>}
+            </p>
+
+            {/* Bilan de départ (H14) : hors plan, il se fait avant la première séance, depuis Aujourd’hui. */}
+            <p className="annotation">Avant ta première séance, l’app te proposera ton bilan de départ sur Aujourd’hui.</p>
+
+            {echec && <p className="message-erreur" role="alert">Le plan n’a pas pu être enregistré. Réessaie.</p>}
+          </>
+        )}
 
         <div className="confirmation-actions">
-          <button type="submit" className="bouton principal centre" disabled={enCours}><strong>{enCours ? 'Un instant…' : libellePrincipal}</strong></button>
-          <button type="button" className="bouton-second" onClick={() => void lancer(actionSeconde)} disabled={enCours}>{libelleSecond}</button>
-          <button type="button" className="bouton-texte" onClick={annuler} disabled={enCours}>Annuler</button>
+          {etape === 'recap' ? (
+            <>
+              <button type="submit" className="bouton principal centre" disabled={enCours}><strong>{enCours ? 'Un instant…' : libellePrincipal}</strong></button>
+              <button type="button" className="bouton-second" onClick={() => void lancer(actionSeconde)} disabled={enCours}>{libelleSecond}</button>
+            </>
+          ) : (
+            <button type="submit" className="bouton principal centre"><strong>{depuisRecap ? 'Revenir au récapitulatif' : 'Continuer'}</strong></button>
+          )}
         </div>
       </form>
     </dialog>
     <Confirmation
       ouverte={confirmer}
       titre="Abandonner les changements ?"
-      texte="Ce que tu as saisi ici ne sera pas enregistré."
+      texte="Ce que tu as choisi ici ne sera pas enregistré."
       libelleAction="Abandonner"
       onAction={() => { setConfirmer(false); onAnnuler() }}
       onRester={() => setConfirmer(false)}
     />
     </>
+  )
+}
+
+// Une ligne du récapitulatif : ce qui est choisi se lit comme une information, « Changer » est à côté.
+function LigneRecap({ terme, children, onChanger, libelleChanger, ouvert }: {
+  terme: string; children: ReactNode; onChanger: () => void; libelleChanger: string; ouvert?: boolean
+}) {
+  return (
+    <div className="recap-ligne">
+      <dt className="mention">{terme}</dt>
+      <dd className="libelle">{children}</dd>
+      <button type="button" className="bouton-discret" aria-label={libelleChanger} aria-expanded={ouvert} onClick={onChanger}>
+        {ouvert ? 'Fermer' : 'Changer'}
+      </button>
+    </div>
   )
 }

@@ -53,6 +53,7 @@ Mis à jour le 08/12/2026. Seules les décisions en vigueur figurent ici, avec l
 | B8 | **Fond clair** ; thème sombre du soir reporté | Lisibilité en salle |
 | B9 | **« Phase »**, pas « Bloc », pour les périodes de 4 semaines | Ne pas confondre avec un bloc d'escalade |
 | B10 | La **forme du jour** est gardée et alimente les contrôles du jour | — |
+| H18 | (13/12) **Moins d'informations par écran** : « Nouveau cycle » devient une suite d'écrans, une question par écran (début, séances par semaine, phases), puis un récapitulatif où chaque choix se lit en une ligne avec « Changer » ; le niveau de détail et le nom sont proposés, pas demandés. Partout, ce qui est déjà choisi se lit comme une information, ses choix n'apparaissent qu'après « Changer » ; le facultatif n'apparaît pas d'office. Profil sur deux colonnes en grand écran, douleurs en une ligne quand il n'y en a pas, exercices exigeants à la demande (les tractions viennent du bilan de départ) | Après la semaine d'essai, Arthur trouvait la création d'un cycle trop dense : trop de choix d'un coup, des informations répétées, on ne distinguait plus ce qu'on lit de ce qu'on choisit ; un utilisateur abandonnerait |
 
 ## Technique et comptes
 

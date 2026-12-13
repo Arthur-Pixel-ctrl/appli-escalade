@@ -1,0 +1,44 @@
+/* Parcours « Nouveau cycle » en écrans successifs (UX-01, R-10). Variables de index.css uniquement. */
+
+/* La fenêtre garde la même hauteur d'une étape à l'autre sur grand écran : l'action ne saute pas. */
+@media (min-width: 600px) {
+  .nouveau-cycle .fiche { min-height: 460px; }
+}
+/* Plein écran sous 600 px : la fiche occupe toute la hauteur, l'action descend à portée du pouce. */
+@media (max-width: 599px) {
+  .nouveau-cycle .fiche { min-height: 100%; }
+}
+.nouveau-cycle .fiche { display: flex; flex-direction: column; }
+/* L'action principale descend en bas de la fiche (dans le flux, jamais par-dessus le contenu : RU-01). */
+.nouveau-cycle .confirmation-actions { margin-top: auto; padding-top: var(--espace-4); }
+
+/* En-tête : « ← Précédent » à gauche, l'étape à droite. */
+.nouveau-cycle-tete { display: flex; justify-content: space-between; align-items: center; gap: var(--espace-3); margin: calc(-1 * var(--espace-2)) 0 0; }
+.nouveau-cycle-tete .bouton-discret { padding-left: 0; text-decoration: none; color: var(--texte-2); }
+.nouveau-cycle h2:focus { outline: none; }
+.nouveau-cycle h2:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+
+/* Choix sur une colonne, avec une ligne d'explication (dates). */
+.choix-colonne { display: grid; gap: var(--espace-2); }
+.choix-colonne button { min-height: 64px; padding: var(--espace-2) var(--espace-4); display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: 2px; border: 2px solid var(--filet-fort); border-radius: var(--rayon-controle); background: var(--surface); color: var(--texte); text-align: left; font-size: 16px; }
+.choix-colonne button span { font-size: 14px; color: var(--texte-2); }
+.choix-colonne button[aria-pressed='true'] { background: var(--texte); color: var(--fond); border-color: var(--texte); }
+.choix-colonne button[aria-pressed='true'] span { color: var(--fond); }
+
+/* Le nombre de séances : quatre grands chiffres. */
+.choix.choix-grand button { min-height: 72px; font-family: var(--police-fixe); font-size: 24px; }
+
+/* Les trois phases proposées, lues comme une information. */
+.liste-phases { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; }
+.liste-phases li { display: flex; align-items: baseline; gap: var(--espace-4); min-height: 52px; padding: var(--espace-3) 0; border-top: 1px solid var(--filet); font-size: 17px; }
+.liste-phases li:last-child { border-bottom: 1px solid var(--filet); }
+.liste-phases .mention { flex: none; width: 5.5em; }
+
+/* Récapitulatif : terme, valeur, « Changer ». La valeur est une information (pas un bouton), « Changer » est l'action. */
+.recap-cycle { margin: 0; display: flex; flex-direction: column; }
+.recap-ligne { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: 'terme action' 'valeur action'; align-items: center; column-gap: var(--espace-3); padding: var(--espace-2) 0; border-top: 1px solid var(--filet); }
+.recap-cycle > :last-child { border-bottom: 1px solid var(--filet); }
+.recap-ligne dt { grid-area: terme; }
+.recap-ligne dd { grid-area: valeur; margin: 0; overflow-wrap: anywhere; }
+.recap-ligne .bouton-discret { grid-area: action; padding: 0 var(--espace-2); }
+.recap-detail { padding: var(--espace-2) 0 var(--espace-4); }

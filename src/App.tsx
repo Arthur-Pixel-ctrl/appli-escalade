@@ -461,6 +461,7 @@ export default function App() {
         onQuitter={accueil}
         onStop={(b) => versQuestions(b, true)}
         onTerminer={(b) => versQuestions(b, false)}
+        onProfil={async (p) => { await enregistrerProfil(p); setProfil(p) }}
       />
     )
   }
