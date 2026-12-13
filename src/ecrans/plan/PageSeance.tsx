@@ -1,27 +1,40 @@
-import { useEffect } from 'react'
-// « Modifier la séance » et sa phrase : le CSS de la zone, après le thème (R-10).
+import { useEffect, useMemo, useState } from 'react'
+// « Modifier la séance » et sa phrase, puis la page de séance : le CSS de la zone, après le thème (R-10).
 import '../../styles/plan-editeur.css'
+import '../../styles/plan-seance.css'
+import { ChoixGuidage } from '../../composants/ChoixGuidage.tsx'
+import { changerNiveau } from '../../composants/EditeurResume.outils.ts'
+import { EtiquettesSeance } from '../../composants/EtiquettesSeance.tsx'
+import { ProfilSeance } from '../../composants/ProfilSeance.tsx'
+import { teinteDeFamille } from '../../composants/ProfilSeance.outils.ts'
 import { EnTetePage } from '../../composants/EnTetePage.tsx'
 import { AvertissementDuMoteur, type AvertissementsFiche } from '../../composants/FicheSeance.tsx'
+import { Icone } from '../../composants/Icone.tsx'
 import { Repli } from '../../composants/Repli.tsx'
+import { BIBLIOTHEQUE } from '../../donnees/bibliotheque/index.ts'
+import { entreesDepuis, etatDe } from '../../donnees/bibliotheque/filtres.ts'
 import type { Cycle, DateISO, NiveauDetail, PhaseCycle, SeancePlanifiee } from '../../donnees/modele.ts'
-import { dureeVersionSolo } from '../../donnees/niveaux.ts'
+import { ETIQUETTES_GUIDAGE, guidageChoisi } from '../../donnees/niveaux.ts'
+import { surDonneesChangees } from '../../donnees/stockage.ts'
 import type { StatutSeance } from '../../donnees/plan.ts'
-import type { FicheVerif } from '../../regles/index.ts'
-import { formaterDuree, libelleDurete, majuscule } from '../Aujourdhui.outils.ts'
+import { resumeDeSeance, type FicheVerif } from '../../regles/index.ts'
+import { formaterDuree, majuscule } from '../Aujourdhui.outils.ts'
+import { FicheDetail, type DonneesFiche } from '../exercices/FicheDetail.tsx'
 import { arretsEnPremier, decalerAuLendemain, nomDuJour, type AvertissementsDuPlan, type EntreeAvertissement } from './avertissementsPlan.ts'
 import { dateCourte } from './Plan.outils.ts'
-import { contenuDeLaSeance, ETIQUETTES_STATUT, type MarqueStatut } from './seances.outils.ts'
-import { ContenuFiche } from '../ElementsSeance.tsx'
+import { ETIQUETTES_STATUT, type MarqueStatut } from './seances.outils.ts'
+import { ChiffresEncadres } from './ChiffresSemaine.tsx'
+import { lireContexte, type ContexteSemaine } from './semaine.outils.ts'
+import { effortParDefaut } from './VueSemaine.outils.ts'
 import type { DemandeLancement } from '../lancement.ts'
 import { ActionsSeance, type RetourSeance } from './ActionsSeance.tsx'
 
-// Page de séance du plan (U-03), sous 1 024 px (organisation-par-usage.md § 7.7). Sur large, la fiche de la semaine
+// Page de séance du plan (U-03), sous 1 024 px (refonte-semaine.md § 4 ; actions : organisation-par-usage.md § 7.7). Sur large, la fiche de la semaine
 // montre les mêmes actions : la page n'y existe pas (RU-07, exception c). « Modifier la séance » ouvre l'éditeur en page ; sur large,
 // la fiche de la semaine est déjà éditable.
 export function PageSeance({
   seance, statut, marque, cycle, phases, numeroSemaine, niveau, fiches, avertissements, aujourdhui, habituel, compteLie, realiseeId, retour,
-  onRetour, onLancer, onRevoirDebrief, onRenseigner, onDeplacer, onSauter, onAnnulerSaut, onModifier, onDecaler, onGarder,
+  onRetour, onLancer, onRevoirDebrief, onRenseigner, onDeplacer, onSauter, onAnnulerSaut, onModifier, onChangerSeance, onDecaler, onGarder,
 }: {
   seance: SeancePlanifiee
   statut: StatutSeance
@@ -47,6 +60,8 @@ export function PageSeance({
   onAnnulerSaut: () => void
   /** « Modifier la séance » : ouvre l'éditeur de séance. */
   onModifier: () => void
+  /** « Pendant la séance » : `Plan` écrit la séance changée (le niveau, rien d'autre). */
+  onChangerSeance: (seance: SeancePlanifiee) => void
   /** « Décaler au lendemain » (W-01) : `Plan` écrit ; `false` si le lendemain sort du cycle. */
   onDecaler: () => boolean
   onGarder: (cle: string, garder: boolean) => void
@@ -54,8 +69,32 @@ export function PageSeance({
   // La page remplace la liste dans la même zone défilante : on repart du haut, sinon l'en-tête reste hors de vue.
   useEffect(() => { document.querySelector('.zone-contenu')?.scrollTo(0, 0) }, [])
 
-  const contenu = contenuDeLaSeance(seance, cycle, fiches)
-  const duree = dureeVersionSolo(seance.solo)
+  const resume = resumeDeSeance(seance, fiches)
+  const effort = seance.solo.effortPrevu ?? effortParDefaut(seance.solo.durete)
+  const [guidageOuvert, setGuidageOuvert] = useState(false)
+  // La fenêtre d'une fiche d'exercice : même chemin que l'éditeur de séance (`FicheDetail`, `lireContexte`).
+  const [ficheOuverte, setFicheOuverte] = useState<string | undefined>(undefined)
+  const [contexte, setContexte] = useState<ContexteSemaine | undefined>(undefined)
+  useEffect(() => {
+    const lire = () => lireContexte().then(setContexte).catch(() => {})
+    void lire()
+    return surDonneesChangees(() => { void lire() })
+  }, [])
+  const fichesBiblio = useMemo(() => entreesDepuis(BIBLIOTHEQUE, contexte?.persos ?? []), [contexte])
+  const fiche = ficheOuverte !== undefined ? fichesBiblio.find((e) => e.id === ficheOuverte) : undefined
+  const donneesFiche: DonneesFiche | undefined = contexte && fiche && {
+    entree: fiche, etat: etatDe(fiche, contexte.filtre), contexte: contexte.filtre,
+    forme: (BIBLIOTHEQUE.find((p) => p.id === fiche.id) ?? contexte.persos.find((p) => p.id === fiche.id))!,
+    ...(() => { const p = contexte.persos.find((x) => x.id === fiche.id); return p?.reference !== undefined ? { reference: p.reference } : {} })(),
+  }
+
+  // Comment la séance est guidée : « Changer » ouvre les deux choix. Sans étapes, « pas à pas » reste proposé,
+  // mais la séance se fera en bref (niveau affiché = niveau disponible).
+  const guidage = guidageChoisi(seance, cycle)
+  const sansEtapes = guidage === 'detaille' && seance.solo.etapes.length === 0
+  const phraseGuidage = sansEtapes
+    ? 'Cette séance n’a pas encore d’étapes : elle se fera en bref.'
+    : <><strong>Pendant la séance :</strong> {ETIQUETTES_GUIDAGE[guidage].replace(/^./, (c) => c.toLowerCase())}.</>
 
   // Les mêmes avertissements que la fiche de la semaine : ceux que le moteur vise sur cette séance, puis ceux d'une
   // voisine qui la citent (W-01). Un signal d'arrêt passe devant et ne se replie jamais (RU-04).
@@ -96,15 +135,71 @@ export function PageSeance({
         </div>
       )}
 
-      <article className="fiche" aria-label="Version seul">
-        <span className="vis g" aria-hidden="true" />
-        <span className="vis d" aria-hidden="true" />
-        <div className="fiche-tete">
-          <span className="etiquette">{libelleDurete(seance.solo.durete)}</span>
-          {duree > 0 && <span className="donnee">{formaterDuree(duree)}</span>}
+      <p><EtiquettesSeance seance={seance} /></p>
+
+      <section className="pile seance-resume" aria-label="Résumé de la séance">
+        <ChiffresEncadres chiffres={[
+          { valeur: formaterDuree(resume.dureeMin), libelle: 'durée' },
+          ...(resume.nbExercices > 0 ? [{ valeur: String(resume.nbExercices), libelle: resume.nbExercices > 1 ? 'exercices' : 'exercice' }] : []),
+          { valeur: `${effort}/10`, libelle: 'effort prévu' },
+        ]} />
+        <ProfilSeance parties={resume.parties} />
+      </section>
+
+      <section className="pile-large" aria-labelledby="titre-au-programme">
+        <h2 className="titre moyen" id="titre-au-programme">Au programme</h2>
+        {resume.parties.length === 0 && <p className="texte-2">Cette séance n’a pas encore d’exercices.</p>}
+        {resume.parties.map((p, i) => (
+          <div key={i} className="partie-seance">
+            <div className="partie-seance-tete">
+              <span className={`pastille-profil ${teinteDeFamille(p.famille)}`} aria-hidden="true" />
+              <span className="partie-seance-numero">{i + 1}</span>
+              <h3 className="partie-seance-titre">{p.titre}</h3>
+              <span className="donnee">{formaterDuree(p.dureeMin)}</span>
+            </div>
+            {p.consigne !== undefined && <p className="texte-2">{p.consigne}</p>}
+            {p.exercices.length > 0 && (
+              <ul className={`exercices-seance${p.famille === 'Effort principal' ? ' effort' : ''}`}>
+                {p.exercices.map((e, j) => {
+                  const contenu = (
+                    <>
+                      <span className="exercice-texte">
+                        <strong>{e.titre}</strong>
+                        {e.detail !== undefined && <span className="texte-3">{e.detail}</span>}
+                      </span>
+                      {e.dureeMin !== undefined && <span className="donnee">{formaterDuree(e.dureeMin)}</span>}
+                    </>
+                  )
+                  // Une fiche connue : le bouton ouvre sa fiche ; sinon une ligne simple.
+                  return (
+                    <li key={j}>
+                      {e.ficheId !== undefined && fiches[e.ficheId] !== undefined
+                        ? <button type="button" className="exercice-ligne" aria-haspopup="dialog" onClick={() => setFicheOuverte(e.ficheId)}>{contenu}<Icone nom="suivant" taille={20} /></button>
+                        : <div className="exercice-ligne">{contenu}</div>}
+                    </li>
+                  )
+                })}
+              </ul>
+            )}
+          </div>
+        ))}
+      </section>
+
+      {seance.groupe && (
+        <Repli titre="Version en groupe" resume={`${objectifs.length} objectif${objectifs.length > 1 ? 's' : ''}`}>
+          <ul className="liste-simple">
+            {objectifs.map((o) => <li key={o.libelle}>{o.libelle}</li>)}
+          </ul>
+        </Repli>
+      )}
+
+      <section className="seance-guidage pile">
+        <div className="seance-guidage-ligne">
+          <p>{phraseGuidage}</p>
+          <button type="button" className="bouton-texte" aria-expanded={guidageOuvert} onClick={() => setGuidageOuvert(!guidageOuvert)}>Changer</button>
         </div>
-        <ContenuFiche contenu={contenu} limite={4} />
-      </article>
+        {guidageOuvert && <ChoixGuidage choisi={guidage} onChoisir={(g) => onChangerSeance(changerNiveau(seance, g))} />}
+      </section>
 
       <div className="actions-page">
         <ActionsSeance
@@ -119,13 +214,7 @@ export function PageSeance({
         <button type="button" id="seance-modifier" className="bouton-second" onClick={onModifier}>Modifier la séance</button>
       </div>
 
-      {seance.groupe && (
-        <Repli titre="Version en groupe" resume={`${objectifs.length} objectif${objectifs.length > 1 ? 's' : ''}`}>
-          <ul className="liste-simple">
-            {objectifs.map((o) => <li key={o.libelle}>{o.libelle}</li>)}
-          </ul>
-        </Repli>
-      )}
+      {donneesFiche && <FicheDetail donnees={donneesFiche} onFermer={() => setFicheOuverte(undefined)} />}
     </>
   )
 }

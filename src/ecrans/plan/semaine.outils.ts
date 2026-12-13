@@ -9,7 +9,7 @@ import { PROFIL_VIDE } from '../../donnees/profil.ts'
 import { lireTous } from '../../donnees/stockage.ts'
 import { profilVersVerif, type DouleurVerif, type ZoneDouleur } from '../../regles/index.ts'
 import { nomDuJour } from './avertissementsPlan.ts'
-import { ETIQUETTES_ACCENT } from './Plan.outils.ts'
+import { ETIQUETTES_ACCENT, dateCourte } from './Plan.outils.ts'
 import { seancesDeLaSemaine, type LigneJour } from './seances.outils.ts'
 import { positionDeLaSemaine } from './VueSemaine.outils.ts'
 
@@ -35,6 +35,18 @@ export function joursDeLaSemaineOuverte(
     const date = ajouterJours(lundi, i)
     return { date, nom: `${nom.slice(0, 3)}.`, lignes: lignes.filter((l) => l.seance.date === date) }
   })
+}
+
+/** La suite de « semaine de … » sous le titre de la semaine. */
+export const PHRASES_TYPE_SEMAINE: Record<'charge' | 'allegee' | 'affutage' | 'transition', string> = {
+  charge: 'semaine de charge', allegee: 'semaine allégée', affutage: 'semaine d’affûtage', transition: 'semaine de transition',
+}
+
+/** « 14 au 20 déc. » : le mois n'est dit qu'une fois quand la semaine ne change pas de mois. */
+export function intervalleDeLaSemaine(lundi: DateISO): string {
+  const dimanche = ajouterJours(lundi, 6)
+  const debut = lundi.slice(5, 7) === dimanche.slice(5, 7) ? String(Number(lundi.slice(8, 10))) : dateCourte(lundi)
+  return `${debut} au ${dateCourte(dimanche)}`
 }
 
 /** « Phase 2 · puissance · semaine allégée » : la mention sous le titre de la semaine. */

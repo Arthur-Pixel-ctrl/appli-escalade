@@ -531,39 +531,40 @@ n’a pas eu lieu » ; une séance faite sans l’app se renseigne (U-02).
 
 ### 7.6 Vue Semaine (O-05) en liste de jours
 
-**Étroit, dans l’ordre** :
-1. En-tête : titre « Semaine 6 · 30 nov. au 6 déc. » ; mention « Phase 2 · doigts » ; résumé « 3 séances · 2 dures » et
-   l’étiquette ALLÉGÉE s’il y a lieu ; action principale « Ajouter une séance ».
+**Étroit, dans l’ordre** (détail : `refonte-semaine.md` § 3, décision H21) :
+1. En-tête : mention « {cycle} · Phase {n} · {accent} » (et BROUILLON) ; titre « Semaine {n} sur {nbSemaines} » ; dates et
+   type de semaine ; trois chiffres : séances, durée au total, faites (« 1/3 »). Pas d’action principale sur cette vue.
 2. Bande des 12 semaines ; « Semaine précédente » et « Semaine suivante » (seconds, 48 px).
 3. Signaux d’arrêt de la semaine, en entier.
 4. Repli « Avertissements de la semaine », avec le compte en résumé (`phraseCompte` : « 1 signal d’arrêt, 3 avertissements
    dont 1 gardé ») : la ligne de profil incomplet, puis une ligne par avertissement (titre et « Voir la séance », qui ouvre
    U-03), S-03 regroupés comme sur large. Les arrêts y sont comptés, et restent affichés en entier au point 3.
-5. **7 lignes de jour** (jour et date à gauche ; aujourd’hui marqué en résine). Un jour avec séance : un bouton par
-   séance, nom en gras puis « Séance dure · 1 h 30 · À venir » (mots de `ETIQUETTES_STATUT`), repère ambre et nombre s’il
-   y a des avertissements ; il ouvre U-03. Un jour de repos, aujourd’hui ou à venir : « Repos » et les deux boutons texte
-   de la structure large, « Ajouter une séance type » (feuille) et « Séance vide ». Un jour de repos passé : « Repos »
-   seulement.
+5. **Les jours** (nom et date au-dessus ; aujourd’hui en résine). Une séance à venir ou du jour : une carte qui ouvre U-03
+   (étiquettes qualité et dureté, repère d’avertissements, nom, « 1 h 45 · 4 exercices », profil d’intensité). Une séance
+   faite, sautée, pas faite ou remplacée : une ligne avec son statut (`ETIQUETTES_STATUT`, jamais caché). Un jour de repos,
+   aujourd’hui ou à venir : « Repos » et un « + » qui ouvre la feuille « Ajouter une séance type » / « Séance vide ». Un
+   jour de repos passé : « Repos » seulement.
+6. « Lire le profil » : la légende du profil.
 
 Pas de rail de bibliothèque, pas de glisser : on ajoute un exercice depuis la séance (§ 7.9).
 **Large** : rail et fiches éditables (O-05), plus les actions de séance du § 7.7 au pied de chaque fiche ; un jour de
 repos passé n’y montre pas non plus « Ajouter une séance type » ni « Séance vide ».
 
-**« Ajouter une séance »** (action principale, aux deux largeurs) pose une séance vide sur le **premier jour libre
-d’aujourd’hui ou après** de la semaine ouverte ; s’il n’y en a pas, le bouton est inactif avec sa phrase : « Semaine
-passée : on n’y ajoute plus de séance. » si son dimanche est passé, sinon « Tous les jours restants de la semaine ont une
-séance. ». Pourquoi : § 7.5. Le rail de la structure large (glisser une fiche sur un jour, « Ajouter à… ») n’est pas
-encore aligné sur cette règle : il sert surtout à compléter une séance existante.
+**Ajouter une séance** se fait jour par jour : le « + » d’un jour libre (étroit) ou ses boutons « Ajouter une séance type »
+et « Séance vide » (large), jamais sur un jour passé (§ 7.5). L’ancienne action principale « Ajouter une séance » de
+l’en-tête a disparu (H21) : elle posait la séance sur un jour que l’on ne choisissait pas. L’en-tête large montre les mêmes
+trois chiffres ; chaque fiche, « {durée} · {n} exercices » et le profil.
 
 ### 7.7 Page de séance du plan (U-03) et actions de séance
 
-**Étroit, visible d’emblée** : « ← Semaine {n} » ; mention « Jeudi 3 déc. · {statut} » ; titre (nom) ; si la séance est
-faite, sautée, pas faite ou remplacée, sa marque et la phrase de son statut (« La modifier ne change pas la séance
-enregistrée. », « Elle ne compte plus dans les avertissements de la semaine. », « Rien à rattraper : la suite du plan
-t’attend. », « Remplacée par ta séance libre de {jour}. ») ; les
-avertissements de la séance, avec les mêmes composants que la fiche de la structure large (arrêts en entier ;
-avertissements avec leur titre, « Pourquoi ? », correction, « Je garde ce choix ») ; la fiche à son niveau (4 lignes,
-puis « Voir les {n} autres étapes ») ; les actions.
+**Étroit, visible d’emblée** (détail : `refonte-semaine.md` § 4, décision H21) : « ← Semaine {n} » ; mention « Jeudi 3 déc. ·
+{statut} » ; titre (nom) ; étiquettes qualité et dureté ; si la séance est faite, sautée, pas faite ou remplacée, sa marque
+et la phrase de son statut (« La modifier ne change pas la séance enregistrée. », « Elle ne compte plus dans les
+avertissements de la semaine. », « Rien à rattraper : la suite du plan t’attend. », « Remplacée par ta séance libre de
+{jour}. ») ; les avertissements de la séance, avec les mêmes composants que la fiche de la structure large (arrêts en
+entier ; avertissements avec leur titre, « Pourquoi ? », correction, « Je garde ce choix ») ; le résumé (durée, exercices,
+effort prévu, profil) ; « Au programme », les parties et leurs exercices (un exercice ouvre sa fiche) ; « Pendant la
+séance : … » avec « Changer » ; les actions.
 **Replié** : « Version en groupe : {n} objectifs ».
 
 Actions, les mêmes à toutes les largeurs (composant `ActionsSeance`, fonction pure `actionsDeSeance`) :
@@ -614,7 +615,7 @@ boutons de la séance du jour : pas de feuille.
 **Étroit** : « ← {jour} » ; l’en-tête de la fiche (nom modifiable, dureté, durée), la bascule SOLO | GROUPE ; les
 avertissements de la séance ; le contenu au niveau choisi (étapes, chacune avec un bouton « … » qui ouvre une feuille :
 « Voir la fiche », « Remplacer », « Monter », « Descendre », « Retirer » ; ou l’éditeur des grandes lignes ou de la
-recommandation) ; action principale « Ajouter un exercice » (U-05). **Replié** : « Niveau de détail : {niveau} » ;
+recommandation) ; action principale « Ajouter un exercice » (U-05). **Replié** : « Pendant la séance : {guidage} » ;
 « Réglages de la séance ». Sur GROUPE : échauffement commun, objectifs, « Ajouter un objectif ». Toute modification
 s’enregistre tout de suite, comme sur large ; pas de bouton « Enregistrer ».
 **Large** : la fiche reste en place dans la semaine (même composant `FicheSeance`).

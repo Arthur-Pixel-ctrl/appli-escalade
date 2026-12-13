@@ -6,19 +6,21 @@ import { Icone } from './Icone.tsx'
 import { Confirmation } from './Confirmation.tsx'
 import { Feuille } from './Feuille.tsx'
 import { Repli } from './Repli.tsx'
+import { ChoixGuidage } from './ChoixGuidage.tsx'
+import { ProfilSeance } from './ProfilSeance.tsx'
 import { ChoixExercice, EditeurResume } from './EditeurResume.tsx'
 import {
   ajouterEtapeDepuisFiche, changerNiveau, etapesDepuisSeanceType, nomCibleCachee, poserPrincipal, recalculerGrandesLignes,
 } from './EditeurResume.outils.ts'
 import { nomQualite, QUALITES, texteContreIndication, etatDe, type ContexteFiltre, type EntreeBibliotheque } from '../donnees/bibliotheque/filtres.ts'
 import type { Cycle, ExercicePerso, NiveauDetail, SeancePlanifiee, VersionGroupe } from '../donnees/modele.ts'
-import { ETIQUETTES_NIVEAU, dureeVersionSolo, niveauAffiche, niveauChoisi } from '../donnees/niveaux.ts'
+import { ETIQUETTES_GUIDAGE, dureeVersionSolo, guidageChoisi, niveauAffiche, niveauChoisi } from '../donnees/niveaux.ts'
 import { OBJECTIFS_GROUPE } from '../donnees/objectifsGroupe.ts'
 import type { CouleurSalle } from '../donnees/salles.ts'
 import type { EtapeSeance, ObjectifGroupe } from '../moteur/types.ts'
-import type { FicheVerif } from '../regles/index.ts'
+import { resumeDeSeance, type FicheVerif } from '../regles/index.ts'
 import { formatDuree } from '../ecrans/plan/VuePhase.outils.ts'
-import { ETIQUETTES_STATUT, type MarqueStatut } from '../ecrans/plan/seances.outils.ts'
+import { ETIQUETTES_STATUT, ligneDureeExercices, type MarqueStatut } from '../ecrans/plan/seances.outils.ts'
 import { nombreDuRepere, phraseCompte, compter, scinderMessage, type EntreeAvertissement } from '../ecrans/plan/avertissementsPlan.ts'
 import {
   NB_OBJECTIFS_GROUPE_MAX, TEXTE_ECHAUFFEMENT_COMMUN, copierSoloVersGroupe, duretePropose, effortParDefaut, groupePasRempli, groupeVide,
@@ -326,6 +328,17 @@ function NomEditable({ nom, onChanger }: { nom: string; onChanger: (nom: string)
   )
 }
 
+// Sur large, sous le nom : « 1 h 45 · 4 exercices » et le profil, comme sur la carte de la vue étroite.
+function ResumeEtProfil({ seance, fiches }: { seance: SeancePlanifiee; fiches: Record<string, FicheVerif> }) {
+  const resume = resumeDeSeance(seance, fiches)
+  return (
+    <div className="pile">
+      <p className="donnee">{ligneDureeExercices(resume)}</p>
+      <ProfilSeance parties={resume.parties} compact />
+    </div>
+  )
+}
+
 // La fiche d'une séance (O-05) : en-tête, réglages choisis, puis la version solo ou la version groupe.
 // Le niveau choisi décide de l'éditeur de la version solo ; changer de niveau n'efface rien (R-9).
 export function FicheSeance({ seance, cycle, fiches, entrees, contexte, couleurs, remplacement, glisse, marque, avertissements, persos, onGlisserEtape, onAnnoncer, onChanger, onSupprimer, onVoirFiche, onRemplacer, onAnnulerRemplacement, pied, etroit = false }: Props) {
@@ -360,7 +373,7 @@ export function FicheSeance({ seance, cycle, fiches, entrees, contexte, couleurs
   // L'éditeur des étapes se montre au niveau détaillé, quand on le demande, et pendant un remplacement d'étape.
   const etapesVisibles = choisi === 'detaille' || etapesOuvertes || remplacement !== null
   const changerSoloEntier = (solo: SeancePlanifiee['solo']) => onChanger({ ...seance, solo })
-  const choisirNiveau = (n: NiveauDetail | null) => { setEtapesOuvertes(false); onChanger(changerNiveau(seance, n)) }
+  const choisirNiveau = (n: NiveauDetail) => { setEtapesOuvertes(false); onChanger(changerNiveau(seance, n)) }
   const voirLesEtapes = () => {
     setEtapesOuvertes(true)
     // Le focus suit l'ouverture : au clavier, on arrive sur les étapes.
@@ -385,19 +398,8 @@ export function FicheSeance({ seance, cycle, fiches, entrees, contexte, couleurs
   const nbRepere = nombreDuRepere([...propres, ...(avertissements?.liees ?? [])])
 
   // Le choix du niveau : à plat dans la vue Semaine, dans un repli de l'éditeur en page.
-  const choixNiveau = (
-    <fieldset className="question fiche-seance-niveau">
-      <legend className="libelle">Niveau</legend>
-      <div className="choix quatre">
-        <button type="button" aria-pressed={seance.niveauDetail === undefined} onClick={() => choisirNiveau(null)}>
-          Comme le cycle ({ETIQUETTES_NIVEAU[cycle.niveauDetail ?? 'detaille']})
-        </button>
-        {(['simple', 'grandes_lignes', 'detaille'] as const).map((n) => (
-          <button key={n} type="button" aria-pressed={seance.niveauDetail === n} onClick={() => choisirNiveau(n)}>{ETIQUETTES_NIVEAU[n]}</button>
-        ))}
-      </div>
-    </fieldset>
-  )
+  const guidage = guidageChoisi(seance, cycle)
+  const choixNiveau = <ChoixGuidage className="fiche-seance-niveau" choisi={guidage} onChoisir={(g) => choisirNiveau(g)} />
 
   const reglages = (
     <section className="fiche-seance-reglages" aria-label="Réglages de la séance">
@@ -456,8 +458,10 @@ export function FicheSeance({ seance, cycle, fiches, entrees, contexte, couleurs
         </div>
       </header>
 
+      {!surGroupe && !etroit && <ResumeEtProfil seance={seance} fiches={fiches} />}
+
       {!surGroupe && (etroit
-        ? <Repli titre={`Niveau de détail : ${ETIQUETTES_NIVEAU[choisi].toLowerCase()}`}>{choixNiveau}</Repli>
+        ? <Repli titre={`Pendant la séance : ${ETIQUETTES_GUIDAGE[guidage].toLowerCase()}`}>{choixNiveau}</Repli>
         : choixNiveau)}
 
       {avertissements && (deSeance.length > 0 || surEtapeCachee.length > 0 || avertissements.liees.length > 0) && (
@@ -503,7 +507,7 @@ export function FicheSeance({ seance, cycle, fiches, entrees, contexte, couleurs
         : reglages}
 
       {!surGroupe && choisi === 'detaille' && niveau !== 'detaille' && (
-        <p className="texte-3">Pendant la séance, elle s’affiche en {ETIQUETTES_NIVEAU[niveau].toLowerCase()} tant qu’elle n’a pas d’étapes.</p>
+        <p className="texte-3">Cette séance n’a pas encore d’étapes : elle se fera en bref.</p>
       )}
 
       {!surGroupe && !etapesVisibles && (

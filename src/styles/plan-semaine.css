@@ -5,14 +5,41 @@
 .bande-etroite .bande-semaines { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: var(--espace-1); }
 .bande-etroite .case-semaine { width: 100%; }
 
-/* Une séance de la semaine : un bouton de 64 px au moins, le texte se coupe, le repère reste à droite. */
-.ligne-seance { flex-direction: row; align-items: center; justify-content: space-between; gap: var(--espace-3); min-height: 64px; overflow-wrap: anywhere; }
-.ligne-seance-texte { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-.ligne-seance .repere-avertissements { flex: none; font-size: 14px; color: var(--avertissement); }
-.ligne-seance .repere-avertissements.repere-arret { color: var(--arret); }
-.semaine-etroite .jour-ligne { min-width: 0; }
-.semaine-etroite .jour-ligne > * { min-width: 0; }
-.semaine-etroite .jour-actions .bouton-texte { min-height: 48px; }
+/* En-tête de la semaine : « sur 12 » plus petit à côté du titre, puis trois chiffres encadrés. */
+.semaine-entete .titre { margin: 0; }
+.semaine-sur { font-size: 0.55em; font-weight: 600; color: var(--texte-3); }
+.chiffres-encadres { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: var(--espace-2); margin: 0; padding: 0; list-style: none; }
+.semaine-colonne .chiffres-encadres { max-width: 480px; }
+.chiffres-encadres li { min-width: 0; padding: var(--espace-3); border: 1px solid var(--filet-fort); border-radius: var(--rayon-carte); background: var(--surface); }
+.chiffres-encadres b { display: block; font-family: var(--police-fixe); font-size: 22px; font-weight: 700; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.chiffres-encadres span { display: block; margin-top: var(--espace-1); font-size: 14px; color: var(--texte-3); }
+
+/* Les jours : le nom au-dessus, puis la carte. Un jour de repos tient sur une ligne. */
+.semaine-etroite .semaine-jours { gap: var(--espace-4); }
+.jour-carte { display: flex; flex-direction: column; gap: var(--espace-2); min-width: 0; }
+.jour-titre { margin: 0; font-family: var(--police-fixe); font-size: 14px; font-weight: 600; color: var(--texte-2); }
+.jour-carte.aujourdhui .jour-titre { color: var(--accent); }
+.jour-repos-ligne { display: flex; align-items: center; gap: var(--espace-3); min-height: 48px; }
+.jour-repos-trait { flex: 1; border-top: 1px dashed var(--filet-fort); }
+.bouton-second.jour-plus { flex: none; width: 48px; min-height: 48px; padding: 0; display: inline-flex; align-items: center; justify-content: center; }
+
+/* Une séance à venir ou du jour : une carte-bouton de la largeur de l'écran. */
+.carte-seance { display: flex; flex-direction: column; gap: var(--espace-2); width: 100%; min-height: 48px; padding: var(--espace-4); text-align: left; background: var(--surface); color: var(--texte); border: 1px solid var(--filet-fort); border-radius: var(--rayon-carte); overflow-wrap: anywhere; }
+.carte-seance.du-jour { border: 2px solid var(--accent); }
+.carte-seance-tete { display: flex; align-items: center; gap: var(--espace-2); }
+.carte-etiquettes { display: flex; flex-wrap: wrap; gap: var(--espace-1) var(--espace-2); margin-right: auto; }
+.carte-seance-tete .repere-avertissements { flex: none; }
+.carte-seance-nom { font-family: var(--police-titre); font-size: 28px; font-weight: 800; line-height: 1.05; }
+.carte-seance-ligne { font-family: var(--police-fixe); font-size: 15px; letter-spacing: 0.04em; color: var(--texte-2); }
+.carte-seance .profil-seance { margin-top: var(--espace-2); }
+
+/* Une séance faite, sautée, pas faite ou remplacée : une ligne ; fond doux et coche pour « Faite ». */
+.carte-reduite { display: flex; align-items: center; gap: var(--espace-3); width: 100%; min-height: 56px; padding: var(--espace-3) var(--espace-4); text-align: left; background: var(--surface); color: var(--texte); border: 1px solid var(--filet-fort); border-radius: var(--rayon-carte); overflow-wrap: anywhere; }
+.carte-reduite.faite { background: var(--accent-doux); border-color: var(--accent); }
+.carte-reduite-texte { display: flex; flex-direction: column; gap: 2px; min-width: 0; margin-right: auto; }
+.carte-reduite-texte strong { font-size: 17px; font-weight: 700; }
+.carte-reduite-texte span { font-size: 14px; color: var(--texte-2); }
+.carte-coche { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; border-radius: 50%; background: var(--texte); color: var(--surface); }
 
 /* Les actions d'une séance : à la suite sur la page, côte à côte (et à la ligne) au pied d'une fiche large. */
 .actions-seance { display: flex; flex-direction: column; gap: var(--espace-3); }
@@ -31,7 +58,3 @@
   .fiche-seance .actions-seance .bouton { width: auto; flex: 1 1 240px; }
   .fiche-seance .actions-seance .bouton-second { width: auto; flex: 0 0 auto; padding: 0 var(--espace-5); }
 }
-
-/* `.bouton span` colore tout span d'un bouton : on rend au bloc de texte et au repère leur couleur. */
-.bouton.ligne-seance > .ligne-seance-texte { color: var(--texte); font-size: inherit; font-weight: inherit; }
-.ligne-seance .repere-avertissements span { color: inherit; font-size: inherit; }

@@ -1,0 +1,13 @@
+/* Le profil d'une séance et sa légende (R-10). Variables de index.css uniquement (RU-18). */
+
+.profil-seance { display: flex; align-items: flex-end; gap: 2px; height: 56px; }
+.profil-seance.compact { height: 34px; }
+.profil-barre { flex-basis: 0; min-width: 4px; border-radius: 1px; }
+.profil-barre.effort, .pastille-profil.effort { background: var(--texte); }
+.profil-barre.milieu, .pastille-profil.milieu { background: var(--filet-fort); }
+.profil-barre.doux, .pastille-profil.doux { background: var(--filet); }
+
+.pastille-profil { display: inline-block; flex: none; width: 14px; height: 14px; border-radius: 2px; }
+.legende-profil { padding-top: var(--espace-4); border-top: 1px solid var(--filet); }
+.legende-profil-liste { display: flex; flex-direction: column; gap: var(--espace-2); margin: 0; padding: 0; list-style: none; }
+.legende-profil-liste li { display: flex; align-items: center; gap: var(--espace-2); font-size: 15px; }

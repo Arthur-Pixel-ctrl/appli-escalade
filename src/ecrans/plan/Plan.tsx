@@ -566,6 +566,7 @@ export function Plan({ onOuvrirProfil, semaineInitiale, preparerInitial, seanceI
         onDeplacer={(jour) => deplacerSeanceDuPlan(seancePage.id, jour)} onSauter={() => sauterSeanceDuPlan(seancePage.id)}
         onAnnulerSaut={() => annulerSautDuPlan(seancePage.id)}
         onModifier={() => setEditeurId(seancePage.id)}
+        onChangerSeance={(s) => changerSeances({ ecrites: [s], retirees: [] })}
         onDecaler={() => {
           const ok = decalerSeance(seancePage.id)
           if (ok) setRetour({ seanceId: seancePage.id, type: 'ok', texte: 'Séance décalée au lendemain.' })

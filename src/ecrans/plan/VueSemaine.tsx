@@ -8,6 +8,7 @@ import { useGlisser, type RappelsGlisser } from '../../composants/useGlisser.ts'
 import { RailBibliotheque } from '../../composants/RailBibliotheque.tsx'
 import { Avertissement } from '../../composants/Avertissement.tsx'
 import { Icone } from '../../composants/Icone.tsx'
+import { LegendeProfil } from '../../composants/ProfilSeance.tsx'
 import { BIBLIOTHEQUE } from '../../donnees/bibliotheque/index.ts'
 import { entreesDepuis, etatDe, type EntreeBibliotheque } from '../../donnees/bibliotheque/filtres.ts'
 import type { Cycle, DateISO, PhaseCycle, SeancePlanifiee, SeanceRealisee } from '../../donnees/modele.ts'
@@ -19,13 +20,14 @@ import { seanceDepuisType, toutesLesFiches } from '../../regles/index.ts'
 import { compter, joursDuGroupe, nombreDuRepere, nonRenseignesDe, phraseCompte, phraseProfilIncomplet, regrouperS03, scinderMessage, type AvertissementsDuPlan, type EntreeAvertissement } from './avertissementsPlan.ts'
 import { decalerAuLendemain } from './avertissementsPlan.ts'
 import { FicheDetail, type DonneesFiche } from '../exercices/FicheDetail.tsx'
+import { ChiffresSemaine } from './ChiffresSemaine.tsx'
 import { marqueDeSeance } from './seances.outils.ts'
 import { ETIQUETTES_ACCENT, ETIQUETTES_TYPE_SEMAINE, dateCourte, resumeSemaine, semaineDuJour, semainesAPlat } from './Plan.outils.ts'
 import { JOURS_LONGS, dateDeLaCase, nouvelleSeanceVide, seancesDeLaCase } from './VuePhase.outils.ts'
 import type { ChangementSeances } from './VuePhase.tsx'
 import { ActionsSeance, type ActionsDeLaSemaine } from './ActionsSeance.tsx'
 import { AjouterSeanceType } from './AjouterSeanceType.tsx'
-import { finDePhrase, lireContexte, peutAjouterCeJour, phraseSeanceAjoutee, PHRASES_SANS_JOUR_LIBRE, premierJourLibre, phraseSeanceTypeAjoutee, type ContexteSemaine } from './semaine.outils.ts'
+import { finDePhrase, lireContexte, peutAjouterCeJour, phraseSeanceAjoutee, phraseSeanceTypeAjoutee, type ContexteSemaine } from './semaine.outils.ts'
 import {
   ajouterEtape, choixSeancesTypes, duretePropose, etapeDepuisFiche, positionDeLaSemaine, remplacerEtape, type ChoixSeanceType,
 } from './VueSemaine.outils.ts'
@@ -190,8 +192,8 @@ export function VueSemaine({ cycle, phases, seances, realisees, aujourdhui, nume
   const jours: Jour[] = Array.from({ length: 7 }, (_, index) => ({
     index, date: dateDeLaCase(cycle, phase, semaine, index), seances: seancesDeLaCase(seances, phase, cycle, semaine, index),
   }))
-  // Jamais sur un jour passé (I-2) : voir semaine.outils.ts.
-  const libre = premierJourLibre(jours.map((j) => ({ date: j.date, nbSeances: j.seances.length })), aujourdhui)
+  // Les séances faites ne sont pas lues tant que `realisees` manque : « — » plutôt qu'un faux « 0 ».
+  const faites = realisees ? jours.reduce((total, j) => total + j.seances.filter((s) => statutSeance(s, realisees, aujourdhui, seances) === 'faite').length, 0) : undefined
   const nomJour = (j: Jour) => `${JOURS_LONGS[j.index]} ${dateCourte(j.date)}`
   // La date courte finit souvent par un point (« 2 déc. ») : on n'en ajoute pas un second.
 
@@ -363,16 +365,10 @@ export function VueSemaine({ cycle, phases, seances, realisees, aujourdhui, nume
           <div className="semaine-resume">
             <div className="pile">
               <h2 className="titre moyen" id="titre-semaine" tabIndex={-1}>Semaine {numero} · {dateCourte(lundi)} au {dateCourte(ajouterJours(lundi, 6))}</h2>
-              <p className="donnee">
-                {resume.nb === 0 ? 'Aucune séance' : `${resume.nb} séance${resume.nb > 1 ? 's' : ''} · ${resume.dures} dure${resume.dures > 1 ? 's' : ''}`}
-                {typeSemaine !== 'charge' && <> <span className="etiquette contour">{ETIQUETTES_TYPE_SEMAINE[typeSemaine]}</span></>}
-              </p>
+              {typeSemaine !== 'charge' && <p><span className="etiquette contour">{ETIQUETTES_TYPE_SEMAINE[typeSemaine]}</span></p>}
+              <ChiffresSemaine nb={resume.nb} minutes={resume.minutes} {...(faites !== undefined ? { faites } : {})} />
             </div>
-            <button type="button" className="bouton principal centre semaine-ajouter" disabled={'raison' in libre} onClick={() => 'index' in libre && ajouterVide(jours[libre.index])}>
-              <strong>Ajouter une séance</strong>
-            </button>
           </div>
-          {'raison' in libre && <p className="texte-3">{PHRASES_SANS_JOUR_LIBRE[libre.raison]}</p>}
           <div className="semaine-navigation">
             <button type="button" className="bouton-second" disabled={numero <= 1} onClick={() => onChoisirSemaine(numero - 1)}>Semaine précédente</button>
             <button type="button" className="bouton-second" disabled={numero >= cycle.nbSemaines} onClick={() => onChoisirSemaine(numero + 1)}>Semaine suivante</button>
@@ -461,6 +457,8 @@ export function VueSemaine({ cycle, phases, seances, realisees, aujourdhui, nume
               </li>
             ))}
           </ol>
+
+          <LegendeProfil />
         </section>
       </div>
 

@@ -1,0 +1,25 @@
+/* La page de séance : résumé, « Au programme », « Pendant la séance » (R-10). Variables de index.css uniquement. */
+
+.seance-resume .profil-seance { margin-top: var(--espace-2); }
+
+/* Une partie : pastille de sa couleur, numéro, titre, durée à droite. */
+.partie-seance { display: flex; flex-direction: column; gap: var(--espace-2); }
+.partie-seance-tete { display: flex; align-items: center; gap: var(--espace-2); }
+.partie-seance-numero { font-family: var(--police-fixe); font-size: 14px; color: var(--texte-2); }
+.partie-seance-titre { margin: 0; margin-right: auto; font-size: 19px; font-weight: 700; }
+.partie-seance .texte-2 { margin: 0; }
+
+/* Les exercices d'une partie : une carte papier ; celle de l'effort principal a le bord encre épais. */
+.exercices-seance { margin: 0; padding: 0; list-style: none; background: var(--surface); border: 1px solid var(--filet-fort); border-radius: var(--rayon-carte); }
+.exercices-seance.effort { border: 3px solid var(--texte); }
+.exercices-seance li + li { border-top: 1px solid var(--filet); }
+.exercice-ligne { display: flex; align-items: center; justify-content: space-between; gap: var(--espace-3); width: 100%; min-height: 48px; padding: var(--espace-3) var(--espace-4); text-align: left; color: var(--texte); overflow-wrap: anywhere; }
+.exercice-texte { display: flex; flex-direction: column; gap: 2px; min-width: 0; margin-right: auto; }
+.exercice-texte strong { font-size: 16px; font-weight: 700; }
+.exercice-ligne .donnee { flex: none; }
+
+/* « Pendant la séance » : une ligne lue comme une information, « Changer » à côté. */
+.seance-guidage { padding: var(--espace-3) var(--espace-4); background: var(--surface-creuse); border-radius: var(--rayon-carte); }
+.seance-guidage-ligne { display: flex; align-items: center; justify-content: space-between; gap: var(--espace-3); }
+.seance-guidage-ligne p { margin: 0; }
+.seance-guidage .bouton-texte { flex: none; width: auto; color: var(--accent); }

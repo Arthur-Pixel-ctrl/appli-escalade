@@ -90,3 +90,21 @@ export function dureeVersionSolo(v: VersionSolo): number {
   if (v.etapes.length > 0) return dureeEtapes(v.etapes)
   return (v.parties ?? []).reduce((total, p) => total + p.dureeMin, 0)
 }
+
+// ——— Comment la séance est guidée quand on la fait (docs/specs/design/refonte-semaine.md § 4) ———
+// Le niveau ne décide plus de ce qu'on lit dans le plan, seulement de la façon de faire la séance : deux choix.
+
+export type Guidage = 'detaille' | 'grandes_lignes'
+
+export const ETIQUETTES_GUIDAGE: Record<Guidage, string> = {
+  detaille: 'Pas à pas, avec le chrono',
+  grandes_lignes: 'En bref, par parties',
+}
+
+/** Le guidage voulu : « détaillé » reste pas à pas ; « grandes lignes » et « simple » (ancien réglage) se lisent « en bref ». */
+export function guidageChoisi(
+  seance: Pick<SeancePlanifiee, 'niveauDetail'>,
+  cycle?: Pick<Cycle, 'niveauDetail'>,
+): Guidage {
+  return niveauChoisi(seance, cycle) === 'detaille' ? 'detaille' : 'grandes_lignes'
+}

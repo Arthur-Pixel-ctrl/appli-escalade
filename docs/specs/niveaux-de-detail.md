@@ -6,7 +6,8 @@ Il applique les décisions **F3** (banque d'exercices), **F4** (trois niveaux, m
 
 ## 0. En bref
 
-- **Le niveau est un choix d'affichage, pas un autre modèle.** Même cycle, mêmes phases, mêmes séances (date, qualité, dureté, effort, durée). Le niveau dit seulement comment la version solo se montre et s'édite : une ligne, 3 ou 4 parties, ou toutes les étapes.
+- **Dans le plan, une séance se lit toujours de la même façon (H21)** : qualité, dureté, durée, nombre d'exercices, profil d'intensité, puis ses parties et leurs exercices (`docs/specs/design/refonte-semaine.md`). Le niveau dit comment elle est guidée quand on la fait.
+- **Le niveau est un choix de guidage, pas un autre modèle.** Même cycle, mêmes phases, mêmes séances (date, qualité, dureté, effort, durée). Le niveau dit seulement comment la version solo se montre et s'édite : une ligne, 3 ou 4 parties, ou toutes les étapes.
 - **Rien n'est effacé quand on change de niveau** (R-9). Les étapes restent enregistrées même quand la séance s'affiche « simple ». On monte ou on descend de niveau sans rien perdre.
 - **Le générateur et les séances types remplissent toujours tout** (étapes complètes et recommandation). Seules les séances écrites à la main en simple ou en grandes lignes n'ont pas d'étapes.
 - **Pas de niveau imposé** (F6). À la création d'un cycle, la question du niveau vient après les accents des phases ; l'app présélectionne un niveau qui dépend d'eux (`niveauPropose`, § 1.7), avec une ligne qui dit pourquoi.
@@ -31,7 +32,7 @@ interface SeancePlanifiee  { /* … */ niveauDetail?: NiveauDetail }  // remplac
 ```
 
 - Le niveau du cycle se choisit à la création (fenêtre O-13), où l'app en propose un selon les accents des phases, sans l'imposer (§ 1.7). Il se change dans l'en-tête de la vue Cycle (O-03).
-- Le niveau d'une séance se change dans sa fiche, à toutes les largeurs (sous 1 024 px, dans l'éditeur de séance en page, repli « Niveau de détail : {niveau} »).
+- Le niveau d'une séance se change sur sa page (« Pendant la séance : … », « Changer ») et dans sa fiche, à toutes les largeurs, par deux choix : « Pas à pas, avec le chrono » (`detaille`) et « En bref, par parties » (`grandes_lignes`) ; « Comme le cycle » et Simple ne se proposent plus sur une séance (H21). Une séance enregistrée en `simple` se lit « en bref ».
 - Les deux champs sont **facultatifs** : un cycle ou une séance enregistré sans eux (et une sauvegarde par fichier) se lit « détaillé ».
 
 ### 1.2 Contenu d'une séance à chaque niveau
@@ -387,7 +388,7 @@ Tout se fait à toutes les largeurs (H1) ; la largeur ne décide que de la mise 
   - actions : « Proposer un plan » (générateur) et « Commencer vide » ; l'action principale dépend du chemin choisi dans U-04 (« Proposer un plan » avec l'entraîneur, « Commencer vide » sur mesure), l'autre en second, « Annuler » en discret. Les deux écrivent le niveau affiché, jamais un autre.
   - Après « Proposer un plan » : la vue Cycle s'ouvre sur le cycle brouillon, avec le bandeau « Plan proposé : {n} séances. {f} avertissements forts, {i} informations, à voir semaine par semaine. » et une ligne d'information par manque du générateur (§ 2.3).
 - **O-03 Vue Cycle** : « Niveau : {niveau} » en choix encre (« Simple », « Grandes lignes », « Détaillé ») dans l'en-tête ; sous 1 024 px, le niveau se lit dans la mention des dates (« … · Niveau : Grandes lignes ») et se change dans le repli « Réglages du cycle ». Changer ouvre la confirmation du § 1.5.
-- **O-05 Fiche de séance** (en place dans la vue Semaine ; éditeur en page sous 1 024 px, choix du niveau dans le repli « Niveau de détail : {niveau} ») : choix « Niveau » : « Comme le cycle ({niveau du cycle}) », « Simple », « Grandes lignes », « Détaillé ». L'éditeur de la version solo suit le niveau choisi :
+- **O-05 Fiche de séance** (en place dans la vue Semaine ; éditeur en page sous 1 024 px, choix dans le repli « Pendant la séance : {guidage} ») : choix « Pendant la séance » : « Pas à pas, avec le chrono », « En bref, par parties » (H21). L'éditeur de la version solo suit le niveau choisi :
   - *Simple* : « Recommandation » (une ligne, compteur « {n} sur 120 ») ; « Durée » (5 à 180 min, de 5 en 5) ; « Exercice principal (facultatif) » : « Choisir dans la bibliothèque » (liste du § 2.1, avec l'étiquette « Prérequis » et les contre-indications), puis « Changer » ou « Retirer l’exercice ». Avec plusieurs parties écrites : « Durée : {durée} ({n} parties). Pour les retoucher, choisis « Grandes lignes ». » ;
   - *Grandes lignes* : 1 à 5 parties (« Titre », « Durée », exercice principal facultatif, « Consigne »), « Ajouter une partie », « Monter », « Descendre », « Retirer » ; sans partie : « Aucune partie pour l’instant. Ajoute-en une : une séance compte 1 à 5 parties. » ;
   - *Détaillé* : l'éditeur des étapes.

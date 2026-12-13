@@ -5,7 +5,8 @@ import type {
 } from '../../donnees/modele.ts'
 import { niveauAffiche } from '../../donnees/niveaux.ts'
 import { ajouterJours, cycleTermine, debutSemaine, remplacements, statutSeance, type StatutSeance } from '../../donnees/plan.ts'
-import { partiesAffichees, recommandationAffichee, type FicheVerif } from '../../regles/index.ts'
+import { partiesAffichees, recommandationAffichee, type FicheVerif, type ResumeSeance } from '../../regles/index.ts'
+import { formaterDuree } from '../Aujourdhui.outils.ts'
 import { nomDuJour } from './avertissementsPlan.ts'
 import { semaineDuJour } from './Plan.outils.ts'
 import { positionDeLaSemaine } from './VueSemaine.outils.ts'
@@ -140,4 +141,11 @@ export function marqueDeSeance(
     return { statut, phrase: phraseRemplacee(libre?.date ?? s.date) }
   }
   return statut === 'faite' || statut === 'sautee' || statut === 'manquee' ? { statut, phrase: PHRASES_STATUT_SEMAINE[statut] } : null
+}
+
+/** « 1 h 45 · 4 exercices » : sous le nom d'une séance. Durée et nombre ne s'affichent pas à 0. */
+export function ligneDureeExercices(resume: Pick<ResumeSeance, 'dureeMin' | 'nbExercices'>): string {
+  const duree = resume.dureeMin > 0 ? formaterDuree(resume.dureeMin) : ''
+  const nb = resume.nbExercices > 0 ? `${resume.nbExercices} exercice${resume.nbExercices > 1 ? 's' : ''}` : ''
+  return [duree, nb].filter((x) => x !== '').join(' · ') || 'Pas encore d’exercices'
 }
