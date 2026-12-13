@@ -113,11 +113,10 @@ Spécifications : `docs/specs/entrainement/assistant-ia.md` (D.1 à D.10), `docs
 
 ## Tâches à part de la phase 5
 
-#### PHI-01 · Séances types qui manquent pour H11 et H12 (recherche puis fiches)
-- **Modèle** : recherche sourcée et spécification par Opus, effort extra-élevé · **Dépend de** : — · **À faire avant** : PHI-02.
-- **Objectif** : deux séances types qui n'existent pas encore. (1) Entretien des doigts **sans poutre** : bloc dur à réglettes, rôle N, une exposition par semaine (A.3.2). (2) **Technique sur terrain exigeant** : lecture puis essais sur des blocs ou voies proches de sa limite, avec une ou deux habiletés travaillées (A5-5), rôle N ou C, dure. Chacune avec ses fiches, prérequis, valeurs par défaut prudentes et statut de preuve ; aucune fiche inventée sans source (`docs/verifications.md`).
-- **Aussi** : une fiche de test pour la grille technique (10 items notés de 1 à 5), reprise par C-08.
-- **Lire** : `docs/theorie-entrainement.md` (technique, doigts) ; `docs/specs/entrainement/seances-types.md` (format, C.4) ; `regles-planification.md` A.2, A.3.2, A.5 ; décisions H11 et H12.
+#### PHI-01 · Séances types qui manquent pour H11 et H12 (recherche puis fiches) — spécifiée le 13/12
+- **Spécification** (Opus, 13/12) : `seances-types.md` C.2 : ST-DOI-06 (doigts sans poutre, bloc dur à réglettes, et sa variante « entretien »), variante « avec réglettes d’entretien » de ST-PUI-02, ST-TEC-04 (technique sur terrain exigeant ; ST-TEC-03 en voie), et trois nouvelles fiches : `doigts-bloc-reglettes`, `technique-bloc-limite-habilete`, `test-grille-technique` ; `regles-planification.md` A.2 et A.5 (grille technique dans le bilan, test 7).
+- **Code** : Sonnet · **Fichiers** : `src/donnees/bibliotheque/doigts.ts`, `technique.ts`, `tests.ts` et leurs tests ; `src/donnees/seancesTypes.ts`, `seancesTypes.test.ts` ; recommandations dans `docs/specs/niveaux-de-detail.md` § 2.5 si les recommandations y sont listées ; repère `test-grille-technique` dans le catalogue du bilan (`src/ecrans/Bilan.outils.ts`) et son test. Le générateur n'est **pas** modifié (PHI-02).
+- **Critères** : `seancesTypes.test.ts` passe (seules des fiches existantes et proposables, aucune fiche de test) ; les nouvelles fiches ont source, `aVerifier`, marqueurs et prérequis de la spécification ; la grille est proposée en dernier dans le bilan, pour tous ; les tests du générateur restent inchangés.
 
 #### PHI-02 · Poutre choisie et technique en phase 1 dans le générateur, le profil et l'assistant
 - **Modèle** : Sonnet, après la spécification de PHI-01 · **Dépend de** : PHI-01.

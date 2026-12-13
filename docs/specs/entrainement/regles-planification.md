@@ -103,9 +103,9 @@ Décisions H11 et H12 du 08/12 : la phase 1 a la **technique** pour accent, et l
 | **Poutre choisie, expérience « aucune »** | comme ci-dessus ; la phase `doigts` n'utilise que les protocoles non maximaux (échelles 3-6-9, plan le plus simple, suspensions légères pieds au sol) | | | [SYN] (séquence prudente : 4 à 8 semaines au poids du corps avant le lest), [AUD B-3] |
 | **Moins d'un an de pratique** | `technique` | `traction_gainage` | `endurance` (bloc limite dès qu'un an de pratique est atteint) | [ARTHUR] (H12) ; poutre après un an sans blessure : [SYN] (coachs Lattice) ; bloc limite à partir d'un an : [AUD M-8] |
 
-**Une phase `technique` garde du dur (H12)** : chaque semaine de charge contient au moins une séance dure (bloc limite ; traction et gainage avant un an de pratique), et le travail technique se fait sur un terrain exigeant, pas seulement en volume facile. La grille technique (A.5) se remplit au début et à la fin de la phase, pour que le progrès se voie. Les séances types qui manquent (technique sur terrain dur) sont à créer (tâche PHI-01).
+**Une phase `technique` garde du dur (H12)** : chaque semaine de charge contient au moins une séance dure (bloc limite ; traction et gainage avant un an de pratique), et le travail technique se fait sur un terrain exigeant, pas seulement en volume facile. La grille technique (A.5) se remplit au début et à la fin de la phase, pour que le progrès se voie. La séance technique dure est ST-TEC-04 en bloc, ST-TEC-03 en voie (`seances-types.md`, PHI-01).
 
-**Poutre non choisie (H11)** : aucune séance de poutre n'est générée et l'accent `doigts` n'est pas proposé (il reste choisissable). Les doigts restent **entretenus** chaque semaine de charge par du bloc dur à réglettes (A.3.2). La poutre se choisit dans le profil, et à la création du cycle (O-13).
+**Poutre non choisie (H11)** : aucune séance de poutre n'est générée et l'accent `doigts` n'est pas proposé (il reste choisissable). Les doigts restent **entretenus** chaque semaine de charge par du bloc dur à réglettes (A.3.2) : ST-DOI-06 (ou sa variante « entretien »), ou ST-PUI-02 « avec réglettes d’entretien » (`seances-types.md`, PHI-01). La poutre se choisit dans le profil, et à la création du cycle (O-13).
 
 <details><summary>Ancien tableau (suivi par le code jusqu'à PHI-02)</summary>
 
@@ -311,9 +311,9 @@ Chaque cycle s'ouvre par un **bilan de départ** : une série de tests faite ava
 | 4 | Traction lestée sur 2 répétitions si ses prérequis sont remplis, sinon tractions strictes au maximum | Tous | existantes | [VER 3], [SYN] |
 | 5 | Suspension au poids du corps sur 30 mm, jusqu'à l'échec | Au moins 1 an de pratique, adulte ; pas besoin de choisir la poutre : une réglette fixe suffit | `test-suspension-poids-du-corps-30mm` (à créer) | [SYN] (batterie IRCRA ; Langer et al., 2023) |
 | 6 | Suspension bras fléchis | Tous | existante | [SYN] (batterie IRCRA) |
-| 7 | Grille technique | Tous | à créer par PHI-01 | [ARTHUR] (H12) |
+| 7 | Grille technique : 10 points notés de 1 à 5, total sur 50 | Tous | `test-grille-technique` (PHI-01) | [ARTHUR] (H12) ; grille : [SYN] |
 
-Le **bilan de fin de cycle** reprend la même batterie, dans la dernière semaine allégée, avec la même traction qu'au départ, plus les tractions cadencées. Le test de 8 blocs en 50 minutes (somme de cotations) et la grille technique (PHI-01) s'y ajouteront quand leur saisie existera (C-08).
+Le **bilan de fin de cycle** reprend la même batterie, dans la dernière semaine allégée, avec la même traction qu'au départ, plus les tractions cadencées. La grille technique en fait partie (PHI-01). Le test de 8 blocs en 50 minutes (somme de cotations) s'y ajoutera quand sa saisie existera (C-08).
 
 ### Tests de fin de phase (en fin de semaine allégée)
 

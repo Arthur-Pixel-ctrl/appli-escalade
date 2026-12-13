@@ -62,7 +62,7 @@ Les marqueurs ne sont pas saisis : ils viennent de la fiche de référence (A6-2
 
 ## C.2 Catalogue
 
-26 séances, 3 variantes. Pas de version groupe pour ST-DOI-05, ST-TEC-03 et ST-HOR-01.
+28 séances, 5 variantes (dont ST-DOI-06, ST-TEC-04 et deux variantes sans poutre, ajoutées par PHI-01 le 13/12 pour H11 et H12). Pas de version groupe pour ST-DOI-05, ST-TEC-03 et ST-HOR-01.
 
 ### Doigts
 
@@ -135,6 +135,25 @@ Groupe : mini-bloc `avant` [`echauffement-doigts-poutre`, `doigts-repeaters-7-3`
 Marqueurs : poutre, bidoigts. Prérequis : aucun. Contre-indications : doigts.
 Groupe : sans objet (séance à la maison, B19).
 
+**ST-DOI-06 · Doigts sans poutre : bloc dur à réglettes** — `doigts`, N, dure. La séance de doigts quand la poutre n'est pas choisie (H11) : elle remplace ST-DOI-01 et ST-DOI-02 dans le générateur, et entretient les doigts chaque semaine de charge (A.3.2).
+
+| # | Fiche | min |
+|---|---|---|
+| 1 | `echauffement-general` | 35 |
+| 2 | `doigts-bloc-reglettes` (nouvelle) | 40 |
+| 3 | `antagonistes-legers` | 10 |
+| | **Total** | **85** |
+
+Marqueurs : maximale, bloc_limite. Prérequis : 1 an. Contre-indications : doigts, poignet, coude, épaule. Recommandation : « Bloc dur à réglettes, en semi-arqué : 4 essais max par bloc, 3 à 4 min de repos. »
+Variante `entretien`, nom lisible « entretien » (semaine d'accent qui n'est pas `doigts`, à la place de la variante « entretien » de ST-DOI-02) : étape 2 réglée à 20 min (`reglages.dureeMin: 20`) → total 65 ; solo seulement. Recommandation : « Bloc dur à réglettes, court (20 min), en semi-arqué : 4 essais max par bloc. »
+Groupe : objectifs OG-01 (la consigne de la fiche dit de choisir des blocs à réglettes).
+
+**Nouvelle fiche `doigts-bloc-reglettes` · « Bloc dur à réglettes »** — qualité `doigts`, forme `essais`, repos 210 s, 40 min, preuve « Avis de coach ».
+- Consigne : « Des blocs durs, proches de ta limite, choisis pour leurs réglettes. Tiens-les en semi-arqué, sans forcer l’arqué complet. 4 essais par bloc au plus, 3 à 4 min de repos entre deux essais. Arrête dès que tes doigts ou ta précision baissent : deux essais de suite nettement moins bons que le meilleur. »
+- Source : Eric Hörst, bloc limite (`https://trainingforclimbing.com/limit-bouldering-for-building-max-climbing-strength-and-power/`) ; dose d'entretien de Lattice, une séance de doigts intense par semaine (synthèse, `docs/theorie-entrainement.md`, A.3.2).
+- Prérequis : 1 an de pratique. Contre-indications : doigts, poignet, coude, épaule. Marqueurs : maximale, bloc_limite (elle compte dans les 2 séances de bloc limite par semaine, S-02, et dans la règle des 48 h). `maxParSemaine: 2`. Progression : « Jamais deux jours de suite. »
+- `aVerifier` : « Pas de protocole publié pour entretenir les doigts sans poutre : la fiche reprend le bloc limite de Hörst et la dose d’entretien de Lattice. Le semi-arqué est une précaution, comme les réglettes « sans arquer complètement » du pan Güllich chez Stien et al., 2021. »
+
 ### Traction et gainage
 
 **ST-TRA-01 · Tractions de base et gainage** — `traction_gainage`, N, dure. Tout profil.
@@ -204,7 +223,8 @@ Groupe : objectifs OG-01 ; mini-bloc `après` [`puissance-tractions-explosives`]
 | | **Total** | **100** |
 
 Marqueurs : maximale, bloc_limite. Prérequis : 2 ans, 6B en bloc. Contre-indications : doigts, poignet, coude, épaule, genou.
-Variante `poutre_entretien`, nom lisible « avec poutre d’entretien » (semaine 1 d'une phase puissance [SYN]) : `echauffement-doigts-poutre` et `doigts-reglette-minimale-lopez` insérés avant l'étape 2 → 115 min, bloc nerveux 52 min, prérequis de ST-DOI-02 en plus. En groupe, la variante ajoute le mini-bloc `avant` [`echauffement-doigts-poutre`, `doigts-reglette-minimale-lopez`] (15 min). Recommandation : « Suspensions max sur réglette minimale, puis bloc limite sur planche : 4 essais max par bloc, 4 min de repos. » (celle de la séance ne parle pas de la poutre).
+Variante `reglettes_entretien`, nom lisible « avec réglettes d’entretien » (poutre non choisie, H11 ; à la place de « avec poutre d’entretien ») : `doigts-bloc-reglettes` réglé à 15 min inséré avant l'étape 2, et `puissance-planche` réglé à 35 min → 105 min, bloc nerveux 50 min. Prérequis : ceux de la séance. Recommandation : « 15 min de bloc dur à réglettes, puis bloc limite sur planche : 4 essais max par bloc, 4 min de repos. » En groupe : objectifs OG-01 puis OG-13, sans mini-bloc.
+Variante `poutre_entretien`, nom lisible « avec poutre d’entretien » (semaine 1 d'une phase puissance [SYN], poutre choisie seulement) : `echauffement-doigts-poutre` et `doigts-reglette-minimale-lopez` insérés avant l'étape 2 → 115 min, bloc nerveux 52 min, prérequis de ST-DOI-02 en plus. En groupe, la variante ajoute le mini-bloc `avant` [`echauffement-doigts-poutre`, `doigts-reglette-minimale-lopez`] (15 min). Recommandation : « Suspensions max sur réglette minimale, puis bloc limite sur planche : 4 essais max par bloc, 4 min de repos. » (celle de la séance ne parle pas de la poutre).
 Groupe : objectifs OG-13.
 
 **ST-PUI-03 · Pan Güllich (initiation) + bloc limite** — `puissance`, N, dure. Adultes expérimentés seulement.
@@ -403,6 +423,32 @@ Groupe : objectifs OG-18 avec la consigne de faire la course (même voie, 10 % p
 | | **Total** | **125** |
 
 Groupe : sans objet (le projet est individuel ; la version solo sert aussi quand on grimpe à plusieurs).
+
+**ST-TEC-04 · Technique sur terrain exigeant** — `technique`, N, dure. Contexte : bloc. La séance technique dure de H12 : une ou deux habiletés travaillées sur des blocs proches de la limite (A5-5), parce que la pratique doit être exigeante pour faire apprendre [SYN] (Orth, Davids et Seifert, 2016). En voie, ST-TEC-03 (projet après travail) tient ce rôle.
+
+| # | Fiche | min |
+|---|---|---|
+| 1 | `echauffement-general` | 35 |
+| 2 | `technique-un-seul-contact` | 10 |
+| 3 | `technique-bloc-limite-habilete` (nouvelle) | 40 |
+| 4 | `antagonistes-legers` | 10 |
+| | **Total** | **95** |
+
+Marqueurs : maximale, bloc_limite. Prérequis : 1 an. Contre-indications : doigts, coude, épaule, genou. Recommandation : « Ton habileté du mois sur des blocs à ta limite : lis avant, 7 essais max par mouvement, un seul changement à la fois. »
+Groupe : objectifs OG-12 puis OG-01.
+
+**Nouvelle fiche `technique-bloc-limite-habilete` · « Bloc limite technique »** — qualité `technique`, forme `essais`, repos 180 s, 40 min, preuve « Avis de coach », contexte bloc.
+- Consigne : « Garde l’habileté que tu travailles ce mois-ci. Sur 3 à 5 blocs proches de ta limite, lis chaque bloc avant d’essayer. Sur le mouvement clé, 7 essais au plus, en changeant un seul détail entre deux essais : un pied, la hanche, la prise, le rythme. Au moins 3 min de repos. Arrête vers 85 % de fatigue ressentie, ou dès que le geste se dégrade. »
+- Source : Climb Strong, « bloc limite comme habileté », règle des 7 essais et arrêt vers 85 % (`https://www.climbstrong.com/resource-posts/fundamental-skills-precision-execution-and-balance`) ; lire avant chaque essai et travailler plusieurs blocs plutôt qu'un (Ondra), changer un paramètre de méthode (Lacrux, Völker) : synthèse, `docs/theorie-entrainement.md`.
+- Prérequis : 1 an de pratique. Contre-indications : doigts, coude, épaule, genou. Marqueurs : maximale, bloc_limite. `maxParSemaine: 2`. Progression : `PROGRESSION_TECHNIQUE` (A5-5).
+- `aVerifier` : « Aucun essai contrôlé ; la règle des 7 essais et l’arrêt vers 85 % sont des avis de coach. »
+
+**Nouvelle fiche de test `test-grille-technique` · « Test : grille technique »** (H12, A.5 ; reprise par C-08) — qualité `technique`, forme `liste`, 10 min, preuve « Synthèse », `estTest`, `exclureDeLaGeneration: RAISON_TEST`, aucun prérequis ni contre-indication, aucun marqueur.
+- Consigne : « Après une séance où tu as grimpé près de ta limite, note chaque point de 1 (souvent raté) à 5 (automatique), puis fais le total sur 50. Si tu peux, fais-toi noter aussi par un partenaire ou filme-toi. »
+- Éléments (dans cet ordre) : précision des pieds ; précision des mains ; placement des hanches, carres et drapeaux ; bras tendus et relâchement ; tension en dévers ; dynamisme ; rythme ; respiration ; lecture et décision ; variété des styles et des préhensions.
+- Source : synthèse de l'app (`docs/theorie-entrainement.md`, « Familles d'habiletés et défauts typiques »), construite sur Climb Strong, Gresham et Hampton.
+- `aVerifier` : « Grille proposée par la synthèse, non validée. Une auto-évaluation varie d’un jour à l’autre : ne compare que le début et la fin d’une phase, notés dans les mêmes conditions. »
+- Repère du bilan : `{ id: 'test-grille-technique', nom: 'Grille technique', unite: 'points', sensProgres: 'hausse', qualite: 'technique', ficheId: 'test-grille-technique' }`, en dernier dans la batterie du bilan (A.5, test 7), pour tous.
 
 ### Hors grimpe
 
