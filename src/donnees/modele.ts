@@ -44,6 +44,7 @@ export interface Reglages extends Document {
   // des règles ; une valeur absente, hors plage ou du mauvais type est ignorée.
   reglesSecurite: Record<string, number | boolean>
   assistantModele?: string // absent = modèle par défaut
+  assistantMode?: 'copier_coller' | 'cle' // absent = copier-coller (H23)
 }
 
 // ——— Plan ———

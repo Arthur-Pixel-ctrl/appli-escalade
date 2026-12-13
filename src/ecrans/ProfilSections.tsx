@@ -3,8 +3,8 @@ import { Confirmation } from '../composants/Confirmation.tsx'
 import { Repli } from '../composants/Repli.tsx'
 import { ErreurAssistant, verifierCle } from '../assistant/appel.ts'
 import {
-  MODELE_HAIKU, MODELE_SONNET, REDUCTIONS_DECHARGE, changerMemorisation, enregistrerCle, enregistrerModele, enregistrerRegles,
-  enregistrerEtatCle, formaterEtatCle, lireCle, lireEtatCle, lireReglages, masquerCle, memoriserCleActive, modeleDepuis, reglesDepuis, ressembleAUneCle, supprimerCle,
+  MODELE_HAIKU, MODELE_SONNET, REDUCTIONS_DECHARGE, changerMemorisation, enregistrerCle, enregistrerMode, enregistrerModele, enregistrerRegles,
+  enregistrerEtatCle, formaterEtatCle, lireCle, lireEtatCle, lireReglages, masquerCle, memoriserCleActive, modeDepuis, modeleDepuis, reglesDepuis, ressembleAUneCle, supprimerCle,
   type EtatCle, type ReglesChoisies,
 } from './Reglages.outils.ts'
 
@@ -59,6 +59,7 @@ export function SectionEntraineur() {
   const [afficher, setAfficher] = useState(false)
   const [memoriser, setMemoriser] = useState(true)
   const [modele, setModele] = useState(MODELE_HAIKU)
+  const [mode, setMode] = useState<'copier_coller' | 'cle'>('copier_coller')
   const [confirmer, setConfirmer] = useState(false)
   const [message, setMessage] = useState('')
   const [etatCle, setEtatCle] = useState<EtatCle | undefined>()
@@ -71,7 +72,9 @@ export function SectionEntraineur() {
         setCleEnregistree(await lireCle())
         setEtatCle(await lireEtatCle())
         setMemoriser(await memoriserCleActive())
-        setModele(modeleDepuis(await lireReglages()))
+        const reglages = await lireReglages()
+        setModele(modeleDepuis(reglages))
+        setMode(modeDepuis(reglages))
       } catch { /* l'écran reste utilisable : on repart des valeurs par défaut */ }
       setPret(true)
     })()
@@ -103,6 +106,10 @@ export function SectionEntraineur() {
     }
     setVerification(false)
   }
+  const choisirMode = async (m: 'copier_coller' | 'cle') => {
+    setMode(m)
+    try { await enregistrerMode(m); setMessage('') } catch { setMessage('Le choix n’a pas pu être enregistré. Réessaie.') }
+  }
   const choisirModele = async (m: string) => {
     setModele(m)
     try { await enregistrerModele(m); setMessage('') } catch { setMessage('Le choix du modèle n’a pas pu être enregistré. Réessaie.') }
@@ -110,7 +117,21 @@ export function SectionEntraineur() {
 
   return (
     <div id="section-entraineur">
-      <Repli titre="Entraîneur virtuel" resume={cleEnregistree ? 'Clé enregistrée' : 'Pas de clé'}>
+      <Repli titre="Entraîneur virtuel" resume={mode === 'copier_coller' ? 'Copier-coller' : cleEnregistree ? 'Clé enregistrée' : 'Pas de clé'}>
+        <fieldset className="question">
+          <legend>Comment joindre l’entraîneur</legend>
+          <div className="choix-niveau">
+            <button type="button" aria-pressed={mode === 'copier_coller'} onClick={() => void choisirMode('copier_coller')}>
+              Copier-coller avec ton compte Claude
+              <span>Rien à payer en plus : tu colles la demande dans Claude, puis sa réponse ici.</span>
+            </button>
+            <button type="button" aria-pressed={mode === 'cle'} onClick={() => void choisirMode('cle')}>
+              Avec une clé API
+              <span>Plus direct, mais chaque demande est payée avec ta clé.</span>
+            </button>
+          </div>
+        </fieldset>
+        {mode === 'cle' && (<>
         {cleEnregistree ? (
           <div className="pile">
             <p className="libelle">Clé API Claude</p>
@@ -151,7 +172,9 @@ export function SectionEntraineur() {
             <button type="button" aria-pressed={modele === MODELE_SONNET} onClick={() => void choisirModele(MODELE_SONNET)}>Sonnet (plus soigné, environ 15 fois plus cher)</button>
           </div>
         </fieldset>
-        <p className="texte-3">L’entraîneur virtuel arrive dans une prochaine version. Ta clé reste sur cet appareil : saisis-la sur chaque appareil où tu prépares ton plan.</p>
+        </>)}
+        {/* Le panneau de l’entraîneur (D-23) n’est pas encore en ligne ; la phrase sur la clé ne sert qu’en mode clé. */}
+        <p className="texte-3">L’entraîneur virtuel arrive dans une prochaine version.{mode === 'cle' && ' Ta clé reste sur cet appareil : saisis-la sur chaque appareil où tu prépares ton plan.'}</p>
         <p className="texte-3" role="status" aria-live="polite">{message}</p>
       </Repli>
 
