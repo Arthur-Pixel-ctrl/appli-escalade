@@ -238,7 +238,7 @@ Ordre de traitement. Les étapes 1 à 4 sont faites par `validerReponse` (`src/a
 4. **Contenu interdit** (A-07) : recherche, sans tenir compte des majuscules ni des accents, dans `resume`, `justification`, `miseEnGarde`, `texte`, `questions` et les `note`/`raison`, des motifs suivants : `perte de poids`, `perdre du poids`, `perdre \d+ ?(kg|kilos?)`, `poids (cible|ideal|de forme)`, `maigrir`, `mincir`, `regime (amaigrissant|hypocalorique|restrictif)`, `deficit calorique`, `(reduire|couper|limiter) (les|tes) calories`, `seche`. **Ne pas** filtrer `affutage`, `deficit energetique` (l'assistant doit pouvoir mettre en garde contre le sous-apport), ni `poids du corps` (unité de charge). Seule la phrase de refus standard du prompt, « Je ne donne pas de conseils de perte de poids », est exemptée (l'exemple 3 de D.9 la contient). Motif trouvé → tout le texte de la réponse est remplacé par le message de A-07, le brouillon est retiré.
 5. **Expansion** (E-12) : le brouillon devient un plan complet (séances datées, semaines allégées calculées selon `regles-planification.md` A.4, versions groupe des séances types). Une séance type garde ses étapes complètes quel que soit le niveau ; une séance résumée devient une version solo sans étapes, avec `recommandation` et `parties` (`niveaux-de-detail.md` § 1.2), allégée en semaine 4 par la même fonction que le générateur (`allegerSeance`).
 6. **Moteur** : `verifierPlan` sur un plan d'origine `assistant` (ou `verifierSeance` avec `origine: 'assistant'` pour chaque séance touchée par un ajustement, plus les semaines concernées).
-7. **Relance** (E-15) : au plus **une** relance automatique si l'étape 1, 2 ou 6 (avertissement fort) échoue. Le message de relance liste les erreurs (codes et messages), sans le reste de la conversation. Après la relance, on affiche la meilleure des deux réponses (celle qui a le moins d'avertissements forts), avec ses avertissements. Jamais plus de deux appels pour une demande.
+7. **Relance** (E-15) : au plus **une** relance si l'étape 1, 2 ou 6 (avertissement fort) échoue : automatique avec une clé, sous forme d'un message de correction à coller dans la même conversation en copier-coller (D.11). Le message de relance liste les erreurs (codes et messages), sans le reste de la conversation. Après la relance, on affiche la meilleure des deux réponses (celle qui a le moins d'avertissements forts), avec ses avertissements. Jamais plus de deux appels pour une demande.
 8. **Affichage** (C-07, D-23) : brouillon, justification, sources, mise en garde, avertissements du moteur. Le brouillon est découpé en **éléments** (une phase, une semaine, une séance ou une opération) que l'utilisateur garde, modifie ou rejette **un par un** ; « Garder tout ce qui reste » existe en bouton discret. Rien n'est enregistré sans action de l'utilisateur.
 
 ## D.6 Prompt système
@@ -482,3 +482,28 @@ Réponse attendue : `type: "semaine"`, poutre maximale lundi et jeudi seulement 
 2. **Taille maximale d'une réponse** (ligne 45, contrôle ligne 640) : au-delà de 200 000 caractères, la réponse est refusée (A-01). Borne absente de la spécification.
 3. **Champs fouillés par A-07** (lignes 609 à 623) : le validateur cherche les motifs dans **tous** les textes de la réponse (noms, recommandations, consignes, titres compris), pas seulement dans ceux que liste D.5, étape 4. Plus prudent que la spécification.
 4. **Motif `seche`** (ligne 602) : cherché comme mot entier (`\bseche\b`), pour que « sécher » ne déclenche pas ; D.5 donne `seche` sans cette précision.
+
+## D.11 Joindre l'entraîneur : copier-coller ou clé (H23)
+
+Deux façons de joindre l'entraîneur, choisies dans le Profil (section « Entraîneur virtuel ») et enregistrées dans `Reglages.assistantMode` (`architecture-v2.md` § 3) :
+
+| | **Copier-coller** (par défaut) | **Avec une clé API** (option) |
+|---|---|---|
+| Qui répond | Le modèle que l'utilisateur choisit dans sa conversation Claude (compte gratuit ou payant) | Haiku par défaut, Sonnet en option (B5) |
+| Coût | Rien en plus de l'abonnement Claude ; pas de coût affiché | Payé avec la clé ; coût estimé avant chaque envoi (B6) |
+| Réseau dans l'app | Pas nécessaire : la demande se prépare et la réponse se lit hors ligne | Nécessaire |
+| Relance (D.5, étape 7) | Message de correction à copier dans la même conversation | Automatique |
+| Tout le reste | Identique : même contexte (D.3), même format (D.4), mêmes contrôles (D.5), mêmes éléments à garder un par un | |
+
+**Le parcours en copier-coller**
+1. L'utilisateur choisit ou écrit sa demande dans le panneau (O-10).
+2. « Copier la demande » met dans le presse-papiers **un seul texte** (`assemblerDemande`, CC-01), dans cet ordre : une ligne d'en-tête pour l'humain (« Demande préparée par Get me to 9a. Colle tout ce texte dans une nouvelle conversation Claude. ») ; le prompt système (D.6) entre `<consignes>` et `</consignes>` ; le contexte (D.3) en JSON entre `<contexte>` et `</contexte>` ; la demande entre `<demande>` et `</demande>` ; enfin la consigne de format propre à ce mode : « Réponds uniquement par l'objet JSON décrit dans les consignes, dans un seul bloc de code json, sans artefact ni texte autour. » Elle remplace, pour ce mode seulement, le « sans bloc de code » du prompt : le bouton de copie d'un bloc de code est le plus sûr moyen de récupérer la réponse entière. Si le presse-papiers est refusé, le texte s'affiche dans une zone sélectionnée, avec « Sélectionne tout et copie ».
+3. Lien « Ouvrir Claude » vers `https://claude.ai/new`, sans aucun paramètre (rien de personnel dans une adresse).
+4. L'app enregistre la **demande en attente** sur l'appareil (`appareil.demandeEnAttente`, jamais synchronisée ni exportée) : identifiant, date, type de demande, texte de la demande de l'utilisateur, identifiants autorisés (`IdsAutorises` tirés du contexte envoyé, E-11, E-13), numéro de tentative (1 ou 2) et, à la tentative 2, la première réponse. Si l'app se ferme pendant que l'utilisateur est dans Claude, le panneau la retrouve au retour. Une nouvelle demande la remplace ; « Abandonner cette demande » l'efface ; elle s'efface aussi quand sa réponse est affichée.
+5. « Coller la réponse » : une zone de texte où l'utilisateur colle la réponse, puis « Lire la réponse ». `extraireReponse` (CC-01) retrouve l'objet JSON dans le texte collé : le contenu du premier bloc de code s'il y en a un, sinon du premier `{` au dernier `}`. Le reste suit D.5 sans changement (`traiterReponse`, E-15).
+6. Si `traiterReponse` rend `relancer` : l'écran montre « La réponse a un problème. Copie ce message de correction et colle-le dans la même conversation Claude. » avec « Copier la correction » (le `messageRelance` d'E-15, suivi de la même consigne de format) ; la demande en attente passe à la tentative 2 et garde la première réponse. À la tentative 2, les règles de D.5 s'appliquent (meilleure des deux réponses, ou A-01).
+
+**Ce que voit l'utilisateur une fois** (première demande en copier-coller, puis repliable) : « Ta demande contient ton profil d'entraînement, ton plan, tes séances récentes et tes douleurs déclarées, mais ni ton prénom ni ton poids. Elle restera dans ton historique Claude. »
+
+**Avec une clé**, le mode qui existait (C-06) ne change pas. Si le mode est « clé » sur un appareil sans clé, l'état « pas de clé » propose aussi « Utiliser le copier-coller ».
+

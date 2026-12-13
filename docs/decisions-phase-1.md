@@ -58,6 +58,7 @@ Mis à jour le 08/12/2026. Seules les décisions en vigueur figurent ici, avec l
 | H20 | (13/12) **Les objectifs spécifiques deviennent ceux du cycle** (« À travailler pendant le cycle », deux au plus), choisis une fois dans la vue Cycle parmi ceux qui vont avec les accents de ses phases, et non plus phase par phase. Ils sont enregistrés sur chaque phase, parce que le moteur de vérification les lit par phase | Une liste par phase répétait la même question trois fois ; un point à travailler se suit sur tout le cycle |
 | H21 | (13/12) **Une seule façon de lire une séance**, quel que soit son niveau : dans la semaine, qualité, dureté, durée, nombre d'exercices et profil d'intensité ; sur sa page, les parties et leurs exercices. Le niveau dit seulement comment elle est guidée quand on la fait (« pas à pas, avec le chrono » ou « en bref, par parties ») ; « Comme le cycle » disparaît. Chaque information à un seul endroit (`docs/specs/design/refonte-semaine.md`) | En Simple on ne comprenait pas ce qui était proposé ; en Grandes lignes on ne voyait pas le nombre d'exercices ; « Comme le cycle » ne servait à rien |
 | H22 | (13/12) **En séance libre et en groupe, « Stop, ça fait mal » devient discret** : un bouton second brique au pied de l'écran, plus le grand bouton collé en tête ; le grand bouton reste sur le chrono et les étapes d'effort d'une séance du plan | Après H19, Arthur le trouvait encore trop présent dans la séance libre |
+| H23 | (13/12) **L’entraîneur passe d’abord par le copier-coller avec le compte Claude de chacun** : l’app prépare une demande en un seul texte, on la colle dans une conversation Claude, puis on recolle la réponse dans l’app, qui la vérifie comme avant. L’appel direct avec une clé API (C-06, déjà en ligne) reste en option dans le Profil. Sans clé, ni coût affiché ni choix du modèle ; la relance devient un message de correction à coller dans la même conversation (`assistant-ia.md` D.11) | Arthur a un forfait Claude Pro et ne veut pas payer de crédit API en plus ; le forfait ne couvre pas les appels d’une app externe |
 
 ## Technique et comptes
 
@@ -65,8 +66,8 @@ Mis à jour le 08/12/2026. Seules les décisions en vigueur figurent ici, avec l
 |---|---|---|
 | B1 | Connexion par **code à 6 chiffres** reçu par e-mail, pas par lien | Sur iPhone, le lien s'ouvre dans Safari, qui ne partage pas sa mémoire avec l'app installée |
 | A3 | Les codes partent d'une **adresse Gmail dédiée** | Gratuit, plutôt qu'un nom de domaine (environ 10 € par an) |
-| B5 | Assistant : **Haiku par défaut**, Sonnet en option | Coût par brouillon environ 15 fois plus faible (estimation à revérifier) |
-| B6 | Coût estimé **affiché avant chaque demande** | Chacun paie avec sa clé |
+| B5 | Assistant, avec une clé (option depuis H23) : **Haiku par défaut**, Sonnet en option | Coût par brouillon environ 15 fois plus faible (estimation à revérifier) |
+| B6 | Avec une clé (option depuis H23) : coût estimé **affiché avant chaque demande** | Chacun paie avec sa clé |
 | F1 | Recette de la phase 2 et mise en place réelle de Supabase **reportées** ; Arthur les lancera quand il voudra | — |
 
 ## Méthode

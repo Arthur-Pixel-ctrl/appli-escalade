@@ -291,7 +291,8 @@ export interface Reglages extends Document {
   // Les clés, valeurs par défaut et plages sont dans le code des règles (REGLES_PAR_DEFAUT, E-01) ;
   // une valeur absente, hors plage ou du mauvais type est ignorée.
   reglesSecurite: Record<string, number | boolean>
-  assistantModele?: string              // absent = modèle par défaut (§ 5.4)
+  assistantModele?: string              // absent = modèle par défaut (§ 5.4) ; sert seulement avec une clé
+  assistantMode?: 'copier_coller' | 'cle' // absent = 'copier_coller' (H23, assistant-ia.md D.11)
 }
 
 // ——— Plan ———
@@ -610,7 +611,7 @@ this.version(3).stores({
 
 `etatSynchro` contient : `compteId` (identifiant du compte auquel les données de l'appareil sont liées), `compteEmail`, `curseur`, `derniereSynchro`, `derniereErreur`, `refuses` (documents refusés au dernier envoi, § 2.3) et `compteSupprimeEnCours` (détachement de l'appareil à terminer après la suppression du compte). Accès : `lireEtat`, `ecrireEtat`.
 
-`appareil` contient : `cleApiClaude` et `memoriserCle` (§ 5.2) ; `cleApiEtat` : `{ etat: 'verifiee' | 'refusee'; le: Horodatage }`, posé par « Vérifier la clé » (C-06, phase 5) ; `seanceEnCours` (ci-dessous). Accès : `lireAppareil`, `ecrireAppareil`, `effacerAppareil`.
+`appareil` contient : `cleApiClaude` et `memoriserCle` (§ 5.2) ; `cleApiEtat` : `{ etat: 'verifiee' | 'refusee'; le: Horodatage }`, posé par « Vérifier la clé » (C-06) ; `demandeEnAttente` : la demande à l'entraîneur copiée et pas encore recollée (H23, `assistant-ia.md` D.11 ; jamais synchronisée ni exportée) ; `seanceEnCours` (ci-dessous). Accès : `lireAppareil`, `ecrireAppareil`, `effacerAppareil`.
 
 **La séance en cours** (H10 ; ce que voit le grimpeur, R-1 à R-6 : `docs/specs/design/organisation-par-usage.md` § 9.1 ; tâches REP-01 à REP-04, faites : `docs/archives/reprise-seance.md`). Pendant une séance, l'état vit en mémoire. Si le système ferme l'app (veille longue, appel, appareil photo, mise à jour, rechargement), l'état gardé ici permet de reprendre la séance là où elle en était. Fichier `src/donnees/seanceEnCours.ts` :
 
@@ -811,6 +812,8 @@ Avant G2, le profil portait `douleursEnCours` : les zones cochées à « Une dou
 - **Conséquence visible.** Le profil réécrit garde sa date de modification, à 1 ms près : « Profil mis à jour le… » des prérequis (O-12) ne change pas. C'est juste : l'utilisateur n'a rien changé.
 
 ## 5. Assistant IA (technique)
+
+**Depuis H23 (13/12), deux façons de joindre l'entraîneur** : par défaut le **copier-coller** avec le compte Claude de chacun (aucun appel réseau de l'app vers Claude, aucune clé ; `assistant-ia.md` D.11), et en option l'**appel direct avec une clé API**, décrit ci-dessous (§ 5.1, § 5.2, § 5.4). Le contexte, le format et la chaîne de validation (§ 5.3, § 5.5) sont les mêmes.
 
 **Prévu, phase 5.** Déjà en ligne : la saisie de la clé et le choix du modèle (Profil, section « Entraîneur virtuel »), le format des échanges et la vérification de la réponse (`src/assistant/format.ts`, `validerReponse.ts`, `promptSysteme.ts`). À l'écran, l'assistant s'appelle « l'entraîneur virtuel » ; il est proposé à toutes les largeurs et demande le réseau (RU-16).
 

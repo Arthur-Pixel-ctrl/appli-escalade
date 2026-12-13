@@ -907,9 +907,10 @@ H1 le prévoit avec la phase 5. Ce qui est fixé :
   Entrées : « Avec l’entraîneur » dans le Plan (U-04) et bouton second « Entraîneur » dans l’en-tête commun du Plan
   (§ 7.3) ; jamais dans la barre. Large : panneau de 404 px à droite, le plan visible à côté. Sous 1 024 px : **page
   plein écran** ; le survol qui surligne la case visée devient un bouton « Voir dans le plan » par élément (il ferme la
-  page et ouvre la semaine sur la séance, contour résine). Coût estimé et « CLÉ SUR CET APPAREIL » jamais repliés
-  (RU-04). Fichier : `src/ecrans/plan/Assistant.tsx`.
-- **C-06, clé et appel**, prévu en phase 5 : la clé reste sur l’appareil où elle est saisie, jamais synchronisée ni
+  page et ouvre la semaine sur la séance, contour résine). Par défaut, l’entraîneur passe par le **copier-coller** avec
+  le compte Claude de chacun (H23, `assistant-ia.md` D.11) : rien à payer, pas besoin du réseau dans l’app ; avec une
+  clé (option), coût estimé et « CLÉ SUR CET APPAREIL » jamais repliés (RU-04). Fichier : `src/ecrans/plan/Assistant.tsx`.
+- **C-06, clé et appel** (option depuis H23), fait : la clé reste sur l’appareil où elle est saisie, jamais synchronisée ni
   exportée ; on la saisit sur chaque appareil où l’on veut l’entraîneur (section « Entraîneur virtuel » du Profil,
   `src/ecrans/ProfilSections.tsx`). L’entraîneur est proposé à toutes les largeurs, désactivé hors ligne avec la raison.
   Le guide `docs/cle-api.md` dira de « la coller dans Profil → Entraîneur virtuel, sur chaque appareil où tu prépares ton
@@ -920,8 +921,8 @@ H1 le prévoit avec la phase 5. Ce qui est fixé :
   (choix de la qualité) au lieu de 5 côte à côte, et le tableau des phases en lignes ; « Saisir un test repère » est
   l’action principale de la vue Qualités, « Renseigner une séance » celle de la vue Séances. Fichiers :
   `src/ecrans/Progression.tsx` et des fichiers voisins.
-- **Critère de fin de phase 5** : sur un vrai téléphone, l’entraîneur s’ouvre en page plein écran, avec le coût affiché
-  avant l’envoi.
+- **Critère de fin de phase 5** : sur un vrai téléphone, l’entraîneur s’ouvre en page plein écran ; une demande copiée,
+  collée dans Claude, puis sa réponse recollée, donne un brouillon à trier, même si l’app s’est fermée entre-temps.
 
 ---
 

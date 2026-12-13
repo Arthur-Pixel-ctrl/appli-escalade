@@ -14,7 +14,7 @@
 | Phase | Tâches qui restent | Fin de phase quand… |
 |---|---|---|
 | 4 bis. Organisation par usage | la semaine réelle (H9) ; MOT-01 (H13) fait le 08/12 | Une semaine réelle se prépare et se suit sur le téléphone seul |
-| 5. Assistant IA | PHI-01 et PHI-02 (H11, H12) d'abord, TEST-01 et TEST-02 (H14, bilan de départ), puis 6 tâches en 4 vagues (C-06, E-12, E-13, E-15, C-07, D-23), plus M-3 et M-11 à spécifier | Un plan se crée avec l'entraîneur virtuel puis se retouche à la main, à toutes les largeurs |
+| 5. Assistant IA | Vague 5.1 faite (C-06, E-12) ; copier-coller (H23 : CC-01, CC-02) ; PHI-01 à PHI-03 avant E-13 ; puis E-13, E-15, C-07, M-3 et D-23 ; M-11 à part | Un plan se crée avec l'entraîneur virtuel puis se retouche à la main, à toutes les largeurs |
 | 6. Bilans | 2 tâches en 2 vagues (C-08, D-24) | Les tests de fin de phase s'affichent en courbes |
 | 7. Mobilité et nutrition | Pas encore découpée | Les deux modules sont utilisables |
 | 8. Apple Watch (option) | Décision séparée | — |
@@ -101,7 +101,7 @@ Tout le code de la phase 4 bis est en ligne : PIV-01 à PIV-14, les corrections 
 
 Spécifications : `docs/specs/entrainement/assistant-ia.md` (D.1 à D.10), `docs/architecture-v2.md` § 5, `docs/specs/design/parcours-et-ecrans.md` (P4, O-10), `docs/specs/design/organisation-par-usage.md` § 12 et § 13, `docs/specs/niveaux-de-detail.md` § 5. Déjà en ligne : le format des échanges et la vérification des réponses (E-11, `src/assistant/format.ts`, `validerReponse.ts`), le prompt système (E-14, `src/assistant/promptSysteme.ts`), la saisie de la clé et le choix du modèle (Profil, section « Entraîneur virtuel »).
 
-**[ARTHUR] avant la vague 5.1** : créer sa propre clé API dans la Console Claude, dédiée à l'app, avec une date d'expiration et une limite de dépense. Guide pas à pas : `docs/cle-api.md` (écrit par C-06 ; en attendant, `docs/architecture-v2.md` § 5.2). Chaque ami fera de même pour lui.
+**Depuis H23 (13/12)**, l'entraîneur passe par défaut par le **copier-coller** avec le compte Claude de chacun (`assistant-ia.md` D.11) ; la clé API devient une option (guide `docs/cle-api.md`, pour qui veut l'appel direct).
 
 **Au cadrage de la phase 5** (Opus, avant les vagues qui créent des brouillons) :
 - spécifier les deux tâches à part ci-dessous, **M-3** et **M-11** ;
@@ -173,6 +173,30 @@ Spécifications : `docs/specs/entrainement/assistant-ia.md` (D.1 à D.10), `docs
   5. `docs/cle-api.md` : guide pas à pas pour un ami peu technique : créer un compte sur la Console Claude, une clé dédiée à l'app avec une date d'expiration (30 jours) et une limite de dépense, « la coller dans Profil → Entraîneur virtuel, sur chaque appareil où tu prépares ton plan », la retirer au moindre doute ; ce que coûte une demande.
 - **Critères** : test de `fetch` simulé (en-têtes exacts, modèle choisi, aucune clé dans les erreurs) ; coût affiché cohérent avec le § 5.4 ; la clé reste sur l'appareil où elle est saisie, jamais synchronisée ni exportée ; l'entraîneur est proposé à toutes les largeurs, désactivé hors ligne avec la raison ; relevé RU de la section du Profil à 390, 768 et 1280 px.
 
+## Copier-coller (H23)
+
+Les deux tâches touchent des fichiers distincts et peuvent tourner en parallèle.
+
+#### CC-01 · Préparer la demande et relire la réponse collée
+- **Modèle** : Sonnet · **Dépend de** : E-11, E-14 (faites) · Décision H23.
+- **Objectif** : les fonctions sans écran du copier-coller (`assistant-ia.md` D.11).
+- **Lire** : `docs/specs/entrainement/assistant-ia.md` (D.3, D.4, D.5, D.6, D.11) ; `docs/architecture-v2.md` § 3 (`appareil`) ; `src/assistant/promptSysteme.ts`, `src/assistant/validerReponse.ts` (`IdsAutorises`, tolérance du bloc de code) ; `src/assistant/format.ts` ; `src/donnees/stockage.ts` (`lireAppareil`, `ecrireAppareil`, `effacerAppareil`).
+- **Fichiers** : créer `src/assistant/copierColler.ts`, `copierColler.test.ts`, `src/assistant/demandeEnAttente.ts`, `demandeEnAttente.test.ts`.
+- **Étapes**
+  1. `assemblerDemande({ systeme, contexte, demande }): string` : le texte unique de D.11, étape 2, dans cet ordre (en-tête, `<consignes>`, `<contexte>` en JSON indenté, `<demande>`, consigne de format du mode). `CONSIGNE_FORMAT_COPIER_COLLER` exportée (elle suit aussi le message de correction).
+  2. `extraireReponse(texteColle: string): string | null` : le contenu du premier bloc de code (avec ou sans `json`) s'il y en a un, sinon du premier `{` au dernier `}` ; `null` si rien. Ne parse pas : `validerReponse` s'en charge.
+  3. `messageDeCorrection(messageRelance: string): string` : le `messageRelance` d'E-15 suivi de la consigne de format.
+  4. `demandeEnAttente.ts` : type `DemandeEnAttente { id; creeLe; typeDemande; texteDemande; ids: IdsAutorises; tentative: 1 | 2; premiereReponse?: string }` ; `lireDemandeEnAttente`, `enregistrerDemandeEnAttente`, `passerATentative2(premiereReponse)`, `effacerDemandeEnAttente`, sur la clé `demandeEnAttente` de la table `appareil` (jamais synchronisée ni exportée : vérifier dans `TABLES_SYNCHRONISEES` et l'export que `appareil` n'y est pas).
+- **Critères** : la demande assemblée contient le prompt système, le contexte et la demande, dans l'ordre ; `extraireReponse` retrouve l'objet entouré d'un bloc de code, d'une phrase avant ou après, ou nu, et rend `null` pour un texte sans accolade ; la demande en attente survit à une relecture et s'efface.
+
+#### CC-02 · Choisir comment joindre l'entraîneur, dans le Profil
+- **Modèle** : Sonnet · **Dépend de** : C-06 (faite) · Décision H23.
+- **Objectif** : `Reglages.assistantMode?: 'copier_coller' | 'cle'` (absent = `copier_coller` ; `architecture-v2.md` § 3) et son choix dans la section « Entraîneur virtuel » du Profil.
+- **Lire** : `docs/specs/entrainement/assistant-ia.md` D.11 ; `docs/specs/design/parcours-et-ecrans.md` O-10 ; `docs/specs/design/organisation-par-usage.md` § 11.1, § 13 ; `src/ecrans/ProfilSections.tsx`, `src/ecrans/Reglages.outils.ts`, `src/donnees/modele.ts`.
+- **Fichiers** : modifier `src/donnees/modele.ts`, `src/ecrans/Reglages.outils.ts` (`modeDepuis`, `enregistrerMode`, sans toucher au reste du document `reglages`), `Reglages.outils.test.ts`, `src/ecrans/ProfilSections.tsx`.
+- **Étapes** : en tête de la section, « Comment joindre l’entraîneur » en deux choix encre : « Copier-coller avec ton compte Claude » (présélectionné, ligne : « Rien à payer en plus : tu colles la demande dans Claude, puis sa réponse ici. ») et « Avec une clé API » (ligne : « Plus direct, mais chaque demande est payée avec ta clé. ») ; la clé, sa vérification, ses conseils et le choix du modèle ne s'affichent qu'avec « Avec une clé API » ; le résumé du repli dit le mode (« Copier-coller » ou « Clé enregistrée » / « Pas de clé »). Retirer la phrase « L’entraîneur virtuel arrive dans une prochaine version » si elle est encore là, ou la garder telle quelle tant que D-23 n'est pas en ligne (au choix du gérant à la relecture).
+- **Critères** : sans réglage, le mode est le copier-coller ; changer de mode ne touche ni la clé ni les règles ; relevé RU du Profil à 390, 768 et 1280 px.
+
 ## Vague 5.2
 
 #### E-12 · Développer un brouillon de l'assistant en plan vérifiable — fait le 13/12 (`appliquerAjustement` prend aussi `fiches` ; une opération sur une cible absente lève une erreur, à attraper par E-15)
@@ -230,7 +254,7 @@ Spécifications : `docs/specs/entrainement/assistant-ia.md` (D.1 à D.10), `docs
 - **Étapes**
   1. `traiterReponse(texte, ids, ctxVerif, planEnCours, tentative: 1 | 2): Traitement` avec `Traitement = { etat: 'afficher'; reponse; plan?: PlanVerif; avertissements: Avertissement[]; informations: string[] } | { etat: 'relancer'; messageRelance: string } | { etat: 'echec'; message: string }`. `ids` (`IdsAutorises`) porte `niveauDetail` et `niveauxSeancesAVenir`, tirés du contexte envoyé (E-13).
   2. Règles de D.5, étape 7 : à la tentative 1, `relancer` si la réponse est invalide (A-01, A-02, A-04) ou si le moteur rend au moins un avertissement `fort` ; à la tentative 2, `afficher` (avec avertissements) si la réponse est valide, sinon `echec` avec le message de A-01.
-  3. `messageRelance` : « Ta réponse précédente pose ces problèmes. Corrige-les et renvoie un seul objet JSON. » puis une ligne par erreur ou avertissement fort (`code : message`).
+  3. `messageRelance` : « Ta réponse précédente pose ces problèmes. Corrige-les et renvoie un seul objet JSON. » puis une ligne par erreur ou avertissement fort (`code : message`). Il doit se suffire à lui-même : en copier-coller (H23), il est collé tel quel dans la même conversation Claude, suivi de la consigne de format (`messageDeCorrection`, CC-01).
   4. `choisirMeilleure(t1, t2)` : garde celle qui a le moins d'avertissements `fort`, la seconde en cas d'égalité.
   5. Réponse `interdit` (A-07) : `afficher` directement la réponse de remplacement, sans relance.
 - **Critères** : jamais plus d'une relance ; aucune exception ne sort de `traiterReponse`.
@@ -264,27 +288,28 @@ Spécifications : `docs/specs/entrainement/assistant-ia.md` (D.1 à D.10), `docs
 ## Vague 5.4
 
 #### D-23 · Panneau de l'assistant (« Entraîneur virtuel »)
-- **Modèle** : Sonnet · **Dépend de** : D-16, D-18, D-20, E-14 (faites), E-13, E-15, C-06, C-07.
-- **Objectif** : l'écran O-10, à toutes les largeurs.
+- **Modèle** : Sonnet · **Dépend de** : D-16, D-18, D-20, E-14 (faites), E-13, E-15, C-06, C-07, CC-01, CC-02, M-3.
+- **Objectif** : l'écran O-10, à toutes les largeurs, dans les deux modes (H23, `assistant-ia.md` D.11).
 - **Lire** : `docs/specs/design/parcours-et-ecrans.md` (P4, O-10, O-13) ; `docs/specs/design/organisation-par-usage.md` (§ 1.5, § 2.1, § 7.1, § 7.3, § 7.12, § 11.1, § 13) ; `docs/specs/entrainement/assistant-ia.md` (D.4 sources, D.5, D.7, D.8) ; `docs/architecture-v2.md` § 5 ; `docs/specs/design/DESIGN.md`.
 - **Fichiers** : créer `src/ecrans/plan/Assistant.tsx`, `src/composants/ElementProposition.tsx` ; modifier `src/ecrans/plan/VueSemaine.tsx` (surlignage de la case visée), `src/ecrans/plan/Plan.tsx`, `src/ecrans/plan/CommentPreparer.tsx` ; CSS dans un fichier de `src/styles/` (R-10).
-- **Chaîne** : `construireContexte` (E-13) → `appelerAssistant` (C-06) → `traiterReponse` (E-15, au plus une relance) → `decouperEnElements` puis `appliquerElement` / `annulerElement` (C-07). Aucun document n'est écrit sans « Garder ».
+- **Chaîne** : `construireContexte` (E-13) → en copier-coller, `assemblerDemande` et la demande en attente, puis `extraireReponse` sur le texte collé (CC-01) ; avec une clé, `appelerAssistant` (C-06) → `traiterReponse` (E-15, au plus une relance ; en copier-coller, `messageDeCorrection`) → `decouperEnElements` puis `appliquerElement` / `annulerElement` (C-07). Aucun document n'est écrit sans « Garder ».
 - **Étapes**
   1. **Entrées** : « Avec l’entraîneur » dans le Plan (U-04) et bouton second « Entraîneur » dans l'en-tête commun du Plan ; jamais dans la barre. À l'écran, « Entraîneur virtuel ».
   2. **Forme** : large, panneau de 404 px à droite, le plan visible et modifiable à côté ; sous 1 024 px, page plein écran, et le survol qui surligne la case visée devient un bouton « Voir dans le plan » par élément (il ferme la page et ouvre la semaine sur la séance, contour résine). Fermeture : croix ou Échap.
-  3. **En-tête** : titre, mention « CLÉ SUR CET APPAREIL » (jamais repliée), croix.
+  3. **En-tête** : titre, croix ; avec une clé, mention « CLÉ SUR CET APPAREIL » (jamais repliée).
   4. **Conversation** : messages ; étiquette sépia « BROUILLON » et compteur « 2 sur 3 traités » ; éléments avec **Garder** (encre plein), **Modifier**, **Rejeter**, leur statut et « Annuler » ; « Garder tout ce qui reste » en bouton discret ; avertissements du moteur dans l'élément (rubalise, texte des règles), l'élément restant gardable.
   5. **Sources** (D.4) : numérotées ; `fiche` ouvre la fiche (O-07) ; `methode` : auteur et idée ; `synthese` : « Synthèse du projet : … » ; `livre` : **titre seul, sous « Lecture conseillée »**, jamais rattaché à une phrase du brouillon (C).
   6. **Saisie** : champ « Demande un ajustement… », « Envoyer » (second) ; trois demandes toutes faites en boutons seconds : « Brouillon de cycle », « Brouillon de cette phase », « Ajuster cette semaine » (R-2).
-  7. **Coût avant chaque demande (B6)**, jamais replié : sous le champ, « Coût estimé : ≈ 0,01 $ avec Haiku (au plus 0,02 $ s’il faut une relance) » (`estimerCout`, C-06), mis à jour quand la demande change ; le modèle utilisé est nommé.
+  6 bis. **Copier-coller** (mode par défaut) : « Copier la demande », les trois étapes et la zone de collage de O-10, « Ouvrir Claude », « Abandonner cette demande », « Copier la correction » ; la demande en attente est relue à l'ouverture du panneau ; la phrase sur ce que contient la demande la première fois (D.11). Presse-papiers refusé : le texte dans une zone sélectionnée.
+  7. **Coût avant chaque demande (B6)**, avec une clé seulement, jamais replié : sous le champ, « Coût estimé : ≈ 0,01 $ avec Haiku (au plus 0,02 $ s’il faut une relance) » (`estimerCout`, C-06), mis à jour quand la demande change ; le modèle utilisé est nommé.
   8. **Niveau (F6)** : sous le champ, « Niveau : celui du cycle (grandes lignes) », non modifiable ici (le niveau se change dans l'en-tête du cycle). Pour « Brouillon de cycle », aucun niveau n'est demandé avant l'envoi (le contexte part en `'detaille'`, E-13) : la réponse de type cycle affiche en tête, au-dessus des éléments, « Niveau du cycle » en trois choix encre (mêmes lignes d'exemple que O-13), présélection `niveauPropose(accentsDuBrouillon(reponse))` et sa ligne « pourquoi » ; garder le premier élément crée le cycle à ce niveau (`niveauCycle`, C-07). L'assistant ne choisit jamais le niveau.
-  9. **États** de O-10 : pas de clé (renvoi vers la section « Entraîneur virtuel » du Profil), réflexion avec « Arrêter », clé refusée, limite ou crédit atteint, réponse illisible avec « Réessayer », hors ligne (champ désactivé avec la raison), proposition sur un plan qui a changé (« Ne s’applique plus »).
+  9. **États** de O-10 : pas de clé, en mode clé (renvoi vers la section « Entraîneur virtuel » du Profil et « Utiliser le copier-coller »), demande en attente, réflexion avec « Arrêter », clé refusée, limite ou crédit atteint, réponse illisible avec « Réessayer », hors ligne en mode clé seulement (champ désactivé avec la raison), proposition sur un plan qui a changé (« Ne s’applique plus »).
   10. Un cycle créé par l'entraîneur reste `brouillon` jusqu'à « Valider le cycle » (`organisation-par-usage.md` § 7.12).
-- **Critères** : une proposition de 3 éléments se trie élément par élément, chaque choix est annulable ; une proposition qui viole une règle affiche la rubalise dans l'élément et dans le plan une fois gardée ; sans clé, l'état vide renvoie au Profil ; hors ligne, le champ est désactivé avec la raison ; aucune action en résine dans le panneau ; règles d'UX RU-01 à RU-18 vérifiées à 390, 768 et 1280 px.
+- **Critères** : une proposition de 3 éléments se trie élément par élément, chaque choix est annulable ; une proposition qui viole une règle affiche la rubalise dans l'élément et dans le plan une fois gardée ; en copier-coller, une demande copiée puis sa réponse recollée donnent le brouillon, même après une fermeture de l'app ; en mode clé sans clé, l'état vide renvoie au Profil ; hors ligne en mode clé, le champ est désactivé avec la raison ; aucune action en résine dans le panneau ; règles d'UX RU-01 à RU-18 vérifiées à 390, 768 et 1280 px.
 
 ## Fin de phase 5
 
-**[ARTHUR] Sur un vrai téléphone** : l'entraîneur s'ouvre en page plein écran, avec le coût affiché avant l'envoi ; un brouillon gardé élément par élément au téléphone se retrouve sur l'ordinateur, et inversement ; « Voir dans le plan » ouvre la bonne séance. **Sur l'ordinateur** : un brouillon de cycle avec Haiku, coût affiché avant l'envoi, trois éléments gardés ou rejetés un par un, puis retouchés à la main.
+**[ARTHUR] Sur un vrai téléphone** : l'entraîneur s'ouvre en page plein écran ; une demande copiée, collée dans l'app Claude, puis sa réponse recollée donne un brouillon à trier ; un brouillon gardé élément par élément au téléphone se retrouve sur l'ordinateur, et inversement ; « Voir dans le plan » ouvre la bonne séance. **Sur l'ordinateur** : un brouillon de cycle par copier-coller, trois éléments gardés ou rejetés un par un, puis retouchés à la main. Avec une clé (option) : le coût s'affiche avant l'envoi.
 
 **Audit** (Fable, sinon Opus effort élevé) : (1) clé API : jamais synchronisée, exportée, écrite dans la console ou un message d'erreur ; connexions limitées par la politique de sécurité du contenu à l'app, Supabase et `api.anthropic.com` ; (2) contrôles A-01 à A-07, une seule relance, refus des demandes de perte de poids, aucun niveau de détail choisi par l'assistant (F-10) ; (3) sources : aucun livre cité comme source d'une règle ou d'un chiffre, auteurs de la liste fermée seulement, aucun chiffre d'alimentation hors des repères d'assiette sourcés ; (4) les règles de sécurité s'appliquent au brouillon comme au plan fait à la main (S-02 en fort pour l'assistant), à tous les niveaux de détail, et l'assistant ne pioche que dans la banque envoyée ; (5) estimation du coût comparée avec la facture réelle de quelques demandes.
 
@@ -344,7 +369,7 @@ Spécifications : `docs/specs/entrainement/assistant-ia.md` (D.1 à D.10), `docs
 |---|---|---|
 | Avant la semaine réelle | Mettre à jour l'app sur le téléphone (et l'ordinateur), sauvegarder, valider le cycle s'il est encore en brouillon ; points 4 et 5 si besoin | Phase 4 bis, « Avant le premier jour » |
 | Pendant la semaine réelle | Sept jours sur le téléphone seul, en notant ce qui est trop chargé ; les trois précautions | Phase 4 bis, « Sept jours sur le téléphone seul » |
-| Avant la vague 5.1 | Créer sa clé API Claude (expiration, limite de dépense) | `docs/cle-api.md` (écrit par C-06 ; en attendant, `docs/architecture-v2.md` § 5.2) |
+| Si on veut l'appel direct (option, H23) | Créer sa clé API Claude (expiration, limite de dépense) | `docs/cle-api.md` |
 | Quand il voudra (F1) | Mettre en place Supabase (adresse Gmail dédiée, projet, script SQL, liste d'invités, connexion par code, valeurs publiques dans GitHub et `.env.local`), première connexion, test d'isolement à deux comptes ; puis la recette de la phase 2 ; inviter les amis ; ne réinstaller l'app qu'après une synchronisation vérifiée (supprimer l'icône efface les données de l'appareil) | `docs/supabase.md`, `docs/recette-phase-2.md`, `docs/architecture-v2.md` § 9 |
 | Quand il voudra | Valider les fiches gardées hors génération : module de bidoigts (volume, prérequis), module de peur de la chute en voie (nombre de vols, durée), front lever et planche de gymnastique (fiches d'essai), chute en bloc (hauteurs) | `docs/specs/entrainement/seances-types.md` C.4 (T-03, T-08, T-10) |
 | Fin de phase 5 | Essai réel de l'entraîneur sur le téléphone et l'ordinateur | « Fin de phase 5 » |

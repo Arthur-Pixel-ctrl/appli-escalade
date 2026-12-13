@@ -53,7 +53,7 @@ Références : `docs/theorie-entrainement.md`, `docs/specs/entrainement/` (règl
 | Comptes et synchronisation | Supabase, code à 6 chiffres par e-mail (Gmail dédiée), liste d'invités, « dernière modification gagne » ; sans compte, sauvegarde par fichier |
 | Moteur de séance | Indépendant de l'affichage (`src/moteur/`), pour une future montre (`docs/format-seance.md`) |
 | Moteur de vérification | Fonctions pures dans `src/regles/` |
-| Assistant IA | Clé API Claude de chaque utilisateur, gardée sur l'appareil, jamais synchronisée ; Haiku par défaut, Sonnet en option, coût estimé affiché avant chaque demande |
+| Assistant IA | Par défaut, copier-coller avec le compte Claude de chacun : l'app prépare la demande, on recolle la réponse (H23). En option, clé API Claude gardée sur l'appareil, jamais synchronisée ; Haiku par défaut, Sonnet en option, coût estimé avant chaque demande |
 | Tests | Vitest (1 523 tests au 02/12) ; aucun `*.test.ts` hors de `src/` |
 | Publication | GitHub Actions → GitHub Pages à chaque enregistrement sur `main` |
 

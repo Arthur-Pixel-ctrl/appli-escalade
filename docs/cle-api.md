@@ -1,5 +1,7 @@
 # Créer ta clé pour l’entraîneur virtuel
 
+> **Facultatif.** Par défaut, l’entraîneur marche sans clé : l’app prépare ta demande, tu la colles dans une conversation Claude avec ton compte habituel, puis tu recolles la réponse dans l’app. Rien à payer en plus de ton abonnement Claude. Ce guide ne sert que si tu préfères l’appel direct, payé avec ta propre clé.
+
 L’entraîneur virtuel de « Get me to 9a » prépare un brouillon de plan avec l’intelligence artificielle Claude. Pour cela, l’app a besoin de **ta propre clé** : une longue suite de caractères qui dit à Claude que la demande vient de toi, et qui lui permet de facturer ton compte. Personne d’autre que toi ne la possède, et elle reste sur ton appareil.
 
 Compte une dizaine de minutes la première fois. Tu n’as rien à installer.

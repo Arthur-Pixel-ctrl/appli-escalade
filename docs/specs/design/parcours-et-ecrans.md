@@ -570,7 +570,9 @@ textes ci-dessous qui disent « l’assistant » s’aligneront sur ce mot au ca
 - **Ouverture** : « Avec l’entraîneur » (U-04) ou le bouton second « Entraîneur » de l’en-tête du Plan. Large : panneau
   de 404 px à droite, le plan reste visible et modifiable. Sous 1 024 px : page plein écran. Fermeture : croix ou
   Échap ; la conversation est gardée le temps de la page.
-- **En-tête** : titre, mention « CLÉ SUR CET APPAREIL » (jamais repliée), croix.
+- **Deux façons de joindre l’entraîneur** (H23, `assistant-ia.md` D.11) : **copier-coller** avec son compte Claude
+  (par défaut) ou **avec une clé API** (option du Profil). Ce qui suit vaut pour les deux, sauf mention.
+- **En-tête** : titre, croix ; avec une clé seulement, mention « CLÉ SUR CET APPAREIL » (jamais repliée).
 - **Zone de conversation** :
   - messages de l’utilisateur à droite, fond creux ;
   - réponses de l’assistant à gauche, liseré sépia, étiquette sépia **« BROUILLON »** et compteur « 2 sur 3 traités » ;
@@ -599,20 +601,29 @@ textes ci-dessous qui disent « l’assistant » s’aligneront sur ce mot au ca
 - **Saisie** : champ « Demande un ajustement… » (zone de texte qui grandit, Entrée envoie, Maj+Entrée va à la ligne),
   bouton « Envoyer » ; au-dessus, trois demandes toutes faites en boutons seconds : « Brouillon de cycle », « Brouillon
   de cette phase », « Ajuster cette semaine ».
-- **Coût** (B6), jamais replié : sous le champ de saisie, « Coût estimé : ≈ 0,01 $ avec Haiku (au plus 0,02 $ s’il faut
+- **En copier-coller**, « Envoyer » devient **« Copier la demande »** (second), suivi de trois étapes numérotées :
+  « 1. Demande copiée » ; « 2. Colle-la dans une nouvelle conversation Claude » avec le lien « Ouvrir Claude »
+  (`https://claude.ai/new`) ; « 3. Copie la réponse de Claude (bouton de copie du bloc de code) et colle-la ici » avec
+  une zone de texte et « Lire la réponse » (second). La demande en attente survit à la fermeture de l’app ; « Abandonner
+  cette demande » (bouton texte) l’efface. Si la réponse a un problème : « La réponse a un problème. Copie ce message de
+  correction et colle-le dans la même conversation Claude. » avec « Copier la correction ». La première fois, la phrase
+  sur ce que contient la demande (D.11) s’affiche au-dessus du bouton.
+- **Coût** (B6), avec une clé seulement, jamais replié : sous le champ de saisie, « Coût estimé : ≈ 0,01 $ avec Haiku (au plus 0,02 $ s’il faut
   une relance) », mis à jour avant chaque envoi ; le modèle (Haiku par défaut, Sonnet en option dans le Profil, B5) est
   nommé.
 - **Action principale** : aucune en résine dans le panneau (l’action principale de l’écran reste celle du plan) ;
   « Envoyer » est un bouton second.
 - **États** :
-  - *pas de clé* : « Pour utiliser l’assistant, ajoute ta clé API Claude. Elle reste sur cet appareil. » avec « Ajouter
-    ma clé » (vers la section « Entraîneur virtuel » du Profil) ;
+  - *pas de clé* (mode clé seulement) : « Pour utiliser l’assistant, ajoute ta clé API Claude. Elle reste sur cet
+    appareil. » avec « Ajouter ma clé » (vers la section « Entraîneur virtuel » du Profil) et « Utiliser le
+    copier-coller » ;
+  - *demande en attente* (copier-coller) : les trois étapes, la zone de collage prête, « Abandonner cette demande » ;
   - *réflexion* : « L’assistant prépare un brouillon… » et trois lignes en silhouette ; bouton « Arrêter » ;
   - *clé refusée* : « Ta clé a été refusée. Vérifie-la dans les réglages. » ;
   - *limite ou crédit atteint* : « Ta clé n’a plus de crédit ou a atteint sa limite. Réessaie plus tard ou vérifie ton
     compte Anthropic. » ;
   - *réponse illisible* : « La réponse n’a pas pu être lue. Rien n’a été changé dans ton plan. » avec « Réessayer » ;
-  - *hors ligne* : champ désactivé, « L’assistant a besoin du réseau. Ton plan reste modifiable à la main. » ;
+  - *hors ligne* (mode clé seulement ; en copier-coller l’app n’a pas besoin du réseau) : champ désactivé, « L’assistant a besoin du réseau. Ton plan reste modifiable à la main. » ;
   - *proposition sur un plan qui a changé depuis* : éléments devenus impossibles grisés avec « Ne s’applique plus ».
 
 ### O-11 Bilans (prévu, phase 6)
