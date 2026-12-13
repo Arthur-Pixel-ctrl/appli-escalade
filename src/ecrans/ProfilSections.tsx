@@ -173,7 +173,8 @@ export function SectionEntraineur() {
           </div>
         </fieldset>
         </>)}
-        <p className="texte-3">L’entraîneur virtuel arrive dans une prochaine version. Ta clé reste sur cet appareil : saisis-la sur chaque appareil où tu prépares ton plan.</p>
+        {/* Le panneau de l’entraîneur (D-23) n’est pas encore en ligne ; la phrase sur la clé ne sert qu’en mode clé. */}
+        <p className="texte-3">L’entraîneur virtuel arrive dans une prochaine version.{mode === 'cle' && ' Ta clé reste sur cet appareil : saisis-la sur chaque appareil où tu prépares ton plan.'}</p>
         <p className="texte-3" role="status" aria-live="polite">{message}</p>
       </Repli>
 
