@@ -46,6 +46,17 @@ export async function enregistrerModele(modele: string): Promise<void> {
   await ecrire('reglages', { ...existant, id: 'reglages', reglesSecurite: existant?.reglesSecurite ?? {}, assistantModele: modele })
 }
 
+/** Comment on joint l'entraîneur : le copier-coller tant qu'on n'a rien choisi (H23). */
+export function modeDepuis(reglages: Reglages | undefined): 'copier_coller' | 'cle' {
+  return reglages?.assistantMode === 'cle' ? 'cle' : 'copier_coller'
+}
+
+/** Écrit le mode sans toucher au reste du document (règles, modèle) ni à la clé enregistrée. */
+export async function enregistrerMode(mode: 'copier_coller' | 'cle'): Promise<void> {
+  const existant = await lireReglages()
+  await ecrire('reglages', { ...existant, id: 'reglages', reglesSecurite: existant?.reglesSecurite ?? {}, assistantMode: mode })
+}
+
 // ——— Clé de l'assistant ———
 
 // Clé gardée en mémoire seulement (case « Mémoriser » décochée) : elle disparaît avec l'onglet.

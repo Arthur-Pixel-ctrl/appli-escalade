@@ -1,10 +1,11 @@
 import 'fake-indexeddb/auto'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import type { Reglages } from '../donnees/modele.ts'
 import { base, exporterDonnees } from '../donnees/base.ts'
 import { TABLES_SYNCHRONISEES, lireAppareil, ecrire } from '../donnees/stockage.ts'
 import {
   changerMemorisation, enregistrerCle, enregistrerModele, enregistrerRegles, lireCle, lireReglages, masquerCle,
-  memoriserCleActive, modeleDepuis, enregistrerEtatCle, formaterEtatCle, lireEtatCle, oublierCleEnMemoire, reglesDepuis, ressembleAUneCle, supprimerCle,
+  memoriserCleActive, modeleDepuis, modeDepuis, enregistrerMode, enregistrerEtatCle, formaterEtatCle, lireEtatCle, oublierCleEnMemoire, reglesDepuis, ressembleAUneCle, supprimerCle,
   MODELE_HAIKU, MODELE_SONNET,
 } from './Reglages.outils.ts'
 
@@ -141,5 +142,42 @@ describe('état de vérification de la clé', () => {
     await enregistrerEtatCle('verifiee', '2026-11-17T18:32:00.000Z')
     await supprimerCle()
     expect(await lireEtatCle()).toBeUndefined()
+  })
+})
+
+const BASE_REGLAGES: Reglages = { id: 'reglages', reglesSecurite: {}, versionFormat: 1, creeLe: '2026-12-13T10:00:00.000Z', modifieLe: '2026-12-13T10:00:00.000Z' }
+
+describe('mode pour joindre l’entraîneur', () => {
+  it('sans réglage ou avec une valeur inconnue, c’est le copier-coller', () => {
+    expect(modeDepuis(undefined)).toBe('copier_coller')
+    expect(modeDepuis({ ...BASE_REGLAGES })).toBe('copier_coller')
+    expect(modeDepuis({ ...BASE_REGLAGES, assistantMode: 'autre' as never })).toBe('copier_coller')
+    expect(modeDepuis({ ...BASE_REGLAGES, assistantMode: 'cle' })).toBe('cle')
+  })
+
+  it('enregistrerMode garde les règles et le modèle', async () => {
+    await enregistrerRegles({ dechargeActive: false, dechargeReductionPct: 60 })
+    await enregistrerModele(MODELE_SONNET)
+    await enregistrerMode('cle')
+    const r = await lireReglages()
+    expect(r?.assistantMode).toBe('cle')
+    expect(r?.reglesSecurite).toEqual({ dechargeActive: false, dechargeReductionPct: 60 })
+    expect(r?.assistantModele).toBe(MODELE_SONNET)
+  })
+
+  it('enregistrerModele et enregistrerRegles gardent le mode', async () => {
+    await enregistrerMode('cle')
+    await enregistrerModele(MODELE_SONNET)
+    await enregistrerRegles({ dechargeActive: true, dechargeReductionPct: 40 })
+    expect((await lireReglages())?.assistantMode).toBe('cle')
+    await enregistrerMode('copier_coller')
+    expect(modeDepuis(await lireReglages())).toBe('copier_coller')
+  })
+
+  it('changer de mode ne touche pas à la clé enregistrée', async () => {
+    await enregistrerCle(CLE, true)
+    await enregistrerMode('cle')
+    await enregistrerMode('copier_coller')
+    expect(await lireCle()).toBe(CLE)
   })
 })
