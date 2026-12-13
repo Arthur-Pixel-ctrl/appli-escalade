@@ -14,7 +14,7 @@
 | Phase | Tâches qui restent | Fin de phase quand… |
 |---|---|---|
 | 4 bis. Organisation par usage | la semaine réelle (H9) ; MOT-01 (H13) fait le 08/12 | Une semaine réelle se prépare et se suit sur le téléphone seul |
-| 5. Assistant IA | Vague 5.1 faite (C-06, E-12) ; copier-coller (H23 : CC-01, CC-02) ; PHI-01 à PHI-03 avant E-13 ; puis E-13, E-15, C-07, M-3 et D-23 ; M-11 à part | Un plan se crée avec l'entraîneur virtuel puis se retouche à la main, à toutes les largeurs |
+| 5. Assistant IA | Vague 5.1 faite (C-06, E-12) ; copier-coller (H23 : CC-01, CC-02) ; PHI-01 à PHI-03 et E-13 faits ; puis E-15, C-07, M-3 et D-23 ; M-11 à part | Un plan se crée avec l'entraîneur virtuel puis se retouche à la main, à toutes les largeurs |
 | 6. Bilans | 2 tâches en 2 vagues (C-08, D-24) | Les tests de fin de phase s'affichent en courbes |
 | 7. Mobilité et nutrition | Pas encore découpée | Les deux modules sont utilisables |
 | 8. Apple Watch (option) | Décision séparée | — |
@@ -220,7 +220,7 @@ Les deux tâches touchent des fichiers distincts et peuvent tourner en parallèl
   - `deplacer_seance` vers `2026-11-27` : nouvelle date, mêmes étapes.
 - **Pièges** : le `jour` d'une séance de remplacement est ignoré, la date d'origine est conservée ; une durée réduite passe par `reglages.dureeMin`, jamais par la fiche.
 
-#### E-13 · Contexte envoyé à l'assistant
+#### E-13 · Contexte envoyé à l'assistant — fait le 13/12
 - **Modèle** : Sonnet · **Dépend de** : E-03, E-10, E-11, C-01, C-02, G-01, C-04 (faites).
 - **Objectif** : construire le `ContexteAssistant` (D.3) à partir du profil, du plan, du journal et de la banque, avec le filtrage des fiches.
 - **Lire** : `docs/specs/entrainement/assistant-ia.md` (D.3, D.4 règle F-10) ; `docs/specs/niveaux-de-detail.md` (§ 2.1, § 5) ; `src/assistant/format.ts`, `src/assistant/validerReponse.ts` (`IdsAutorises`) ; `src/regles/types.ts`, `src/regles/banque.ts`, `src/regles/passerelles.ts`, `src/regles/base.ts`, `src/regles/verifSeanceProfil.ts` ; `src/donnees/douleurs.ts`, `src/donnees/niveaux.ts`, `src/donnees/seancesTypes.ts`, `src/donnees/objectifsGroupe.ts`, `src/donnees/objectifsSpecifiques.ts`, `src/donnees/bibliotheque/index.ts`.
