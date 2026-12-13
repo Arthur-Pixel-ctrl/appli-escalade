@@ -3,7 +3,7 @@ import { Avertissement } from '../../composants/Avertissement.tsx'
 import { Icone } from '../../composants/Icone.tsx'
 import { jourLocal, lireProfil } from '../../donnees/base.ts'
 import type { AccentPhase, Cycle, DouleurDeclaree, ExercicePerso, FormeDuJour, NiveauDetail, ObjectifSpecifique, PhaseCycle, Profil, Reglages, SeancePlanifiee, SeanceRealisee } from '../../donnees/modele.ts'
-import { PROFIL_VIDE } from '../../donnees/profil.ts'
+import { PROFIL_VIDE, poutreEffective } from '../../donnees/profil.ts'
 import { niveauAffiche } from '../../donnees/niveaux.ts'
 import { avecDate, avecSaut, enregistrerCycle, enregistrerPhase, enregistrerSeancePlanifiee, lireCycles, lireExercicesPerso, lirePlanDuCycle, sansSaut, statutSeance, supprimerCycle } from '../../donnees/plan.ts'
 import { ecrire, lireTous, lireUn, supprimer, surDonneesChangees } from '../../donnees/stockage.ts'
@@ -96,8 +96,10 @@ async function lireDonneesMoteur(): Promise<DonneesMoteur> {
 // `preparerInitial` : ouvre le Plan sur U-04 « Comment préparer » (demande venue d'un autre espace).
 // `seanceInitialeId` : ouvre une séance (page U-03 sous 1 024 px ; sur large, sa semaine avec la fiche focalisée).
 // `onLancer`, `onOuvrirDebrief`, `onAller` : lancer une séance, revoir un débrief, aller renseigner une séance pas faite.
-export function Plan({ onOuvrirProfil, semaineInitiale, preparerInitial, seanceInitialeId, onLancer, onOuvrirDebrief, onAller }: {
+export function Plan({ onOuvrirProfil, onEnregistrerProfil, semaineInitiale, preparerInitial, seanceInitialeId, onLancer, onOuvrirDebrief, onAller }: {
   onOuvrirProfil?: () => void
+  /** Enregistre le profil (H11 : le choix de la poutre fait dans « Nouveau cycle » s'écrit dans le profil). */
+  onEnregistrerProfil?: (p: Profil) => Promise<void>
   semaineInitiale?: number
   preparerInitial?: boolean
   seanceInitialeId?: string
@@ -295,7 +297,17 @@ export function Plan({ onOuvrirProfil, semaineInitiale, preparerInitial, seanceI
     for (const s of misesAJour) sauver(`seance-${s.id}`, () => enregistrerSeancePlanifiee(s))
   }
 
+  // (H11) La poutre choisie dans « Nouveau cycle » est un choix du profil : on l'y écrit s'il a changé, puis on le rend.
+  const profilApresChoixPoutre = async (demande: DemandeCycle): Promise<Profil | null> => {
+    if (!profil || demande.poutreChoisie === undefined || poutreEffective(profil) === demande.poutreChoisie) return profil
+    const change: Profil = { ...profil, poutreChoisie: demande.poutreChoisie }
+    if (onEnregistrerProfil) await onEnregistrerProfil(change)
+    setProfil(change)
+    return change
+  }
+
   const creer = async (demande: DemandeCycle) => {
+    await profilApresChoixPoutre(demande)
     const { cycle, phases } = nouveauCycleVide(demande, instantMaintenant(), () => crypto.randomUUID())
     await enregistrerCycle(cycle)
     for (const p of phases) await enregistrerPhase(p)
@@ -323,8 +335,10 @@ export function Plan({ onOuvrirProfil, semaineInitiale, preparerInitial, seanceI
       lireTous<DouleurDeclaree>('douleurs'), lireExercicesPerso(), lireUn<Reglages>('reglages', 'reglages'),
     ])
     const maintenant = new Date().toISOString()
+    // Le profil qui sert à générer porte le choix de la poutre fait dans la fenêtre, même sans profil enregistré.
+    const profilDuPlan = (await profilApresChoixPoutre(demande)) ?? PROFIL_VIDE
     const plan = genererCycle({
-      profil: profil ?? PROFIL_VIDE, douleurs, exercicesPerso,
+      profil: profil === null && demande.poutreChoisie !== undefined ? { ...profilDuPlan, poutreChoisie: demande.poutreChoisie } : profilDuPlan, douleurs, exercicesPerso,
       ...(reglages ? { reglages: { reglesSecurite: reglages.reglesSecurite } } : {}),
       debut: demande.debut, nom: demande.nom.trim(), seancesParSemaine: demande.seancesParSemaine,
       accents, niveauDetail: demande.niveauDetail,

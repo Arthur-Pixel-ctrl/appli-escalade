@@ -4,7 +4,7 @@
 // Rien n'est calculé ici : seulement des données.
 
 import type { AccentPhase } from './modele.ts'
-import type { JourSemaine } from './profil.ts'
+import { poutreEffective, type JourSemaine, type Profil } from './profil.ts'
 
 /** Une séance type possible pour un jour, avec sa variante éventuelle (« entretien », « lestee »…). */
 export interface ChoixSeance {
@@ -41,6 +41,19 @@ export const SECOURS: Record<'N' | 'C' | 'L' | 'H', string[]> = {
 /** La séance d'un grimpeur de voie le dernier jour, à la place de la séance habituelle. */
 export const DERNIERE_SEANCE_VOIE: ChoixSeance = ch('ST-END-03')
 
+/** La séance dure d'une phase technique (H12), en bloc d'abord ; en voie, `semaineType` met le projet en tête. */
+const CASE_TECHNIQUE_DURE: Case = [ch('ST-TEC-04'), ch('ST-TEC-03')]
+
+/**
+ * Phase technique avant un an de pratique (H12) : le dur est la traction et le gainage (ST-TRA-01) ; ni bloc limite
+ * ni doigts avant un an (A.2, M-8). Une seule séance dure par semaine, le reste est léger.
+ */
+const TECHNIQUE_DEBUTANT: Record<2 | 3 | 4, Case[]> = {
+  2: [[ch('ST-TRA-01')], [ch('ST-TEC-01')]],
+  3: [[ch('ST-TRA-01')], [ch('ST-TEC-01')], [ch('ST-END-01')]],
+  4: [[ch('ST-TRA-01')], [ch('ST-TEC-01')], [ch('ST-END-02')], [ch('ST-END-01')]],
+}
+
 // Recopié du tableau de niveaux-de-detail.md § 2.4. À 2 séances, le samedi peut porter une séance
 // nerveuse (rôle N) : mardi et samedi sont espacés de 4 jours (décision du gérant, 24/11).
 export const SEMAINES_TYPES: Record<AccentPhase, Record<2 | 3 | 4, Case[]>> = {
@@ -74,29 +87,65 @@ export const SEMAINES_TYPES: Record<AccentPhase, Record<2 | 3 | 4, Case[]>> = {
     3: [[ch('ST-DOI-02', 'entretien'), ch('ST-DOI-01'), ch('ST-PUI-01')], [ch('ST-END-02')], [ch('ST-END-01')]],
     4: [[ch('ST-DOI-02', 'entretien'), ch('ST-DOI-01')], [ch('ST-END-01')], [ch('ST-TRA-01')], [ch('ST-END-02')]],
   },
+  // (H12) Une phase technique garde du dur chaque semaine de charge : la séance technique sur terrain exigeant
+  // (ST-TEC-04 en bloc, ST-TEC-03 en voie ; avant un an de pratique, ST-TRA-01) ouvre la semaine, et les doigts
+  // restent entretenus. L'ordre bloc / voie de la première case se règle dans `semaineType`.
   technique: {
-    2: [[ch('ST-DOI-02', 'entretien'), ch('ST-DOI-01')], [ch('ST-TEC-01')]],
-    3: [[ch('ST-DOI-02', 'entretien'), ch('ST-DOI-01')], [ch('ST-TEC-01')], [ch('ST-END-01')]],
-    4: [[ch('ST-DOI-02', 'entretien'), ch('ST-DOI-01')], [ch('ST-TEC-01')], [ch('ST-TRA-01')], [ch('ST-END-01')]],
+    2: [CASE_TECHNIQUE_DURE, [ch('ST-DOI-02', 'entretien'), ch('ST-DOI-01')]],
+    3: [CASE_TECHNIQUE_DURE, [ch('ST-DOI-02', 'entretien'), ch('ST-DOI-01')], [ch('ST-TEC-01')]],
+    4: [CASE_TECHNIQUE_DURE, [ch('ST-TEC-01')], [ch('ST-TRA-01')], [ch('ST-DOI-02', 'entretien'), ch('ST-DOI-01')]],
   },
 }
 
+/** Ce qui change la semaine type : la poutre est-elle choisie (H11), la discipline et moins d'un an de pratique (la séance technique dure, H12). */
+export interface OptionsSemaine { poutre: boolean; discipline: 'bloc' | 'voie'; debutant?: boolean }
+
+/**
+ * Sans poutre (H11) : les séances de poutre sont remplacées par du bloc dur à réglettes. ST-DOI-01 et ST-DOI-02
+ * deviennent ST-DOI-06 (la variante « entretien » reste « entretien »), la poutre d'entretien de ST-PUI-02 devient
+ * les réglettes d'entretien. Deux candidats qui deviennent identiques ne comptent qu'une fois.
+ */
+function sansPoutre(cas: Case): Case {
+  const remplaces = cas.map((c): ChoixSeance => {
+    if (c.seanceTypeId === 'ST-DOI-01') return ch('ST-DOI-06')
+    if (c.seanceTypeId === 'ST-DOI-02') return ch('ST-DOI-06', c.variante === 'entretien' ? 'entretien' : undefined)
+    if (c.seanceTypeId === 'ST-PUI-02' && c.variante === 'poutre_entretien') return ch('ST-PUI-02', 'reglettes_entretien')
+    return c
+  })
+  return remplaces.filter((c, i) => remplaces.findIndex((x) => x.seanceTypeId === c.seanceTypeId && x.variante === c.variante) === i)
+}
+
 /** Les cases d'une semaine type pour un accent et un nombre de séances (5 : les 4 cases plus le vendredi hors grimpe). */
-export function semaineType(accent: AccentPhase, n: 2 | 3 | 4 | 5): Case[] {
-  const copie = (cases: Case[]): Case[] => cases.map((cas) => cas.map((c) => ({ ...c })))
+export function semaineType(
+  accent: AccentPhase, n: 2 | 3 | 4 | 5, options: OptionsSemaine = { poutre: true, discipline: 'bloc' },
+): Case[] {
+  const debutantTechnique = accent === 'technique' && options.debutant === true
+  const preparer = (cases: Case[]): Case[] => cases.map((cas) => {
+    let copie = cas.map((c) => ({ ...c }))
+    // En voie, la séance technique dure est le projet après travail ; ST-TEC-04 passe derrière.
+    if (accent === 'technique' && options.discipline === 'voie' && cas === CASE_TECHNIQUE_DURE) {
+      copie = [copie[1], copie[0]]
+    }
+    return options.poutre ? copie : sansPoutre(copie)
+  })
+  const base = (k: 2 | 3 | 4): Case[] => (debutantTechnique ? TECHNIQUE_DEBUTANT[k] : SEMAINES_TYPES[accent][k])
   if (n === 5) {
-    const quatre = copie(SEMAINES_TYPES[accent][4])
-    return [...quatre.slice(0, 3), copie([CASE_HORS_GRIMPE])[0], ...quatre.slice(3)]
+    const quatre = preparer(base(4))
+    return [...quatre.slice(0, 3), ...preparer([CASE_HORS_GRIMPE]), ...quatre.slice(3)]
   }
-  return copie(SEMAINES_TYPES[accent][n])
+  return preparer(base(n))
 }
 
 /**
- * Accents de départ selon l'expérience et la discipline (A.2).
- * Moins d'un an de pratique : on commence par la force des tractions et l'endurance.
+ * Accents de départ selon l'expérience, la discipline et la poutre (A.2, H11 et H12) : la technique ouvre le cycle ;
+ * `doigts` ne vient que si la poutre est choisie. Moins d'un an de pratique : technique, traction et gainage, endurance.
+ * `experiencePoutre` absente : pas de poutre choisie par défaut (profil non connu).
  */
-export function accentsDeDepart(p: { anneesPratique: number; disciplinePrincipale: 'bloc' | 'voie' }): [AccentPhase, AccentPhase, AccentPhase] {
-  if (p.anneesPratique < 1) return ['traction_gainage', 'endurance', 'puissance']
-  if (p.disciplinePrincipale === 'voie') return ['doigts', 'endurance', 'resistance']
-  return ['doigts', 'puissance', 'resistance']
+export function accentsDeDepart(
+  p: Pick<Profil, 'anneesPratique' | 'disciplinePrincipale'> & Partial<Pick<Profil, 'poutreChoisie' | 'experiencePoutre'>>,
+): [AccentPhase, AccentPhase, AccentPhase] {
+  if (p.anneesPratique < 1) return ['technique', 'traction_gainage', 'endurance']
+  const poutre = poutreEffective({ poutreChoisie: p.poutreChoisie, experiencePoutre: p.experiencePoutre ?? 'aucune' })
+  if (p.disciplinePrincipale === 'voie') return poutre ? ['technique', 'doigts', 'resistance'] : ['technique', 'endurance', 'resistance']
+  return poutre ? ['technique', 'doigts', 'puissance'] : ['technique', 'puissance', 'resistance']
 }

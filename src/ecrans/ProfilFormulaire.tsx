@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react'
-import { COTATIONS_BLOC, COTATIONS_VOIE, ZONES, depuisReponse3, versReponse3, type JourSemaine, type LieuEntrainement, type Profil, type Reponse3, type ZoneDouleur } from '../donnees/profil.ts'
+import { COTATIONS_BLOC, COTATIONS_VOIE, ZONES, depuisReponse3, poutreEffective, versReponse3, type JourSemaine, type LieuEntrainement, type Profil, type Reponse3, type ZoneDouleur } from '../donnees/profil.ts'
 import { SALLES } from '../donnees/salles.ts'
+import { POURQUOI_POUTRE } from './poutreChoix.ts'
 
 interface Props {
   initial: Profil
@@ -30,17 +31,20 @@ const REPERES: { valeur: Profil['repereTraction']; nom: string }[] = [
 ]
 
 // Un groupe de boutons où l'on choisit une seule valeur.
-function Choix<T extends string | number | boolean>({ legende, options, valeur, onChange, colonnes }: {
+function Choix<T extends string | number | boolean>({ legende, options, valeur, onChange, colonnes, aide, pleine }: {
   legende: string; options: { valeur: T; nom: string }[]; valeur: T; onChange: (v: T) => void; colonnes: 'deux' | 'trois' | 'cinq'
+  aide?: string // une phrase sous les boutons (le pourquoi de la question)
+  pleine?: boolean // occupe toute la largeur de la grille
 }) {
   return (
-    <fieldset className="question">
+    <fieldset className={pleine ? 'question pleine' : 'question'}>
       <legend>{legende}</legend>
       <div className={`choix ${colonnes}`}>
         {options.map((o) => (
           <button type="button" key={String(o.valeur)} aria-pressed={o.valeur === valeur} onClick={() => onChange(o.valeur)}>{o.nom}</button>
         ))}
       </div>
+      {aide && <p className="texte-3">{aide}</p>}
     </fieldset>
   )
 }
@@ -107,6 +111,10 @@ export function ProfilFormulaire({ initial, titre, libelleValider, onValider, pr
 
       <Choix legende="La poutre, tu en fais" colonnes="trois" valeur={p.experiencePoutre} onChange={(v) => modifier('experiencePoutre', v)}
         options={[{ valeur: 'aucune', nom: 'Jamais' }, { valeur: 'occasionnelle', nom: 'Parfois' }, { valeur: 'reguliere', nom: 'Souvent' }]} />
+
+      {/* (H11) La poutre est un choix. Sans réponse écrite, on montre la valeur par défaut : oui seulement avec une expérience « Souvent ». */}
+      <Choix legende="Tu veux de la poutre dans tes cycles ?" colonnes="deux" pleine aide={POURQUOI_POUTRE} valeur={poutreEffective(p)} onChange={(v) => modifier('poutreChoisie', v)}
+        options={[{ valeur: true, nom: 'Oui' }, { valeur: false, nom: 'Non' }]} />
 
       <Choix legende="Séances par semaine" colonnes="cinq" valeur={p.seancesParSemaine} onChange={(v) => modifier('seancesParSemaine', v)}
         options={[1, 2, 3, 4, 5].map((n) => ({ valeur: n, nom: String(n) }))} />

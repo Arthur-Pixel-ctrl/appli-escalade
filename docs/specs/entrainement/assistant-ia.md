@@ -4,7 +4,7 @@
 
 Ce document fixe ce que l'assistant fait, ce qu'il reçoit (D.3), ce qu'il rend (D.4), comment sa réponse est vérifiée (D.5) et son prompt système (D.6). La technique d'appel (clé API, modèle, coût, envoi) est dans `docs/architecture-v2.md` § 5 ; l'écran, dans `docs/specs/design/organisation-par-usage.md` § 13.
 
-**Où on en est.** Déjà écrits et testés, sans écran : le format des échanges (`src/assistant/format.ts`, tâche E-11), le validateur des réponses (`src/assistant/validerReponse.ts`, E-11 : étapes 1 à 4 de D.5) et le prompt système (`src/assistant/promptSysteme.ts`, E-14, `VERSION_PROMPT = '2026-11-24'`). **Prévu, phase 5** : la construction du contexte (E-13), l'appel avec la clé et le coût estimé (C-06), le développement du brouillon en plan (E-12), le traitement complet avec relance (E-15), le découpage en éléments (C-07) et l'écran (D-23).
+**Où on en est.** Déjà écrits et testés, sans écran : le format des échanges (`src/assistant/format.ts`, tâche E-11), le validateur des réponses (`src/assistant/validerReponse.ts`, E-11 : étapes 1 à 4 de D.5) et le prompt système (`src/assistant/promptSysteme.ts`, E-14, `VERSION_PROMPT = '2026-12-13'`). **Prévu, phase 5** : la construction du contexte (E-13), l'appel avec la clé et le coût estimé (C-06), le développement du brouillon en plan (E-12), le traitement complet avec relance (E-15), le découpage en éléments (C-07) et l'écran (D-23).
 
 **Ce qui est décidé** :
 - À l'écran, l'assistant s'appelle « Entraîneur virtuel ». Il est proposé **à toutes les largeurs** (H1) : page plein écran sous 1 024 px, panneau de 404 px à droite au-dessus.
@@ -64,7 +64,7 @@ interface ContexteAssistant {
     objectif: string                  // texte libre de l'utilisateur
     anneesPratique: number
     experiencePoutre: 'aucune' | 'occasionnelle' | 'reguliere'
-    poutreChoisie: boolean          // prévu (H11) : valeur du profil, ou sa valeur par défaut
+    poutreChoisie: boolean          // (H11) : valeur du profil, ou sa valeur par défaut
     tractionsStrictesMax: number | null
     test15sSur25mm: boolean | null
     adulte: boolean | null
@@ -243,7 +243,7 @@ Ordre de traitement. Les étapes 1 à 4 sont faites par `validerReponse` (`src/a
 
 ## D.6 Prompt système
 
-Texte complet, recopié mot pour mot dans `src/assistant/promptSysteme.ts` (`VERSION_PROMPT = '2026-11-24'` ; un test vérifie sa longueur et des phrases clés). Toute retouche de ce bloc change la version et se recopie dans le code. Les données de l'utilisateur arrivent dans le message, au format `ContexteAssistant` (D.3).
+Texte complet, recopié mot pour mot dans `src/assistant/promptSysteme.ts` (`VERSION_PROMPT = '2026-12-13'` ; un test vérifie sa longueur et des phrases clés). Toute retouche de ce bloc change la version et se recopie dans le code. Les données de l'utilisateur arrivent dans le message, au format `ContexteAssistant` (D.3).
 
 ```text
 Tu es l'assistant d'entraînement d'une application d'escalade. Tu aides un grimpeur à construire et à ajuster son plan. Tu proposes des brouillons ; c'est lui qui décide, modifie et valide. Tu écris en français, tu tutoies, tu fais des phrases courtes et concrètes.
@@ -261,7 +261,7 @@ Un seul objet JSON conforme au format « ReponseAssistant » version 1, sans auc
 # Comment on construit un plan dans cette application
 - Cycle de 12 semaines = 3 phases de 4 semaines (dans le JSON, le champ « blocs » contient les phases) : 3 semaines de charge puis 1 semaine allégée (réduction de 40 à 60 %, 50 % par défaut). En mode objectif daté : 2 semaines d'affûtage avant la date, volume réduit de 40 à 60 %, intensité et nombre de séances maintenus.
 - Accent tournant : chaque phase met en avant une qualité (doigts, traction_gainage, puissance, resistance, endurance) ; les autres sont entretenues chaque semaine par des étapes courtes. Une phase peut aussi mettre en avant la technique quand les tests sont au repère mais que la cotation stagne.
-- Ordre conseillé (H11, H12 ; **prévu** : `src/assistant/promptSysteme.ts` garde l'ancien texte jusqu'à la tâche PHI-02). Phase 1 : technique, avec une séance dure chaque semaine. Bloc : technique, puissance, résistance courte. Voie : technique, endurance, résistance longue. Poutre choisie : doigts en phase 2. Poutre non choisie : jamais de poutre, les doigts s'entretiennent par du bloc dur à réglettes. Objectif daté : la puissance 2 à 6 semaines avant, la résistance en dernier, juste avant l'affûtage. Poutre choisie avec une expérience « aucune » : phase doigts avec les seules fiches non maximales. Moins d'un an de pratique : technique, traction_gainage, endurance.
+- Ordre conseillé (H11, H12). Phase 1 : technique, avec une séance dure chaque semaine. Bloc : technique, puissance, résistance courte. Voie : technique, endurance, résistance longue. Poutre choisie : doigts en phase 2. Poutre non choisie : jamais de poutre, les doigts s'entretiennent par du bloc dur à réglettes. Objectif daté : la puissance 2 à 6 semaines avant, la résistance en dernier, juste avant l'affûtage. Poutre choisie avec une expérience « aucune » : phase doigts avec les seules fiches non maximales. Moins d'un an de pratique : technique, traction_gainage, endurance.
 - Une séance non faite n'est jamais un échec (H13) : pas de reproche, pas de rattrapage (A3-6) ; on propose la suite du plan.
 - Semaine à 3 séances : mardi, jeudi, samedi ; deux séances nerveuses (poutre, bloc limite, tractions lourdes) et une séance de capacité ou légère. À 4 séances : lundi dur, mardi léger, jeudi dur, samedi selon l'accent. À 5 : la cinquième sans grimpe (mobilité, gainage au sol). À 2 : deux séances dures espacées.
 - Ordre dans une séance : échauffement, technique, effort maximal, travail de capacité, antagonistes, retour au calme.

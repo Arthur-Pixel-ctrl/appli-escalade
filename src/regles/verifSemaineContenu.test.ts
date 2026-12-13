@@ -319,6 +319,19 @@ describe('W-13 qualité non entretenue', () => {
     )
   })
 
+  it('PHI-02 (H11) : le bloc dur à réglettes entretient les doigts, sans poutre ; le message ne réclame jamais de poutre', () => {
+    // Le mardi de la semaine conforme, sans poutre : bloc dur à réglettes à la place de la réglette minimale.
+    const sansPoutre = semaineConforme().map((s) => (s.id === 'mardi'
+      ? seanceSolo('mardi', '2026-11-24', [ECHAUFFEMENT, 'doigts-bloc-reglettes', 'antagonistes-legers'], { qualite: 'doigts' })
+      : s))
+    expect(seulement(verifier('2026-11-23', plan([semaine('2026-11-23')], sansPoutre)), 'W-13')).toEqual([])
+    // Sans aucune étape de doigts, le message cite les doigts sans parler de poutre.
+    const sansDoigts = semaineConforme().filter((s) => s.id !== 'mardi')
+    const w13 = seulement(verifier('2026-11-23', plan([semaine('2026-11-23')], sansDoigts)), 'W-13')
+    expect(w13[0].message).toContain('force des doigts')
+    expect(w13[0].message.toLowerCase()).not.toContain('poutre')
+  })
+
   it('profil voie : endurance-1-on-1-off n’entretient pas la résistance', () => {
     const ctx = contexteDeReference({ profil: { ...PROFIL_DE_REFERENCE, disciplinePrincipale: 'voie' } })
     const w13 = seulement(verifier('2026-11-23', plan([semaine('2026-11-23')], semaineConforme()), ctx), 'W-13')

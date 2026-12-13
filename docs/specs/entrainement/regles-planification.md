@@ -90,7 +90,7 @@ Règle générale : force en premier, puissance ensuite, résistance en dernier,
 
 Ce tableau vaut pour l'**accent tournant** ; en linéaire, voir A.1 bis (H15).
 
-Décisions H11 et H12 du 08/12 : la phase 1 a la **technique** pour accent, et l'accent `doigts` (poutre) n'est proposé que si la poutre est choisie (`Profil.poutreChoisie`). C'est un choix d'Arthur (principe « l'habileté d'abord ») qui s'écarte de la règle générale « force en premier » des sources : il est marqué [ARTHUR]. **Prévu** : le code suit encore l'ancien tableau (replié sous les deux paragraphes qui suivent) jusqu'à la tâche PHI-02.
+Décisions H11 et H12 du 08/12 : la phase 1 a la **technique** pour accent, et l'accent `doigts` (poutre) n'est proposé que si la poutre est choisie (`Profil.poutreChoisie`). C'est un choix d'Arthur (principe « l'habileté d'abord ») qui s'écarte de la règle générale « force en premier » des sources : il est marqué [ARTHUR].
 
 | Profil | Phase 1 | Phase 2 | Phase 3 | Source |
 |---|---|---|---|---|
@@ -106,22 +106,6 @@ Décisions H11 et H12 du 08/12 : la phase 1 a la **technique** pour accent, et l
 **Une phase `technique` garde du dur (H12)** : chaque semaine de charge contient au moins une séance dure (bloc limite ; traction et gainage avant un an de pratique), et le travail technique se fait sur un terrain exigeant, pas seulement en volume facile. La grille technique (A.5) se remplit au début et à la fin de la phase, pour que le progrès se voie. La séance technique dure est ST-TEC-04 en bloc, ST-TEC-03 en voie (`seances-types.md`, PHI-01).
 
 **Poutre non choisie (H11)** : aucune séance de poutre n'est générée et l'accent `doigts` n'est pas proposé (il reste choisissable). Les doigts restent **entretenus** chaque semaine de charge par du bloc dur à réglettes (A.3.2) : ST-DOI-06 (ou sa variante « entretien »), ou ST-PUI-02 « avec réglettes d’entretien » (`seances-types.md`, PHI-01). La poutre se choisit dans le profil, et à la création du cycle (O-13).
-
-<details><summary>Ancien tableau (suivi par le code jusqu'à PHI-02)</summary>
-
-
-| Profil | Phase 1 | Phase 2 | Phase 3 | Source |
-|---|---|---|---|---|
-| **Bloc, cas général** (ex. bloqueur 7A visant 7B–7C) | `doigts` | `puissance` | `resistance` (résistance courte : blocs triplés, à la minute, blocs longs) | [SYN] (« lecture bloc 7A vers 7B–7C : accents alternés doigts, puissance, résistance courte ; continuité à dose d'entretien ») |
-| **Bloc, traction sous le repère, doigts au repère** | `traction_gainage` | `puissance` | `resistance` | Repère : [VER 3] (charge totale sur 2 répétitions ; rendements décroissants vers 165 % hommes, 135 % femmes). Doigts et traction pèsent du même ordre entre V4 et V8 : [SYN]. Ordre : [CDC] |
-| **Voie, cas général** (7a visant 7b–7c) | `doigts` | `endurance` (continuité, puissance aérobie) | `resistance` (résistance longue) | [SYN] (« continuité et résistance longue montent en priorité sans abandonner la force » ; « un mésocycle sur trois met l'accent sur la résistance et la continuité » ; « le bloc limite reste hebdomadaire »). Placement endurance avant résistance : [SYN] (base aérobie avant congestion ; Bechtel). Ordre exact : [CDC] |
-| **Objectif daté, bloc** | `doigts` | `puissance` | `resistance` courte, puis affûtage (A1-9) | [SYN] (Lattice : puissance 2 à 6 semaines avant ; Bosquet) |
-| **Objectif daté, voie** | `doigts` | `endurance` | `resistance` longue, puis affûtage | [SYN] (lactique 3 à 8 semaines avant l'objectif, après la puissance) |
-| **Expérience de poutre « aucune »** | `doigts`, avec les seuls protocoles non maximaux (échelles 3-6-9, plan le plus simple, suspensions légères pieds au sol) | comme le cas général | comme le cas général | [SYN] (séquence prudente : 4 à 8 semaines au poids du corps avant le lest), [AUD B-3] |
-| **Moins d'un an de pratique** | `traction_gainage` | `endurance` | `puissance` (bloc limite dès qu'un an de pratique est atteint) | Poutre après un an sans blessure : [SYN] (coachs Lattice) ; bloc limite à partir d'un an : [AUD M-8]. Ordre : [CDC] |
-
-
-</details>
 
 **Notes**
 - Les repères de force sont des moyennes de population, pas des seuils : écarts-types de 14 à 19 points [VER 3]. L'app les affiche comme « repère », jamais comme objectif à atteindre.
@@ -424,4 +408,4 @@ Le moteur (`moteur-verification.md`) les applique toutes. Principe : **avertir, 
 
 ## Écarts relevés avec le code (07/12)
 
-Prévu, décisions du 08/12 : le tableau de départ (A.2), l'entretien des doigts sans poutre (A.3.2) et la règle des cycles suivants appliquent H11 et H12 ; le code suit encore l'ancien tableau jusqu'aux tâches PHI-01 et PHI-02 (`docs/backlog-v2.md`). Sinon, aucun écart sans décision qui l’explique. À noter : l’objectif OS-05 utilise la fiche `mental-ecole-de-vol` (20 min) ; la version courte de 15 min (`mental-chute-module-voie`) existe mais reste hors génération en attendant la validation d’Arthur.
+Aucun écart sans décision qui l’explique. À noter : l’objectif OS-05 utilise la fiche `mental-ecole-de-vol` (20 min) ; la version courte de 15 min (`mental-chute-module-voie`) existe mais reste hors génération en attendant la validation d’Arthur.

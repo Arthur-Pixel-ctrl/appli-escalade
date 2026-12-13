@@ -68,6 +68,7 @@ export interface DemandeCycle {
   seancesParSemaine: number
   accents: (AccentPhase | null)[] // 3 accents, null = pas encore choisi
   niveauDetail: NiveauDetail // toujours écrit : c'est celui que la fenêtre a affiché
+  poutreChoisie?: boolean // (H11) la réponse de la fenêtre ; absente = rien à changer dans le profil
 }
 
 /** Un cycle brouillon vide et ses 3 phases. `niveauDetail` est toujours écrit (décision F6). */

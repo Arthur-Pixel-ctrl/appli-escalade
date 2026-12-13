@@ -3,16 +3,18 @@ import { Confirmation } from '../../composants/Confirmation.tsx'
 import { jourLocal } from '../../donnees/base.ts'
 import type { AccentPhase, Profil } from '../../donnees/modele.ts'
 import { niveauPropose } from '../../donnees/niveaux.ts'
+import { poutreEffective } from '../../donnees/profil.ts'
 import { ajouterJours } from '../../donnees/plan.ts'
 import {
   ACCENTS, ETIQUETTES_ACCENT, dateLongue, estUnLundi, lundiSuivant, type DemandeCycle,
 } from './Plan.outils.ts'
 import { useRetourSysteme } from '../../miseEnPage/retour.ts'
 import {
-  ETAPES_CYCLE, accentsPreselectionnes, nomPropose, rappelJours, rappelLieux, saisieModifiee,
+  ETAPES_CYCLE, accentsPreselectionnes, accentsSelonPoutre, nomPropose, rappelJours, rappelLieux, saisieModifiee,
   type EtapeCycle, type SaisieCycle,
 } from './NouveauCycle.outils.ts'
 import type { CheminDePreparation } from './CommentPreparer.tsx'
+import { POURQUOI_POUTRE } from '../poutreChoix.ts'
 import '../../styles/nouveau-cycle.css'
 
 // Parcours O-13 « Nouveau cycle » en écrans successifs (UX-01, retour d'Arthur du 13/12) : une question par écran,
@@ -42,7 +44,11 @@ export function NouveauCycle({ chemin, profil, onProposer, onCommencerVide, onAn
   const [autreDate, setAutreDate] = useState(false)
   const [erreurDebut, setErreurDebut] = useState('')
   const [seances, setSeances] = useState(() => Math.min(5, Math.max(2, seancesParSemaineProfil)))
+  // (H11) La poutre est un choix : la réponse du profil (ou sa valeur par défaut) est présélectionnée.
+  const [poutre, setPoutre] = useState(() => (profil ? poutreEffective(profil) : false))
   const [accents, setAccents] = useState<AccentPhase[]>(() => accentsPreselectionnes(profil))
+  // Une fois les phases changées à la main, un autre choix de poutre ne les remplace plus.
+  const [accentsChoisis, setAccentsChoisis] = useState(false)
   const [changerAccents, setChangerAccents] = useState(false)
   // null = le nom proposé d'après la date ; une chaîne = le nom écrit par l'utilisateur.
   const [nomEcrit, setNomEcrit] = useState<string | null>(null)
@@ -56,8 +62,8 @@ export function NouveauCycle({ chemin, profil, onProposer, onCommencerVide, onAn
   // et ça se choisit séance par séance. Le cycle prend celui que proposent ses accents (F6).
   const niveauAffiche = niveauPropose(accents).niveau
   // La saisie à l'ouverture : on ne demande confirmation que si l'utilisateur a changé quelque chose.
-  const [depart] = useState<SaisieCycle>(() => ({ nom: '', debut, seancesParSemaine: seances, accents, niveauChoisi: null }))
-  const actuelle: SaisieCycle = { nom: nomEcrit ?? '', debut, seancesParSemaine: seances, accents, niveauChoisi: null }
+  const [depart] = useState<SaisieCycle>(() => ({ nom: '', debut, seancesParSemaine: seances, accents, niveauChoisi: null, poutre }))
+  const actuelle: SaisieCycle = { nom: nomEcrit ?? '', debut, seancesParSemaine: seances, accents, niveauChoisi: null, poutre }
 
   const avecEntraineur = chemin === 'entraineur'
   const actionPrincipale = avecEntraineur ? onProposer : onCommencerVide
@@ -103,6 +109,11 @@ export function NouveauCycle({ chemin, profil, onProposer, onCommencerVide, onAn
     if (depuisRecap || etape === 'phases') { setDepuisRecap(false); setEtape('recap'); return }
     setEtape(ETAPES_CYCLE[rang + 1])
   }
+  // Un autre choix de poutre change les phases proposées (le tableau A.2), sauf si on les a déjà changées à la main.
+  const choisirPoutre = (valeur: boolean) => {
+    setPoutre(valeur)
+    if (!accentsChoisis) setAccents(accentsSelonPoutre(profil, valeur))
+  }
   const allerA = (e: EtapeCycle) => { setDepuisRecap(true); setEtape(e) }
 
   // Lance l'action demandée avec ce que le récapitulatif affiche.
@@ -111,7 +122,7 @@ export function NouveauCycle({ chemin, profil, onProposer, onCommencerVide, onAn
     setEnCours(true)
     setEchec(false)
     try {
-      await action({ nom: nomPropre, debut, seancesParSemaine: seances, accents, niveauDetail: niveauAffiche })
+      await action({ nom: nomPropre, debut, seancesParSemaine: seances, accents, niveauDetail: niveauAffiche, poutreChoisie: poutre })
     } catch {
       setEchec(true)
       setEnCours(false)
@@ -121,6 +132,7 @@ export function NouveauCycle({ chemin, profil, onProposer, onCommencerVide, onAn
   const titreEtape: Record<EtapeCycle, string> = {
     debut: 'Quand commences-tu ?',
     seances: 'Combien de séances par semaine ?',
+    poutre: 'De la poutre dans ton cycle ?',
     phases: 'Tes trois phases',
     recap: 'Ton cycle',
   }
@@ -142,7 +154,7 @@ export function NouveauCycle({ chemin, profil, onProposer, onCommencerVide, onAn
           <button type="button" className="bouton-discret" onClick={precedent} disabled={enCours}>
             {rang === 0 && !depuisRecap ? 'Annuler' : '← Précédent'}
           </button>
-          {etape !== 'recap' && <p className="mention">Étape {rang + 1} sur 3</p>}
+          {etape !== 'recap' && <p className="mention">Étape {rang + 1} sur 4</p>}
         </div>
         <h2 id={idTitre} ref={titre} tabIndex={-1} className="titre moyen">{titreEtape[etape]}</h2>
 
@@ -184,6 +196,23 @@ export function NouveauCycle({ chemin, profil, onProposer, onCommencerVide, onAn
           </>
         )}
 
+        {etape === 'poutre' && (
+          <>
+            <p className="texte-2">{POURQUOI_POUTRE}</p>
+            <div className="choix-colonne" role="group" aria-label="De la poutre dans ton cycle">
+              <button type="button" aria-pressed={poutre} onClick={() => choisirPoutre(true)}>
+                <strong>Oui, avec de la poutre</strong>
+                <span>Des séances de poutre, aux protocoles adaptés à ton expérience.</span>
+              </button>
+              <button type="button" aria-pressed={!poutre} onClick={() => choisirPoutre(false)}>
+                <strong>Non, sans poutre</strong>
+                <span>Aucune poutre. Tes doigts restent entretenus par du bloc dur à réglettes.</span>
+              </button>
+            </div>
+            <p className="texte-3">Ce choix se retrouve dans ton profil.</p>
+          </>
+        )}
+
         {etape === 'phases' && (
           <>
             <p className="texte-2">Quatre semaines chacune. L’app te les propose d’après ton profil.</p>
@@ -202,6 +231,7 @@ export function NouveauCycle({ chemin, profil, onProposer, onCommencerVide, onAn
                   <label key={i} className="champ">Phase {i + 1}
                     <select value={accent} onChange={(e) => {
                       const valeur = e.target.value as AccentPhase
+                      setAccentsChoisis(true)
                       setAccents(accents.map((a, j) => (j === i ? valeur : a)))
                     }}>
                       {ACCENTS.map((a) => <option key={a} value={a}>{ETIQUETTES_ACCENT[a]}</option>)}
@@ -221,6 +251,9 @@ export function NouveauCycle({ chemin, profil, onProposer, onCommencerVide, onAn
               </LigneRecap>
               <LigneRecap terme="Séances" onChanger={() => allerA('seances')} libelleChanger="Changer le nombre de séances">
                 {seances} par semaine
+              </LigneRecap>
+              <LigneRecap terme="Poutre" onChanger={() => allerA('poutre')} libelleChanger="Changer le choix de la poutre">
+                {poutre ? 'Oui' : 'Non, doigts entretenus sans poutre'}
               </LigneRecap>
               <LigneRecap terme="Phases" onChanger={() => allerA('phases')} libelleChanger="Changer les phases">
                 {accents.map((a) => ETIQUETTES_ACCENT[a]).join(' · ')}

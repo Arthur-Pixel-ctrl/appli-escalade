@@ -75,16 +75,86 @@ describe('semaines types : espacement des séances maximales', () => {
   )
 })
 
-describe('accentsDeDepart', () => {
-  it('moins d\'un an de pratique : traction, endurance, puissance', () => {
-    expect(accentsDeDepart({ anneesPratique: 0.5, disciplinePrincipale: 'bloc' })).toEqual(['traction_gainage', 'endurance', 'puissance'])
+describe('accentsDeDepart (A.2, H11 et H12)', () => {
+  it('moins d\'un an de pratique : technique, traction et gainage, endurance', () => {
+    expect(accentsDeDepart({ anneesPratique: 0.5, disciplinePrincipale: 'bloc' })).toEqual(['technique', 'traction_gainage', 'endurance'])
+    expect(accentsDeDepart({ anneesPratique: 0.5, disciplinePrincipale: 'voie', poutreChoisie: true })).toEqual(['technique', 'traction_gainage', 'endurance'])
   })
 
-  it('voie : doigts, endurance, résistance', () => {
-    expect(accentsDeDepart({ anneesPratique: 3, disciplinePrincipale: 'voie' })).toEqual(['doigts', 'endurance', 'resistance'])
+  it('bloc sans poutre : technique, puissance, résistance', () => {
+    expect(accentsDeDepart({ anneesPratique: 3, disciplinePrincipale: 'bloc' })).toEqual(['technique', 'puissance', 'resistance'])
+    expect(accentsDeDepart({ anneesPratique: 3, disciplinePrincipale: 'bloc', experiencePoutre: 'occasionnelle' })).toEqual(['technique', 'puissance', 'resistance'])
   })
 
-  it('bloc : doigts, puissance, résistance', () => {
-    expect(accentsDeDepart({ anneesPratique: 3, disciplinePrincipale: 'bloc' })).toEqual(['doigts', 'puissance', 'resistance'])
+  it('bloc avec poutre : technique, doigts, puissance', () => {
+    expect(accentsDeDepart({ anneesPratique: 3, disciplinePrincipale: 'bloc', poutreChoisie: true })).toEqual(['technique', 'doigts', 'puissance'])
+    // Sans choix écrit, l'expérience régulière suffit.
+    expect(accentsDeDepart({ anneesPratique: 3, disciplinePrincipale: 'bloc', experiencePoutre: 'reguliere' })).toEqual(['technique', 'doigts', 'puissance'])
+  })
+
+  it('voie sans poutre : technique, endurance, résistance ; avec poutre : technique, doigts, résistance', () => {
+    expect(accentsDeDepart({ anneesPratique: 3, disciplinePrincipale: 'voie' })).toEqual(['technique', 'endurance', 'resistance'])
+    expect(accentsDeDepart({ anneesPratique: 3, disciplinePrincipale: 'voie', poutreChoisie: true })).toEqual(['technique', 'doigts', 'resistance'])
+  })
+
+  it('un choix écrit l\'emporte sur l\'expérience', () => {
+    expect(accentsDeDepart({ anneesPratique: 3, disciplinePrincipale: 'bloc', experiencePoutre: 'reguliere', poutreChoisie: false })).toEqual(['technique', 'puissance', 'resistance'])
+  })
+})
+
+describe('semaines types sans poutre (H11) et phase technique (H12)', () => {
+  const ids = (cases: ChoixSeance[][]) => cases.map((cas) => cas.map((c) => c.seanceTypeId + (c.variante ? `:${c.variante}` : '')))
+
+  it('aucune séance de poutre sans poutre choisie, dans aucun accent ni nombre de séances', () => {
+    for (const accent of ACCENTS) {
+      for (const n of NOMBRES) {
+        for (const c of semaineType(accent, n, { poutre: false, discipline: 'bloc' }).flat()) {
+          expect(['ST-DOI-01', 'ST-DOI-02'], `${accent} ${n}`).not.toContain(c.seanceTypeId)
+          expect(c.variante, `${accent} ${n}`).not.toBe('poutre_entretien')
+        }
+      }
+    }
+  })
+
+  it('ST-DOI-06 prend la place de ST-DOI-01 et ST-DOI-02, la variante « entretien » est gardée', () => {
+    expect(ids(semaineType('doigts', 3, { poutre: false, discipline: 'bloc' }))[0]).toEqual(['ST-DOI-06'])
+    expect(ids(semaineType('resistance', 3, { poutre: false, discipline: 'bloc' }))[0]).toEqual(['ST-DOI-06:entretien', 'ST-DOI-06', 'ST-PUI-01'])
+  })
+
+  it('ST-PUI-02 : les réglettes d’entretien remplacent la poutre d’entretien', () => {
+    expect(ids(semaineType('puissance', 3, { poutre: false, discipline: 'bloc' }))[0]).toEqual(['ST-PUI-02:reglettes_entretien', 'ST-PUI-02', 'ST-PUI-01'])
+  })
+
+  it('avec poutre, rien ne change', () => {
+    expect(semaineType('doigts', 4, { poutre: true, discipline: 'bloc' })).toEqual(semaineType('doigts', 4))
+  })
+
+  it('une phase technique commence par une séance dure : ST-TEC-04 en bloc, ST-TEC-03 en voie, ST-TRA-01 avant un an', () => {
+    for (const n of NOMBRES) {
+      expect(ids(semaineType('technique', n, { poutre: true, discipline: 'bloc' }))[0], `bloc ${n}`).toEqual(['ST-TEC-04', 'ST-TEC-03'])
+      expect(ids(semaineType('technique', n, { poutre: true, discipline: 'voie' }))[0], `voie ${n}`).toEqual(['ST-TEC-03', 'ST-TEC-04'])
+      expect(ids(semaineType('technique', n, { poutre: false, discipline: 'bloc', debutant: true }))[0], `débutant ${n}`).toEqual(['ST-TRA-01'])
+    }
+  })
+
+  it('48 h entre deux séances maximales dans toutes les combinaisons', () => {
+    for (const accent of ACCENTS) {
+      for (const n of NOMBRES) {
+        for (const poutre of [true, false]) {
+          for (const discipline of ['bloc', 'voie'] as const) {
+            for (const debutant of [true, false]) {
+              const jours = JOURS_CONSEILLES[n]
+              const indices = semaineType(accent, n, { poutre, discipline, debutant })
+                .map((cas, i) => ({ index: ORDRE_JOURS.indexOf(jours[i]!), maximale: cas.some(estMaximale) }))
+                .filter((x) => x.maximale).map((x) => x.index)
+              for (let i = 0; i + 1 < indices.length; i++) {
+                expect(indices[i + 1]! - indices[i]!, `${accent} ${n} ${poutre} ${discipline}`).toBeGreaterThanOrEqual(2)
+              }
+              if (indices.length >= 2) expect(indices[0]! + 7 - indices[indices.length - 1]!, `${accent} ${n}`).toBeGreaterThanOrEqual(2)
+            }
+          }
+        }
+      }
+    }
   })
 })

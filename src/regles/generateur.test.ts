@@ -11,7 +11,7 @@ const fiches = fichesDeLaBibliotheque()
 
 // Même grimpeur que PROFIL_DE_REFERENCE (B.11), dans la forme du profil enregistré.
 const PROFIL: Profil = {
-  ...PROFIL_VIDE, disciplinePrincipale: 'bloc', niveauBloc: '7A', anneesPratique: 4, experiencePoutre: 'occasionnelle',
+  ...PROFIL_VIDE, disciplinePrincipale: 'bloc', niveauBloc: '7A', anneesPratique: 4, experiencePoutre: 'occasionnelle', poutreChoisie: true,
   tractionsStrictes: 12, tient15sSur25mm: true, majeur: true, grimpeEnTete: false, seancesParSemaine: 3, lieux: ['salle_bloc'],
 }
 

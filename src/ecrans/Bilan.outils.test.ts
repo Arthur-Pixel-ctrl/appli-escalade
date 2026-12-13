@@ -30,6 +30,12 @@ describe('bilan de départ et de fin (H14)', () => {
     expect(nonProposees).toContainEqual({ titre: 'Suspension maximale lestée', raison: 'la poutre ne fait pas partie de tes objectifs' })
   })
 
+  it('H11 : le choix écrit de la poutre l’emporte sur l’expérience, dans le bilan comme ailleurs', () => {
+    const fort = completerProfil({ ...profil, experiencePoutre: 'reguliere', tient15sSur25mm: true, tractionsStrictes: 12 })
+    expect(ids({ ...fort, poutreChoisie: false })).not.toContain('test-suspension-max-7s-20mm')
+    expect(ids({ ...fort, poutreChoisie: true })).toContain('test-suspension-max-7s-20mm')
+  })
+
   it('ordre de passage : mobilité, blocs repères, powerslap, tractions, suspension 30 mm, bras fléchis, grille technique en dernier', () => {
     expect(ids(profil)).toEqual([
       'test-mobilite-montee-de-pied', 'test-mobilite-ecart-debout', 'bloc-repere-1', 'bloc-repere-2', 'test-powerslap',

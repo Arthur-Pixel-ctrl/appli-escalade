@@ -15,6 +15,8 @@ export interface Profil {
   objectif: string
   anneesPratique: number
   experiencePoutre: 'aucune' | 'occasionnelle' | 'reguliere'
+  // (H11) La poutre fait partie de mes objectifs. Absent = pas encore choisi : voir `poutreEffective`.
+  poutreChoisie?: boolean
   poidsCorpsKg: number | null // facultatif ; sert à exprimer les tests en % du poids du corps
   pointsFaibles: string
   seancesParSemaine: number
@@ -45,7 +47,18 @@ export function completerProfil(p: Partial<Profil>): Profil {
   for (const cle of Object.keys(PROFIL_VIDE) as (keyof Profil)[]) {
     if (p[cle] !== undefined) (complet as unknown as Record<string, unknown>)[cle] = p[cle]
   }
+  // `poutreChoisie` n'est pas dans PROFIL_VIDE (absent = pas choisi) : on la reprend à part.
+  if (p.poutreChoisie !== undefined) complet.poutreChoisie = p.poutreChoisie
   return complet
+}
+
+/**
+ * La poutre est-elle choisie (H11) ? Le choix écrit l'emporte ; sans choix, oui seulement avec une expérience
+ * de poutre « régulière ». C'est la seule fonction qui donne cette valeur : le générateur, les règles, le bilan
+ * et l'assistant l'appellent, aucun ne la recalcule.
+ */
+export function poutreEffective(p: Pick<Profil, 'poutreChoisie' | 'experiencePoutre'>): boolean {
+  return p.poutreChoisie ?? p.experiencePoutre === 'reguliere'
 }
 
 // Réponse à une question à trois issues. `null` (pas de réponse) devient « inconnu » à l'écran,

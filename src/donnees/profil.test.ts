@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { completerProfil, depuisReponse3, versReponse3, type Reponse3 } from './profil.ts'
+import { completerProfil, depuisReponse3, poutreEffective, versReponse3, type Reponse3 } from './profil.ts'
 
 describe('Reponse3', () => {
   it('fait l’aller-retour sur les trois valeurs', () => {
@@ -25,5 +25,24 @@ describe('lieux d’entraînement', () => {
   })
   it('conserve les lieux déjà choisis', () => {
     expect(completerProfil({ lieux: ['maison'] }).lieux).toEqual(['maison'])
+  })
+})
+
+describe('poutreEffective (H11)', () => {
+  it('sans choix écrit : oui seulement avec une expérience de poutre régulière', () => {
+    expect(poutreEffective({ experiencePoutre: 'aucune' })).toBe(false)
+    expect(poutreEffective({ experiencePoutre: 'occasionnelle' })).toBe(false)
+    expect(poutreEffective({ experiencePoutre: 'reguliere' })).toBe(true)
+  })
+
+  it('le choix écrit l’emporte, dans les deux sens', () => {
+    expect(poutreEffective({ experiencePoutre: 'reguliere', poutreChoisie: false })).toBe(false)
+    expect(poutreEffective({ experiencePoutre: 'aucune', poutreChoisie: true })).toBe(true)
+  })
+
+  it('completerProfil garde le choix écrit, et ne l’invente pas', () => {
+    expect(completerProfil({ poutreChoisie: false }).poutreChoisie).toBe(false)
+    expect(completerProfil({ poutreChoisie: true }).poutreChoisie).toBe(true)
+    expect('poutreChoisie' in completerProfil({})).toBe(false)
   })
 })

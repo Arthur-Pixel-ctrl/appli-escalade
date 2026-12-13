@@ -24,6 +24,7 @@ export interface ContexteAssistant {
     objectif: string // texte libre de l'utilisateur
     anneesPratique: number
     experiencePoutre: 'aucune' | 'occasionnelle' | 'reguliere'
+    poutreChoisie: boolean // (H11) valeur effective : le choix du profil, ou sa valeur par défaut (`poutreEffective`)
     tractionsStrictesMax: number | null
     test15sSur25mm: boolean | null
     adulte: boolean | null

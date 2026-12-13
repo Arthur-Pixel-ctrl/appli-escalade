@@ -7,7 +7,7 @@ import { protocoleParId } from '../donnees/bibliotheque/index.ts'
 import type { Qualite } from '../donnees/bibliotheque/types.ts'
 import type { Cycle, DateISO, ResultatTest, SeanceRealisee } from '../donnees/modele.ts'
 import { ajouterJours, finCycle } from '../donnees/plan.ts'
-import type { Profil } from '../donnees/profil.ts'
+import { poutreEffective, type Profil } from '../donnees/profil.ts'
 
 /** Un résultat compte pour le bilan s'il a moins de 28 jours : le bilan de fin d'un cycle sert de départ au suivant. */
 export const FENETRE_REPRISE_JOURS = 28
@@ -56,15 +56,6 @@ export interface EtapeBilan {
 /** Une étape écartée, et pourquoi : l'écran le dit en une ligne. */
 export interface EtapeNonProposee { titre: string; raison: string }
 
-/**
- * La poutre est-elle choisie (H11) ? En attendant le champ du profil (tâche PHI-02),
- * on suit la valeur par défaut de H11 : oui seulement avec une expérience de poutre « régulière ».
- */
-export function poutreChoisie(profil: Profil): boolean {
-  const choix = (profil as Profil & { poutreChoisie?: boolean }).poutreChoisie
-  return choix ?? profil.experiencePoutre === 'reguliere'
-}
-
 function etape(ficheId: string, titre: string, ...ids: string[]): EtapeBilan {
   return { ficheId, titre, mesures: ids.map((id) => testRepere(id)!) }
 }
@@ -104,7 +95,7 @@ export function etapesDuBilan(
 
   proposer(etape('test-mobilite-montee-de-pied', 'Mobilité', 'test-mobilite-montee-de-pied', 'test-mobilite-ecart-debout'))
   const suspensionMax = etape('test-suspension-max-7s-20mm', 'Suspension maximale lestée', 'test-suspension-max-7s-20mm')
-  if (poutreChoisie(profil)) proposer(suspensionMax)
+  if (poutreEffective(profil)) proposer(suspensionMax)
   else nonProposees.push({ titre: suspensionMax.titre, raison: 'la poutre ne fait pas partie de tes objectifs' })
   proposer(etape('test-blocs-reperes', 'Blocs repères', 'bloc-repere-1', 'bloc-repere-2'))
   proposer(etape('test-powerslap', 'Powerslap', 'test-powerslap'))

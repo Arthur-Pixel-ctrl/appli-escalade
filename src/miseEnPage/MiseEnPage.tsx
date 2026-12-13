@@ -94,6 +94,7 @@ export function MiseEnPage({
             <div className="espace espace-plan">
               <Plan
                 onOuvrirProfil={() => onAller({ espace: 'Profil' })}
+                onEnregistrerProfil={onEnregistrerProfil}
                 onLancer={onLancer}
                 onOuvrirDebrief={onOuvrirSeance}
                 onAller={onAller}

@@ -6,7 +6,7 @@ import type {
   AccentPhase, Cycle, DateISO, DouleurDeclaree, ExercicePerso, Horodatage, NiveauDetail, PhaseCycle, Profil,
   Reglages, SemainePlan, SeancePlanifiee,
 } from '../donnees/modele.ts'
-import type { JourSemaine } from '../donnees/profil.ts'
+import { poutreEffective, type JourSemaine } from '../donnees/profil.ts'
 import { DERNIERE_SEANCE_VOIE, JOURS_CONSEILLES, SECOURS, semaineType, type ChoixSeance } from '../donnees/semainesTypes.ts'
 import { marqueursSeanceType, seanceTypeParId, type SeanceType } from '../donnees/seancesTypes.ts'
 import { allegerSeance } from './allegement.ts'
@@ -97,11 +97,15 @@ export function genererCycle(e: EntreesGenerateur): PlanGenere {
   if (n !== e.seancesParSemaine) manques.push(`Le plan propose de 2 à 5 séances par semaine : ${n} retenues.`)
   const jours = choisirJours(e.profil.joursDisponibles, n, manques)
   const aVoie = ctx.profil.disciplinePrincipale === 'voie' && ctx.profil.lieux.includes('salle_voie')
+  // (H11) Sans poutre choisie, aucune séance ni étape de poutre : la semaine type remplace la poutre par du bloc à réglettes.
+  const poutre = poutreEffective(e.profil)
+  const contientPoutre = (st: SeanceType, variante?: string): boolean =>
+    [...fichesDeLaSeance(st, variante)].some((id) => ctx.fiches[id]?.marqueurs?.includes('poutre') === true)
 
   // ——— Une semaine type par phase (semaines 1 à 3 identiques) ———
   const semainesParPhase: (Choisie | null)[][] = e.accents.map((accent) => {
     // Moins de jours que de séances : on prend la semaine type de ce nombre de jours (au moins 2 cases, on garde les premières).
-    const cases = semaineType(accent, Math.max(2, jours.length) as 2 | 3 | 4 | 5).slice(0, jours.length)
+    const cases = semaineType(accent, Math.max(2, jours.length) as 2 | 3 | 4 | 5, { poutre, discipline: ctx.profil.disciplinePrincipale, debutant: ctx.profil.anneesPratique < 1 }).slice(0, jours.length)
     const choisies: (Choisie | null)[] = []
     const comptes: Comptes[] = []
 
@@ -118,8 +122,9 @@ export function genererCycle(e: EntreesGenerateur): PlanGenere {
     cases.forEach((cas, i) => {
       const role = seanceTypeParId(cas[0].seanceTypeId)?.role ?? 'C' // le rôle est celui de la case, pas du remplaçant
       let candidats: ChoixSeance[] = cas
-      // Grimpeur de voie : la dernière séance de la semaine est la lecture voie si elle est disponible.
-      if (aVoie && i === cases.length - 1) candidats = [DERNIERE_SEANCE_VOIE, ...cas]
+      // Grimpeur de voie : la dernière séance de la semaine est la lecture voie si elle est disponible,
+      // sauf si c'est la séance de doigts : elle garde les doigts entretenus (A.3.2).
+      if (aVoie && i === cases.length - 1 && !cas.some((c) => c.seanceTypeId.startsWith('ST-DOI'))) candidats = [DERNIERE_SEANCE_VOIE, ...cas]
       candidats = [...candidats, ...SECOURS[role].map((seanceTypeId) => ({ seanceTypeId }))]
 
       for (const cand of candidats) {
@@ -133,6 +138,7 @@ export function genererCycle(e: EntreesGenerateur): PlanGenere {
         for (const variante of variantes) {
           if (variante !== undefined && !dispo.variantes.includes(variante)) continue
           const choix: Choisie = { st: dispo.seanceType, ...(variante !== undefined ? { variante } : {}) }
+          if (!poutre && contientPoutre(choix.st, variante)) continue // garde-fou : jamais de poutre sans poutre choisie
           if (!respectePlafonds(choix)) continue
           choisies.push(choix)
           comptes.push(comptesDe(choix))

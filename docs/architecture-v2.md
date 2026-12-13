@@ -230,7 +230,7 @@ export interface Profil {
   objectif: string
   anneesPratique: number
   experiencePoutre: 'aucune' | 'occasionnelle' | 'reguliere'
-  poutreChoisie?: boolean               // prévu (H11) : la poutre fait partie de mes objectifs ; absent = oui si experiencePoutre vaut 'reguliere', sinon non
+  poutreChoisie?: boolean               // (H11) : la poutre fait partie de mes objectifs ; absent = oui si experiencePoutre vaut 'reguliere', sinon non ; valeur effective : poutreEffective() (src/donnees/profil.ts)
   poidsCorpsKg: number | null           // facultatif ; tests en % du poids du corps ; jamais envoyé à l'assistant
   pointsFaibles: string
   seancesParSemaine: number

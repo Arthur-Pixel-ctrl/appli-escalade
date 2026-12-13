@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { PROMPT_SYSTEME, VERSION_PROMPT } from './promptSysteme.ts'
 
 // Longueur du bloc D.6 au moment de la copie : toute retouche du texte la fait bouger.
-const LONGUEUR_BLOC_D6 = 12605
+const LONGUEUR_BLOC_D6 = 12826
 
 /** Une partie du prompt, de son titre « # … » jusqu'au titre suivant. */
 function partie(titre: string): string {
@@ -17,7 +17,15 @@ describe('PROMPT_SYSTEME', () => {
   })
 
   it('garde la version du prompt', () => {
-    expect(VERSION_PROMPT).toBe('2026-11-24')
+    expect(VERSION_PROMPT).toBe('2026-12-13')
+  })
+
+  it('PHI-02 : l’ordre conseillé met la technique en phase 1 et dit quand la poutre est interdite (H11, H12)', () => {
+    const ordre = PROMPT_SYSTEME.split('\n').find((l) => l.startsWith('- Ordre conseillé'))!
+    expect(ordre).toContain('Phase 1 : technique, avec une séance dure chaque semaine.')
+    expect(ordre).toContain('Poutre choisie : doigts en phase 2.')
+    expect(ordre).toContain('Poutre non choisie : jamais de poutre, les doigts s\'entretiennent par du bloc dur à réglettes.')
+    expect(ordre).not.toContain('Bloc : doigts')
   })
 
   it('demande une réponse en un seul objet JSON', () => {

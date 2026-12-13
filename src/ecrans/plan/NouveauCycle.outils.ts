@@ -14,7 +14,9 @@ const NOMS_LIEUX: Record<LieuEntrainement, string> = {
 }
 
 /** Les accents présélectionnés : ceux de départ selon le profil (A.2). Sans profil, on suppose un débutant en bloc. */
-export function accentsPreselectionnes(profil: Pick<Profil, 'anneesPratique' | 'disciplinePrincipale'> | null): [AccentPhase, AccentPhase, AccentPhase] {
+export function accentsPreselectionnes(
+  profil: (Pick<Profil, 'anneesPratique' | 'disciplinePrincipale'> & Partial<Pick<Profil, 'poutreChoisie' | 'experiencePoutre'>>) | null,
+): [AccentPhase, AccentPhase, AccentPhase] {
   return accentsDeDepart(profil ?? { anneesPratique: 0, disciplinePrincipale: 'bloc' })
 }
 
@@ -47,6 +49,7 @@ export interface SaisieCycle {
   seancesParSemaine: number
   accents: AccentPhase[]
   niveauChoisi: NiveauDetail | null
+  poutre: boolean
 }
 
 /** Vrai si l'utilisateur a changé quelque chose depuis l'ouverture : seul cas où quitter demande confirmation. */
@@ -55,14 +58,15 @@ export function saisieModifiee(depart: SaisieCycle, actuelle: SaisieCycle): bool
     || depart.debut !== actuelle.debut
     || depart.seancesParSemaine !== actuelle.seancesParSemaine
     || depart.niveauChoisi !== actuelle.niveauChoisi
+    || depart.poutre !== actuelle.poutre
     || depart.accents.length !== actuelle.accents.length
     || depart.accents.some((a, i) => a !== actuelle.accents[i])
 }
 
 // ——— Parcours en écrans successifs (UX-01) ———
 
-/** Les étapes du parcours « Nouveau cycle », une question par écran, puis le récapitulatif. */
-export const ETAPES_CYCLE = ['debut', 'seances', 'phases', 'recap'] as const
+/** Les étapes du parcours « Nouveau cycle », une question par écran, puis le récapitulatif. La poutre (H11) vient avant les phases : elle décide de celles qu'on propose. */
+export const ETAPES_CYCLE = ['debut', 'seances', 'poutre', 'phases', 'recap'] as const
 export type EtapeCycle = typeof ETAPES_CYCLE[number]
 
 /**
@@ -73,4 +77,11 @@ export function nomPropose(debut: DateISO): string {
   const [annee, mois] = debut.split('-').map(Number)
   const saison = mois === 12 || mois <= 2 ? 'd’hiver' : mois <= 5 ? 'de printemps' : mois <= 8 ? 'd’été' : 'd’automne'
   return `Cycle ${saison} ${annee}`
+}
+
+/** Les phases proposées pour ce profil et ce choix de poutre (A.2). Sans profil, on suppose un débutant en bloc. */
+export function accentsSelonPoutre(profil: Pick<Profil, 'anneesPratique' | 'disciplinePrincipale'> | null, poutre: boolean): [AccentPhase, AccentPhase, AccentPhase] {
+  return accentsPreselectionnes({
+    anneesPratique: profil?.anneesPratique ?? 0, disciplinePrincipale: profil?.disciplinePrincipale ?? 'bloc', poutreChoisie: poutre,
+  })
 }

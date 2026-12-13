@@ -1,18 +1,31 @@
 import { describe, expect, it } from 'vitest'
 import type { Avertissement } from '../../regles/types.ts'
-import { accentsPreselectionnes, nomPropose, phraseBandeauPlanPropose, rappelJours, rappelLieux, saisieModifiee, type SaisieCycle } from './NouveauCycle.outils.ts'
+import { accentsPreselectionnes, accentsSelonPoutre, ETAPES_CYCLE, nomPropose, phraseBandeauPlanPropose, rappelJours, rappelLieux, saisieModifiee, type SaisieCycle } from './NouveauCycle.outils.ts'
 
 const avertissement = (niveau: 'fort' | 'information'): Avertissement =>
   ({ code: 'W-01', niveau, message: 'm', portee: 'plan', source: 's' })
 
 describe('accentsPreselectionnes', () => {
   it('suit accentsDeDepart', () => {
-    expect(accentsPreselectionnes({ anneesPratique: 0.5, disciplinePrincipale: 'bloc' })).toEqual(['traction_gainage', 'endurance', 'puissance'])
-    expect(accentsPreselectionnes({ anneesPratique: 3, disciplinePrincipale: 'voie' })).toEqual(['doigts', 'endurance', 'resistance'])
-    expect(accentsPreselectionnes({ anneesPratique: 3, disciplinePrincipale: 'bloc' })).toEqual(['doigts', 'puissance', 'resistance'])
+    expect(accentsPreselectionnes({ anneesPratique: 0.5, disciplinePrincipale: 'bloc' })).toEqual(['technique', 'traction_gainage', 'endurance'])
+    expect(accentsPreselectionnes({ anneesPratique: 3, disciplinePrincipale: 'voie' })).toEqual(['technique', 'endurance', 'resistance'])
+    expect(accentsPreselectionnes({ anneesPratique: 3, disciplinePrincipale: 'bloc' })).toEqual(['technique', 'puissance', 'resistance'])
+    expect(accentsPreselectionnes({ anneesPratique: 3, disciplinePrincipale: 'bloc', poutreChoisie: true })).toEqual(['technique', 'doigts', 'puissance'])
   })
   it('sans profil : départ de débutant', () => {
-    expect(accentsPreselectionnes(null)).toEqual(['traction_gainage', 'endurance', 'puissance'])
+    expect(accentsPreselectionnes(null)).toEqual(['technique', 'traction_gainage', 'endurance'])
+  })
+})
+
+describe('la poutre dans le parcours (H11)', () => {
+  it('la question vient avant les phases', () => {
+    expect(ETAPES_CYCLE).toEqual(['debut', 'seances', 'poutre', 'phases', 'recap'])
+  })
+  it('les phases proposées suivent le choix', () => {
+    const bloc = { anneesPratique: 3, disciplinePrincipale: 'bloc' as const }
+    expect(accentsSelonPoutre(bloc, true)).toEqual(['technique', 'doigts', 'puissance'])
+    expect(accentsSelonPoutre(bloc, false)).toEqual(['technique', 'puissance', 'resistance'])
+    expect(accentsSelonPoutre(null, true)).toEqual(['technique', 'traction_gainage', 'endurance'])
   })
 })
 
@@ -43,7 +56,7 @@ describe('phraseBandeauPlanPropose', () => {
 
 describe('saisieModifiee', () => {
   const depart: SaisieCycle = {
-    nom: '', debut: '2026-12-14', seancesParSemaine: 3, accents: ['doigts', 'endurance', 'puissance'], niveauChoisi: null,
+    nom: '', debut: '2026-12-14', seancesParSemaine: 3, accents: ['doigts', 'endurance', 'puissance'], niveauChoisi: null, poutre: false,
   }
   const avec = (changement: Partial<SaisieCycle>): SaisieCycle => ({ ...depart, accents: [...depart.accents], ...changement })
 
@@ -59,6 +72,7 @@ describe('saisieModifiee', () => {
   it('début, séances par semaine, accent, niveau choisi : chacun est une modification', () => {
     expect(saisieModifiee(depart, avec({ debut: '2026-12-21' }))).toBe(true)
     expect(saisieModifiee(depart, avec({ seancesParSemaine: 4 }))).toBe(true)
+    expect(saisieModifiee(depart, avec({ poutre: true }))).toBe(true)
     expect(saisieModifiee(depart, avec({ accents: ['doigts', 'endurance', 'resistance'] }))).toBe(true)
     expect(saisieModifiee(depart, avec({ niveauChoisi: 'detaille' }))).toBe(true)
   })
