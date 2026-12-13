@@ -444,10 +444,10 @@ système fait comme « Précédent ». Chaque étape finit par « Continuer » (
 1. **Quand commences-tu ?** « Lundi prochain » (présélectionné), « Le lundi suivant », « Une autre date » (champ date, un lundi).
 2. **Combien de séances par semaine ?** 2 à 5, celui du profil présélectionné.
 3. **Tes trois phases** : les accents proposés (F6, A.2) se lisent en liste ; « Changer les phases » ouvre les trois menus.
-4. **Ton cycle** (récapitulatif) : Dates, Séances, Phases, Détail des séances, Nom, chacun en une ligne avec « Changer ».
-   Dates, Séances et Phases ramènent à leur étape (« Revenir au récapitulatif ») ; Détail des séances et Nom s'ouvrent sur
-   place. Le niveau est proposé d'après les accents (F6) avec sa phrase ; le nom est proposé d'après la saison du début
-   (« Cycle d’hiver 2026 »). Puis le rappel des jours et des lieux avec « Modifier dans ton profil », l'annotation du bilan
+4. **Ton cycle** (récapitulatif) : Dates, Séances, Phases, Nom, chacun en une ligne avec « Changer ». Dates, Séances et
+   Phases ramènent à leur étape (« Revenir au récapitulatif ») ; Nom s'ouvre sur place, proposé d'après la saison du début
+   (« Cycle d’hiver 2026 »). Le niveau ne se choisit plus ici (H21) : le cycle prend celui que proposent ses accents (F6),
+   et la vue Cycle le montre comme « Pendant les séances : pas à pas, avec le chrono » ou « en bref, par parties ». Puis le rappel des jours et des lieux avec « Modifier dans ton profil », l'annotation du bilan
    de départ, et les actions : l'action principale selon le chemin (« Proposer mon plan » ou « Commencer vide », § 7.1),
    l'autre en second.
 

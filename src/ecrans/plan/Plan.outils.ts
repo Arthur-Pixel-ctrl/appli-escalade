@@ -162,8 +162,9 @@ export function semaineDesArrets(parSemaine: ReadonlyMap<number, readonly { form
 /** La ligne du repli « Réglages du cycle » : « 4 séances par semaine · niveau grandes lignes ». Sans niveau écrit, le cycle est détaillé. */
 export function resumeReglagesCycle(cycle: Pick<Cycle, 'seancesParSemaine' | 'niveauDetail'>): string {
   const n = cycle.seancesParSemaine
-  const niveau = ETIQUETTES_NIVEAU[cycle.niveauDetail ?? 'detaille'].toLowerCase()
-  return `${n} séance${n > 1 ? 's' : ''} par semaine · niveau ${niveau}`
+  // (H21) Le niveau se lit comme un guidage : « pas à pas » ou « en bref » (simple compris).
+  const guidage = (cycle.niveauDetail ?? 'detaille') === 'detaille' ? 'pas à pas' : 'en bref'
+  return `${n} séance${n > 1 ? 's' : ''} par semaine · ${guidage}`
 }
 
 /**

@@ -2,8 +2,8 @@ import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from 
 import { Avertissement } from '../../composants/Avertissement.tsx'
 import { BandeSemaines } from '../../composants/BandeSemaines.tsx'
 import { Confirmation } from '../../composants/Confirmation.tsx'
-import { NIVEAUX_DETAIL, type AccentPhase, type Cycle, type DateISO, type NiveauDetail, type ObjectifSpecifique, type PhaseCycle, type SemainePlan, type SeancePlanifiee } from '../../donnees/modele.ts'
-import { ETIQUETTES_NIVEAU } from '../../donnees/niveaux.ts'
+import { type AccentPhase, type Cycle, type DateISO, type NiveauDetail, type ObjectifSpecifique, type PhaseCycle, type SemainePlan, type SeancePlanifiee } from '../../donnees/modele.ts'
+import { ETIQUETTES_GUIDAGE, type Guidage } from '../../donnees/niveaux.ts'
 import { ajouterJours, debutPhase, debutSemaine, finCycle } from '../../donnees/plan.ts'
 import { estProposeSeulementALaMain, objectifsPourAccents } from '../../donnees/objectifsSpecifiques.ts'
 import { AvertissementDuMoteur, type AvertissementsFiche } from '../../composants/FicheSeance.tsx'
@@ -72,7 +72,8 @@ export function VueCycle({ cycle, phases, seances, objectifs, aujourdhui, onCycl
   const aDesSeances = seances.length > 0
   const numeroAOuvrir = position?.numero ?? (aujourdhui > finCycle(cycle) ? cycle.nbSemaines : 1)
 
-  const niveauCycle = cycle.niveauDetail ?? 'detaille'
+  // (H21) Le niveau du cycle ne dit plus que comment ses séances sont guidées : pas à pas, ou en bref (simple compris).
+  const guidageCycle: Guidage = (cycle.niveauDetail ?? 'detaille') === 'detaille' ? 'detaille' : 'grandes_lignes'
   // (UX-03, 13/12) Les objectifs sont ceux du cycle : enregistrés sur chaque phase (le moteur les lit par phase),
   // ils se lisent ici une seule fois.
   const objectifsCycle = objectifsDuCycle(objectifs)
@@ -80,7 +81,7 @@ export function VueCycle({ cycle, phases, seances, objectifs, aujourdhui, onCycl
 
   // Les deux réglages à boutons, les mêmes dans l'en-tête large et dans le repli étroit.
   const reglageSeances = <SeancesParSemaine cycle={cycle} onCycle={onCycle} />
-  const reglageNiveau = <NiveauDuCycle niveau={niveauCycle} onDemander={setNiveauDemande} />
+  const reglageNiveau = <GuidageDuCycle guidage={guidageCycle} onDemander={setNiveauDemande} />
   const valider = cycle.etat === 'brouillon' && (
     <button type="button" className="bouton-second" onClick={() => setValidation(true)}>Valider le cycle</button>
   )
@@ -119,7 +120,7 @@ export function VueCycle({ cycle, phases, seances, objectifs, aujourdhui, onCycl
         <h1 className="titre moyen plan-nom-lecture">{cycle.nom}</h1>
         {cycle.etat === 'brouillon' && <span className="etiquette contour">Brouillon</span>}
       </div>
-      <p className="mention">{dateCourte(cycle.debut)} → {dateCourte(finCycle(cycle))} · Niveau : {ETIQUETTES_NIVEAU[niveauCycle]}</p>
+      <p className="mention">{dateCourte(cycle.debut)} → {dateCourte(finCycle(cycle))}</p>
       <div className="plan-actions">
         {valider}
         {ouvrir}
@@ -283,14 +284,15 @@ function Reglage({ libelle, valeur, children, libelleChanger = 'Changer', ouvert
   )
 }
 
-// Niveau : changer demande d'abord confirmation (fenêtre `ChangerNiveau`).
-function NiveauDuCycle({ niveau, onDemander }: { niveau: NiveauDetail; onDemander: (n: NiveauDetail) => void }) {
+// (H21) Comment les séances sont guidées : deux choix, comme sur la page d'une séance. Changer demande d'abord
+// confirmation (fenêtre `ChangerNiveau`) ; rien n'est effacé.
+function GuidageDuCycle({ guidage, onDemander }: { guidage: Guidage; onDemander: (n: NiveauDetail) => void }) {
   return (
-    <Reglage libelle="Détail des séances" valeur={ETIQUETTES_NIVEAU[niveau]}>
-      <div className="choix trois" role="group" aria-label="Détail des séances">
-        {NIVEAUX_DETAIL.map((n) => (
-          <button key={n} type="button" aria-pressed={niveau === n}
-            onClick={() => n !== niveau && onDemander(n)}>{ETIQUETTES_NIVEAU[n]}</button>
+    <Reglage libelle="Pendant les séances" valeur={ETIQUETTES_GUIDAGE[guidage]}>
+      <div className="choix deux" role="group" aria-label="Pendant les séances">
+        {(['detaille', 'grandes_lignes'] as const).map((g) => (
+          <button key={g} type="button" aria-pressed={guidage === g}
+            onClick={() => g !== guidage && onDemander(g)}>{ETIQUETTES_GUIDAGE[g]}</button>
         ))}
       </div>
     </Reglage>
@@ -560,13 +562,13 @@ function ChangerNiveau({ niveau, nbAvecNiveauPropre, onRester, onChanger }: {
     <dialog ref={dialogue} className="confirmation" aria-labelledby={idTitre} aria-describedby={idTexte}
       onCancel={(e) => { e.preventDefault(); onRester() }}>
       <div className="fiche pile-large">
-        <h2 id={idTitre} className="titre moyen">Passer le cycle en {ETIQUETTES_NIVEAU[niveau]} ?</h2>
+        <h2 id={idTitre} className="titre moyen">Guider les séances : {ETIQUETTES_GUIDAGE[niveau === 'detaille' ? 'detaille' : 'grandes_lignes'].toLowerCase()} ?</h2>
         <p id={idTexte}>{texte}</p>
         <div className="confirmation-actions">
           <button ref={boutonRester} type="button" className="bouton-second" onClick={onRester}>Rester</button>
           <button type="button" className="bouton principal centre" onClick={() => onChanger(false)}><strong>Changer le niveau</strong></button>
           {nbAvecNiveauPropre > 0 && (
-            <button type="button" className="bouton-texte" onClick={() => onChanger(true)}>Les passer aussi en {ETIQUETTES_NIVEAU[niveau]}</button>
+            <button type="button" className="bouton-texte" onClick={() => onChanger(true)}>Les guider aussi comme ça</button>
           )}
         </div>
       </div>

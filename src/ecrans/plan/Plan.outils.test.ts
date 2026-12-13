@@ -171,12 +171,12 @@ describe('phraseAutreCycle', () => {
 })
 
 describe('resumeReglagesCycle', () => {
-  it('écrit le nombre de séances et le niveau', () => {
-    expect(resumeReglagesCycle({ seancesParSemaine: 4, niveauDetail: 'grandes_lignes' })).toBe('4 séances par semaine · niveau grandes lignes')
-    expect(resumeReglagesCycle({ seancesParSemaine: 1, niveauDetail: 'simple' })).toBe('1 séance par semaine · niveau simple')
+  it('écrit le nombre de séances et le guidage (H21)', () => {
+    expect(resumeReglagesCycle({ seancesParSemaine: 4, niveauDetail: 'grandes_lignes' })).toBe('4 séances par semaine · en bref')
+    expect(resumeReglagesCycle({ seancesParSemaine: 1, niveauDetail: 'simple' })).toBe('1 séance par semaine · en bref')
   })
   it('un niveau absent compte comme détaillé', () => {
-    expect(resumeReglagesCycle({ seancesParSemaine: 3 })).toBe('3 séances par semaine · niveau détaillé')
+    expect(resumeReglagesCycle({ seancesParSemaine: 3 })).toBe('3 séances par semaine · pas à pas')
   })
 })
 

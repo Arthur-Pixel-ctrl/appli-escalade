@@ -1,11 +1,11 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
 import { Confirmation } from '../../composants/Confirmation.tsx'
 import { jourLocal } from '../../donnees/base.ts'
-import { NIVEAUX_DETAIL, type AccentPhase, type NiveauDetail, type Profil } from '../../donnees/modele.ts'
-import { ETIQUETTES_NIVEAU, EXEMPLES_NIVEAU, niveauPropose } from '../../donnees/niveaux.ts'
+import type { AccentPhase, Profil } from '../../donnees/modele.ts'
+import { niveauPropose } from '../../donnees/niveaux.ts'
 import { ajouterJours } from '../../donnees/plan.ts'
 import {
-  ACCENTS, ETIQUETTES_ACCENT, dateLongue, estUnLundi, lundiSuivant, phraseNiveau, type DemandeCycle,
+  ACCENTS, ETIQUETTES_ACCENT, dateLongue, estUnLundi, lundiSuivant, type DemandeCycle,
 } from './Plan.outils.ts'
 import { useRetourSysteme } from '../../miseEnPage/retour.ts'
 import {
@@ -17,7 +17,7 @@ import '../../styles/nouveau-cycle.css'
 
 // Parcours O-13 « Nouveau cycle » en écrans successifs (UX-01, retour d'Arthur du 13/12) : une question par écran,
 // tout est déjà proposé, on n'a qu'à confirmer. Puis un récapitulatif où chaque choix se relit en une ligne avec
-// « Changer ». Le niveau de détail et le nom ne sont pas des questions : ils sont proposés et se changent au récapitulatif.
+// « Changer ». Le nom est proposé et se change au récapitulatif ; le niveau ne se choisit plus ici (H21).
 // Le chemin choisi dans U-04 décide de l'action principale : « Proposer mon plan » avec l'entraîneur, « Commencer vide »
 // sur mesure ; l'autre reste là, en second. Sous 600 px, la fenêtre occupe tout l'écran (RU-10).
 export function NouveauCycle({ chemin, profil, onProposer, onCommencerVide, onAnnuler, onOuvrirProfil }: {
@@ -44,9 +44,6 @@ export function NouveauCycle({ chemin, profil, onProposer, onCommencerVide, onAn
   const [seances, setSeances] = useState(() => Math.min(5, Math.max(2, seancesParSemaineProfil)))
   const [accents, setAccents] = useState<AccentPhase[]>(() => accentsPreselectionnes(profil))
   const [changerAccents, setChangerAccents] = useState(false)
-  // null = l'utilisateur n'a pas encore choisi : le niveau suit les accents.
-  const [niveauChoisi, setNiveauChoisi] = useState<NiveauDetail | null>(null)
-  const [changerNiveau, setChangerNiveau] = useState(false)
   // null = le nom proposé d'après la date ; une chaîne = le nom écrit par l'utilisateur.
   const [nomEcrit, setNomEcrit] = useState<string | null>(null)
   const [changerNom, setChangerNom] = useState(false)
@@ -55,10 +52,12 @@ export function NouveauCycle({ chemin, profil, onProposer, onCommencerVide, onAn
   const [confirmer, setConfirmer] = useState(false)
 
   const nom = nomEcrit ?? nomPropose(debut)
-  const niveauAffiche = niveauChoisi ?? niveauPropose(accents).niveau
+  // (H21, 13/12) Le niveau ne se choisit plus ici : il ne dit que comment une séance est guidée (pas à pas ou en bref),
+  // et ça se choisit séance par séance. Le cycle prend celui que proposent ses accents (F6).
+  const niveauAffiche = niveauPropose(accents).niveau
   // La saisie à l'ouverture : on ne demande confirmation que si l'utilisateur a changé quelque chose.
-  const [depart] = useState<SaisieCycle>(() => ({ nom: '', debut, seancesParSemaine: seances, accents, niveauChoisi }))
-  const actuelle: SaisieCycle = { nom: nomEcrit ?? '', debut, seancesParSemaine: seances, accents, niveauChoisi }
+  const [depart] = useState<SaisieCycle>(() => ({ nom: '', debut, seancesParSemaine: seances, accents, niveauChoisi: null }))
+  const actuelle: SaisieCycle = { nom: nomEcrit ?? '', debut, seancesParSemaine: seances, accents, niveauChoisi: null }
 
   const avecEntraineur = chemin === 'entraineur'
   const actionPrincipale = avecEntraineur ? onProposer : onCommencerVide
@@ -226,23 +225,6 @@ export function NouveauCycle({ chemin, profil, onProposer, onCommencerVide, onAn
               <LigneRecap terme="Phases" onChanger={() => allerA('phases')} libelleChanger="Changer les phases">
                 {accents.map((a) => ETIQUETTES_ACCENT[a]).join(' · ')}
               </LigneRecap>
-              <LigneRecap terme="Détail des séances" onChanger={() => setChangerNiveau(!changerNiveau)}
-                libelleChanger="Changer le niveau de détail" ouvert={changerNiveau}>
-                {ETIQUETTES_NIVEAU[niveauAffiche]}
-              </LigneRecap>
-              {changerNiveau && (
-                <div className="recap-detail pile">
-                  <div className="choix-niveau" role="group" aria-label="Niveau de détail des séances">
-                    {NIVEAUX_DETAIL.map((n) => (
-                      <button key={n} type="button" aria-pressed={niveauAffiche === n} onClick={() => setNiveauChoisi(n)}>
-                        <strong>{ETIQUETTES_NIVEAU[n]}</strong>
-                        <span>{EXEMPLES_NIVEAU[n]}</span>
-                      </button>
-                    ))}
-                  </div>
-                  <p className="texte-3" aria-live="polite">{phraseNiveau(accents, niveauChoisi)} Tu pourras le changer séance par séance.</p>
-                </div>
-              )}
               <LigneRecap terme="Nom" onChanger={() => setChangerNom(!changerNom)} libelleChanger="Changer le nom" ouvert={changerNom}>
                 {nom}
               </LigneRecap>
