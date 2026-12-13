@@ -40,6 +40,8 @@ export const TESTS_REPERES: TestRepere[] = [
   { id: 'test-suspension-poids-du-corps-30mm', nom: 'Suspension sur 30 mm', unite: 's', sensProgres: 'hausse', qualite: 'doigts', ficheId: 'test-suspension-poids-du-corps-30mm', chrono: true },
   { id: 'test-suspension-bras-flechis', nom: 'Suspension bras fléchis', unite: 's', sensProgres: 'hausse', qualite: 'traction_gainage', ficheId: 'test-suspension-bras-flechis', chrono: true },
   { id: 'test-tractions-cadencees-15-par-min', nom: 'Tractions cadencées', unite: 'tractions', sensProgres: 'hausse', qualite: 'traction_gainage', ficheId: 'test-tractions-cadencees-15-par-min' },
+  // H12 : le progrès technique doit se voir. Toujours en dernier, pour tous.
+  { id: 'test-grille-technique', nom: 'Grille technique', unite: 'points', sensProgres: 'hausse', qualite: 'technique', ficheId: 'test-grille-technique' },
 ]
 
 export const testRepere = (id: string): TestRepere | undefined => TESTS_REPERES.find((t) => t.id === id)
@@ -119,6 +121,7 @@ export function etapesDuBilan(
   proposer(etape('test-suspension-poids-du-corps-30mm', 'Suspension sur 30 mm', 'test-suspension-poids-du-corps-30mm'))
   proposer(etape('test-suspension-bras-flechis', 'Suspension bras fléchis', 'test-suspension-bras-flechis'))
   if (type === 'fin') proposer(etape('test-tractions-cadencees-15-par-min', 'Tractions cadencées', 'test-tractions-cadencees-15-par-min'))
+  proposer(etape('test-grille-technique', 'Grille technique', 'test-grille-technique'))
   return { etapes, nonProposees }
 }
 

@@ -208,11 +208,11 @@ describe('seancesTypesDisponibles', () => {
       expect(fiches.every((id) => ok.has(id))).toBe(true)
     }
   })
-  it('les 26 séances types : la liste disponible avec le profil habituel ne change pas avec les objectifs de groupe', () => {
-    expect(SEANCES_TYPES).toHaveLength(26)
-    // Valeurs mesurées avant et après la correction M-9 : salle de bloc 20, salle avec voies 24.
-    expect(ids(profil())).toHaveLength(20)
-    expect(ids(profil({ lieux: ['salle_voie'] }))).toHaveLength(24)
+  it('les 28 séances types : la liste disponible avec le profil habituel ne change pas avec les objectifs de groupe', () => {
+    expect(SEANCES_TYPES).toHaveLength(28)
+    // Valeurs mesurées (PHI-01 : ST-DOI-06 et ST-TEC-04 ajoutées) : salle de bloc 22, salle avec voies 26.
+    expect(ids(profil())).toHaveLength(22)
+    expect(ids(profil({ lieux: ['salle_voie'] }))).toHaveLength(26)
   })
   it('M-9 : ST-END-04 et ST-TEC-02 (OG-18 → endurance-4x4-voies) sont indisponibles sans salle de voie', () => {
     const bloc = ids(profil({ lieux: ['salle_bloc'] }))

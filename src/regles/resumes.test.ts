@@ -26,8 +26,8 @@ describe('partiesDepuisEtapes', () => {
     expect(titres).toEqual(['Échauffement', 'Technique', 'Effort principal', 'Retour au calme'])
   })
 
-  it('chacune des 26 séances types (et variantes) donne 2 à 5 parties', () => {
-    expect(SEANCES_TYPES).toHaveLength(26)
+  it('chacune des 28 séances types (et variantes) donne 2 à 5 parties', () => {
+    expect(SEANCES_TYPES).toHaveLength(28)
     for (const st of SEANCES_TYPES) {
       for (const variante of [undefined, ...Object.keys(st.variantes)]) {
         const s = seanceDepuisType(st, variante, base)

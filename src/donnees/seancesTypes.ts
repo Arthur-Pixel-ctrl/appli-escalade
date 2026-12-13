@@ -137,6 +137,21 @@ export const SEANCES_TYPES: SeanceType[] = [
 
   // ---- Traction et gainage ----
   {
+    // Doigts sans poutre (H11) : remplace ST-DOI-01 et ST-DOI-02 quand la poutre n'est pas choisie.
+    id: 'ST-DOI-06', nom: 'Doigts sans poutre : bloc dur à réglettes', qualite: 'doigts', role: 'N', durete: 'dure',
+    recommandation: 'Bloc dur à réglettes, en semi-arqué : 4 essais max par bloc, 3 à 4 min de repos.',
+    solo: [ECHAUFFEMENT, e('doigts-bloc-reglettes'), ANTAGONISTES_LEGERS],
+    groupe: { objectifIds: ['OG-01'] },
+    variantes: {
+      // Semaine d'accent autre que doigts : 20 min de bloc dur à réglettes, solo seulement.
+      entretien: {
+        libelle: 'entretien',
+        solo: [ECHAUFFEMENT, { ficheId: 'doigts-bloc-reglettes', reglages: { dureeMin: 20 } }, ANTAGONISTES_LEGERS],
+        recommandation: 'Bloc dur à réglettes, court (20 min), en semi-arqué : 4 essais max par bloc.',
+      },
+    },
+  },
+  {
     id: 'ST-TRA-01', nom: 'Tractions de base et gainage', qualite: 'traction_gainage', role: 'N', durete: 'dure',
     recommandation: 'Blocs sans lâcher les pieds, puis tractions 4 × 5 et tractions négatives.',
     solo: [
@@ -179,6 +194,15 @@ export const SEANCES_TYPES: SeanceType[] = [
     groupe: { objectifIds: ['OG-13'] },
     variantes: {
       // S1 d'un bloc puissance : la poutre d'entretien se glisse avant la planche (prérequis de ST-DOI-02).
+      // Poutre non choisie (H11) : 15 min de bloc dur à réglettes à la place de la poutre d'entretien.
+      reglettes_entretien: {
+        libelle: 'avec réglettes d’entretien',
+        solo: [
+          ECHAUFFEMENT, { ficheId: 'doigts-bloc-reglettes', reglages: { dureeMin: 15 } },
+          { ficheId: 'puissance-planche', reglages: { dureeMin: 35 } }, ANTAGONISTES_LATTICE,
+        ],
+        recommandation: '15 min de bloc dur à réglettes, puis bloc limite sur planche : 4 essais max par bloc, 4 min de repos.',
+      },
       poutre_entretien: {
         libelle: 'avec poutre d’entretien',
         solo: [
@@ -314,6 +338,14 @@ export const SEANCES_TYPES: SeanceType[] = [
     recommandation: 'Échauffement complet, puis essais sur ton projet après travail.',
     solo: [ECHAUFFEMENT, e('technique-apres-travail')],
     groupe: null, // le projet est individuel : la version solo sert aussi quand on grimpe à plusieurs
+    variantes: {},
+  },
+  {
+    // La séance technique dure de H12 : habiletés sur des blocs proches de la limite. En voie, ST-TEC-03 tient ce rôle.
+    id: 'ST-TEC-04', nom: 'Technique sur terrain exigeant', qualite: 'technique', role: 'N', durete: 'dure',
+    recommandation: 'Ton habileté du mois sur des blocs à ta limite : lis avant, 7 essais max par mouvement.',
+    solo: [ECHAUFFEMENT, e('technique-un-seul-contact'), e('technique-bloc-limite-habilete'), ANTAGONISTES_LEGERS],
+    groupe: { objectifIds: ['OG-12', 'OG-01'] },
     variantes: {},
   },
 

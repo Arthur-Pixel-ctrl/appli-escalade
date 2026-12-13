@@ -97,12 +97,26 @@ describe('catalogue des objectifs de groupe', () => {
 })
 
 describe('catalogue des séances types', () => {
-  it('compte 26 séances aux identifiants uniques, et 3 variantes', () => {
-    expect(SEANCES_TYPES).toHaveLength(26)
-    expect(new Set(SEANCES_TYPES.map((s) => s.id)).size).toBe(26)
-    expect(SEANCES_TYPES.reduce((n, s) => n + Object.keys(s.variantes).length, 0)).toBe(3)
+  it('compte 28 séances aux identifiants uniques, et 5 variantes', () => {
+    expect(SEANCES_TYPES).toHaveLength(28)
+    expect(new Set(SEANCES_TYPES.map((s) => s.id)).size).toBe(28)
+    expect(SEANCES_TYPES.reduce((n, s) => n + Object.keys(s.variantes).length, 0)).toBe(5)
     expect(Object.keys(seance('ST-DOI-02').variantes).sort()).toEqual(['entretien', 'lestee'])
-    expect(Object.keys(seance('ST-PUI-02').variantes)).toEqual(['poutre_entretien'])
+    expect(Object.keys(seance('ST-PUI-02').variantes).sort()).toEqual(['poutre_entretien', 'reglettes_entretien'])
+    expect(Object.keys(seance('ST-DOI-06').variantes)).toEqual(['entretien'])
+  })
+
+  it('H11 et H12 : les séances sans poutre n’utilisent aucune fiche de poutre, avec leurs marqueurs et durées', () => {
+    for (const [id, variante] of [['ST-DOI-06', undefined], ['ST-DOI-06', 'entretien'], ['ST-PUI-02', 'reglettes_entretien'], ['ST-TEC-04', undefined]] as const) {
+      const st = seance(id)
+      expect(marqueursSeanceType(st, 'solo', variante), `${id} ${variante}`).not.toContain('poutre')
+    }
+    expect(marqueursSeanceType(seance('ST-DOI-06'), 'solo').sort()).toEqual(['bloc_limite', 'maximale'])
+    expect(marqueursSeanceType(seance('ST-TEC-04'), 'solo').sort()).toEqual(['bloc_limite', 'maximale'])
+    expect(dureeSeanceType(seance('ST-DOI-06'))).toBe(85)
+    expect(dureeSeanceType(seance('ST-DOI-06'), 'entretien')).toBe(65)
+    expect(dureeSeanceType(seance('ST-TEC-04'))).toBe(95)
+    expect(dureeSeanceType(seance('ST-PUI-02'), 'reglettes_entretien')).toBe(105)
   })
 
   it('tous les ficheId (solo, variantes, mini-blocs) existent et peuvent être générés', () => {

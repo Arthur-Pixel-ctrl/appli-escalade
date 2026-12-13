@@ -30,10 +30,11 @@ describe('bilan de départ et de fin (H14)', () => {
     expect(nonProposees).toContainEqual({ titre: 'Suspension maximale lestée', raison: 'la poutre ne fait pas partie de tes objectifs' })
   })
 
-  it('ordre de passage : mobilité, blocs repères, powerslap, tractions, suspension 30 mm, bras fléchis', () => {
+  it('ordre de passage : mobilité, blocs repères, powerslap, tractions, suspension 30 mm, bras fléchis, grille technique en dernier', () => {
     expect(ids(profil)).toEqual([
       'test-mobilite-montee-de-pied', 'test-mobilite-ecart-debout', 'bloc-repere-1', 'bloc-repere-2', 'test-powerslap',
       'test-tractions-strictes-max', 'test-suspension-poids-du-corps-30mm', 'test-suspension-bras-flechis',
+      'test-grille-technique',
     ])
   })
 

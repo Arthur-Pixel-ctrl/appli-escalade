@@ -141,7 +141,7 @@ describe('seanceDepuisType', () => {
     const s = seanceVersVerif(depuisType('ST-DOI-02'), toutesLesFiches([]))
     expect(codes(verifierSeance(s, ctxComplet()))).toEqual([])
   })
-  it('les 26 séances types : marqueurs planifiés = marqueurs du catalogue, aucune erreur S-01', () => {
+  it('les 28 séances types : marqueurs planifiés = marqueurs du catalogue, aucune erreur S-01', () => {
     for (const st of SEANCES_TYPES) {
       const s = seanceDepuisType(st, undefined, base)
       expect(marqueursVersionPlanifiee(s.solo, fiches).sort(), st.id).toEqual(marqueursSeanceType(st, 'solo').sort())

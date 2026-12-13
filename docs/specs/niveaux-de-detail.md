@@ -269,6 +269,7 @@ Contrôle (tests du générateur) : avec le profil de référence du moteur (B.1
 | ST-DOI-03 | Réglette minimale sur la poutre (méthode Hörst), puis blocs raides sans lâcher les pieds. |
 | ST-DOI-04 | Suspensions 7 s / 3 s sur la poutre, puis 1 min de grimpe, 1 min de repos, 10 fois. |
 | ST-DOI-05 | Suspensions légères pieds au sol, puis étirements. 6 h d’écart avec toute autre séance. |
+| ST-DOI-06 | Bloc dur à réglettes, en semi-arqué : 4 essais max par bloc, 3 à 4 min de repos. |
 | ST-TRA-01 | Blocs sans lâcher les pieds, puis tractions 4 × 5 et tractions négatives. |
 | ST-TRA-02 | Bloc à ta limite, 4 essais max par bloc, puis tractions lestées 4 × 3. |
 | ST-TRA-03 | Blocs sans lâcher les pieds, puis tractions à prises décalées. |
@@ -289,6 +290,7 @@ Contrôle (tests du générateur) : avec le profil de référence du moteur (B.1
 | ST-TEC-01 | Un seul contact par prise, puis volume de blocs 4 × 4, de plus en plus propre. |
 | ST-TEC-02 | Lecture avant l’à-vue, puis faire la course sur une voie connue, 5 passages. |
 | ST-TEC-03 | Échauffement complet, puis essais sur ton projet après travail. |
+| ST-TEC-04 | Ton habileté du mois sur des blocs à ta limite : lis avant, 7 essais max par mouvement. |
 | ST-HOR-01 | Échauffement dynamique, puis 25 min de grand écart latéral. |
 
 **Chaque variante a sa propre recommandation**, obligatoire : une variante change le déroulé, et le niveau simple n'affiche que la recommandation.
@@ -297,6 +299,8 @@ Contrôle (tests du générateur) : avec le profil de référence du moteur (B.1
 |---|---|
 | ST-DOI-02 `lestee` | Suspensions max lestées sur 18 à 20 mm, 3 s de marge, puis bloc à ta limite : 4 essais max par bloc. |
 | ST-DOI-02 `entretien` | Suspensions max sur réglette minimale, puis bloc limite court (20 min) : 4 essais max par bloc. |
+| ST-DOI-06 `entretien` | Bloc dur à réglettes, court (20 min), en semi-arqué : 4 essais max par bloc. |
+| ST-PUI-02 `reglettes_entretien` | 15 min de bloc dur à réglettes, puis bloc limite sur planche : 4 essais max par bloc, 4 min de repos. |
 | ST-PUI-02 `poutre_entretien` | Suspensions max sur réglette minimale, puis bloc limite sur planche : 4 essais max par bloc, 4 min de repos. |
 
 ST-DOI-02 s'appelle « Suspensions max + bloc limite » (`seances-types.md`, C.2).
