@@ -253,7 +253,7 @@ Les deux tâches touchent des fichiers distincts et peuvent tourner en parallèl
 
 ## Vague 5.3
 
-#### E-15 · Traitement d'une réponse de l'assistant
+#### E-15 · Traitement d'une réponse de l'assistant — fait le 13/12 (`traiterReponse` prend en 6e paramètre facultatif la philosophie du contexte ; `relancer` porte un `repli` pour `choisirMeilleure`)
 - **Modèle** : Sonnet · **Dépend de** : E-09, E-11 (faites), E-12.
 - **Objectif** : enchaîner vérification, développement, moteur et décision de relance, sans appel réseau (l'appel est C-06).
 - **Lire** : `docs/specs/entrainement/assistant-ia.md` (D.5, D.9) ; `docs/specs/entrainement/moteur-verification.md` (B.4, B.9) ; `src/assistant/validerReponse.ts`, `src/assistant/developperBrouillon.ts`, `src/regles/index.ts`.

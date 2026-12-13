@@ -69,6 +69,7 @@ Phases 0 à 4 faites (fondations, construire son plan, suivre le plan). Phase **
 | E-13 | Contexte envoyé à l’assistant (`src/assistant/contexte.ts`) : `construireContexte` (profil, plan en cours, 4 dernières semaines, tests, forme, douleurs ouvertes, banque triée par `trierFiches`, poutre écartée si elle n’est pas choisie, séances types, objectifs) et `idsAutorisesDepuis` ; aucun poids du corps ni prénom. Sans écran | Fait |
 | UX-06 | Retours d’Arthur du 13/12 : trois questions, débrief et bilan en mise en page large (colonne de 720 px à partir de 600 px, deux colonnes à partir de 1 024 px) ; bilan : tractions propres toujours proposées pour mesurer les tractions, traction lestée ajoutée dès 10, grille technique notée point par point avec total calculé, suspension au poids du corps sur 20 mm (H24, `test-suspension-poids-du-corps-20mm`, 30 mm gardé pour comparer un départ) | Fait |
 | Phase 4 bis | Organisation par usage : corrections de l’audit (AUD4B-01 à AUD4B-07), puis semaine réelle sur le téléphone seul | En cours |
+| E-15 | Traitement d’une réponse de l’entraîneur (`src/assistant/traiterReponse.ts`) : `traiterReponse` (validation, développement, moteur, au plus une relance ; `messageRelance` qui s’enchaîne avec `messageDeCorrection`), `choisirMeilleure` ; un ajustement n’est jugé que sur les avertissements qu’il fait apparaître. Sans écran | Fait |
 
 ## Ouvrir l'app
 
