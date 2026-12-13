@@ -466,7 +466,8 @@ train de faire. Après « Proposer un plan » ou « Commencer vide », le nouvea
 
 **En-tête commun aux trois vues** (dans cet ordre) : mention du cycle (nom, « BROUILLON » s’il y a lieu) ; s’il existe un
 autre cycle utile (le cycle en cours, ou le dernier cycle modifié, quand ce n’est pas celui montré), une ligne
-« Tu prépares aussi « {nom} » (brouillon) · Ouvrir » ou « Cycle en cours : « {nom} » · Ouvrir » ; le choix de vue
+« Tu prépares aussi « {nom} » (brouillon) · Ouvrir » ou « Cycle en cours : « {nom} » · Ouvrir », suivie de
+« · Mes cycles » dès qu’il existe au moins trois cycles (O-14, M-3 : chaque cycle reste atteignable) ; le choix de vue
 **« Cycle · Phase · Semaine »** (choix encre) ; le bouton second « Exercices ».
 
 Quand le plan change sur un autre appareil pendant l’édition, la vue Semaine le dit : « Ce plan a changé sur un autre
@@ -479,7 +480,7 @@ appareil. · Voir la nouvelle version » (O-05).
 semaine 1 ») ; le **résumé des avertissements** (ci-dessous) ; la bande des 12 semaines ; la **phase en cours** ouverte
 (ou la phase 1 avant le début).
 **Replié** : « Réglages du cycle » (résumé « {n} séances par semaine · niveau {niveau} » ; dedans : nom modifiable, séances
-par semaine, niveau, objectif du cycle, « Nouveau cycle ») ; les deux autres phases, chacune avec sa ligne (« Phase 1 ·
+par semaine, niveau, objectif du cycle, « Mes cycles · {n} cycles » avec « Voir » (O-14), « Nouveau cycle ») ; les deux autres phases, chacune avec sa ligne (« Phase 1 ·
 doigts · 12 séances · faite », « Phase 2 · puissance · 12 séances · à venir ») et, s’il y a au moins un arrêt ou un
 avertissement, son compte en résumé (`phraseCompte` des entrées de la phase : « 36 signaux d’arrêt, 3 informations »,
 RU-05). Dans une phase

@@ -150,6 +150,14 @@ Spécifications : `docs/specs/entrainement/assistant-ia.md` (D.1 à D.10), `docs
 - **Modèle** : spécification par Opus au cadrage, code par Sonnet · **Dépend de** : — · **À faire avant** : les vagues qui créent des brouillons (l'entraîneur et l'import en créeront).
 - **Constat** (`docs/audits/audit-phase-4-bis.md`, M-3) : avec deux cycles brouillons A puis B, le Plan montre B ; avec un cycle en cours, la ligne « Tu prépares aussi … » alterne entre le cycle en cours et B ; **A n'est jamais atteint**, et aucun écran ne permet de supprimer ou d'abandonner un cycle. `organisation-par-usage.md` § 7.3 ne prévoit qu'un « autre cycle utile » ; le cas de trois cycles n'est pas traité (`src/ecrans/plan/Plan.outils.ts`, `cycleDuPlan`).
 - **Piste de l'audit** : une liste « Mes cycles » (dans « Réglages du cycle ») avec « Ouvrir » et « Supprimer le brouillon », à décider au cadrage. La spécification dira où vit la liste à chaque largeur, ce que devient un cycle terminé, et la confirmation de suppression (R-4).
+- **Spécification (13/12)** : `docs/specs/design/parcours-et-ecrans.md` O-14 et `organisation-par-usage.md` § 7.3 et § 7.4.
+- **Lire** : O-14 ; § 7.3, § 7.4 ; `src/ecrans/plan/Plan.outils.ts` (`cycleDuPlan`), `src/ecrans/plan/VueCycle.tsx`, `src/ecrans/plan/NouveauCycle.tsx` (forme de la fenêtre), `src/composants/Confirmation.tsx`, `src/donnees/plan.ts`, `src/donnees/stockage.ts` (`supprimer`).
+- **Fichiers** : créer `src/ecrans/plan/MesCycles.tsx`, `MesCycles.outils.ts` et son test ; ajouter `supprimerBrouillon(cycleId)` dans `src/donnees/plan.ts` ; modifier `VueCycle.tsx`, l'en-tête commun du Plan, `Plan.tsx`.
+- **Étapes**
+  1. `groupesDeCycles(cycles, aujourdhui, montreId)` (pure) : les quatre groupes de O-14, dans l'ordre, sans les cycles supprimés.
+  2. `supprimerBrouillon(cycleId)` : refuse un cycle validé ; supprime (douce) le cycle, ses phases, ses séances planifiées et ses objectifs ; ne touche aucune séance réalisée.
+  3. La fenêtre O-14, ses deux entrées, « Ouvrir » qui choisit le cycle, la confirmation.
+- **Critères** : avec trois cycles (A et B brouillons, un en cours), A s'ouvre depuis « Mes cycles » ; supprimer B retire ses séances du Plan et laisse les séances réalisées ; un cycle validé n'a jamais « Supprimer » ; relevé RU-01 à RU-18 à 390, 768 et 1280 px.
 
 #### M-11 · Mise à jour des outils de développement
 - **Modèle** : Sonnet · **Dépend de** : — · **Fichiers** : `package.json`, `package-lock.json`.

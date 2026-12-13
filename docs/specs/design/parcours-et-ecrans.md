@@ -711,6 +711,34 @@ Fenêtre plein écran sous 600 px, centrée de 560 px au-dessus (`organisation-p
 
 ---
 
+### O-14 Mes cycles (M-3, spécifié le 13/12)
+Fenêtre plein écran sous 600 px, centrée de 560 px au-dessus, comme O-13 (mêmes règles de retour et d’Échap).
+- **But** : atteindre chaque cycle, même quand il y en a plus de deux, et se débarrasser d’un brouillon dont on ne veut
+  plus (l’entraîneur et l’import en créeront).
+- **Ouverture** : dans « Réglages du cycle » de la vue Cycle, ligne lue « Mes cycles · {n} cycles » avec « Voir » ; et,
+  dans l’en-tête commun, à la fin de la ligne « autre cycle », « · Mes cycles » dès qu’il existe au moins trois cycles
+  (sinon le seul autre cycle est déjà là).
+- **Contenu**, titre « Mes cycles », puis quatre groupes, chacun absent s’il est vide, dans cet ordre :
+  « En cours » (le cycle en cours) ; « Brouillons » (le plus récemment modifié d’abord) ; « À venir » (validés, qui
+  commencent plus tard) ; « Terminés » (validés et finis, ou arrêtés, le plus récent d’abord ; un cycle arrêté porte
+  « arrêté le 3 févr. »).
+  Une ligne par cycle : nom (lecture), dates « 14 déc. → 7 mars » et organisation (mention), « Affiché » sur le cycle
+  montré dans le Plan ; à droite, « Ouvrir » (bouton en ligne). Une ligne de brouillon a en plus « Supprimer » (bouton en
+  ligne, texte brique). Aucune action en résine dans cette fenêtre.
+- **Ouvrir** : ferme la fenêtre ; le cycle devient le cycle choisi du Plan (§ 7.3 de `organisation-par-usage.md`), dans
+  la vue Cycle. Un cycle terminé s’ouvre comme les autres : il se lit et se modifie, rien n’est verrouillé.
+- **Supprimer un brouillon** : confirmation (R-4, `Confirmation`, `danger`) : titre « Supprimer ce brouillon ? »,
+  texte « « {nom} » et ses séances prévues disparaîtront, sur tous tes appareils. Les séances que tu as déjà faites
+  restent dans ton historique. », actions « Supprimer » et « Garder ». Après la suppression, la fenêtre reste ouverte
+  sur la liste à jour ; si c’était le cycle montré, le Plan revient à la règle de `cycleDuPlan`.
+- **Ce qui ne se supprime pas ici** : un cycle validé (en cours, à venir ou terminé). Il fait partie de l’historique des
+  bilans ; l’arrêter avant la fin reste une autre tâche.
+- **Données** : la suppression passe par `supprimer()` (suppression douce, synchronisée) pour le cycle, ses phases, ses
+  séances planifiées et ses objectifs spécifiques ; les séances réalisées ne sont jamais touchées. Rien de calculable
+  n’est stocké : les groupes se recalculent à l’ouverture.
+- **États** : un seul cycle → la liste a une ligne, sans « · Mes cycles » dans l’en-tête ; aucun cycle → la ligne
+  n’existe pas dans les réglages (il n’y a pas de vue Cycle).
+
 ## 4. Les avertissements de sécurité : forme commune
 
 Les règles et leurs textes viennent du moteur de vérification (`docs/specs/entrainement/moteur-verification.md`).
