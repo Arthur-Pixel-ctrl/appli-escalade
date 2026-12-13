@@ -137,6 +137,15 @@ function etapesDepuisTypes(liste: EtapeType[], prefixe = ''): EtapeSeance[] {
   })
 }
 
+/** Ajoute la fiche de technique après l'échauffement, sauf si la liste a déjà une étape de technique. */
+function avecTechniqueEnTete(liste: EtapeType[], ficheId: string | undefined): EtapeType[] {
+  if (ficheId === undefined) return liste
+  if (liste.some((e) => protocoleParId(e.ficheId)?.qualite === 'technique')) return liste
+  let place = 0
+  while (place < liste.length && protocoleParId(liste[place].ficheId)?.qualite === 'echauffement') place++
+  return [...liste.slice(0, place), { ficheId }, ...liste.slice(place)]
+}
+
 /** Un objectif du catalogue devient un objectif enregistré : seuls les champs présents sont recopiés. */
 function objectifDepuisCatalogue(id: string): ObjectifGroupe {
   const o = objectifGroupeParId(id)
@@ -166,14 +175,18 @@ const REPOS_GROUPE_PAR_DEFAUT_S = 180
 export function seanceDepuisType(
   st: SeanceType,
   variante: string | undefined,
-  base: { id: string; cycleId: string; phaseId: string; semaine: 1 | 2 | 3 | 4; date: DateISO; maintenant: Horodatage },
+  base: {
+    id: string; cycleId: string; phaseId: string; semaine: 1 | 2 | 3 | 4; date: DateISO; maintenant: Horodatage
+    /** Fiche de technique à glisser juste après l'échauffement (filet du linéaire, A1b-4) ; sans effet si la séance en a déjà une. */
+    techniqueEnTete?: string
+  },
 ): SeancePlanifiee {
   const v = variante === undefined ? undefined : st.variantes[variante]
   if (variante !== undefined && v === undefined) throw new Error(`Variante inconnue pour ${st.id} : ${variante}`)
 
   const solo: VersionSolo = {
     nom: st.nom,
-    etapes: etapesDepuisTypes(v?.solo ?? st.solo),
+    etapes: etapesDepuisTypes(avecTechniqueEnTete(v?.solo ?? st.solo, base.techniqueEnTete)),
     durete: st.durete,
     recommandation: recommandationSeanceType(st, variante),
   }
@@ -427,6 +440,7 @@ export function planVersVerif(entrees: EntreesPlanVerif): PlanVerif {
     nbSemaines: cycle.nbSemaines,
     seancesParSemaine: cycle.seancesParSemaine,
     mode: cycle.objectif?.date !== undefined ? 'objectif_date' : 'accent_tournant',
+    ...(cycle.philosophie !== undefined ? { philosophie: cycle.philosophie } : {}),
     mesocycles: phases.map((p) => ({
       ordre: p.ordre,
       accent: p.accent,

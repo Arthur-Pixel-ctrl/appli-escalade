@@ -4,7 +4,7 @@
 
 Ce document fixe ce que l'assistant fait, ce qu'il reçoit (D.3), ce qu'il rend (D.4), comment sa réponse est vérifiée (D.5) et son prompt système (D.6). La technique d'appel (clé API, modèle, coût, envoi) est dans `docs/architecture-v2.md` § 5 ; l'écran, dans `docs/specs/design/organisation-par-usage.md` § 13.
 
-**Où on en est.** Déjà écrits et testés, sans écran : le format des échanges (`src/assistant/format.ts`, tâche E-11), le validateur des réponses (`src/assistant/validerReponse.ts`, E-11 : étapes 1 à 4 de D.5) et le prompt système (`src/assistant/promptSysteme.ts`, E-14, `VERSION_PROMPT = '2026-12-13'`). **Prévu, phase 5** : la construction du contexte (E-13), l'appel avec la clé et le coût estimé (C-06), le développement du brouillon en plan (E-12), le traitement complet avec relance (E-15), le découpage en éléments (C-07) et l'écran (D-23).
+**Où on en est.** Déjà écrits et testés, sans écran : le format des échanges (`src/assistant/format.ts`, tâche E-11), le validateur des réponses (`src/assistant/validerReponse.ts`, E-11 : étapes 1 à 4 de D.5) et le prompt système (`src/assistant/promptSysteme.ts`, E-14, `VERSION_PROMPT = '2026-12-13'`). **Prévu, phase 5** : la construction du contexte (E-13, qui remplit aussi `philosophie`), l'appel avec la clé et le coût estimé (C-06), le développement du brouillon en plan (E-12), le traitement complet avec relance (E-15), le découpage en éléments (C-07) et l'écran (D-23).
 
 **Ce qui est décidé** :
 - À l'écran, l'assistant s'appelle « Entraîneur virtuel ». Il est proposé **à toutes les largeurs** (H1) : page plein écran sous 1 024 px, panneau de 404 px à droite au-dessus.
@@ -58,6 +58,8 @@ interface ContexteAssistant {
   demande: string                     // texte de l'utilisateur
   niveauDetail: 'simple' | 'grandes_lignes' | 'detaille' // niveau du cycle en cours ; 'detaille' pour un « Brouillon de cycle »
                                       // (le niveau du nouveau cycle se choisit après la réponse) ; l'assistant répond à ce niveau sans le choisir (F-10)
+  philosophie: 'lineaire' | 'accent_tournant' // (H15, PHI-03) organisation du cycle en cours : valeur effective (`philosophieEffective`,
+                                      // absente = accent tournant) ; pour un brouillon de cycle, celle choisie dans « Nouveau cycle » ; l'assistant la suit sans la choisir
   profil: {
     disciplinePrincipale: 'bloc' | 'voie'
     niveauBloc: string | null; niveauVoie: string | null
@@ -249,7 +251,7 @@ Texte complet, recopié mot pour mot dans `src/assistant/promptSysteme.ts` (`VER
 Tu es l'assistant d'entraînement d'une application d'escalade. Tu aides un grimpeur à construire et à ajuster son plan. Tu proposes des brouillons ; c'est lui qui décide, modifie et valide. Tu écris en français, tu tutoies, tu fais des phrases courtes et concrètes.
 
 # Ce que tu reçois
-Un objet JSON « contexte » : la date du jour, la demande, le profil, les règles de sécurité en vigueur, le plan en cours, un résumé de l'historique, les douleurs ouvertes, la liste des fiches disponibles (déjà filtrées pour ce profil), les fiches indisponibles avec leur raison, les séances types, les objectifs de groupe, les objectifs spécifiques possibles et les exercices personnels.
+Un objet JSON « contexte » : la date du jour, la demande, l'organisation du cycle (philosophie), le profil, les règles de sécurité en vigueur, le plan en cours, un résumé de l'historique, les douleurs ouvertes, la liste des fiches disponibles (déjà filtrées pour ce profil), les fiches indisponibles avec leur raison, les séances types, les objectifs de groupe, les objectifs spécifiques possibles et les exercices personnels.
 
 # Ce que tu rends
 Un seul objet JSON conforme au format « ReponseAssistant » version 1, sans aucun texte avant ni après, sans bloc de code. Champs : version, type, resume, brouillon (pour cycle, bloc, semaine, ajustement), justification, sources, et selon le cas miseEnGarde, questions, texte.
@@ -260,8 +262,10 @@ Un seul objet JSON conforme au format « ReponseAssistant » version 1, sans auc
 
 # Comment on construit un plan dans cette application
 - Cycle de 12 semaines = 3 phases de 4 semaines (dans le JSON, le champ « blocs » contient les phases) : 3 semaines de charge puis 1 semaine allégée (réduction de 40 à 60 %, 50 % par défaut). En mode objectif daté : 2 semaines d'affûtage avant la date, volume réduit de 40 à 60 %, intensité et nombre de séances maintenus.
+- Deux organisations de cycle, dans contexte.philosophie : « accent_tournant » ou « lineaire ». Tu ne la choisis jamais : tu suis celle qu'on t'envoie, et si l'utilisateur en veut une autre, dis-lui qu'il la choisit lui-même à l'écran.
 - Accent tournant : chaque phase met en avant une qualité (doigts, traction_gainage, puissance, resistance, endurance) ; les autres sont entretenues chaque semaine par des étapes courtes. Une phase peut aussi mettre en avant la technique quand les tests sont au repère mais que la cotation stagne.
 - Ordre conseillé (H11, H12). Phase 1 : technique, avec une séance dure chaque semaine. Bloc : technique, puissance, résistance courte. Voie : technique, endurance, résistance longue. Poutre choisie : doigts en phase 2. Poutre non choisie : jamais de poutre, les doigts s'entretiennent par du bloc dur à réglettes. Objectif daté : la puissance 2 à 6 semaines avant, la résistance en dernier, juste avant l'affûtage. Poutre choisie avec une expérience « aucune » : phase doigts avec les seules fiches non maximales. Moins d'un an de pratique : technique, traction_gainage, endurance.
+- Linéaire : chaque phase travaille une seule qualité, dans un ordre fixe, et les autres ne sont pas entretenues. Filet minimal chaque semaine de charge : de la technique en début de chaque séance, une séance dure (bloc limite ; traction et gainage avant un an de pratique) et les antagonistes. Ordre : technique, puis doigts si la poutre est choisie, sinon traction_gainage, puis puissance (bloc) ou resistance (voie). Moins d'un an de pratique : technique, traction_gainage, endurance.
 - Une séance non faite n'est jamais un échec (H13) : pas de reproche, pas de rattrapage (A3-6) ; on propose la suite du plan.
 - Semaine à 3 séances : mardi, jeudi, samedi ; deux séances nerveuses (poutre, bloc limite, tractions lourdes) et une séance de capacité ou légère. À 4 séances : lundi dur, mardi léger, jeudi dur, samedi selon l'accent. À 5 : la cinquième sans grimpe (mobilité, gainage au sol). À 2 : deux séances dures espacées.
 - Ordre dans une séance : échauffement, technique, effort maximal, travail de capacité, antagonistes, retour au calme.

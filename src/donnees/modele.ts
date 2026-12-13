@@ -58,6 +58,14 @@ export interface TraceAssistant {
   sources: string[] // "López : 48 h entre deux séances sur une même préhension" ; un livre : son titre seul
 }
 
+/** Comment le cycle organise ses qualités (H15) : une seule par phase, ou un accent qui tourne avec le reste entretenu. */
+export type PhilosophieCycle = 'lineaire' | 'accent_tournant'
+
+/** La philosophie d'un cycle ; absente (cycles d'avant PHI-03) = accent tournant. Seule fonction qui donne cette valeur. */
+export function philosophieEffective(c: { philosophie?: PhilosophieCycle }): PhilosophieCycle {
+  return c.philosophie ?? 'accent_tournant'
+}
+
 export interface Cycle extends Document {
   nom: string
   debut: DateISO // toujours un lundi
@@ -68,6 +76,7 @@ export interface Cycle extends Document {
   abandonneLe?: DateISO // arrêté avant la fin ; le cycle reste dans l'historique
   assistant?: TraceAssistant
   niveauDetail?: NiveauDetail // niveau par défaut du cycle ; absent = 'detaille' (comme avant)
+  philosophie?: PhilosophieCycle // choisie à la création (H15), modifiable ; absent = 'accent_tournant'
   avertissementsGardes: string[] // clés des avertissements repliés par « Je garde ce choix »
 }
 

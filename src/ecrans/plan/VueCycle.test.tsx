@@ -76,3 +76,19 @@ describe('VueCycle, sans signal d’arrêt', () => {
     expect(html).not.toContain('Avertissements du plan')
   })
 })
+
+describe('VueCycle, organisation du cycle (H15)', () => {
+  it('montre l’organisation du cycle, accent tournant quand elle est absente', () => {
+    expect(rendre(AUCUN_AVERTISSEMENT).texte).toContain('Organisation Accent tournant')
+  })
+  it('montre « Linéaire, une qualité après l’autre » pour un cycle linéaire', () => {
+    const html = renderToStaticMarkup(
+      <VueCycle
+        cycle={{ ...cycle, philosophie: 'lineaire' }} phases={phases} seances={seances} objectifs={[]} aujourdhui="2026-12-02"
+        onCycle={rien} onPhase={rien} onObjectifs={rien} onNiveau={rien} onNouveauCycle={rien} onOuvrirSemaine={rien}
+        selecteurVue={<p>Choix de la vue</p>} avertissements={AUCUN_AVERTISSEMENT} onGarder={rien}
+      />,
+    )
+    expect(html).toContain('Linéaire, une qualité après l’autre')
+  })
+})

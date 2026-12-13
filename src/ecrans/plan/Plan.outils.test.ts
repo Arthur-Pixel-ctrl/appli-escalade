@@ -38,6 +38,11 @@ describe('nouveauCycleVide', () => {
       { nom: 'x', debut: '2026-11-30', seancesParSemaine: 2, accents: ['endurance', null, null], niveauDetail: 'simple' }, 'm', id)
     expect(cycle.niveauDetail).toBe('simple')
   })
+  it('écrit l’organisation choisie (H15) ; sans choix, rien n’est écrit', () => {
+    const demande = { nom: 'x', debut: '2026-11-30', seancesParSemaine: 3, accents: [null, null, null], niveauDetail: 'detaille' as const }
+    expect(nouveauCycleVide({ ...demande, philosophie: 'lineaire' }, 'm', id).cycle.philosophie).toBe('lineaire')
+    expect('philosophie' in nouveauCycleVide(demande, 'm', id).cycle).toBe(false)
+  })
 })
 
 describe('phraseNiveau', () => {
@@ -172,11 +177,14 @@ describe('phraseAutreCycle', () => {
 
 describe('resumeReglagesCycle', () => {
   it('écrit le nombre de séances et le guidage (H21)', () => {
-    expect(resumeReglagesCycle({ seancesParSemaine: 4, niveauDetail: 'grandes_lignes' })).toBe('4 séances par semaine · en bref')
-    expect(resumeReglagesCycle({ seancesParSemaine: 1, niveauDetail: 'simple' })).toBe('1 séance par semaine · en bref')
+    expect(resumeReglagesCycle({ seancesParSemaine: 4, niveauDetail: 'grandes_lignes' })).toBe('4 séances par semaine · en bref · accent tournant')
+    expect(resumeReglagesCycle({ seancesParSemaine: 1, niveauDetail: 'simple' })).toBe('1 séance par semaine · en bref · accent tournant')
   })
   it('un niveau absent compte comme détaillé', () => {
-    expect(resumeReglagesCycle({ seancesParSemaine: 3 })).toBe('3 séances par semaine · pas à pas')
+    expect(resumeReglagesCycle({ seancesParSemaine: 3 })).toBe('3 séances par semaine · pas à pas · accent tournant')
+  })
+  it('dit l’organisation du cycle (H15) ; absente, c’est l’accent tournant', () => {
+    expect(resumeReglagesCycle({ seancesParSemaine: 3, philosophie: 'lineaire' })).toBe('3 séances par semaine · pas à pas · linéaire')
   })
 })
 

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { Avertissement } from '../../regles/types.ts'
-import { accentsPreselectionnes, accentsSelonPoutre, ETAPES_CYCLE, nomPropose, phraseBandeauPlanPropose, rappelJours, rappelLieux, saisieModifiee, type SaisieCycle } from './NouveauCycle.outils.ts'
+import { accentsPreselectionnes, accentsSelonPoutre, estPremierCycle, ETAPES_CYCLE, philosophiePreselectionnee, nomPropose, phraseBandeauPlanPropose, rappelJours, rappelLieux, saisieModifiee, type SaisieCycle } from './NouveauCycle.outils.ts'
 
 const avertissement = (niveau: 'fort' | 'information'): Avertissement =>
   ({ code: 'W-01', niveau, message: 'm', portee: 'plan', source: 's' })
@@ -17,9 +17,27 @@ describe('accentsPreselectionnes', () => {
   })
 })
 
+describe('l’organisation du cycle dans le parcours (H15)', () => {
+  it('le linéaire est présélectionné au premier cycle, l’accent tournant ensuite (A1b-2)', () => {
+    expect(philosophiePreselectionnee(true)).toBe('lineaire')
+    expect(philosophiePreselectionnee(false)).toBe('accent_tournant')
+  })
+  it('premier cycle : aucun cycle validé avant ; un brouillon ne compte pas', () => {
+    expect(estPremierCycle([])).toBe(true)
+    expect(estPremierCycle([{ etat: 'brouillon' }])).toBe(true)
+    expect(estPremierCycle([{ etat: 'brouillon' }, { etat: 'valide' }])).toBe(false)
+  })
+  it('les phases proposées suivent l’organisation', () => {
+    const bloc = { anneesPratique: 3, disciplinePrincipale: 'bloc' as const }
+    expect(accentsPreselectionnes(bloc, 'lineaire')).toEqual(['technique', 'traction_gainage', 'puissance'])
+    expect(accentsSelonPoutre(bloc, true, 'lineaire')).toEqual(['technique', 'doigts', 'puissance'])
+    expect(accentsSelonPoutre(bloc, false, 'accent_tournant')).toEqual(['technique', 'puissance', 'resistance'])
+  })
+})
+
 describe('la poutre dans le parcours (H11)', () => {
-  it('la question vient avant les phases', () => {
-    expect(ETAPES_CYCLE).toEqual(['debut', 'seances', 'poutre', 'phases', 'recap'])
+  it('la question vient avant les phases, après l’organisation du cycle (H15)', () => {
+    expect(ETAPES_CYCLE).toEqual(['debut', 'seances', 'philosophie', 'poutre', 'phases', 'recap'])
   })
   it('les phases proposées suivent le choix', () => {
     const bloc = { anneesPratique: 3, disciplinePrincipale: 'bloc' as const }
@@ -56,7 +74,7 @@ describe('phraseBandeauPlanPropose', () => {
 
 describe('saisieModifiee', () => {
   const depart: SaisieCycle = {
-    nom: '', debut: '2026-12-14', seancesParSemaine: 3, accents: ['doigts', 'endurance', 'puissance'], niveauChoisi: null, poutre: false,
+    nom: '', debut: '2026-12-14', seancesParSemaine: 3, accents: ['doigts', 'endurance', 'puissance'], niveauChoisi: null, poutre: false, philosophie: 'lineaire',
   }
   const avec = (changement: Partial<SaisieCycle>): SaisieCycle => ({ ...depart, accents: [...depart.accents], ...changement })
 
@@ -73,6 +91,7 @@ describe('saisieModifiee', () => {
     expect(saisieModifiee(depart, avec({ debut: '2026-12-21' }))).toBe(true)
     expect(saisieModifiee(depart, avec({ seancesParSemaine: 4 }))).toBe(true)
     expect(saisieModifiee(depart, avec({ poutre: true }))).toBe(true)
+    expect(saisieModifiee(depart, avec({ philosophie: 'accent_tournant' }))).toBe(true)
     expect(saisieModifiee(depart, avec({ accents: ['doigts', 'endurance', 'resistance'] }))).toBe(true)
     expect(saisieModifiee(depart, avec({ niveauChoisi: 'detaille' }))).toBe(true)
   })

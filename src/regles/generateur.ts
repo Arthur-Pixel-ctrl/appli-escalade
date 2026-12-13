@@ -3,7 +3,7 @@
 // (dates et identifiants arrivent en entrée). Le cycle reste toujours en brouillon : l'écran (D-25) enregistre.
 // Spécification : docs/specs/niveaux-de-detail.md § 2.3 à § 2.5 ; docs/backlog-v2.md, G-03.
 import type {
-  AccentPhase, Cycle, DateISO, DouleurDeclaree, ExercicePerso, Horodatage, NiveauDetail, PhaseCycle, Profil,
+  AccentPhase, Cycle, DateISO, PhilosophieCycle, DouleurDeclaree, ExercicePerso, Horodatage, NiveauDetail, PhaseCycle, Profil,
   Reglages, SemainePlan, SeancePlanifiee,
 } from '../donnees/modele.ts'
 import { poutreEffective, type JourSemaine } from '../donnees/profil.ts'
@@ -28,6 +28,7 @@ export interface EntreesGenerateur {
   nom: string
   seancesParSemaine: number // 2 à 5
   accents: [AccentPhase, AccentPhase, AccentPhase]
+  philosophie?: PhilosophieCycle // absente = accent tournant, comme avant PHI-03
   niveauDetail: NiveauDetail
   aujourdhui: DateISO
   maintenant: Horodatage
@@ -41,6 +42,9 @@ export interface PlanGenere {
   avertissements: Avertissement[] // tous ceux du moteur, jamais filtrés
   manques: string[] // ce que le générateur n'a pas pu faire, en phrases courtes
 }
+
+/** La technique que le linéaire glisse au début des séances qui n'en ont pas (A1b-4) : 10 min, sans prérequis ni contre-indication. */
+const TECHNIQUE_DU_FILET = 'technique-un-seul-contact'
 
 const JOURS: JourSemaine[] = ['lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi', 'dimanche']
 
@@ -99,13 +103,14 @@ export function genererCycle(e: EntreesGenerateur): PlanGenere {
   const aVoie = ctx.profil.disciplinePrincipale === 'voie' && ctx.profil.lieux.includes('salle_voie')
   // (H11) Sans poutre choisie, aucune séance ni étape de poutre : la semaine type remplace la poutre par du bloc à réglettes.
   const poutre = poutreEffective(e.profil)
+  const lineaire = e.philosophie === 'lineaire'
   const contientPoutre = (st: SeanceType, variante?: string): boolean =>
     [...fichesDeLaSeance(st, variante)].some((id) => ctx.fiches[id]?.marqueurs?.includes('poutre') === true)
 
   // ——— Une semaine type par phase (semaines 1 à 3 identiques) ———
   const semainesParPhase: (Choisie | null)[][] = e.accents.map((accent) => {
     // Moins de jours que de séances : on prend la semaine type de ce nombre de jours (au moins 2 cases, on garde les premières).
-    const cases = semaineType(accent, Math.max(2, jours.length) as 2 | 3 | 4 | 5, { poutre, discipline: ctx.profil.disciplinePrincipale, debutant: ctx.profil.anneesPratique < 1 }).slice(0, jours.length)
+    const cases = semaineType(accent, Math.max(2, jours.length) as 2 | 3 | 4 | 5, { poutre, discipline: ctx.profil.disciplinePrincipale, debutant: ctx.profil.anneesPratique < 1, philosophie: e.philosophie }).slice(0, jours.length)
     const choisies: (Choisie | null)[] = []
     const comptes: Comptes[] = []
 
@@ -160,6 +165,7 @@ export function genererCycle(e: EntreesGenerateur): PlanGenere {
     id: e.nouvelId(), versionFormat: 1, creeLe: e.maintenant, modifieLe: e.maintenant,
     nom: e.nom, debut, nbSemaines: 12, seancesParSemaine: nbParSemaine, etat: 'brouillon',
     niveauDetail: e.niveauDetail, avertissementsGardes: [],
+    ...(e.philosophie !== undefined ? { philosophie: e.philosophie } : {}),
   }
   const phases: PhaseCycle[] = e.accents.map((accent, k) => {
     const semaines: SemainePlan[] = [
@@ -180,6 +186,8 @@ export function genererCycle(e: EntreesGenerateur): PlanGenere {
         const date = ajouterJours(debut, k * 28 + (semaine - 1) * 7 + JOURS.indexOf(jours[i]))
         const seance = seanceDepuisType(choix.st, choix.variante, {
           id: e.nouvelId(), cycleId: cycle.id, phaseId: phase.id, semaine, date, maintenant: e.maintenant,
+          // Filet du linéaire : de la technique à chaque séance de grimpe ; la séance hors grimpe n'en a pas.
+          ...(lineaire && choix.st.role !== 'H' && ctx.fiches[TECHNIQUE_DU_FILET] !== undefined ? { techniqueEnTete: TECHNIQUE_DU_FILET } : {}),
         })
         seances.push(semaine === 4 && allegee ? allegerSeance(seance, reductionPct, 'allegee', ctx.fiches) : seance)
       })

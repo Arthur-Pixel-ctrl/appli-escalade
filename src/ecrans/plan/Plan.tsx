@@ -19,7 +19,7 @@ import { CommentPreparer, type CheminDePreparation } from './CommentPreparer.tsx
 import '../../styles/plan.css'
 import { Bibliotheque } from '../exercices/Bibliotheque.tsx'
 import { NouveauCycle } from './NouveauCycle.tsx'
-import { phraseBandeauPlanPropose } from './NouveauCycle.outils.ts'
+import { estPremierCycle, phraseBandeauPlanPropose } from './NouveauCycle.outils.ts'
 import { cycleDuPlan, nouveauCycleVide, phraseAutreCycle, vueParDefaut, type DemandeCycle } from './Plan.outils.ts'
 import { positionDeLaSemaine, semaineAChange } from './VueSemaine.outils.ts'
 import { VueCycle, type ObjectifChoisi } from './VueCycle.tsx'
@@ -341,7 +341,7 @@ export function Plan({ onOuvrirProfil, onEnregistrerProfil, semaineInitiale, pre
       profil: profil === null && demande.poutreChoisie !== undefined ? { ...profilDuPlan, poutreChoisie: demande.poutreChoisie } : profilDuPlan, douleurs, exercicesPerso,
       ...(reglages ? { reglages: { reglesSecurite: reglages.reglesSecurite } } : {}),
       debut: demande.debut, nom: demande.nom.trim(), seancesParSemaine: demande.seancesParSemaine,
-      accents, niveauDetail: demande.niveauDetail,
+      accents, niveauDetail: demande.niveauDetail, ...(demande.philosophie !== undefined ? { philosophie: demande.philosophie } : {}),
       aujourdhui: jourLocal(), maintenant, nouvelId: () => crypto.randomUUID(),
     })
     try {
@@ -498,7 +498,7 @@ export function Plan({ onOuvrirProfil, onEnregistrerProfil, semaineInitiale, pre
   }
 
   const fenetre = chemin !== null && (
-    <NouveauCycle chemin={chemin} profil={profil} onProposer={proposer} onCommencerVide={creer} onAnnuler={() => setChemin(null)} onOuvrirProfil={onOuvrirProfil} />
+    <NouveauCycle chemin={chemin} profil={profil} premierCycle={estPremierCycle([donnees?.cycle, donnees?.autre].filter((c) => c !== undefined))} onProposer={proposer} onCommencerVide={creer} onAnnuler={() => setChemin(null)} onOuvrirProfil={onOuvrirProfil} />
   )
   // Aller sur U-04 ou sur Exercices, en retenant le bouton d'où l'on part pour lui rendre le focus au retour.
   const aller = (suite: Page, origine: string) => { retourFocus.current = origine; setPage(suite) }

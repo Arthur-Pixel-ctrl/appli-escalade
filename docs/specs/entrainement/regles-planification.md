@@ -57,7 +57,7 @@ Le générateur ne construit pas ce mode : l'affûtage se règle à la main, en 
 
 ## A.1 bis Philosophie du cycle : linéaire ou accent tournant
 
-Décisions H15, H16 et H17 du 08/12. **Prévu** : rien n'est codé, tâche PHI-03 (`backlog-v2.md`). La philosophie en blocs est remise à plus tard (PHI-04).
+Décisions H15, H16 et H17 du 08/12. Codé par PHI-03 (`backlog-v2.md`) : `Cycle.philosophie`, `accentsDeDepart(profil, philosophie)`, `SEMAINES_LINEAIRES` (`src/donnees/semainesTypes.ts`), le générateur et le moteur. La philosophie en blocs est remise à plus tard (PHI-04).
 
 | # | Règle | Source |
 |---|---|---|
@@ -78,7 +78,9 @@ Décisions H15, H16 et H17 du 08/12. **Prévu** : rien n'est codé, tâche PHI-0
 
 Technique et volume aérobie se réunissent dans une même séance (A3-9) : la phase 1 linéaire est la base de volume classique, où la technique se pratique (Anderson).
 
-**Vérifications en linéaire** : W-13 (qualité non entretenue) et W-14 (accent) ne portent que sur l'accent de la phase et le filet ; une semaine de charge sans séance dure donne une information (« Cette semaine n’a pas de séance dure : garde un bloc limite pour ne pas perdre ton niveau. »), à numéroter dans `moteur-verification.md` par PHI-03.
+**Vérifications en linéaire** : W-13 (qualité non entretenue) ne porte que sur l'accent de la phase : les autres qualités ne sont pas entretenues, elles ne sont donc pas signalées ; W-14 (accent) est inchangé, car les qualités du filet (technique, antagonistes) ne sont pas des qualités physiques comptées contre l'accent ; une semaine de charge sans séance dure donne l'information **W-21** (« Cette semaine n’a pas de séance dure : garde un bloc limite pour ne pas perdre ton niveau. », `moteur-verification.md`). W-16 (antagonistes) vaut pour les deux philosophies.
+
+**Ce que fait le générateur en linéaire** (PHI-03) : il prend `SEMAINES_LINEAIRES` (une seule qualité par phase : la séance de l'accent d'abord, puis d'autres séances de la même qualité, sans entretien des autres, A.3.2 ne s'applique pas) ; chaque semaine de charge garde une séance dure (pour les phases technique et endurance, la séance technique sur terrain exigeant ST-TEC-04 ou ST-TEC-03, et la traction avant un an de pratique) et des séances avec antagonistes ; il glisse la technique `technique-un-seul-contact` (10 min) juste après l'échauffement de toute séance de grimpe qui n'a pas déjà une étape de technique (A3-11). La séance hors grimpe du vendredi à 5 séances n'en reçoit pas. Sans philosophie, rien ne change.
 
 ---
 

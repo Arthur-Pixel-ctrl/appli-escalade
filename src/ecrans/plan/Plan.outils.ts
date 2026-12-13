@@ -3,8 +3,10 @@
 // Rien de calculable n'est stocké (R-8) : nombre de séances, charge, semaine en cours se calculent à chaque affichage.
 import { lundiDe } from '../../donnees/debrief.ts'
 import type {
-  AccentPhase, Cycle, DateISO, NiveauDetail, PhaseCycle, SemainePlan, SeancePlanifiee,
+  AccentPhase, Cycle, DateISO, NiveauDetail, PhaseCycle, PhilosophieCycle, SemainePlan, SeancePlanifiee,
 } from '../../donnees/modele.ts'
+import { philosophieEffective } from '../../donnees/modele.ts'
+import { COURT_PHILOSOPHIE } from '../philosophieChoix.ts'
 import { ETIQUETTES_NIVEAU, dureeVersionSolo, niveauPropose } from '../../donnees/niveaux.ts'
 import { ajouterJours, cycleEnCours, debutPhase, debutSemaine, finCycle } from '../../donnees/plan.ts'
 
@@ -69,6 +71,7 @@ export interface DemandeCycle {
   accents: (AccentPhase | null)[] // 3 accents, null = pas encore choisi
   niveauDetail: NiveauDetail // toujours écrit : c'est celui que la fenêtre a affiché
   poutreChoisie?: boolean // (H11) la réponse de la fenêtre ; absente = rien à changer dans le profil
+  philosophie?: PhilosophieCycle // (H15) l'organisation choisie ; absente = accent tournant
 }
 
 /** Un cycle brouillon vide et ses 3 phases. `niveauDetail` est toujours écrit (décision F6). */
@@ -81,6 +84,7 @@ export function nouveauCycleVide(demande: DemandeCycle, maintenant: string, nouv
     seancesParSemaine: demande.seancesParSemaine,
     etat: 'brouillon',
     niveauDetail: demande.niveauDetail,
+    ...(demande.philosophie !== undefined ? { philosophie: demande.philosophie } : {}),
     avertissementsGardes: [],
   }
   const phases = ([1, 2, 3] as const).map((ordre): PhaseCycle => ({
@@ -161,11 +165,11 @@ export function semaineDesArrets(parSemaine: ReadonlyMap<number, readonly { form
 }
 
 /** La ligne du repli « Réglages du cycle » : « 4 séances par semaine · niveau grandes lignes ». Sans niveau écrit, le cycle est détaillé. */
-export function resumeReglagesCycle(cycle: Pick<Cycle, 'seancesParSemaine' | 'niveauDetail'>): string {
+export function resumeReglagesCycle(cycle: Pick<Cycle, 'seancesParSemaine' | 'niveauDetail' | 'philosophie'>): string {
   const n = cycle.seancesParSemaine
   // (H21) Le niveau se lit comme un guidage : « pas à pas » ou « en bref » (simple compris).
   const guidage = (cycle.niveauDetail ?? 'detaille') === 'detaille' ? 'pas à pas' : 'en bref'
-  return `${n} séance${n > 1 ? 's' : ''} par semaine · ${guidage}`
+  return `${n} séance${n > 1 ? 's' : ''} par semaine · ${guidage} · ${COURT_PHILOSOPHIE[philosophieEffective(cycle)]}`
 }
 
 /**

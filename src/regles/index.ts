@@ -65,7 +65,7 @@ export function verifierSeance(s: SeanceVerif, ctx: ContexteVerif, origine: Orig
   return finaliser([...verifierSeanceProfil(s, ctx, origine), ...verifierSeanceDeroule(s, ctx)], [s], s.date)
 }
 
-/** W-01 (calculé sur toute la frise, gardé pour les séances de la semaine) et W-02 à W-20, sans dédoublonnage ni tri. */
+/** W-01 (calculé sur toute la frise, gardé pour les séances de la semaine) et W-02 à W-21, sans dédoublonnage ni tri. */
 function alertesDeLaSemaine(lundi: Jour, plan: PlanVerif, ctx: ContexteVerif): Avertissement[] {
   const dansLaSemaine = new Set(plan.seances.filter((s) => lundiDe(s.date) === lundi).map((s) => s.id))
   const w01 = verifierEspacement(plan.seances, ctx).filter((a) => a.seanceId !== undefined && dansLaSemaine.has(a.seanceId))
@@ -76,7 +76,7 @@ function alertesDeLaSemaine(lundi: Jour, plan: PlanVerif, ctx: ContexteVerif): A
   ]
 }
 
-/** W-01 à W-20 pour la semaine qui commence le `lundi`. */
+/** W-01 à W-21 pour la semaine qui commence le `lundi`. */
 export function verifierSemaine(lundi: Jour, plan: PlanVerif, ctx: ContexteVerif): Avertissement[] {
   return finaliser(alertesDeLaSemaine(lundi, plan, ctx), plan.seances, lundi)
 }

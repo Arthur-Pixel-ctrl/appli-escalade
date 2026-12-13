@@ -439,12 +439,18 @@ plan », toujours disponible sans clé et hors ligne.
 ### 7.2 Nouveau cycle (O-13)
 
 (H18, 13/12) **Un parcours en écrans successifs**, une question par écran, dans la même fenêtre (plein écran sous 600 px,
-560 px au-dessus). En tête : « Annuler » à la première étape, « ← Précédent » ensuite, et « Étape n sur 3 ». Le retour du
+560 px au-dessus). En tête : « Annuler » à la première étape, « ← Précédent » ensuite, et « Étape n sur 5 ». Le retour du
 système fait comme « Précédent ». Chaque étape finit par « Continuer » (action principale).
 1. **Quand commences-tu ?** « Lundi prochain » (présélectionné), « Le lundi suivant », « Une autre date » (champ date, un lundi).
 2. **Combien de séances par semaine ?** 2 à 5, celui du profil présélectionné.
-3. **Tes trois phases** : les accents proposés (F6, A.2) se lisent en liste ; « Changer les phases » ouvre les trois menus.
-4. **Ton cycle** (récapitulatif) : Dates, Séances, Phases, Nom, chacun en une ligne avec « Changer ». Dates, Séances et
+3. **Comment veux-tu organiser ton cycle ?** (H15, PHI-03) deux choix encre, « Linéaire, une qualité après l’autre » et
+   « Accent tournant », chacun avec sa ligne d’exemple ; le linéaire est présélectionné au premier cycle (aucun cycle
+   validé avant), l’accent tournant ensuite, avec la ligne « pourquoi » de la présélection ; jamais imposé. Placée avant la
+   poutre et les phases : elle décide des phases proposées et du texte de l’étape suivante.
+4. **De la poutre dans ton cycle ?** (H11) Oui ou non ; le texte dit pourquoi, autrement en linéaire (rien n’y est
+   entretenu : sans poutre, la phase de force passe par la traction et le gainage).
+5. **Tes trois phases** : les accents proposés (F6, A.2, A.1 bis) se lisent en liste ; « Changer les phases » ouvre les trois menus.
+6. **Ton cycle** (récapitulatif) : Dates, Séances, Organisation, Poutre, Phases, Nom, chacun en une ligne avec « Changer ». Dates, Séances, Organisation, Poutre et
    Phases ramènent à leur étape (« Revenir au récapitulatif ») ; Nom s'ouvre sur place, proposé d'après la saison du début
    (« Cycle d’hiver 2026 »). Le niveau ne se choisit plus ici (H21) : le cycle prend celui que proposent ses accents (F6),
    et la vue Cycle le montre comme « Pendant les séances : pas à pas, avec le chrono » ou « en bref, par parties ». Puis le rappel des jours et des lieux avec « Modifier dans ton profil », l'annotation du bilan
@@ -854,6 +860,7 @@ Lexique ; toute tâche reprend ces mots tels quels, à toutes les largeurs.
 | Suivre | Renseigner une séance · Je l’ai faite : la renseigner · Revoir le débrief · Voir ma progression |
 | Reprendre | Séance pas terminée · Terminer et l’enregistrer · La reprendre · L’abandonner |
 | Statuts | Faite · Sautée · Pas faite · Remplacée · Aujourd’hui · À venir (`ETIQUETTES_STATUT`, une seule source ; « Pas faite » est le statut `manquee`, H13). Mots à ne pas employer pour une séance : « manquée », « ratée », « échec », « en retard » |
+| Organisation du cycle | Organisation · Linéaire, une qualité après l’autre · Accent tournant (réglage de la vue Cycle, étape de « Nouveau cycle ») |
 | Préparer | Préparer mon cycle · Finir mon cycle · Proposer un plan · Commencer vide · Valider le cycle · Nouveau cycle · Ajouter une séance · Ajouter une séance type · Séance vide · Ajouter un exercice · Créer un exercice |
 | L’assistant | l’entraîneur ; « Entraîneur virtuel » (titre du panneau et section du Profil) |
 | Appareils | « cet appareil », « tes autres appareils », « tous tes appareils » ; jamais « sur ordinateur » ni « depuis ton téléphone » pour dire où faire quelque chose |

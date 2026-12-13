@@ -122,6 +122,7 @@ export interface PlanVerif {
   nbSemaines: number
   seancesParSemaine: number
   mode: 'accent_tournant' | 'objectif_date'
+  philosophie?: 'lineaire' | 'accent_tournant' // absent = accent tournant (PHI-03, H15)
   objectif?: { date: Jour; semainesAffutage: number; reductionVolumePct: number }
   // accent : null tant que la phase n'a pas d'accent choisi (amendement de consolidation)
   mesocycles: { ordre: number; accent: Qualite | null; objectifsPersoIds: string[] }[]

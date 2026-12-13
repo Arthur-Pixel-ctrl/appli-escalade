@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { PROMPT_SYSTEME, VERSION_PROMPT } from './promptSysteme.ts'
 
 // Longueur du bloc D.6 au moment de la copie : toute retouche du texte la fait bouger.
-const LONGUEUR_BLOC_D6 = 12826
+const LONGUEUR_BLOC_D6 = 13589
 
 /** Une partie du prompt, de son titre « # … » jusqu'au titre suivant. */
 function partie(titre: string): string {
@@ -26,6 +26,17 @@ describe('PROMPT_SYSTEME', () => {
     expect(ordre).toContain('Poutre choisie : doigts en phase 2.')
     expect(ordre).toContain('Poutre non choisie : jamais de poutre, les doigts s\'entretiennent par du bloc dur à réglettes.')
     expect(ordre).not.toContain('Bloc : doigts')
+  })
+
+  it('PHI-03 : les deux organisations de cycle, la sienne reçue et jamais choisie (H15, H16)', () => {
+    const plan = partie('Comment on construit un plan dans cette application')
+    expect(plan).toContain('contexte.philosophie : « accent_tournant » ou « lineaire »')
+    expect(plan).toContain('Tu ne la choisis jamais')
+    const lineaire = plan.split('\n').find((l) => l.startsWith('- Linéaire'))!
+    expect(lineaire).toContain('les autres ne sont pas entretenues')
+    expect(lineaire).toContain('de la technique en début de chaque séance, une séance dure')
+    expect(lineaire).toContain('les antagonistes')
+    expect(PROMPT_SYSTEME).toContain("l'organisation du cycle (philosophie)")
   })
 
   it('demande une réponse en un seul objet JSON', () => {

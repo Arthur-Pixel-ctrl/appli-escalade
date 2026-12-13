@@ -559,6 +559,57 @@ describe('W-19 suspensions légères', () => {
   })
 })
 
+describe('PHI-03 : philosophie linéaire (H15, H16)', () => {
+  const lineaire = (seances: SeanceVerif[], accent: PlanVerif['mesocycles'][number]['accent'] = 'doigts'): PlanVerif =>
+    plan([semaine('2026-11-23')], seances, { philosophie: 'lineaire', mesocycles: [{ ordre: 1, accent, objectifsPersoIds: [] }] })
+
+  it('W-13 : ne porte que sur l’accent de la phase, les autres qualités ne sont pas entretenues', () => {
+    // Séance de doigts seule : en accent tournant, 4 qualités manquent ; en linéaire, rien (l’accent est servi).
+    const seances = [seanceSolo('a', '2026-11-24', [ECHAUFFEMENT, 'doigts-bloc-reglettes', 'antagonistes-legers'], { qualite: 'doigts' })]
+    expect(seulement(verifier('2026-11-23', plan([semaine('2026-11-23')], seances)), 'W-13')).toHaveLength(1)
+    expect(seulement(verifier('2026-11-23', lineaire(seances)), 'W-13')).toEqual([])
+  })
+
+  it('W-13 : l’accent lui-même absent est signalé, seul', () => {
+    const seances = [seanceSolo('a', '2026-11-24', [ECHAUFFEMENT, 'technique-tout-en-drapeau'], { qualite: 'technique' })]
+    const w13 = seulement(verifier('2026-11-23', lineaire(seances)), 'W-13')
+    expect(w13).toHaveLength(1)
+    expect(w13[0].message).toContain('rien pour : force des doigts.')
+  })
+
+  it('W-13 : accent technique, rien à entretenir', () => {
+    const seances = [seanceSolo('a', '2026-11-24', [ECHAUFFEMENT, 'technique-tout-en-drapeau'], { qualite: 'technique' })]
+    expect(seulement(verifier('2026-11-23', lineaire(seances, 'technique')), 'W-13')).toEqual([])
+  })
+
+  it('W-21 : une semaine de charge sans séance dure donne une information', () => {
+    const legere = [seanceSolo('a', '2026-11-24', [ECHAUFFEMENT, 'technique-un-seul-contact'], { qualite: 'technique', durete: 'legere' })]
+    const w21 = seulement(verifier('2026-11-23', lineaire(legere, 'technique')), 'W-21')
+    expect(w21).toHaveLength(1)
+    expect(w21[0].niveau).toBe('information')
+    expect(w21[0].message).toBe('Cette semaine n’a pas de séance dure : garde un bloc limite pour ne pas perdre ton niveau.')
+    expect(w21[0].portee).toBe('semaine')
+  })
+
+  it('W-21 : muette avec une séance dure, en semaine allégée, sans séance, et en accent tournant', () => {
+    const dure = [seanceSolo('a', '2026-11-24', [ECHAUFFEMENT, 'puissance-bloc-limite'], { qualite: 'puissance', durete: 'dure' })]
+    expect(seulement(verifier('2026-11-23', lineaire(dure)), 'W-21')).toEqual([])
+    const legere = [seanceSolo('a', '2026-11-24', [ECHAUFFEMENT, 'technique-un-seul-contact'], { qualite: 'technique', durete: 'legere' })]
+    const allegee = plan([semaine('2026-11-23', 'decharge')], legere, { philosophie: 'lineaire' })
+    expect(seulement(verifier('2026-11-23', allegee), 'W-21')).toEqual([])
+    expect(seulement(verifier('2026-11-23', lineaire([])), 'W-21')).toEqual([])
+    expect(seulement(verifier('2026-11-23', plan([semaine('2026-11-23')], legere)), 'W-21')).toEqual([])
+    expect(seulement(verifier('2026-11-23', plan([semaine('2026-11-23')], legere, { philosophie: 'accent_tournant' })), 'W-21')).toEqual([])
+  })
+
+  it('W-14 : suit la même règle, l’accent absent est signalé', () => {
+    const seances = [seanceSolo('a', '2026-11-24', [ECHAUFFEMENT, 'technique-un-seul-contact'], { qualite: 'technique', durete: 'legere' })]
+    const w14 = seulement(verifier('2026-11-23', lineaire(seances)), 'W-14')
+    expect(w14).toHaveLength(1)
+    expect(w14[0].source).toContain('linéaire')
+  })
+})
+
 describe('codes émis', () => {
   it('une semaine conforme ne produit aucun code, une semaine vide en produit plusieurs', () => {
     expect(codes(verifier('2026-11-23', plan([semaine('2026-11-23')], semaineConforme())))).toEqual([])

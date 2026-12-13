@@ -680,7 +680,7 @@ Fenêtre plein écran sous 600 px, centrée de 560 px au-dessus (`organisation-p
   « Nouveau cycle » dans les réglages du cycle.
 - **Contenu**, dans cet ordre (F6 : le niveau vient après les accents) : nom ; date de début (un lundi ; par défaut le
   lundi suivant) ; séances par semaine (2 à 5, profil par défaut) ; jours (rappel de `joursDisponibles`, « Modifier dans
-  ton profil ») ; lieux (rappel, même lien) ; **organisation du cycle** (H15, prévu PHI-03), « Comment veux-tu organiser ton cycle ? »,
+  ton profil ») ; lieux (rappel, même lien) ; **organisation du cycle** (H15, PHI-03 : étape 3 du parcours, avant la poutre et les phases ; aussi dans les réglages du cycle, « Organisation »), « Comment veux-tu organiser ton cycle ? »,
   deux choix encre, chacun avec sa ligne d’exemple :
   « Linéaire, une qualité après l’autre — Technique, puis force, puis puissance. Simple à suivre. » ;
   « Accent tournant — Une qualité mise en avant par phase, les autres entretenues chaque semaine. » ;

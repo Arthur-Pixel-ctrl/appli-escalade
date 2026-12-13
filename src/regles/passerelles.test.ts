@@ -325,6 +325,10 @@ describe('planVersVerif', () => {
     expect(p).toMatchObject({ mode: 'accent_tournant', debut: '2026-11-16', nbSemaines: 12, seancesParSemaine: 3, origine: 'utilisateur' })
     expect(p.mesocycles.map((m) => m.accent)).toEqual(['doigts', 'puissance', 'resistance'])
   })
+  it('PHI-03 : la philosophie du cycle passe au moteur ; absente, rien n’est ajouté (accent tournant)', () => {
+    expect('philosophie' in planVersVerif(entrees([]))).toBe(false)
+    expect(planVersVerif(entrees([], { cycle: { ...EXEMPLE_CYCLE, philosophie: 'lineaire' } })).philosophie).toBe('lineaire')
+  })
   it('séance sautée ou supprimée absente ; sautée mais faite présente', () => {
     const a = seance('a', '2026-11-17')
     const sautee = seance('b', '2026-11-19', { sauteeLe: MAINTENANT })

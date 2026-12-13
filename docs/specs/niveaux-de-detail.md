@@ -244,6 +244,20 @@ Hors du générateur (choix de simplicité) : le mode « objectif daté » (l'af
 
 (Les identifiants sont abrégés : DOI-02 = ST-DOI-02.)
 
+**Linéaire (PHI-03, H15, H16)** : avec `philosophie: 'lineaire'`, le générateur prend `SEMAINES_LINEAIRES` à la place du tableau ci-dessus : chaque phase ne sert que son accent, sans séance d'entretien des autres qualités (A.3.2 ne s'applique pas), et le filet de H16 est tenu par le choix des séances. Mêmes règles pour la poutre non choisie, les 5 séances, la voie, les secours et les plafonds. La technique du filet (`technique-un-seul-contact`, 10 min) est glissée juste après l'échauffement de toute séance de grimpe qui n'a pas déjà une étape de technique.
+
+| Accent | 2 séances | 3 séances | 4 séances |
+|---|---|---|---|
+| doigts | DOI-02 \| DOI-01 · DOI-04 \| DOI-03 \| END-02 | DOI-02 \| DOI-01 · DOI-04 \| DOI-03 \| END-02 · TEC-01 | DOI-02 \| DOI-01 · TEC-01 · DOI-04 \| DOI-03 \| END-02 · END-02 |
+| traction_gainage | TRA-02 \| TRA-01 · TRA-03 \| TRA-01 | TRA-02 \| TRA-01 · TRA-03 \| TRA-01 · END-02 | TRA-02 \| TRA-01 · TEC-01 · TRA-03 \| TRA-01 · END-02 |
+| puissance | PUI-02 \| PUI-01 · PUI-03 \| PUI-04 \| PUI-01 | PUI-02 \| PUI-01 · PUI-03 \| PUI-04 \| PUI-01 · TEC-01 | PUI-03 \| PUI-01 · TEC-01 · PUI-02 \| PUI-04 · END-02 |
+| resistance | RES-01 \| RES-02 · RES-02 \| RES-03 \| END-02 | RES-01 \| RES-02 · RES-03 \| RES-02 · END-02 | RES-01 \| RES-02 · TEC-01 · RES-02 \| RES-03 · END-02 |
+| endurance | séance dure du filet · END-02 \| END-01 | séance dure du filet · END-02 · END-04 \| END-01 | séance dure du filet · END-01 · END-02 · END-04 \| END-05 |
+| technique | séance dure du filet · END-02 | séance dure du filet · END-02 · TEC-01 | séance dure du filet · TEC-01 · END-02 · END-01 |
+
+« Séance dure du filet » = ST-TEC-04 en bloc, ST-TEC-03 en voie (la même case que la phase technique du tableau ci-dessus). Avant un an de pratique, les phases technique et endurance prennent ST-TRA-01 pour séance dure, et des séances légères (TEC-01, END-02, END-01, TEC-02) pour le reste. Chaque semaine de charge compte au moins deux étapes d'antagonistes quand le nombre de séances le permet (W-16).
+
+
 **H11 et H12 (PHI-01, PHI-02)** : si la poutre n'est pas choisie, chaque case DOI-01 ou DOI-02 (entretien comprise) est remplacée par ST-DOI-06 (bloc dur à réglettes, variante `entretien` comprise), et la poutre d'entretien de ST-PUI-02 par `reglettes_entretien` ; la ligne `technique` garde une séance dure chaque semaine de charge (ST-TEC-04 en bloc, ST-TEC-03 en voie, traction et gainage avant un an de pratique).
 - **5 séances** : les 4 séances de la colonne « 4 séances », plus le vendredi ST-HOR-01 (hors grimpe, A.3.7).
 - **Grimpeur de voie** avec `salle_voie` : la dernière séance de la semaine devient ST-END-03 si elle est disponible (« lecture voie », C.3).

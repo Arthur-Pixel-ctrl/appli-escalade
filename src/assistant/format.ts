@@ -2,7 +2,7 @@
 // (ReponseAssistant). Types recopiés de docs/specs/entrainement/assistant-ia.md (D.3 et D.4), avec les
 // amendements de consolidation du 17/11, du 18/11 et du 23/11.
 // Aucun appel réseau ici : seulement la forme des données. La vérification est dans validerReponse.ts.
-import type { NiveauDetail, QualitePhysique } from '../donnees/modele.ts'
+import type { NiveauDetail, PhilosophieCycle, QualitePhysique } from '../donnees/modele.ts'
 import type { Qualite } from '../donnees/bibliotheque/types.ts'
 import type { JourSemaine } from '../donnees/profil.ts'
 import type { Regles } from '../regles/types.ts'
@@ -17,6 +17,9 @@ export interface ContexteAssistant {
   // Niveau du cycle en cours. Pour un « Brouillon de cycle » on envoie 'detaille' (F6) : le niveau du nouveau
   // cycle se choisit après la réponse, jamais par l'assistant.
   niveauDetail: NiveauDetail
+  // (H15) L'organisation du cycle en cours (valeur effective : `philosophieEffective`) ; pour un brouillon de cycle,
+  // celle que l'utilisateur a choisie dans « Nouveau cycle ». L'assistant la suit sans la choisir.
+  philosophie: PhilosophieCycle
   profil: {
     disciplinePrincipale: 'bloc' | 'voie'
     niveauBloc: string | null

@@ -2,8 +2,11 @@ import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from 
 import { Avertissement } from '../../composants/Avertissement.tsx'
 import { BandeSemaines } from '../../composants/BandeSemaines.tsx'
 import { Confirmation } from '../../composants/Confirmation.tsx'
-import { type AccentPhase, type Cycle, type DateISO, type NiveauDetail, type ObjectifSpecifique, type PhaseCycle, type SemainePlan, type SeancePlanifiee } from '../../donnees/modele.ts'
+import { philosophieEffective, type AccentPhase, type Cycle, type DateISO, type NiveauDetail, type ObjectifSpecifique, type PhaseCycle, type SemainePlan, type SeancePlanifiee } from '../../donnees/modele.ts'
 import { ETIQUETTES_GUIDAGE, type Guidage } from '../../donnees/niveaux.ts'
+import {
+  AIDE_CHANGER_PHILOSOPHIE, ETIQUETTES_PHILOSOPHIE, EXEMPLES_PHILOSOPHIE, PHILOSOPHIES,
+} from '../philosophieChoix.ts'
 import { ajouterJours, debutPhase, debutSemaine, finCycle } from '../../donnees/plan.ts'
 import { estProposeSeulementALaMain, objectifsPourAccents } from '../../donnees/objectifsSpecifiques.ts'
 import { AvertissementDuMoteur, type AvertissementsFiche } from '../../composants/FicheSeance.tsx'
@@ -82,6 +85,7 @@ export function VueCycle({ cycle, phases, seances, objectifs, aujourdhui, onCycl
   // Les deux réglages à boutons, les mêmes dans l'en-tête large et dans le repli étroit.
   const reglageSeances = <SeancesParSemaine cycle={cycle} onCycle={onCycle} />
   const reglageNiveau = <GuidageDuCycle guidage={guidageCycle} onDemander={setNiveauDemande} />
+  const reglageOrganisation = <OrganisationDuCycle cycle={cycle} onCycle={onCycle} />
   const valider = cycle.etat === 'brouillon' && (
     <button type="button" className="bouton-second" onClick={() => setValidation(true)}>Valider le cycle</button>
   )
@@ -101,6 +105,7 @@ export function VueCycle({ cycle, phases, seances, objectifs, aujourdhui, onCycl
       <div className="plan-entete-grille">
         <DebutDuCycle key={cycle.id} cycle={cycle} verrouille={aDesSeances} onChanger={(debut) => onCycle({ ...cycle, debut })} />
         {reglageSeances}
+        {reglageOrganisation}
         {reglageNiveau}
         <ObjectifDuCycle cycle={cycle} onChanger={(objectif) => onCycle({ ...cycle, objectif })} />
         {reglageObjectifs}
@@ -187,6 +192,7 @@ export function VueCycle({ cycle, phases, seances, objectifs, aujourdhui, onCycl
             <NomDuCycle key={cycle.nom} nom={cycle.nom} avecLibelle onChanger={(nom) => onCycle({ ...cycle, nom })} />
             <DebutDuCycle key={cycle.id} cycle={cycle} verrouille={aDesSeances} sansDates onChanger={(debut) => onCycle({ ...cycle, debut })} />
             {reglageSeances}
+            {reglageOrganisation}
             {reglageNiveau}
             <ObjectifDuCycle cycle={cycle} onChanger={(objectif) => onCycle({ ...cycle, objectif })} />
             {reglageObjectifs}
@@ -258,6 +264,26 @@ function SeancesParSemaine({ cycle, onCycle }: { cycle: Cycle; onCycle: (c: Cycl
             onClick={() => n !== cycle.seancesParSemaine && onCycle({ ...cycle, seancesParSemaine: n })}>{n}</button>
         ))}
       </div>
+    </Reglage>
+  )
+}
+
+// (H15) L'organisation du cycle : linéaire ou accent tournant, enregistrée aussitôt. Les séances déjà posées ne changent
+// pas : le choix règle les vérifications du plan et ce que l'entraîneur propose.
+function OrganisationDuCycle({ cycle, onCycle }: { cycle: Cycle; onCycle: (c: Cycle) => void }) {
+  const actuelle = philosophieEffective(cycle)
+  return (
+    <Reglage libelle="Organisation" valeur={ETIQUETTES_PHILOSOPHIE[actuelle]}>
+      <div className="choix-colonne" role="group" aria-label="Organisation du cycle">
+        {PHILOSOPHIES.map((p) => (
+          <button key={p} type="button" aria-pressed={actuelle === p}
+            onClick={() => p !== actuelle && onCycle({ ...cycle, philosophie: p })}>
+            <strong>{ETIQUETTES_PHILOSOPHIE[p]}</strong>
+            <span>{EXEMPLES_PHILOSOPHIE[p]}</span>
+          </button>
+        ))}
+      </div>
+      <p className="texte-3">{AIDE_CHANGER_PHILOSOPHIE}</p>
     </Reglage>
   )
 }

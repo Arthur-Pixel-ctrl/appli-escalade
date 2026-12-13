@@ -3,6 +3,7 @@
 import {
   capPoutreAnciennete,
   chargeSemaine,
+  estDure,
   estMaximale,
   lundiDe,
   marqueursSeance,
@@ -218,7 +219,10 @@ function w13(semaine: SemaineVerif, plan: PlanVerif, ctx: ContexteVerif): Averti
     }
     for (const o of s.groupe?.objectifs ?? []) o.accents.forEach((q) => entretenues.add(q))
   }
-  const manquantes = QUALITES_PHYSIQUES.filter((q) => !entretenues.has(q))
+  // Linéaire (H15, A1b-4) : seul l'accent de la phase est à servir ; les autres qualités ne sont pas entretenues.
+  const accent = plan.mesocycles.find((m) => m.ordre === semaine.mesocycleOrdre)?.accent
+  const aServir = plan.philosophie === 'lineaire' ? QUALITES_PHYSIQUES.filter((q) => q === accent) : QUALITES_PHYSIQUES
+  const manquantes = aServir.filter((q) => !entretenues.has(q))
   if (manquantes.length === 0) return []
   const liste = manquantes.map((q) => NOMS_QUALITES[q]).join(', ')
   const pronom = manquantes.length === 1 ? "l’" : 'les '
@@ -240,7 +244,7 @@ function w14(semaine: SemaineVerif, plan: PlanVerif): Avertissement[] {
   if (!accent) return [] // accent pas encore choisi
   const seances = seancesDeLaSemaine(semaine.lundi, plan)
   const nombre = (q: Qualite) => seances.filter((s) => s.qualite === q).length
-  const source = "Plan de l’app (accent tournant), choix de l’app"
+  const source = plan.philosophie === 'lineaire' ? 'Plan de l’app (linéaire), choix de l’app' : "Plan de l’app (accent tournant), choix de l’app"
   if (nombre(accent) === 0) {
     return [
       avertissementSemaine(
@@ -264,6 +268,25 @@ function w14(semaine: SemaineVerif, plan: PlanVerif): Avertissement[] {
       `Plus de séances ${NOMS_QUALITES[concurrente]} que de séances ${NOMS_QUALITES[accent]}, l’accent de cette phase. C’est voulu ?`,
       semaine,
       source,
+    ),
+  ]
+}
+
+/**
+ * W-21 : en linéaire, une semaine de charge sans séance dure (H16 : le filet garde un bloc limite, ou la traction
+ * et le gainage avant un an de pratique). Muet pour l'accent tournant, qui entretient déjà toutes les qualités.
+ */
+function w21(semaine: SemaineVerif, plan: PlanVerif, ctx: ContexteVerif): Avertissement[] {
+  if (plan.philosophie !== 'lineaire' || semaine.type !== 'charge') return []
+  const seances = seancesDeLaSemaine(semaine.lundi, plan)
+  if (seances.length === 0 || seances.some((s) => estDure(s, ctx.fiches))) return []
+  return [
+    avertissementSemaine(
+      'W-21',
+      'information',
+      'Cette semaine n’a pas de séance dure : garde un bloc limite pour ne pas perdre ton niveau.',
+      semaine,
+      'Filet minimal du linéaire (décision H16)',
     ),
   ]
 }
@@ -371,7 +394,7 @@ function w19(semaine: SemaineVerif, plan: PlanVerif, ctx: ContexteVerif): Averti
   })
 }
 
-/** W-09 à W-19 sur la semaine qui commence le `lundi` ; vide si la semaine est absente du plan. */
+/** W-09 à W-19 et W-21 sur la semaine qui commence le `lundi` ; vide si la semaine est absente du plan. */
 export function verifierContenuSemaine(lundi: Jour, plan: PlanVerif, ctx: ContexteVerif): Avertissement[] {
   const semaine = plan.semaines.find((w) => w.lundi === lundi)
   if (!semaine) return []
@@ -387,5 +410,6 @@ export function verifierContenuSemaine(lundi: Jour, plan: PlanVerif, ctx: Contex
     ...w17(semaine, plan, ctx),
     ...w18(semaine, plan, ctx),
     ...w19(semaine, plan, ctx),
+    ...w21(semaine, plan, ctx),
   ]
 }
