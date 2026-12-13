@@ -59,6 +59,9 @@ export function SeanceSolo({
   const enCours = etapeEnCours(etat) // -1 si tout est fait
   const etape: EtapeSeance | undefined = seance.etapes[enCours]
   const minutes = minutesEcoulees(etat, maintenant)
+  // (H19, 13/12) « Stop, ça fait mal » seulement pendant l'effort : une étape d'essais ou de chrono.
+  // Pendant l'échauffement ou le retour au calme (étape en liste), la douleur se signale aux trois questions.
+  const pendantLEffort = etape !== undefined && etape.forme !== 'liste'
   const marquer = (statut: 'faite' | 'passee') => setEtat((avant) => marquerEtape(avant, statut))
   const terminer = (douleur?: boolean) => onTerminer(bilanEtapes(seance, etat).map((e) => e.statut), minutes, douleur)
 
@@ -86,7 +89,7 @@ export function SeanceSolo({
       <MisesEnGarde apresDouleur onFermer={() => setGardeOuverte(false)} onTerminer={() => terminer(true)} />
     )}
     <main className="ecran serre" hidden={gardeOuverte}>
-      <button className="bouton arret centre stop-seance" onClick={() => setGardeOuverte(true)}>Stop, ça fait mal</button>
+      {pendantLEffort && <button className="bouton arret centre stop-seance" onClick={() => setGardeOuverte(true)}>Stop, ça fait mal</button>}
       {repriseAnnoncee && <AnnonceReprise />}
       <div className="pile">
         <div className="entete">

@@ -104,7 +104,8 @@ export function SeanceEnBref({
       <MisesEnGarde apresDouleur onFermer={() => setGardeOuverte(false)} onTerminer={() => terminer(true, true)} />
     )}
     <main className="ecran serre" hidden={gardeOuverte}>
-      <button className="bouton arret centre stop-seance" onClick={() => setGardeOuverte(true)}>Stop, ça fait mal</button>
+      {/* (H19, 13/12) Seulement pendant l'effort : une fois la séance démarrée, pas avant. */}
+      {etat.horloge.marche !== 'pret' && <button className="bouton arret centre stop-seance" onClick={() => setGardeOuverte(true)}>Stop, ça fait mal</button>}
 
       {repriseAnnoncee && <AnnonceReprise />}
 
