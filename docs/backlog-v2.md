@@ -160,7 +160,7 @@ Spécifications : `docs/specs/entrainement/assistant-ia.md` (D.1 à D.10), `docs
 
 ## Vague 5.1
 
-#### C-06 · Appel de l'assistant : clé, modèle, coût estimé
+#### C-06 · Appel de l'assistant : clé, modèle, coût estimé — fait le 13/12 sauf l'étape 3 (Profil) et les conseils à la saisie (écart 5 de `architecture-v2.md` § 13), à faire avec D-23
 - **Modèle** : Sonnet · **Dépend de** : D-20 (faite) · Décisions B5, B6 ; H1.
 - **Objectif** : l'appel à l'API Claude depuis le navigateur avec la clé de l'utilisateur, la vérification de la clé, le coût estimé avant chaque demande, la protection de la page.
 - **Lire** : `docs/architecture-v2.md` § 5.1, § 5.2, § 5.4, § 8 ; `docs/specs/design/organisation-par-usage.md` § 13 ; `src/donnees/stockage.ts` (`lireAppareil`, `ecrireAppareil`) ; `src/ecrans/Reglages.outils.ts` (clé, `MODELE_HAIKU`, `MODELE_SONNET`, `modeleDepuis`) ; `src/ecrans/ProfilSections.tsx` (section « Entraîneur virtuel »).
@@ -175,7 +175,7 @@ Spécifications : `docs/specs/entrainement/assistant-ia.md` (D.1 à D.10), `docs
 
 ## Vague 5.2
 
-#### E-12 · Développer un brouillon de l'assistant en plan vérifiable
+#### E-12 · Développer un brouillon de l'assistant en plan vérifiable — fait le 13/12 (`appliquerAjustement` prend aussi `fiches` ; une opération sur une cible absente lève une erreur, à attraper par E-15)
 - **Modèle** : Sonnet · **Dépend de** : E-01, E-10, E-11, G-03 (faites).
 - **Objectif** : transformer un brouillon validé en `PlanVerif` complet (ou appliquer un ajustement à un plan existant), pour le passer au moteur. La sortie reste un `PlanVerif` (vue du moteur, semaines `decharge`) ; la conversion en documents enregistrés (`allegee`, `PhaseCycle`, étapes recopiées) est faite par C-07.
 - **Lire** : `docs/specs/entrainement/regles-planification.md` (A.1, A.4, A.6) ; `docs/specs/entrainement/assistant-ia.md` (D.4, D.5, D.9) ; `src/regles/types.ts`, `src/regles/reglesParDefaut.ts`, `src/regles/allegement.ts` ; `src/donnees/seancesTypes.ts`, `src/donnees/objectifsGroupe.ts` ; `src/assistant/format.ts`.
