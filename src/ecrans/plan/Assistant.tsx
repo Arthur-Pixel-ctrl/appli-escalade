@@ -269,7 +269,8 @@ export function Assistant({
   const composeur = (
     <section className="assistant-saisie" aria-label="Ta demande">
       <div className="assistant-demandes">
-        {DEMANDES_TOUTES_FAITES.map((d) => (
+        {/* Sans cycle montré, il n’y a ni phase ni semaine à ajuster : seul le brouillon de cycle a un sens. */}
+        {DEMANDES_TOUTES_FAITES.filter((d) => d.type === 'cycle' || cycleId !== undefined).map((d) => (
           <button key={d.type} type="button" className="bouton-second" aria-pressed={etat.typeDemande === d.type} disabled={horsLigne || occupe}
             onClick={() => envoyer({ type: 'choisir_demande', demande: d.type })}>{d.libelle}</button>
         ))}
