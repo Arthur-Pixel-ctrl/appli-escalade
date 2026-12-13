@@ -112,7 +112,7 @@ describe('PHI-03 : le filet minimal du linéaire (A1b-4, H16)', () => {
         expect(plan.avertissements.filter((a) => a.code === 'W-21'), `${nom} ${accent}`).toEqual([])
       }
     }
- }, LONG_MS)
+  }, LONG_MS)
 
   it('de la technique à chaque séance de grimpe, des antagonistes chaque semaine de charge', () => {
     for (const { nom, profil: p } of PROFILS) {
@@ -147,7 +147,7 @@ describe('PHI-03 : le filet minimal du linéaire (A1b-4, H16)', () => {
         for (const a of w13) expect(a.message, `${nom} ${accent}`).toMatch(new RegExp(`rien pour : ${NOMS_QUALITES[accent]}\\.`))
       }
     }
- }, LONG_MS)
+  }, LONG_MS)
 
   it('pas de séance d’entretien : la phase n’a que sa qualité, la technique et le dur du filet', () => {
     const plan = genererCycle(entrees(profil({ seancesParSemaine: 4, poutreChoisie: true }), 'lineaire', { accents: ['puissance', 'puissance', 'puissance'] }))
