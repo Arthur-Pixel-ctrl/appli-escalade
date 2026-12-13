@@ -37,7 +37,7 @@ export const TESTS_REPERES: TestRepere[] = [
   { id: 'test-powerslap', nom: 'Powerslap', unite: 'cm', sensProgres: 'hausse', qualite: 'puissance', ficheId: 'test-powerslap' },
   { id: 'test-traction-lestee-2rm', nom: 'Traction lestée sur 2 répétitions', unite: 'kg', sensProgres: 'hausse', qualite: 'traction_gainage', ficheId: 'test-traction-lestee-2rm', decimales: true },
   { id: 'test-tractions-strictes-max', nom: 'Tractions propres', unite: 'tractions', sensProgres: 'hausse', qualite: 'traction_gainage', ficheId: 'test-tractions-strictes-max' },
-  // Retour d'Arthur du 13/12 : le temps au poids du corps se prend sur 20 mm. Le 30 mm reste pour comparer un départ fait dessus.
+  // H24 (13/12) : le temps au poids du corps se prend sur 20 mm. Le 30 mm reste pour comparer un départ fait dessus.
   { id: 'test-suspension-poids-du-corps-20mm', nom: 'Suspension sur 20 mm', unite: 's', sensProgres: 'hausse', qualite: 'doigts', ficheId: 'test-suspension-poids-du-corps-20mm', chrono: true },
   { id: 'test-suspension-poids-du-corps-30mm', nom: 'Suspension sur 30 mm', unite: 's', sensProgres: 'hausse', qualite: 'doigts', ficheId: 'test-suspension-poids-du-corps-30mm', chrono: true },
   { id: 'test-suspension-bras-flechis', nom: 'Suspension bras fléchis', unite: 's', sensProgres: 'hausse', qualite: 'traction_gainage', ficheId: 'test-suspension-bras-flechis', chrono: true },

@@ -225,7 +225,7 @@ export const TESTS: Protocole[] = [
 
   // ——— Bilan de départ (H14) : tests sans lest ni capteur, faits aussi en fin de cycle ———
   {
-    // Retour d'Arthur du 13/12 : remplace le 30 mm dans le bilan. Sur 30 mm, un grimpeur confirmé tient longtemps
+    // H24 (13/12) : remplace le 30 mm dans le bilan. Sur 30 mm, un grimpeur confirmé tient longtemps
     // et le test mesure surtout l'endurance ; 20 mm est le bord de référence des tests de doigts.
     id: 'test-suspension-poids-du-corps-20mm',
     nom: 'Test : suspension sur 20 mm',
