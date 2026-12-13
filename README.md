@@ -54,6 +54,7 @@ Phases 0 à 4 faites (fondations, construire son plan, suivre le plan). Phase **
 | TEST-02 | Bilan de départ et de fin (H14) : écran « Bilan » (tests dans l’ordre de passage, résultats gardés au fur et à mesure, chronomètre, départ → fin), « Terminer mon bilan » par les trois questions ; rappel sur Aujourd’hui et annotation dans Nouveau cycle ; un résultat de moins de 28 jours sert de départ (`src/ecrans/Bilan.tsx`, `Bilan.outils.ts`) | Fait |
 | UX-01 | Moins d’informations par écran (H18, retour de la semaine d’essai) : « Nouveau cycle » en écrans successifs (début, séances, phases) puis un récapitulatif avec « Changer » ; vue Cycle : séances, détail, accent et objectif lus comme des informations, choix après « Changer », semaines réglées à la demande ; Profil sur deux colonnes en grand écran, douleurs en une ligne, facultatif et exercices exigeants à la demande, tractions remplies par le bilan | Fait |
 | UX-02 | « Stop, ça fait mal » seulement pendant l’effort (H19) : étapes d’essais ou de chrono, séance en bref démarrée, chrono, groupe et bilan ; plus pendant l’échauffement ni le retour au calme | Fait |
+| UX-03 | Objectifs spécifiques du cycle (H20) : « À travailler pendant le cycle » dans l’en-tête de la vue Cycle, deux au plus, parmi ceux des accents du cycle ; plus de liste par phase (enregistrés sur chaque phase pour le moteur) | Fait |
 | Phase 4 bis | Organisation par usage : corrections de l’audit (AUD4B-01 à AUD4B-07), puis semaine réelle sur le téléphone seul | En cours |
 
 ## Ouvrir l'app

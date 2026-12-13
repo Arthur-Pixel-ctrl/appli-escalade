@@ -477,7 +477,7 @@ par semaine, niveau, objectif du cycle, « Nouveau cycle ») ; les deux autres p
 doigts · 12 séances · faite », « Phase 2 · puissance · 12 séances · à venir ») et, s’il y a au moins un arrêt ou un
 avertissement, son compte en résumé (`phraseCompte` des entrées de la phase : « 36 signaux d’arrêt, 3 informations »,
 RU-05). Dans une phase
-ouverte : accent, objectifs (« Choisir un objectif » en feuille), 4 lignes de semaine avec leur résumé, leur repère
+ouverte : accent (lu, avec « Changer »), 4 lignes de semaine avec leur résumé, leur repère
 brique et son nombre s’il y a des signaux d’arrêt, et « Ouvrir la semaine {n} » ; le type et la réduction d’une semaine
 restent dans sa ligne (liste de choix en 16 px, RU-11).
 **Large** : O-03, en 3 colonnes à partir de 1 200 px, avec le même résumé et les mêmes repères par semaine.

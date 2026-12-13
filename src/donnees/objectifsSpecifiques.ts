@@ -167,3 +167,13 @@ export function partagentUnMarqueurAQuota(a: ObjectifSpecifiqueType, b: Objectif
   const marqueursB = ficheDe(b).marqueurs
   return ficheDe(a).marqueurs.some((m) => MARQUEURS_A_QUOTA.includes(m) && marqueursB.includes(m))
 }
+
+/**
+ * (UX-03, 13/12) Les objectifs d'un cycle entier : ceux qui vont avec au moins un des accents de ses phases,
+ * sans doublon, ceux qu'on peut choisir automatiquement d'abord. Sans accent choisi, tout le catalogue.
+ */
+export function objectifsPourAccents(accents: (AccentPhase | null)[]): ObjectifSpecifiqueType[] {
+  const choisis = accents.filter((a): a is AccentPhase => a !== null)
+  const liste = OBJECTIFS_SPECIFIQUES.filter((o) => choisis.length === 0 || o.accents.some((a) => choisis.includes(a)))
+  return [...liste.filter((o) => !estProposeSeulementALaMain(o)), ...liste.filter(estProposeSeulementALaMain)]
+}

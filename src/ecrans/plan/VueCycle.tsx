@@ -5,7 +5,7 @@ import { Confirmation } from '../../composants/Confirmation.tsx'
 import { NIVEAUX_DETAIL, type AccentPhase, type Cycle, type DateISO, type NiveauDetail, type ObjectifSpecifique, type PhaseCycle, type SemainePlan, type SeancePlanifiee } from '../../donnees/modele.ts'
 import { ETIQUETTES_NIVEAU } from '../../donnees/niveaux.ts'
 import { ajouterJours, debutPhase, debutSemaine, finCycle } from '../../donnees/plan.ts'
-import { estProposeSeulementALaMain, objectifsPourAccent } from '../../donnees/objectifsSpecifiques.ts'
+import { estProposeSeulementALaMain, objectifsPourAccents } from '../../donnees/objectifsSpecifiques.ts'
 import { AvertissementDuMoteur, type AvertissementsFiche } from '../../composants/FicheSeance.tsx'
 import { Icone } from '../../composants/Icone.tsx'
 import { Repli } from '../../composants/Repli.tsx'
@@ -30,7 +30,8 @@ interface Props {
   aujourdhui: DateISO
   onCycle: (c: Cycle) => void
   onPhase: (p: PhaseCycle) => void
-  onObjectifs: (phaseId: string, choisis: ObjectifChoisi[]) => void
+  /** (UX-03) Les objectifs du cycle : les mêmes pour ses trois phases. */
+  onObjectifs: (choisis: ObjectifChoisi[]) => void
   /** Change le niveau du cycle ; `effacerNiveauxPropres` remet aussi les séances au niveau du cycle. */
   onNiveau: (niveau: NiveauDetail, effacerNiveauxPropres: boolean) => void
   onNouveauCycle: () => void
@@ -59,7 +60,7 @@ export function VueCycle({ cycle, phases, seances, objectifs, aujourdhui, onCycl
   const large = useEcranLarge()
   const [niveauDemande, setNiveauDemande] = useState<NiveauDetail | null>(null)
   const [validation, setValidation] = useState(false)
-  const [phaseObjectifs, setPhaseObjectifs] = useState<PhaseCycle | null>(null)
+  const [objectifsOuverts, setObjectifsOuverts] = useState(false)
   const lignes = useRef(new Map<number, HTMLElement>())
   const enregistrerLigne = useCallback((numero: number, el: HTMLElement | null) => {
     if (el) lignes.current.set(numero, el); else lignes.current.delete(numero)
@@ -72,6 +73,10 @@ export function VueCycle({ cycle, phases, seances, objectifs, aujourdhui, onCycl
   const numeroAOuvrir = position?.numero ?? (aujourdhui > finCycle(cycle) ? cycle.nbSemaines : 1)
 
   const niveauCycle = cycle.niveauDetail ?? 'detaille'
+  // (UX-03, 13/12) Les objectifs sont ceux du cycle : enregistrés sur chaque phase (le moteur les lit par phase),
+  // ils se lisent ici une seule fois.
+  const objectifsCycle = objectifsDuCycle(objectifs)
+  const reglageObjectifs = <ObjectifsDuCycle objectifs={objectifsCycle} onChoisir={() => setObjectifsOuverts(true)} />
 
   // Les deux réglages à boutons, les mêmes dans l'en-tête large et dans le repli étroit.
   const reglageSeances = <SeancesParSemaine cycle={cycle} onCycle={onCycle} />
@@ -97,6 +102,7 @@ export function VueCycle({ cycle, phases, seances, objectifs, aujourdhui, onCycl
         {reglageSeances}
         {reglageNiveau}
         <ObjectifDuCycle cycle={cycle} onChanger={(objectif) => onCycle({ ...cycle, objectif })} />
+        {reglageObjectifs}
       </div>
 
       <div className="plan-actions">
@@ -129,14 +135,12 @@ export function VueCycle({ cycle, phases, seances, objectifs, aujourdhui, onCycl
         cycle={cycle}
         phase={phase}
         seances={seances}
-        objectifs={objectifs.filter((o) => o.phaseId === phase.id)}
         minutesMax={minutesMax}
         numeroEnCours={position?.numero ?? null}
         enregistrerLigne={enregistrerLigne}
         avertissements={avertissements}
         actionsAvertissements={actionsPlan}
         onPhase={onPhase}
-        onChoisirObjectifs={() => setPhaseObjectifs(phase)}
         onOuvrirSemaine={onOuvrirSemaine}
       />
     )
@@ -184,6 +188,7 @@ export function VueCycle({ cycle, phases, seances, objectifs, aujourdhui, onCycl
             {reglageSeances}
             {reglageNiveau}
             <ObjectifDuCycle cycle={cycle} onChanger={(objectif) => onCycle({ ...cycle, objectif })} />
+            {reglageObjectifs}
             <button type="button" id="plan-nouveau-cycle" className="bouton-second" onClick={onNouveauCycle}>Nouveau cycle</button>
           </div>
         </Repli>
@@ -209,13 +214,12 @@ export function VueCycle({ cycle, phases, seances, objectifs, aujourdhui, onCycl
         />
       )}
 
-      {phaseObjectifs && phaseObjectifs.accent && (
+      {objectifsOuverts && (
         <ChoisirObjectifs
-          phase={phaseObjectifs}
-          accent={phaseObjectifs.accent}
-          actuels={objectifs.filter((o) => o.phaseId === phaseObjectifs.id)}
-          onGarder={(choisis) => { onObjectifs(phaseObjectifs.id, choisis); setPhaseObjectifs(null) }}
-          onAnnuler={() => setPhaseObjectifs(null)}
+          accents={phases.map((p) => p.accent)}
+          actuels={objectifsCycle}
+          onGarder={(choisis) => { onObjectifs(choisis); setObjectifsOuverts(false) }}
+          onAnnuler={() => setObjectifsOuverts(false)}
         />
       )}
     </div>
@@ -305,8 +309,8 @@ function DebutDuCycle({ cycle, verrouille, sansDates = false, onChanger }: { cyc
     return (
       <div className="pile">
         {!sansDates && <>
-          <p className="libelle">Dates</p>
-          <p className="donnee">{dateLongue(cycle.debut)} → {dateLongue(fin)}</p>
+          <p className="mention">Dates</p>
+          <p className="libelle">{dateLongue(cycle.debut)} → {dateLongue(fin)}</p>
         </>}
         <p className="texte-3">Des séances sont déjà posées : pour décaler le cycle, crée-en un nouveau.</p>
       </div>
@@ -372,24 +376,20 @@ function ObjectifDuCycle({ cycle, onChanger }: { cycle: Cycle; onChanger: (o: Cy
 
 // ——— Colonne d'une phase ———
 
-function ColonnePhase({ etroit, cycle, phase, seances, objectifs, minutesMax, numeroEnCours, enregistrerLigne, avertissements, actionsAvertissements, onPhase, onChoisirObjectifs, onOuvrirSemaine }: {
+function ColonnePhase({ etroit, cycle, phase, seances, minutesMax, numeroEnCours, enregistrerLigne, avertissements, actionsAvertissements, onPhase, onOuvrirSemaine }: {
   etroit: boolean // dans un repli : ni carte ni titre (le repli porte déjà « Phase 1 · … »)
   cycle: Cycle
   phase: PhaseCycle
   seances: SeancePlanifiee[]
-  objectifs: ObjectifSpecifique[]
   minutesMax: number
   numeroEnCours: number | null
   enregistrerLigne: (numero: number, el: HTMLElement | null) => void
   avertissements: AvertissementsDuPlan
   actionsAvertissements: AvertissementsFiche
   onPhase: (p: PhaseCycle) => void
-  onChoisirObjectifs: () => void
   onOuvrirSemaine: (numero: number) => void
 }) {
   const idTitre = useId()
-  const idAideObjectifs = useId()
-  const pleine = objectifs.length >= NB_OBJECTIFS_MAX
   const [reglerSemaines, setReglerSemaines] = useState(false)
   const debut = debutPhase(cycle, phase)
   // Rattachés à la phase seule (ni semaine ni séance) : on les ouvre ici, au niveau le plus précis.
@@ -429,20 +429,6 @@ function ColonnePhase({ etroit, cycle, phase, seances, objectifs, minutesMax, nu
       </Reglage>
       {phase.accent === null && <p className="annotation">Choisis l’accent de la phase</p>}
 
-      <div className="pile">
-        <p className="libelle">Objectifs de la phase</p>
-        {objectifs.length === 0
-          ? <p className="texte-3">Aucun objectif choisi.</p>
-          : <ul className="liste-simple">{objectifs.map((o) => <li key={o.id}>{o.libelle}</li>)}</ul>}
-        <button type="button" className="bouton-second" disabled={phase.accent === null || pleine} aria-describedby={idAideObjectifs} onClick={onChoisirObjectifs}>
-          Choisir un objectif
-        </button>
-        <p className="texte-3" id={idAideObjectifs}>
-          {phase.accent === null
-            ? 'Choisis d’abord l’accent de la phase.'
-            : pleine ? 'Deux objectifs au plus par phase : retire-en un pour en choisir un autre.' : `${objectifs.length} sur ${NB_OBJECTIFS_MAX}`}
-        </p>
-      </div>
 
       {duNiveauPhase.length > 0 && (
         <div className="pile" aria-label={`Avertissements de la phase ${phase.ordre}`}>
@@ -588,11 +574,11 @@ function ChangerNiveau({ niveau, nbAvecNiveauPropre, onRester, onChanger }: {
   )
 }
 
-// Fenêtre O-09 : 0 à 2 objectifs. On avertit sans bloquer : pas de filtrage par prérequis ici (la règle P-12 le signalera).
-function ChoisirObjectifs({ phase, accent, actuels, onGarder, onAnnuler }: {
-  phase: PhaseCycle
-  accent: AccentPhase
-  actuels: ObjectifSpecifique[]
+// Fenêtre O-09 : 0 à 2 objectifs pour tout le cycle (UX-03). On avertit sans bloquer : pas de filtrage par prérequis
+// ici (la règle P-12 le signalera).
+function ChoisirObjectifs({ accents, actuels, onGarder, onAnnuler }: {
+  accents: (AccentPhase | null)[]
+  actuels: ObjectifChoisi[]
   onGarder: (choisis: ObjectifChoisi[]) => void
   onAnnuler: () => void
 }) {
@@ -600,7 +586,7 @@ function ChoisirObjectifs({ phase, accent, actuels, onGarder, onAnnuler }: {
   // Le retour du système ferme la fenêtre, comme Échap (RU-09, audit de fin de phase 4 bis, I-4).
   useRetourSysteme(() => { onAnnuler() })
   const idTitre = useId()
-  const [choisis, setChoisis] = useState<ObjectifChoisi[]>(() => actuels.map((o) => ({ modeleId: o.modeleId, libelle: o.libelle })))
+  const [choisis, setChoisis] = useState<ObjectifChoisi[]>(() => actuels)
   const [mien, setMien] = useState('')
   useEffect(() => {
     const retour = document.activeElement as HTMLElement | null
@@ -609,7 +595,7 @@ function ChoisirObjectifs({ phase, accent, actuels, onGarder, onAnnuler }: {
   }, [])
 
   const pleine = choisis.length >= NB_OBJECTIFS_MAX
-  const propositions = objectifsPourAccent(accent)
+  const propositions = objectifsPourAccents(accents)
   const dejaChoisi = (id: string) => choisis.some((c) => c.modeleId === id)
   const mesObjectifs = choisis.filter((c) => !propositions.some((o) => o.id === c.modeleId))
   const basculer = (id: string, nom: string) => {
@@ -625,9 +611,10 @@ function ChoisirObjectifs({ phase, accent, actuels, onGarder, onAnnuler }: {
   return (
     <dialog ref={dialogue} className="confirmation fenetre-large" aria-labelledby={idTitre} onCancel={(e) => { e.preventDefault(); onAnnuler() }}>
       <div className="fiche pile-large">
-        <h2 id={idTitre} className="titre moyen">Objectifs de la phase {phase.ordre}</h2>
+        <h2 id={idTitre} className="titre moyen">Objectifs du cycle</h2>
+        <p className="texte-3">Facultatif. Un ou deux points à travailler pendant tout le cycle, en plus de l’accent de chaque phase.</p>
         <p className="mention" aria-live="polite">{choisis.length} sur {NB_OBJECTIFS_MAX}</p>
-        {pleine && <p className="texte-3">Deux objectifs au plus par phase : retire-en un pour en choisir un autre.</p>}
+        {pleine && <p className="texte-3">Deux objectifs au plus : retire-en un pour en choisir un autre.</p>}
 
         <ul className="liste-objectifs">
           {propositions.map((o) => {
@@ -665,5 +652,31 @@ function ChoisirObjectifs({ phase, accent, actuels, onGarder, onAnnuler }: {
         </div>
       </div>
     </dialog>
+  )
+}
+
+// (UX-03) Un objectif du cycle est enregistré sur chaque phase : on le lit une fois (même fiche, même libellé).
+function objectifsDuCycle(objectifs: ObjectifSpecifique[]): ObjectifChoisi[] {
+  const vus = new Map<string, ObjectifChoisi>()
+  for (const o of objectifs) {
+    const cle = `${o.modeleId ?? ''}|${o.libelle}`
+    if (!vus.has(cle)) vus.set(cle, { ...(o.modeleId ? { modeleId: o.modeleId } : {}), libelle: o.libelle })
+  }
+  return [...vus.values()]
+}
+
+// Les objectifs du cycle, lus comme une information ; « Choisir » ou « Changer » ouvre la fenêtre O-09.
+function ObjectifsDuCycle({ objectifs, onChoisir }: { objectifs: ObjectifChoisi[]; onChoisir: () => void }) {
+  if (objectifs.length === 0) {
+    return <button type="button" className="bouton-texte bouton-aligne" onClick={onChoisir}>Ajouter un point à travailler</button>
+  }
+  return (
+    <div className="reglage">
+      <div className="reglage-ligne">
+        <p className="mention">À travailler pendant le cycle</p>
+        <p className="libelle reglage-valeur">{objectifs.map((o) => o.libelle).join(' · ')}</p>
+        <button type="button" className="bouton-discret" aria-label="Changer : points à travailler" onClick={onChoisir}>Changer</button>
+      </div>
+    </div>
   )
 }

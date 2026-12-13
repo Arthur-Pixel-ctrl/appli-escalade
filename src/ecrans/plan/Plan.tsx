@@ -247,21 +247,31 @@ export function Plan({ onOuvrirProfil, semaineInitiale, preparerInitial, seanceI
     setDonnees((d) => d && { ...d, phases: d.phases.map((x) => (x.id === p.id ? p : x)) })
     sauver(`phase-${p.id}`, () => enregistrerPhase(p))
   }
-  const changerObjectifs = (phaseId: string, choisis: ObjectifChoisi[]) => {
+  // (UX-03, 13/12) Les objectifs sont ceux du cycle : la même liste est enregistrée sur chacune de ses phases,
+  // parce que le moteur de vérification les lit phase par phase (quotas, P-10 à P-12, W-18).
+  const changerObjectifs = (choisis: ObjectifChoisi[]) => {
     if (!donnees) return
     const maintenant = new Date().toISOString()
-    const anciens = donnees.objectifs.filter((o) => o.phaseId === phaseId)
-    // Un objectif déjà là (même fiche, même libellé) garde son identifiant ; les autres sont nouveaux.
-    const nouveaux: ObjectifSpecifique[] = choisis.map((c) => anciens.find((o) => o.modeleId === c.modeleId && o.libelle === c.libelle) ?? {
-      id: crypto.randomUUID(), versionFormat: 1, creeLe: maintenant, modifieLe: maintenant, phaseId, libelle: c.libelle,
-      ...(c.modeleId ? { modeleId: c.modeleId } : {}),
+    const parPhase = donnees.phases.map((phase) => {
+      const anciens = donnees.objectifs.filter((o) => o.phaseId === phase.id)
+      // Un objectif déjà là (même fiche, même libellé) garde son identifiant ; les autres sont nouveaux.
+      const nouveaux: ObjectifSpecifique[] = choisis.map((c) => anciens.find((o) => o.modeleId === c.modeleId && o.libelle === c.libelle) ?? {
+        id: crypto.randomUUID(), versionFormat: 1, creeLe: maintenant, modifieLe: maintenant, phaseId: phase.id, libelle: c.libelle,
+        ...(c.modeleId ? { modeleId: c.modeleId } : {}),
+      })
+      return {
+        nouveaux,
+        retires: anciens.filter((o) => !nouveaux.some((n) => n.id === o.id)),
+        ajoutes: nouveaux.filter((n) => !anciens.some((o) => o.id === n.id)),
+      }
     })
-    const retires = anciens.filter((o) => !nouveaux.some((n) => n.id === o.id))
-    const ajoutes = nouveaux.filter((n) => !anciens.some((o) => o.id === n.id))
-    setDonnees((d) => d && { ...d, objectifs: [...d.objectifs.filter((o) => o.phaseId !== phaseId), ...nouveaux] })
-    sauver(`objectifs-${phaseId}`, async () => {
-      for (const o of retires) await supprimer('objectifsSpecifiques', o.id)
-      for (const o of ajoutes) await ecrire('objectifsSpecifiques', o)
+    const idsPhases = new Set(donnees.phases.map((p) => p.id))
+    setDonnees((d) => d && { ...d, objectifs: [...d.objectifs.filter((o) => !idsPhases.has(o.phaseId)), ...parPhase.flatMap((x) => x.nouveaux)] })
+    sauver(`objectifs-${donnees.cycle.id}`, async () => {
+      for (const { retires, ajoutes } of parPhase) {
+        for (const o of retires) await supprimer('objectifsSpecifiques', o.id)
+        for (const o of ajoutes) await ecrire('objectifsSpecifiques', o)
+      }
     })
   }
   // Séances posées, copiées, déplacées ou retirées depuis la vue Phase.

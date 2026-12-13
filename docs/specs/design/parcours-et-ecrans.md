@@ -79,7 +79,7 @@ Rien n’est jamais effacé de l’appareil pendant la reprise.
 2. **O-13 Nouveau cycle** : date, séances par semaine, accents proposés, puis **niveau de détail** proposé selon les
    accents ; « Commencer vide » (ou « Proposer un plan » : le générateur remplit les 12 semaines en brouillon, à
    retoucher ensuite).
-3. **O-03 Vue Cycle** : séances par semaine (2 à 5), accent de chaque phase, jusqu’à 2 objectifs par phase, réglage de
+3. **O-03 Vue Cycle** : séances par semaine (2 à 5), accent de chaque phase, jusqu’à 2 objectifs pour tout le cycle (H20), réglage de
    la semaine allégée.
 4. **O-04 Vue Phase** : poser des séances sur les jours de la semaine 1 ; « Recopier la semaine 1 sur les semaines 2
    et 3 ».
@@ -371,8 +371,9 @@ Libellé à l’écran : « Cycle ». En-tête commun, cycle montré, étroit, r
   - « Niveau : Grandes lignes » (choix encre Simple / Grandes lignes / Détaillé) ; changer ouvre la fenêtre « Passer le
     cycle en {niveau} ? » : « Les séances suivront ce niveau. Rien n’est effacé. {n} séances gardent leur propre
     niveau. », action « Changer le niveau », « Rester », lien « Les passer aussi en {niveau} ».
-- **Objectifs de la phase** : « Choisir un objectif » ouvre O-09 ; au plus 2 ; au-delà : « Deux objectifs au plus par
-  phase : retire-en un pour en choisir un autre. » ; sans accent : « Choisis d’abord l’accent de la phase. »
+- **À travailler pendant le cycle** (H20, 13/12) : dans l’en-tête du cycle, « Ajouter un point à travailler » ouvre O-09 ;
+  une fois choisis, ils se lisent en une ligne avec « Changer » ; au plus 2 pour tout le cycle, enregistrés sur chaque
+  phase pour le moteur de vérification. Plus de liste par phase.
 - **Action principale** : « Ouvrir la semaine en cours » (ou « Ouvrir la semaine 1 » avant le début).
 - **Avertissements** : le résumé en tête (`organisation-par-usage.md` § 7.4 : ligne chiffrée, signaux d’arrêt regroupés
   avec « Ouvrir la semaine {n} », H8) ; sous lui, la ligne « Ton profil ne dit pas encore : … » si un S-03 du plan vient
@@ -555,7 +556,7 @@ Structure étroite (page, formulaire en une colonne, questions de sécurité jam
 ### O-09 Choisir les objectifs d’une phase
 Feuille sous 600 px, fenêtre au-dessus ; ouverte depuis la vue Cycle ou la vue Phase.
 - **But** : choisir jusqu’à 2 objectifs spécifiques.
-- **Contenu** : titre « Objectifs de la phase {n} » ; liste proposée par les règles selon l’accent et le profil
+- **Contenu** : titre « Objectifs du cycle » (H20) ; liste proposée par les règles selon les accents des phases du cycle et le profil
   (libellé, pourquoi il va avec l’accent, test repère associé) ; un objectif proposé seulement à la main porte
   l’étiquette « À la main seulement » et, s’il y a lieu, l’avertissement « À choisir avec prudence » ; champ « Écrire le
   mien » avec « Ajouter le mien ». Compteur « 1 sur 2 ».

@@ -8,6 +8,7 @@ import {
   objectifParId,
   objectifVersVerif,
   objectifsPourAccent,
+  objectifsPourAccents,
   partagentUnMarqueurAQuota,
 } from './objectifsSpecifiques.ts'
 
@@ -137,5 +138,17 @@ describe('objectifVersVerif', () => {
     const v = objectifVersVerif(objectifParId('OS-01')!)
     v.marqueurs.push('maximale')
     expect(protocoleParId('doigts-abrahangs')!.marqueurs).toEqual(['poutre', 'bidoigts'])
+  })
+})
+
+describe('objectifsPourAccents (objectifs du cycle, UX-03)', () => {
+  it('réunit les objectifs des accents du cycle, sans doublon', () => {
+    const union = objectifsPourAccents(['doigts', 'puissance', 'resistance'])
+    const attendus = new Set([...objectifsPourAccent('doigts'), ...objectifsPourAccent('puissance'), ...objectifsPourAccent('resistance')].map((o) => o.id))
+    expect(new Set(union.map((o) => o.id))).toEqual(attendus)
+    expect(union.length).toBe(attendus.size)
+  })
+  it('sans accent choisi : tout le catalogue', () => {
+    expect(objectifsPourAccents([null, null, null]).length).toBe(OBJECTIFS_SPECIFIQUES.length)
   })
 })
