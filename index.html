@@ -2,6 +2,11 @@
 <html lang="fr">
   <head>
     <meta charset="UTF-8" />
+    <!-- Politique de sécurité : la page ne parle qu'à elle-même, à Supabase (synchro) et à l'API Claude (entraîneur virtuel).
+         Elle limite les dégâts si un script étranger s'invitait dans la page et voulait envoyer la clé API ailleurs.
+         Styles : 'unsafe-inline' car React pose des styles dynamiques ; data: pour le grain et les petites polices intégrées.
+         Pas de 'unsafe-eval'. En développement, vite.config.ts retire cette balise (Vite injecte des scripts en ligne). -->
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; connect-src 'self' https://*.supabase.co https://api.anthropic.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'" />
     <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <!-- = --fond dans index.css -->
