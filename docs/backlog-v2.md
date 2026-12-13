@@ -273,7 +273,7 @@ Les deux tâches touchent des fichiers distincts et peuvent tourner en parallèl
   - Texte contenant « perte de poids » → `afficher` le refus standard.
 - **Piège** : le moteur reçoit `origine: 'assistant'` : S-02 passe en `fort`.
 
-#### C-07 · Du brouillon au plan : élément par élément
+#### C-07 · Du brouillon au plan : élément par élément — fait le 13/12 (`appliquerElement(element, planActuel, env, niveauCycle?, philosophie?)` : `env` porte les fiches, l’horodatage et la trace de la demande ; les ids des documents viennent du plan développé)
 - **Modèle** : Sonnet · **Dépend de** : E-12, C-01, F2-12, N-01 (E-15 en parallèle : C-07 ne l'appelle pas).
 - **Objectif** : découper une réponse de l'assistant en éléments que l'utilisateur garde, modifie ou rejette un par un (O-10), et appliquer un élément gardé au plan enregistré, de façon annulable.
 - **Lire** : `docs/specs/entrainement/assistant-ia.md` (D.4, D.5, D.9) ; `docs/specs/design/parcours-et-ecrans.md` (P4, O-10) ; `docs/specs/niveaux-de-detail.md` (§ 1.1, § 1.7, § 5) ; `src/assistant/format.ts`, `src/assistant/developperBrouillon.ts` ; `src/regles/passerelles.ts` ; `src/donnees/plan.ts`, `src/donnees/niveaux.ts`.

@@ -21,8 +21,8 @@ import type {
   JourSemaine, Operation, SeanceBrouillon,
 } from './format.ts'
 
-type Fiches = Record<string, FicheVerif>
-type SemaineAllegee = 'decharge' | 'affutage'
+export type Fiches = Record<string, FicheVerif>
+export type SemaineAllegee = 'decharge' | 'affutage'
 
 const JOURS: JourSemaine[] = ['lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi', 'dimanche']
 
@@ -37,10 +37,10 @@ const parDate = (a: SeanceVerif, b: SeanceVerif): number => (a.date < b.date ? -
 
 // ——— 1. Une séance du brouillon devient une séance planifiée (le moule de seanceDepuisType) ———
 
-interface PlaceSeance { id: string; date: string; semaine: 1 | 2 | 3 | 4 }
+export interface PlaceSeance { id: string; date: string; semaine: 1 | 2 | 3 | 4 }
 
 /** Une étape du brouillon (ou du plan) : recopiée depuis la fiche. Un exercice personnel n’a pas de protocole : on garde son nom et sa durée. */
-function etapeDepuis(e: EtapeBrouillon | EtapeVerif, id: string, fiches: Fiches): EtapeSeance {
+export function etapeDepuis(e: EtapeBrouillon | EtapeVerif, id: string, fiches: Fiches): EtapeSeance {
   const protocole = protocoleParId(e.ficheId)
   let etape: EtapeSeance
   if (protocole) {
@@ -60,7 +60,7 @@ function etapeDepuis(e: EtapeBrouillon | EtapeVerif, id: string, fiches: Fiches)
 }
 
 /** Plusieurs étapes : l’identifiant est celui de la fiche, suivi de -2, -3… si elle revient. */
-function etapesDepuis(liste: (EtapeBrouillon | EtapeVerif)[], fiches: Fiches, prefixe = ''): EtapeSeance[] {
+export function etapesDepuis(liste: (EtapeBrouillon | EtapeVerif)[], fiches: Fiches, prefixe = ''): EtapeSeance[] {
   const vus = new Map<string, number>()
   return liste.map((e) => {
     const n = (vus.get(e.ficheId) ?? 0) + 1
@@ -146,7 +146,7 @@ function suspendreModules(s: SeancePlanifiee, fiches: Fiches): SeancePlanifiee {
   return s
 }
 
-function allegerPlanifiee(s: SeancePlanifiee, pct: number, type: SemaineAllegee, fiches: Fiches): SeancePlanifiee {
+export function allegerPlanifiee(s: SeancePlanifiee, pct: number, type: SemaineAllegee, fiches: Fiches): SeancePlanifiee {
   return suspendreModules(allegerSeance(s, pct, type === 'decharge' ? 'allegee' : 'affutage', fiches), fiches)
 }
 
@@ -167,7 +167,7 @@ function developperSeancesDeSemaine(
   })
 }
 
-const reductionDe = (reductionPct: number | undefined): number => reductionPct ?? REGLES_PAR_DEFAUT.dechargeReductionPct
+export const reductionDe = (reductionPct: number | undefined): number => reductionPct ?? REGLES_PAR_DEFAUT.dechargeReductionPct
 
 // ——— 3. Cycle, bloc, semaine ———
 
