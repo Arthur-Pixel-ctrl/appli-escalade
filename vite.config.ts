@@ -1,6 +1,14 @@
 import react from '@vitejs/plugin-react'
 import { VitePWA } from 'vite-plugin-pwa'
-import { defineConfig } from 'vitest/config'
+import { defineConfig, type Plugin } from 'vitest/config'
+
+// En développement, Vite et React injectent des scripts en ligne que la politique de sécurité de index.html bloquerait.
+// On retire donc la balise `Content-Security-Policy` en développement ; la version construite la garde.
+const sansCspEnDeveloppement: Plugin = {
+  name: 'sans-csp-en-developpement',
+  apply: 'serve',
+  transformIndexHtml: (html) => html.replace(/<meta http-equiv="Content-Security-Policy"[^>]*>/, ''),
+}
 
 // Configuration de l'outil de construction (Vite).
 export default defineConfig({
@@ -9,6 +17,7 @@ export default defineConfig({
   // Date de construction, affichée dans le profil pour savoir quelle version tourne.
   define: { __VERSION__: JSON.stringify(new Date().toISOString()) },
   plugins: [
+    sansCspEnDeveloppement,
     react(),
     // Rend l'app installable sur téléphone et utilisable hors ligne.
     VitePWA({
