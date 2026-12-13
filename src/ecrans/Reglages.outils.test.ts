@@ -4,7 +4,7 @@ import { base, exporterDonnees } from '../donnees/base.ts'
 import { TABLES_SYNCHRONISEES, lireAppareil, ecrire } from '../donnees/stockage.ts'
 import {
   changerMemorisation, enregistrerCle, enregistrerModele, enregistrerRegles, lireCle, lireReglages, masquerCle,
-  memoriserCleActive, modeleDepuis, oublierCleEnMemoire, reglesDepuis, ressembleAUneCle, supprimerCle,
+  memoriserCleActive, modeleDepuis, enregistrerEtatCle, formaterEtatCle, lireEtatCle, oublierCleEnMemoire, reglesDepuis, ressembleAUneCle, supprimerCle,
   MODELE_HAIKU, MODELE_SONNET,
 } from './Reglages.outils.ts'
 
@@ -109,5 +109,37 @@ describe('règles et modèle', () => {
 
   it('Haiku tant que rien n’est choisi', () => {
     expect(modeleDepuis(undefined)).toBe(MODELE_HAIKU)
+  })
+})
+
+describe('état de vérification de la clé', () => {
+  it('rien tant que la clé n’a pas été vérifiée', async () => {
+    expect(await lireEtatCle()).toBeUndefined()
+    expect(formaterEtatCle(undefined, new Date('2026-12-13T10:00:00Z'))).toBe('')
+  })
+
+  it('garde le résultat et la date, jamais la clé', async () => {
+    await enregistrerCle(CLE, true)
+    await enregistrerEtatCle('verifiee', '2026-11-17T18:32:00.000Z')
+    expect(await lireEtatCle()).toEqual({ etat: 'verifiee', le: '2026-11-17T18:32:00.000Z' })
+    expect(JSON.stringify(await lireAppareil('cleApiEtat'))).not.toContain(CLE)
+    expect(JSON.stringify(await lireAppareil('cleApiEtat'))).not.toContain('sk-ant')
+  })
+
+  it('se formate en date courte française', () => {
+    const maintenant = new Date('2026-12-13T10:00:00Z')
+    expect(formaterEtatCle({ etat: 'verifiee', le: '2026-11-17T18:32:00.000Z' }, maintenant)).toBe('Vérifiée le 17 nov.')
+    expect(formaterEtatCle({ etat: 'refusee', le: '2026-11-17T18:32:00.000Z' }, maintenant)).toBe('Refusée le 17 nov.')
+    expect(formaterEtatCle({ etat: 'verifiee', le: '2025-11-17T18:32:00.000Z' }, maintenant)).toBe('Vérifiée le 17 nov. 2025')
+  })
+
+  it('s’efface quand la clé change ou est retirée', async () => {
+    await enregistrerCle(CLE, true)
+    await enregistrerEtatCle('refusee', '2026-11-17T18:32:00.000Z')
+    await enregistrerCle('sk-ant-autre-1111', true)
+    expect(await lireEtatCle()).toBeUndefined()
+    await enregistrerEtatCle('verifiee', '2026-11-17T18:32:00.000Z')
+    await supprimerCle()
+    expect(await lireEtatCle()).toBeUndefined()
   })
 })

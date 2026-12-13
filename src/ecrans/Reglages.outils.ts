@@ -1,7 +1,7 @@
 // Petites fonctions des réglages (règles de sécurité, clé de l'entraîneur virtuel), à part pour les tester sans écran.
 // La clé API Claude d'Arthur reste sur cet appareil : elle n'est écrite que dans la table `appareil`
 // (jamais synchronisée, jamais exportée), jamais affichée en entier, jamais écrite dans la console ni dans une adresse.
-import type { Reglages } from '../donnees/modele.ts'
+import type { Horodatage, Reglages } from '../donnees/modele.ts'
 import { ecrire, ecrireAppareil, effacerAppareil, lireAppareil, lireUn } from '../donnees/stockage.ts'
 
 export const MODELE_HAIKU = 'claude-haiku-5-5'
@@ -92,6 +92,35 @@ export async function supprimerCle(): Promise<void> {
   cleEnMemoire = null
   await effacerAppareil('cleApiClaude')
   await effacerAppareil('cleApiEtat')
+}
+
+// ——— État de vérification de la clé ———
+
+export interface EtatCle { etat: 'verifiee' | 'refusee'; le: Horodatage }
+
+/** Dernier résultat de « Vérifier la clé », ou rien si la clé n'a jamais été vérifiée. */
+export async function lireEtatCle(): Promise<EtatCle | undefined> {
+  const brut = await lireAppareil<EtatCle>('cleApiEtat')
+  if (brut && (brut.etat === 'verifiee' || brut.etat === 'refusee') && typeof brut.le === 'string') return brut
+  return undefined
+}
+
+/** Garde le résultat et la date, jamais la clé. */
+export async function enregistrerEtatCle(etat: EtatCle['etat'], le: Horodatage): Promise<EtatCle> {
+  const valeur: EtatCle = { etat, le }
+  await ecrireAppareil('cleApiEtat', valeur)
+  return valeur
+}
+
+/** « Vérifiée le 17 nov. » ou « Refusée le 17 nov. » ; année ajoutée seulement si ce n'est pas l'année en cours. */
+export function formaterEtatCle(etat: EtatCle | undefined, aujourdhui: Date): string {
+  if (!etat) return ''
+  const date = new Date(etat.le)
+  if (Number.isNaN(date.getTime())) return ''
+  const options: Intl.DateTimeFormatOptions = date.getFullYear() === aujourdhui.getFullYear()
+    ? { day: 'numeric', month: 'short' } : { day: 'numeric', month: 'short', year: 'numeric' }
+  const jour = new Intl.DateTimeFormat('fr-FR', options).format(date)
+  return `${etat.etat === 'verifiee' ? 'Vérifiée' : 'Refusée'} le ${jour}`
 }
 
 /** Pour les tests : oublie la clé gardée en mémoire. */

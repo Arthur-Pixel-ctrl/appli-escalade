@@ -1,10 +1,11 @@
 import { useEffect, useId, useState } from 'react'
 import { Confirmation } from '../composants/Confirmation.tsx'
 import { Repli } from '../composants/Repli.tsx'
+import { ErreurAssistant, verifierCle } from '../assistant/appel.ts'
 import {
   MODELE_HAIKU, MODELE_SONNET, REDUCTIONS_DECHARGE, changerMemorisation, enregistrerCle, enregistrerModele, enregistrerRegles,
-  lireCle, lireReglages, masquerCle, memoriserCleActive, modeleDepuis, reglesDepuis, ressembleAUneCle, supprimerCle,
-  type ReglesChoisies,
+  enregistrerEtatCle, formaterEtatCle, lireCle, lireEtatCle, lireReglages, masquerCle, memoriserCleActive, modeleDepuis, reglesDepuis, ressembleAUneCle, supprimerCle,
+  type EtatCle, type ReglesChoisies,
 } from './Reglages.outils.ts'
 
 // Les deux sections du Profil qui ont leur propre état. Chacune porte son repli : son résumé se met à jour
@@ -60,11 +61,15 @@ export function SectionEntraineur() {
   const [modele, setModele] = useState(MODELE_HAIKU)
   const [confirmer, setConfirmer] = useState(false)
   const [message, setMessage] = useState('')
+  const [etatCle, setEtatCle] = useState<EtatCle | undefined>()
+  const [verification, setVerification] = useState(false)
+  const [erreurVerif, setErreurVerif] = useState('')
 
   useEffect(() => {
     void (async () => {
       try {
         setCleEnregistree(await lireCle())
+        setEtatCle(await lireEtatCle())
         setMemoriser(await memoriserCleActive())
         setModele(modeleDepuis(await lireReglages()))
       } catch { /* l'écran reste utilisable : on repart des valeurs par défaut */ }
@@ -78,11 +83,25 @@ export function SectionEntraineur() {
     if (cle === '') { setMessage('Colle ta clé dans le champ.'); return }
     try {
       await enregistrerCle(cle, memoriser)
-      setCleEnregistree(cle)
+      setCleEnregistree(cle); setEtatCle(undefined); setErreurVerif('')
       setSaisie(''); setAfficher(false)
       // On avertit sans bloquer : la clé est gardée même si elle a un format inattendu.
       setMessage(ressembleAUneCle(cle) ? 'Clé enregistrée sur cet appareil.' : 'Clé enregistrée. Elle ne commence pas par « sk-ant- » : vérifie que c’est la bonne.')
     } catch { setMessage('La clé n’a pas pu être enregistrée. Réessaie.') }
+  }
+  const verifier = async () => {
+    if (!cleEnregistree || verification) return
+    setErreurVerif('')
+    if (navigator.onLine === false) { setErreurVerif('Tu es hors ligne : la vérification a besoin du réseau.'); return }
+    setVerification(true)
+    try {
+      const { etat } = await verifierCle({ cle: cleEnregistree })
+      setEtatCle(await enregistrerEtatCle(etat, new Date().toISOString()))
+    } catch (e) {
+      // Panne ou limite : on n'enregistre rien, la clé n'est pas jugée.
+      setErreurVerif(e instanceof ErreurAssistant ? e.message : 'La vérification n’a pas pu se faire. Réessaie.')
+    }
+    setVerification(false)
   }
   const choisirModele = async (m: string) => {
     setModele(m)
@@ -96,6 +115,11 @@ export function SectionEntraineur() {
           <div className="pile">
             <p className="libelle">Clé API Claude</p>
             <p className="donnee" data-testid="cle-masquee">{masquerCle(cleEnregistree)}</p>
+            {etatCle && <p className="texte-3" data-testid="cle-etat">{formaterEtatCle(etatCle, new Date())}</p>}
+            <button type="button" className="bouton-second" aria-busy={verification} onClick={() => void verifier()}>
+              {verification ? 'Vérification…' : 'Vérifier la clé'}
+            </button>
+            {erreurVerif && <p className="mention" role="status" aria-live="polite">{erreurVerif}</p>}
             <button type="button" className="bouton-texte" onClick={() => setConfirmer(true)}>Retirer la clé</button>
           </div>
         ) : (
@@ -108,6 +132,7 @@ export function SectionEntraineur() {
             <button type="button" className="bouton-second" onClick={enregistrer}>Enregistrer la clé</button>
           </div>
         )}
+        <p className="texte-3">Crée dans la Console Claude (platform.claude.com) une clé réservée à cette app, avec une date d’expiration et une limite de dépense. Retire-la au moindre doute.</p>
         <p className="texte-3" id={idAide}>Elle reste sur cet appareil. Elle n’est jamais envoyée à notre serveur ni synchronisée, ni mise dans tes sauvegardes. Chaque demande à l’entraîneur est payée avec ta clé.</p>
 
         <label className="case">

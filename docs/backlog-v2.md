@@ -160,7 +160,7 @@ Spécifications : `docs/specs/entrainement/assistant-ia.md` (D.1 à D.10), `docs
 
 ## Vague 5.1
 
-#### C-06 · Appel de l'assistant : clé, modèle, coût estimé — fait le 13/12 sauf l'étape 3 (Profil) et les conseils à la saisie (écart 5 de `architecture-v2.md` § 13), à faire avec D-23
+#### C-06 · Appel de l'assistant : clé, modèle, coût estimé — fait le 13/12
 - **Modèle** : Sonnet · **Dépend de** : D-20 (faite) · Décisions B5, B6 ; H1.
 - **Objectif** : l'appel à l'API Claude depuis le navigateur avec la clé de l'utilisateur, la vérification de la clé, le coût estimé avant chaque demande, la protection de la page.
 - **Lire** : `docs/architecture-v2.md` § 5.1, § 5.2, § 5.4, § 8 ; `docs/specs/design/organisation-par-usage.md` § 13 ; `src/donnees/stockage.ts` (`lireAppareil`, `ecrireAppareil`) ; `src/ecrans/Reglages.outils.ts` (clé, `MODELE_HAIKU`, `MODELE_SONNET`, `modeleDepuis`) ; `src/ecrans/ProfilSections.tsx` (section « Entraîneur virtuel »).
