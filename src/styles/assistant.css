@@ -1,0 +1,89 @@
+/* Panneau « Entraîneur virtuel » (D-23, O-10, R-10). Variables de index.css uniquement. */
+
+/* Le Plan et le panneau côte à côte sur large ; sinon l'enveloppe n'existe pas (display: contents). */
+.plan-et-entraineur { display: contents; }
+@media (min-width: 1024px) {
+  .plan-et-entraineur.avec-panneau { display: grid; grid-template-columns: minmax(0, 1fr) 404px; gap: var(--espace-5); align-items: start; flex: 1 0 auto; }
+  .plan-et-entraineur.avec-panneau > .ecran { min-width: 0; }
+  /* Le plan garde la place qui lui reste : ses colonnes s'empilent comme sous 1 200 px (la semaine suit déjà la règle de index.css). */
+  .plan-et-entraineur.avec-panneau .plan-phases, .plan-et-entraineur.avec-panneau .plan-entete-grille { grid-template-columns: minmax(0, 1fr); }
+}
+
+.assistant { display: flex; flex-direction: column; gap: var(--espace-4); min-width: 0; }
+.assistant-panneau {
+  position: sticky; top: var(--espace-4); max-height: calc(100dvh - 64px - 2 * var(--espace-4)); overflow-y: auto; overscroll-behavior: contain;
+  margin-top: var(--espace-6); padding: var(--espace-4); background: var(--surface); border: 2px solid var(--texte); border-radius: var(--rayon-carte); box-shadow: var(--ombre-carte);
+}
+.assistant-page { flex: 1; }
+.assistant-tete { display: flex; align-items: center; gap: var(--espace-3); flex-wrap: wrap; }
+.assistant-tete h1, .assistant-tete h2 { flex: 1 1 auto; margin: 0; min-width: 0; }
+.assistant-tete h1:focus, .assistant-tete h2:focus { outline: none; }
+.assistant-tete h1:focus-visible, .assistant-tete h2:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.assistant-fermer { flex: none; width: 48px; min-height: 48px; padding: 0; display: inline-flex; align-items: center; justify-content: center; }
+
+.assistant-conversation { display: flex; flex-direction: column; gap: var(--espace-4); min-width: 0; }
+.assistant-conversation p, .assistant-saisie p { margin: 0; overflow-wrap: anywhere; }
+
+/* Message de l'utilisateur : à droite, fond creux. */
+.assistant-utilisateur { align-self: flex-end; max-width: 90%; padding: var(--espace-3); background: var(--surface-creuse); border-radius: var(--rayon-carte); }
+
+/* Réponse de l'entraîneur : à gauche, liseré sépia. */
+.assistant-reponse { display: flex; flex-direction: column; gap: var(--espace-3); min-width: 0; padding-left: var(--espace-3); border-left: 4px solid var(--annotation); }
+.assistant-reponse p, .assistant-reponse ul, .assistant-reponse ol { margin: 0; }
+.assistant-reponse-tete { display: flex; flex-wrap: wrap; align-items: center; gap: var(--espace-3); }
+.etiquette.sepia { background: transparent; color: var(--annotation); border-color: var(--annotation); }
+.assistant-sources { padding-left: var(--espace-5); display: flex; flex-direction: column; gap: var(--espace-1); overflow-wrap: anywhere; }
+.assistant-sources .bouton-discret { padding: 0 var(--espace-2); }
+
+.assistant-niveau { margin: 0; padding: 0; border: 0; min-width: 0; display: flex; flex-direction: column; gap: var(--espace-2); }
+.assistant-niveau legend { padding: 0; font-weight: 700; margin-bottom: var(--espace-2); }
+
+/* Éléments à trier. */
+.element-liste { list-style: none; padding: 0; display: flex; flex-direction: column; gap: var(--espace-3); }
+.element-proposition { display: flex; flex-direction: column; gap: var(--espace-2); min-width: 0; padding: var(--espace-3); background: var(--surface); border: 2px solid var(--filet-fort); border-radius: var(--rayon-carte); }
+.element-proposition p { margin: 0; overflow-wrap: anywhere; }
+.element-resume { font-weight: 700; }
+/* Gardé : fond résine doux ; rejeté : barré, fond creux pointillé ; ne s'applique plus : grisé. */
+.element-proposition.garde { background: var(--accent-doux); border-color: var(--accent); }
+.element-proposition.rejete { background: var(--surface-creuse); border-style: dashed; }
+.element-proposition.rejete .element-resume { text-decoration: line-through; }
+.element-proposition.perime { background: var(--surface-creuse); color: var(--texte-3); border-style: dashed; }
+.element-statut { display: flex; flex-wrap: wrap; align-items: center; gap: var(--espace-3); }
+.element-statut .bouton-texte { width: auto; padding: 0 var(--espace-3); }
+.element-actions { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--espace-2); }
+.element-actions .bouton-second { min-height: 48px; padding: 0 var(--espace-2); }
+/* « Garder » : encre pleine, jamais en résine. */
+.element-actions .element-garder { background: var(--texte); color: var(--fond); }
+.element-voir { align-self: flex-start; width: auto; padding: 0 var(--espace-3); }
+/* Survol d'un élément : la case visée du plan (contour pointillé résine). Le contour plein vient de « Voir dans le plan ». */
+.zone-visee { outline: 3px dashed var(--accent); outline-offset: 2px; }
+.zone-voulue { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+/* Saisie. */
+.assistant-saisie { display: flex; flex-direction: column; gap: var(--espace-3); min-width: 0; }
+.assistant-saisie textarea, .assistant-etapes textarea { padding: var(--espace-3) 14px; field-sizing: content; min-height: 96px; max-height: 40dvh; resize: vertical; }
+.assistant-demandes { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--espace-2); }
+.assistant-demandes .bouton-second[aria-pressed='true'] { background: var(--texte); color: var(--fond); }
+.assistant-envoyer { width: 100%; }
+.assistant-aide { align-self: flex-start; padding-left: 0; }
+.information-demande { padding: var(--espace-3); background: var(--surface-creuse); border-radius: var(--rayon-controle); }
+
+/* Copier-coller. */
+.assistant-etapes { display: flex; flex-direction: column; gap: var(--espace-3); min-width: 0; padding: var(--espace-3); background: var(--surface-creuse); border-radius: var(--rayon-carte); }
+.assistant-liste-etapes { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: var(--espace-3); }
+.assistant-liste-etapes li { display: flex; flex-direction: column; gap: var(--espace-2); }
+.assistant-lien { display: flex; align-items: center; justify-content: center; text-decoration: none; }
+
+.assistant-reflexion { display: flex; flex-direction: column; gap: var(--espace-3); }
+.assistant-echec { display: flex; flex-direction: column; gap: var(--espace-3); }
+.assistant-echec-actions { display: flex; flex-wrap: wrap; gap: var(--espace-3); align-items: center; }
+.assistant-echec-actions .bouton-second { width: auto; flex: none; padding: 0 var(--espace-5); }
+.assistant-vide { padding: var(--espace-3) 0; }
+
+@media (min-width: 600px) {
+  .assistant-demandes { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (min-width: 1024px) {
+  .assistant-panneau .assistant-demandes { grid-template-columns: minmax(0, 1fr); }
+}
+@media (hover: hover) { .element-proposition:not(.perime):not(.rejete):hover { border-color: var(--texte); } }

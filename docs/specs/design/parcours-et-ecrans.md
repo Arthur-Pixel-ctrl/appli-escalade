@@ -90,9 +90,9 @@ Rien n’est jamais effacé de l’appareil pendant la reprise.
 
 Le plan est enregistré au fil de l’eau ; il arrive sur les autres appareils du compte à la synchronisation suivante.
 
-### P4. Construire ou ajuster avec l’entraîneur virtuel (prévu, phase 5)
-Aujourd’hui, le chemin « Avec l’entraîneur » de U-04 mène à O-13 avec « Proposer un plan » (le générateur, sans clé et
-hors ligne). En phase 5 :
+### P4. Construire ou ajuster avec l’entraîneur virtuel (fait, D-23)
+« Avec l’entraîneur » de U-04 ouvre l’entraîneur virtuel ; le générateur (« Proposer un plan », sans clé et hors ligne)
+reste dans « Sur mesure ». Le parcours :
 1. « Avec l’entraîneur » (U-04) ou le bouton « Entraîneur » de l’en-tête du Plan ouvre **O-10** : panneau à droite sur
    large, le plan reste visible ; page plein écran sous 1 024 px (`organisation-par-usage.md` § 13).
 2. L’utilisateur écrit sa demande ou choisit une demande toute faite (« Brouillon de cycle », « Brouillon de cette
@@ -562,17 +562,17 @@ Feuille sous 600 px, fenêtre au-dessus ; ouverte depuis la vue Cycle ou la vue 
   mien » avec « Ajouter le mien ». Compteur « 1 sur 2 ».
 - **Action principale** : « Garder ces objectifs » ; « Annuler » en second.
 
-### O-10 Panneau de l’assistant, « Entraîneur virtuel » (prévu, phase 5)
+### O-10 Panneau de l’assistant, « Entraîneur virtuel » (fait, D-23)
 Entrées, forme selon la largeur et critère de fin de phase : `organisation-par-usage.md` § 13. Titre à l’écran
 « Entraîneur virtuel » ; à l’écran, l’assistant s’appelle « l’entraîneur » (`organisation-par-usage.md` § 1.5) : les
-textes ci-dessous qui disent « l’assistant » s’aligneront sur ce mot au cadrage de la phase 5.
+textes ci-dessous disent « l’entraîneur » (alignés à la livraison de D-23).
 - **But** : obtenir un brouillon expliqué et sourcé, et le trier élément par élément.
 - **Ouverture** : « Avec l’entraîneur » (U-04) ou le bouton second « Entraîneur » de l’en-tête du Plan. Large : panneau
   de 404 px à droite, le plan reste visible et modifiable. Sous 1 024 px : page plein écran. Fermeture : croix ou
   Échap ; la conversation est gardée le temps de la page.
 - **Deux façons de joindre l’entraîneur** (H23, `assistant-ia.md` D.11) : **copier-coller** avec son compte Claude
   (par défaut) ou **avec une clé API** (option du Profil). Ce qui suit vaut pour les deux, sauf mention.
-- **En-tête** : titre, croix ; avec une clé seulement, mention « CLÉ SUR CET APPAREIL » (jamais repliée).
+- **En-tête** : titre, croix ; avec une clé seulement, mention « CLÉ ENREGISTRÉE ICI » (jamais repliée ; aucun texte ne nomme un appareil).
 - **Zone de conversation** :
   - messages de l’utilisateur à droite, fond creux ;
   - réponses de l’assistant à gauche, liseré sépia, étiquette sépia **« BROUILLON »** et compteur « 2 sur 3 traités » ;
@@ -614,16 +614,15 @@ textes ci-dessous qui disent « l’assistant » s’aligneront sur ce mot au ca
 - **Action principale** : aucune en résine dans le panneau (l’action principale de l’écran reste celle du plan) ;
   « Envoyer » est un bouton second.
 - **États** :
-  - *pas de clé* (mode clé seulement) : « Pour utiliser l’assistant, ajoute ta clé API Claude. Elle reste sur cet
-    appareil. » avec « Ajouter ma clé » (vers la section « Entraîneur virtuel » du Profil) et « Utiliser le
+  - *pas de clé* (mode clé seulement) : « Pour utiliser l’entraîneur, ajoute ta clé API Claude. Elle reste enregistrée ici. » avec « Ajouter ma clé » (vers la section « Entraîneur virtuel » du Profil) et « Utiliser le
     copier-coller » ;
   - *demande en attente* (copier-coller) : les trois étapes, la zone de collage prête, « Abandonner cette demande » ;
-  - *réflexion* : « L’assistant prépare un brouillon… » et trois lignes en silhouette ; bouton « Arrêter » ;
+  - *réflexion* : « L’entraîneur prépare un brouillon… » et trois lignes en silhouette ; bouton « Arrêter » ;
   - *clé refusée* : « Ta clé a été refusée. Vérifie-la dans les réglages. » ;
   - *limite ou crédit atteint* : « Ta clé n’a plus de crédit ou a atteint sa limite. Réessaie plus tard ou vérifie ton
     compte Anthropic. » ;
   - *réponse illisible* : « La réponse n’a pas pu être lue. Rien n’a été changé dans ton plan. » avec « Réessayer » ;
-  - *hors ligne* (mode clé seulement ; en copier-coller l’app n’a pas besoin du réseau) : champ désactivé, « L’assistant a besoin du réseau. Ton plan reste modifiable à la main. » ;
+  - *hors ligne* (mode clé seulement ; en copier-coller l’app n’a pas besoin du réseau) : champ désactivé, « L’entraîneur a besoin du réseau. Ton plan reste modifiable à la main. » ;
   - *proposition sur un plan qui a changé depuis* : éléments devenus impossibles grisés avec « Ne s’applique plus ».
 
 ### O-11 Bilans (prévu, phase 6)
@@ -815,7 +814,7 @@ Les textes du carrefour sont au § 5.4 de `organisation-par-usage.md`, le lexiqu
 | Hors ligne | Hors ligne. Tout est gardé sur cet appareil, l’envoi se fera au retour du réseau. |
 | Quitter une séance | Quitter la séance ? Elle ne sera pas enregistrée. · Quitter · Rester |
 | Pas de plan | Pas encore de plan · Prépare ton cycle ici : l’app peut te le proposer. En attendant, fais une séance libre. · Préparer mon cycle |
-| Entraîneur sans clé (phase 5) | Pour utiliser l’assistant, ajoute ta clé API Claude. Elle reste sur cet appareil. |
+| Entraîneur sans clé (phase 5) | Pour utiliser l’entraîneur, ajoute ta clé API Claude. Elle reste enregistrée ici. |
 | Brouillon de l’entraîneur (phase 5) | Rien n’est appliqué tant que tu ne gardes pas. |
 | Prérequis non rempli | Prérequis : 10 tractions strictes demandées. Tu peux l’ajouter quand même. |
 | Valeur inconnue | Pas renseigné : compte comme non rempli, par prudence. |

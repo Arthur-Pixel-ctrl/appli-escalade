@@ -27,7 +27,7 @@ export function CommentPreparer({ aUnCycle, onRetour, onChoisir, onExercices }: 
 
       {/* Une seule action principale : « Avec l’entraîneur » ; « Sur mesure » est un bouton second. */}
       <div className="preparer-chemins">
-        <button type="button" className="bouton principal" onClick={() => onChoisir('entraineur')}>
+        <button type="button" id="plan-avec-entraineur" className="bouton principal" onClick={() => onChoisir('entraineur')}>
           <strong>Avec l’entraîneur</strong>
           <span>L’app te propose un cycle d’après ton profil et les règles d’entraînement. Tu le retouches ensuite.</span>
         </button>

@@ -294,7 +294,7 @@ Les deux tâches touchent des fichiers distincts et peuvent tourner en parallèl
 
 ## Vague 5.4
 
-#### D-23 · Panneau de l'assistant (« Entraîneur virtuel »)
+#### D-23 · Panneau de l'assistant (« Entraîneur virtuel ») — fait le 13/12
 - **Modèle** : Sonnet · **Dépend de** : D-16, D-18, D-20, E-14 (faites), E-13, E-15, C-06, C-07, CC-01, CC-02, M-3.
 - **Objectif** : l'écran O-10, à toutes les largeurs, dans les deux modes (H23, `assistant-ia.md` D.11).
 - **Lire** : `docs/specs/design/parcours-et-ecrans.md` (P4, O-10, O-13) ; `docs/specs/design/organisation-par-usage.md` (§ 1.5, § 2.1, § 7.1, § 7.3, § 7.12, § 11.1, § 13) ; `docs/specs/entrainement/assistant-ia.md` (D.4 sources, D.5, D.7, D.8) ; `docs/architecture-v2.md` § 5 ; `docs/specs/design/DESIGN.md`.
@@ -303,7 +303,7 @@ Les deux tâches touchent des fichiers distincts et peuvent tourner en parallèl
 - **Étapes**
   1. **Entrées** : « Avec l’entraîneur » dans le Plan (U-04) et bouton second « Entraîneur » dans l'en-tête commun du Plan ; jamais dans la barre. À l'écran, « Entraîneur virtuel ».
   2. **Forme** : large, panneau de 404 px à droite, le plan visible et modifiable à côté ; sous 1 024 px, page plein écran, et le survol qui surligne la case visée devient un bouton « Voir dans le plan » par élément (il ferme la page et ouvre la semaine sur la séance, contour résine). Fermeture : croix ou Échap.
-  3. **En-tête** : titre, croix ; avec une clé, mention « CLÉ SUR CET APPAREIL » (jamais repliée).
+  3. **En-tête** : titre, croix ; avec une clé, mention « CLÉ ENREGISTRÉE ICI » (jamais repliée ; aucun texte ne nomme un appareil, R-6).
   4. **Conversation** : messages ; étiquette sépia « BROUILLON » et compteur « 2 sur 3 traités » ; éléments avec **Garder** (encre plein), **Modifier**, **Rejeter**, leur statut et « Annuler » ; « Garder tout ce qui reste » en bouton discret ; avertissements du moteur dans l'élément (rubalise, texte des règles), l'élément restant gardable.
   5. **Sources** (D.4) : numérotées ; `fiche` ouvre la fiche (O-07) ; `methode` : auteur et idée ; `synthese` : « Synthèse du projet : … » ; `livre` : **titre seul, sous « Lecture conseillée »**, jamais rattaché à une phrase du brouillon (C).
   6. **Saisie** : champ « Demande un ajustement… », « Envoyer » (second) ; trois demandes toutes faites en boutons seconds : « Brouillon de cycle », « Brouillon de cette phase », « Ajuster cette semaine » (R-2).

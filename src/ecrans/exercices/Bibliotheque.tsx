@@ -52,11 +52,11 @@ const bascule = <T,>(liste: T[], v: T): T[] => (liste.includes(v) ? liste.filter
 // Les filtres vivent dans l'adresse (?qualite=doigts&duree=20) pour retrouver la même vue.
 // `onRetour` : ouverte depuis le Plan, la page a son « ← Plan » (RU-09) ; sans lui, rien ne change.
 // Sous 1 024 px, les filtres quittent la colonne et s'ouvrent dans une feuille ; les mêmes groupes, les mêmes mots (RU-07).
-export function Bibliotheque({ onRetour }: { onRetour?: () => void } = {}) {
+export function Bibliotheque({ onRetour, ficheInitialeId }: { onRetour?: () => void; ficheInitialeId?: string } = {}) {
   const [donnees, setDonnees] = useState<Donnees | undefined>(undefined)
   const [echec, setEchec] = useState(false)
   const [filtres, setFiltres] = useState<Filtres>(() => filtresDepuisRecherche(window.location.search))
-  const [ouverteId, setOuverteId] = useState<string | undefined>(undefined)
+  const [ouverteId, setOuverteId] = useState<string | undefined>(ficheInitialeId)
   const [creation, setCreation] = useState(false) // écran O-08 affiché à la place de la bibliothèque
   const [creeNom, setCreeNom] = useState<string | undefined>(undefined)
   const large = useEcranLarge()

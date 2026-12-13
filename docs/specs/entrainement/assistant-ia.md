@@ -4,7 +4,7 @@
 
 Ce document fixe ce que l'assistant fait, ce qu'il reçoit (D.3), ce qu'il rend (D.4), comment sa réponse est vérifiée (D.5) et son prompt système (D.6). La technique d'appel (clé API, modèle, coût, envoi) est dans `docs/architecture-v2.md` § 5 ; l'écran, dans `docs/specs/design/organisation-par-usage.md` § 13.
 
-**Où on en est.** Déjà écrits et testés, sans écran : le format des échanges (`src/assistant/format.ts`, tâche E-11), le validateur des réponses (`src/assistant/validerReponse.ts`, E-11 : étapes 1 à 4 de D.5), le prompt système (`src/assistant/promptSysteme.ts`, E-14, `VERSION_PROMPT = '2026-12-13b'`), l’appel avec la clé et le coût estimé (C-06), le développement du brouillon en plan (E-12), le copier-coller (CC-01) la construction du contexte (`src/assistant/contexte.ts`, E-13) et le traitement complet avec relance (`src/assistant/traiterReponse.ts`, E-15 : étapes 1 à 7 de D.5). le découpage de la réponse en éléments et leur application au plan, annulable (`src/assistant/elements.ts` et `appliquer.ts`, C-07 : étape 8 de D.5, sans écran). **Prévu, phase 5** : l'écran (D-23).
+**Où on en est.** Déjà écrits et testés, sans écran : le format des échanges (`src/assistant/format.ts`, tâche E-11), le validateur des réponses (`src/assistant/validerReponse.ts`, E-11 : étapes 1 à 4 de D.5), le prompt système (`src/assistant/promptSysteme.ts`, E-14, `VERSION_PROMPT = '2026-12-13b'`), l’appel avec la clé et le coût estimé (C-06), le développement du brouillon en plan (E-12), le copier-coller (CC-01) la construction du contexte (`src/assistant/contexte.ts`, E-13) et le traitement complet avec relance (`src/assistant/traiterReponse.ts`, E-15 : étapes 1 à 7 de D.5). le découpage de la réponse en éléments et leur application au plan, annulable (`src/assistant/elements.ts` et `appliquer.ts`, C-07 : étape 8 de D.5, sans écran). L'écran, **D-23, fait le 13/12** : panneau « Entraîneur virtuel » (`src/ecrans/plan/Assistant.tsx`, `Assistant.outils.ts` pour la machine d'états, `Assistant.donnees.ts` pour la chaîne contexte → demande → réponse → « Garder » / « Annuler », `src/composants/ElementProposition.tsx`), dans les deux modes (copier-coller par défaut, clé en option).
 
 **Ce qui est décidé** :
 - À l'écran, l'assistant s'appelle « Entraîneur virtuel ». Il est proposé **à toutes les largeurs** (H1) : page plein écran sous 1 024 px, panneau de 404 px à droite au-dessus.
@@ -232,7 +232,7 @@ type TitreLivre =
 
 ## D.5 Validation avant affichage
 
-Ordre de traitement. Les étapes 1 à 4 sont faites par `validerReponse` (`src/assistant/validerReponse.ts`) ; les étapes 5 à 8 sont **prévues, phase 5** (E-12, E-15, C-07, D-23). Les contrôles A-01 à A-07, leurs messages et leurs effets sont dans `moteur-verification.md` § B.9.
+Ordre de traitement. Les étapes 1 à 4 sont faites par `validerReponse` (`src/assistant/validerReponse.ts`) ; les étapes 5 à 8 sont faites (E-12, E-15, C-07, D-23). Les contrôles A-01 à A-07, leurs messages et leurs effets sont dans `moteur-verification.md` § B.9.
 
 1. **Lecture** : `JSON.parse`. Échec → A-01.
 2. **Forme** : règles F-1 à F-10. Échec sur F-1 à F-5, F-7 à F-10 → A-01 (ou A-04 pour les dates). Échec sur F-6 → A-02 (identifiants inconnus listés). Toutes les erreurs sont listées ; le code retenu est A-01 s'il y a une erreur de forme, sinon A-04, sinon A-02.

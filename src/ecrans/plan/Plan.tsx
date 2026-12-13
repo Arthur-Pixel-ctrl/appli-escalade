@@ -1,10 +1,13 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react'
 import { Avertissement } from '../../composants/Avertissement.tsx'
 import { Icone } from '../../composants/Icone.tsx'
 import { jourLocal, lireProfil } from '../../donnees/base.ts'
 import type { AccentPhase, Cycle, DouleurDeclaree, ExercicePerso, FormeDuJour, NiveauDetail, ObjectifSpecifique, PhaseCycle, Profil, Reglages, SeancePlanifiee, SeanceRealisee } from '../../donnees/modele.ts'
 import { PROFIL_VIDE, poutreEffective } from '../../donnees/profil.ts'
-import { niveauAffiche } from '../../donnees/niveaux.ts'
+import { niveauAffiche, niveauChoisi } from '../../donnees/niveaux.ts'
+import type { CibleElement } from '../../assistant/elements.ts'
+import { Assistant } from './Assistant.tsx'
+import { ETAT_INITIAL, reduire } from './Assistant.outils.ts'
 import { avecDate, avecSaut, enregistrerCycle, enregistrerPhase, enregistrerSeancePlanifiee, lireCycles, lireExercicesPerso, lirePlanDuCycle, sansSaut, statutSeance, supprimerBrouillon, supprimerCycle } from '../../donnees/plan.ts'
 import { ecrire, lireTous, lireUn, supprimer, surDonneesChangees } from '../../donnees/stockage.ts'
 import { genererCycle, toutesLesFiches } from '../../regles/index.ts'
@@ -24,6 +27,7 @@ import { nombreDeCycles } from './MesCycles.outils.ts'
 import { estPremierCycle, phraseBandeauPlanPropose } from './NouveauCycle.outils.ts'
 import { cycleDuPlan, nouveauCycleVide, vueParDefaut, type DemandeCycle } from './Plan.outils.ts'
 import { positionDeLaSemaine, semaineAChange } from './VueSemaine.outils.ts'
+import { joursEntre } from '../../regles/base.ts'
 import { VueCycle, type ObjectifChoisi } from './VueCycle.tsx'
 import { VuePhase, type ChangementSeances } from './VuePhase.tsx'
 import { VueSemaine } from './VueSemaine.tsx'
@@ -140,6 +144,15 @@ export function Plan({ onOuvrirProfil, onEnregistrerProfil, semaineInitiale, pre
   const [chemin, setChemin] = useState<CheminDePreparation | null>(null)
   // La fenêtre « Mes cycles » (O-14, M-3).
   const [mesCycles, setMesCycles] = useState(false)
+  // L'entraîneur virtuel (D-23, O-10) : panneau à droite sur large, page plein écran sous 1 024 px.
+  // La conversation reste ici : fermer le panneau ne l'efface pas, le Plan la garde tant qu'il est ouvert.
+  const [entraineurOuvert, setEntraineurOuvert] = useState(false)
+  const [conversation, envoyerAssistant] = useReducer(reduire, ETAT_INITIAL)
+  const origineEntraineur = useRef('plan-entraineur')
+  // La case que l'élément survolé vise (contour pointillé) et celle que « Voir dans le plan » désigne (contour plein).
+  const [visee, setVisee] = useState<string | null>(null)
+  const [voulue, setVoulue] = useState<string | null>(null)
+  const [ficheOuverteId, setFicheOuverteId] = useState<string | undefined>(undefined)
   // Le cycle choisi dans cette visite (après une création, ou par « Ouvrir ») : une ref suffit, rien ne s'affiche avec lui.
   const choisiId = useRef<string | undefined>(undefined)
   // Vrai tant que la vue d'ouverture reste à choisir : au premier chargement, puis quand on change de cycle.
@@ -511,6 +524,80 @@ export function Plan({ onOuvrirProfil, onEnregistrerProfil, semaineInitiale, pre
     // Pas encore lu : on le lit d'abord. Si la lecture échoue, on lance quand même (on avertit sans bloquer).
     else lireDonneesMoteur().then(calculer).catch(() => onLancer(d))
   }
+  // ——— L'entraîneur virtuel (D-23) ———
+  const ouvrirEntraineur = (origine: string) => { origineEntraineur.current = origine; setEntraineurOuvert(true) }
+  const fermerEntraineur = () => { setEntraineurOuvert(false); setVisee(null) }
+  // Au retour sur le plan, le focus revient au bouton qui a ouvert l'entraîneur (RU-14).
+  const etaitOuvert = useRef(false)
+  useEffect(() => {
+    if (etaitOuvert.current && !entraineurOuvert) window.setTimeout(() => document.getElementById(origineEntraineur.current)?.focus({ preventScroll: true }), 50)
+    etaitOuvert.current = entraineurOuvert
+  }, [entraineurOuvert])
+  // Surlignage : classes posées sur la case visée (fiche en large, ligne en étroit), sans toucher aux vues.
+  useEffect(() => {
+    const poser = (classe: string, seanceId: string | null) => {
+      document.querySelectorAll(`.${classe}`).forEach((e) => e.classList.remove(classe))
+      if (seanceId) document.querySelector(`[data-seance="${seanceId}"]`)?.classList.add(classe)
+    }
+    poser('zone-visee', entraineurOuvert && large ? visee : null)
+    poser('zone-voulue', voulue)
+  }, [visee, voulue, entraineurOuvert, large, vue, numeroSemaine, donnees, page, pageSeance])
+  useEffect(() => {
+    if (voulue === null) return
+    const t = window.setTimeout(() => setVoulue(null), 6000)
+    return () => window.clearTimeout(t)
+  }, [voulue])
+  // « Voir dans le plan » et « Modifier » : on relit le plan (l'élément vient peut-être d'être gardé), puis on ouvre la bonne vue.
+  const voirDansLePlan = async (cible: CibleElement, options: { modifier: boolean; cycleId?: string }) => {
+    if (options.cycleId !== undefined) choisiId.current = options.cycleId
+    const d = await lireDonnees(choisiId.current).catch(() => null)
+    if (!d) return
+    setDonnees(d)
+    setPage('plan'); setChemin(null)
+    if (!large) setEntraineurOuvert(false) // la page se ferme : le plan s'ouvre sur la case visée
+    const seance = cible.seanceId !== undefined ? d.seances.find((x) => x.id === cible.seanceId) : undefined
+    const phaseDeLaSeance = seance ? d.phases.find((p) => p.id === seance.phaseId) : undefined
+    if (seance && phaseDeLaSeance) {
+      const numero = (phaseDeLaSeance.ordre - 1) * 4 + seance.semaine
+      setVue('semaine'); setNumeroSemaine(numero); setOrdrePhase(phaseDeLaSeance.ordre)
+      setVoulue(seance.id)
+      focusSeance.current = seance.id
+      // « Modifier » : sous 1 024 px, l'éditeur de la séance s'ouvre ; en large, la fiche de la semaine est déjà éditable.
+      if (options.modifier && !large) { setPageSeance(seance.id); setEditeurId(seance.id) }
+      return
+    }
+    if (cible.lundi !== undefined) {
+      const numero = Math.floor(joursEntre(d.cycle.debut, cible.lundi) / 7) + 1
+      if (numero >= 1 && numero <= d.cycle.nbSemaines) {
+        setVue('semaine'); setNumeroSemaine(numero); setOrdrePhase(positionDeLaSemaine(numero).ordre)
+        return
+      }
+    }
+    if (cible.ordrePhase !== undefined) { setVue('phase'); setOrdrePhase(cible.ordrePhase); return }
+    setVue('cycle')
+  }
+  const ouvrirFicheDeSource = (ficheId: string) => {
+    retourFocus.current = 'plan-entraineur'
+    setFicheOuverteId(ficheId)
+    setPage('exercices')
+  }
+  const panneauEntraineur = entraineurOuvert && (
+    <Assistant
+      etat={conversation} envoyer={envoyerAssistant} large={large}
+      cycleId={donnees?.cycle.id} niveauDuCycle={donnees ? niveauChoisi({}, donnees.cycle) : 'detaille'}
+      premierCycle={estPremierCycle(donnees?.cycles ?? [])}
+      onFermer={fermerEntraineur} onOuvrirProfil={onOuvrirProfil} onChangementPlan={recharger}
+      onVoir={(cible, options) => { void voirDansLePlan(cible, options) }} onSurvol={(cible) => setVisee(cible?.seanceId ?? null)}
+      onOuvrirFiche={ouvrirFicheDeSource}
+    />
+  )
+  // Large : le panneau est à droite du plan, qui reste visible et modifiable. Étroit : une page plein écran à la place du plan.
+  const avecEntraineur = (contenu: React.ReactNode) => (
+    entraineurOuvert && !large
+      ? <main className="ecran assistant-ecran">{panneauEntraineur}</main>
+      : <div className={`plan-et-entraineur${entraineurOuvert ? ' avec-panneau' : ''}`}>{contenu}{panneauEntraineur}</div>
+  )
+
   const habituel = profil?.grimpeSouventEnGroupe ? 'groupe' : 'solo'
   const actionsSeance = {
     habituel: habituel as 'solo' | 'groupe', compteLie, retour,
@@ -537,20 +624,21 @@ export function Plan({ onOuvrirProfil, onEnregistrerProfil, semaineInitiale, pre
     )
   }
 
-  if (page === 'exercices') return <Bibliotheque onRetour={revenir} />
+  if (page === 'exercices') return <Bibliotheque onRetour={revenir} {...(ficheOuverteId !== undefined ? { ficheInitialeId: ficheOuverteId } : {})} />
 
   // U-04 : sans cycle, c'est l'écran du Plan ; avec un cycle, on y vient par « Nouveau cycle » et « ← Plan » en revient.
   if (page === 'preparer' || donnees === null) {
-    return (
+    return avecEntraineur(
       <>
         <CommentPreparer
           aUnCycle={aUnCycle}
           onRetour={revenir}
-          onChoisir={setChemin}
+          // « Avec l'entraîneur » ouvre l'entraîneur virtuel (D-23) ; le générateur reste derrière « Proposer un plan » de « Sur mesure ».
+          onChoisir={(c) => { if (c === 'entraineur') ouvrirEntraineur('plan-avec-entraineur'); else setChemin(c) }}
           onExercices={() => aller('exercices', aUnCycle ? 'plan-exercices' : 'plan-parcourir-exercices')}
         />
         {fenetre}
-      </>
+      </>,
     )
   }
 
@@ -568,6 +656,9 @@ export function Plan({ onOuvrirProfil, onEnregistrerProfil, semaineInitiale, pre
         <SelecteurVue vue={vue} onChoisir={setVue} />
         <button type="button" id="plan-exercices" className="bouton-second" onClick={() => aller('exercices', 'plan-exercices')}>
           <Icone nom="bibliotheque" taille={20} /> Exercices
+        </button>
+        <button type="button" id="plan-entraineur" className="bouton-second" aria-expanded={entraineurOuvert} onClick={() => (entraineurOuvert ? fermerEntraineur() : ouvrirEntraineur('plan-entraineur'))}>
+          Entraîneur
         </button>
       </div>
     </div>
@@ -618,7 +709,7 @@ export function Plan({ onOuvrirProfil, onEnregistrerProfil, semaineInitiale, pre
       onCommencer={() => { const d = avant.demande; setAvant(null); onLancer(d) }}
     />
   )
-  return (
+  return avecEntraineur(
     <main className="ecran plan-ecran">
       {feuilleAvant}
       {mesCycles && (
@@ -727,6 +818,6 @@ export function Plan({ onOuvrirProfil, onEnregistrerProfil, semaineInitiale, pre
           onOuvrirProfil={onOuvrirProfil}
         />
       )}
-    </main>
+    </main>,
   )
 }

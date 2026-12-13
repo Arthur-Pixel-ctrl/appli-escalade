@@ -408,7 +408,7 @@ O-xx restent valables comme références de contenu (`parcours-et-ecrans.md`).
 | **O-07** Fiche d’exercice | Plan | panneau plein écran, « Ajouter au plan » collé en bas | panneau de 560 px | étiquettes, nom, consigne, réglages, prérequis, contre-indications et arrêt | source, progression, réglage estimé | — |
 | **O-08** Exercice perso | Plan | page, formulaire en une colonne (§ 7.10) | 2 colonnes | les champs dans l’ordre, questions de sécurité | référence de livre ; aperçu de la fiche | — |
 | **O-09** Objectifs d’une phase | Plan | feuille | fenêtre | tout | — | — |
-| **O-10** Panneau de l’assistant (« Entraîneur virtuel ») | Plan | page plein écran | panneau de 404 px | § 13 | § 13 | Prévu, phase 5 ; à toutes les largeurs |
+| **O-10** Panneau de l’assistant (« Entraîneur virtuel ») | Plan | page plein écran | panneau de 404 px | § 13 | § 13 | Fait (D-23) ; à toutes les largeurs |
 | **O-11** Bilans | Progression | — | — | — | — | = Progression, avec T-13 |
 | **O-12** Profil et réglages | Profil | § 10 | sommaire | — | — | = Profil, avec T-14 |
 | **O-13** Nouveau cycle | Plan | fenêtre plein écran (§ 7.2) | fenêtre de 560 px | les champs dans l’ordre F6 | — | Ouvert depuis U-04 |
@@ -433,7 +433,7 @@ Quand il n’y a pas de cycle, ou après « Nouveau cycle », l’espace Plan mo
 affichée, même désactivée : un bouton qui ne fait rien encombre l’écran (H2), et Topo interdit un bouton désactivé sans
 raison utile.
 
-Prévu, phase 5 : « Avec l’entraîneur » ouvre l’entraîneur virtuel (§ 13) ; le générateur reste derrière « Proposer un
+Fait (D-23) : « Avec l’entraîneur » ouvre l’entraîneur virtuel (§ 13) ; le générateur reste derrière « Proposer un
 plan », toujours disponible sans clé et hors ligne.
 
 ### 7.2 Nouveau cycle (O-13)
@@ -837,8 +837,8 @@ savoir et données**.
 - Large : sommaire à gauche, toutes les sections ouvertes (O-12), Douleurs déclarées à leur place après Mon profil.
 - Textes : « Mémoriser la clé sur cet appareil » ; « Clé enregistrée sur cet appareil. » ; « La clé sera effacée de cet
   appareil. L’entraîneur ne marchera plus tant que tu n’en auras pas remis une. » ; l’aide de la section Entraîneur
-  virtuel : « L’entraîneur virtuel arrive dans une prochaine version. Ta clé reste sur cet appareil : saisis-la sur chaque
-  appareil où tu prépares ton plan. » ; sans compte : « Tu n’as pas de compte. Ton plan et tes séances restent sur cet
+  virtuel : « Ta clé reste sur cet appareil : saisis-la sur chaque
+  appareil où tu prépares ton plan. L’entraîneur s’ouvre avec le bouton « Entraîneur » du Plan. » ; sans compte : « Tu n’as pas de compte. Ton plan et tes séances restent sur cet
   appareil. » ; écran Compte : « Avec un compte, tes séances et ton plan se retrouvent sur tous tes appareils. Sans
   compte, tout reste sur cet appareil. »
 
@@ -911,13 +911,13 @@ H1 le prévoit avec la phase 5. Ce qui est fixé :
 
 ## 13. Phases 5 et 6 : l’entraîneur et les bilans (prévu)
 
-- **D-23, panneau de l’assistant (O-10, « Entraîneur virtuel »)**, prévu en phase 5 : proposé à **toutes les largeurs**.
+- **D-23, panneau de l’assistant (O-10, « Entraîneur virtuel »)**, fait : proposé à **toutes les largeurs**.
   Entrées : « Avec l’entraîneur » dans le Plan (U-04) et bouton second « Entraîneur » dans l’en-tête commun du Plan
   (§ 7.3) ; jamais dans la barre. Large : panneau de 404 px à droite, le plan visible à côté. Sous 1 024 px : **page
   plein écran** ; le survol qui surligne la case visée devient un bouton « Voir dans le plan » par élément (il ferme la
   page et ouvre la semaine sur la séance, contour résine). Par défaut, l’entraîneur passe par le **copier-coller** avec
   le compte Claude de chacun (H23, `assistant-ia.md` D.11) : rien à payer, pas besoin du réseau dans l’app ; avec une
-  clé (option), coût estimé et « CLÉ SUR CET APPAREIL » jamais repliés (RU-04). Fichier : `src/ecrans/plan/Assistant.tsx`.
+  clé (option), coût estimé et « CLÉ ENREGISTRÉE ICI » jamais repliés (RU-04). Fichier : `src/ecrans/plan/Assistant.tsx`.
 - **C-06, clé et appel** (option depuis H23), fait : la clé reste sur l’appareil où elle est saisie, jamais synchronisée ni
   exportée ; on la saisit sur chaque appareil où l’on veut l’entraîneur (section « Entraîneur virtuel » du Profil,
   `src/ecrans/ProfilSections.tsx`). L’entraîneur est proposé à toutes les largeurs, désactivé hors ligne avec la raison.

@@ -16,7 +16,7 @@ Les spécifications (`docs/specs/`, `docs/architecture-v2.md`) ont été réécr
 |---|---|
 | **Faire** | Suivre sa séance : chrono, repos, étapes, blocs notés par couleur, « Stop, ça fait mal », trois questions (effort, peau, douleur), débrief |
 | **Suivre** | Renseigner ses séances, pendant ou après coup ; voir sa progression |
-| **Préparer** | Construire son cycle avec l'entraîneur (« Proposer un plan », puis l'assistant IA en phase 5) ou sur mesure (banque d'exercices, exercices perso, phases) |
+| **Préparer** | Construire son cycle avec l'entraîneur (« Proposer un plan », ou l'entraîneur virtuel : panneau « Entraîneur », copier-coller avec son compte Claude ou clé API en option, D-23) ou sur mesure (banque d'exercices, exercices perso, phases) |
 
 **Quatre destinations, les mêmes partout** : **Aujourd'hui** (accueil carrefour, séance du jour à un toucher, signaux d'arrêt de la semaine en tête) · **Plan** (vues Cycle, Phase, Semaine ; page de séance ; page Exercices) · **Progression** (séances faites, résumé de la semaine, « Renseigner une séance ») · **Profil** (toi, douleurs déclarées, règles, entraîneur, compte, données). Une séance prend tout l'écran, sans barre.
 
@@ -69,7 +69,7 @@ Référence : `docs/specs/design/DESIGN.md`.
 
 - Phases 0 à 4 faites. **Phase 4 bis** (organisation par usage) codée et auditée ; corrections de l'audit (vague 4b.7) et reprise d'une séance interrompue (vague 4b.8) en ligne.
 - Les mots d'un plan qui change sans sentiment d'échec (MOT-01, H13) sont en ligne depuis le 08/12.
-- **À faire, dans l'ordre** : la semaine réelle d'Arthur sur le téléphone seul (H9) ; la poutre au choix, la technique en phase 1 et la philosophie du cycle (PHI-01 à PHI-03, faites) ; puis la **phase 5** (assistant IA, import d'un plan, « Mes cycles », mise à jour des outils de développement).
+- **À faire, dans l'ordre** : la semaine réelle d'Arthur sur le téléphone seul (H9) ; la poutre au choix, la technique en phase 1 et la philosophie du cycle (PHI-01 à PHI-03, faites) ; puis la fin de la **phase 5** (l'entraîneur virtuel, D-23, est en ligne ; reste l'import d'un plan et la mise à jour des outils de développement ; audit de fin de phase).
 - Ensuite : phase 6 (bilans en courbes), phase 7 (mobilité et nutrition), phase 8 (Apple Watch, en option, décision séparée).
 - Reportés : la recette de la phase 2 et la mise en place réelle de Supabase (Arthur la lancera quand il voudra).
 
