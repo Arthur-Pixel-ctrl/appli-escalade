@@ -28,7 +28,7 @@ export function BoutonMode({ mode, principal, titre, sousTitre, onClick }: {
  * Les étapes, les parties ou la recommandation, selon le niveau affiché de la séance (R-9).
  * `limite` : au-delà, les lignes restantes passent dans un repli qui dit leur nombre et leur durée (RU-03, RU-05).
  */
-export function ContenuFiche({ contenu, limite }: { contenu: ContenuSeance; limite?: number }) {
+export function ContenuFiche({ contenu, limite, pliablePartout = false }: { contenu: ContenuSeance; limite?: number; pliablePartout?: boolean }) {
   // Une recommandation (niveau simple) n'est jamais coupée.
   if (contenu.niveau === 'simple') return <p className="recommandation">{contenu.recommandation}</p>
   const lignes = contenu.niveau === 'detaille' ? contenu.lignes : contenu.parties
@@ -53,7 +53,7 @@ export function ContenuFiche({ contenu, limite }: { contenu: ContenuSeance; limi
     <>
       {liste(visibles, 0)}
       {/* Numérotées à la suite des lignes visibles. */}
-      <Repli titre={titre} resume={formaterDuree(duree)} niveau={3}>
+      <Repli titre={titre} resume={formaterDuree(duree)} niveau={3} pliablePartout={pliablePartout}>
         {liste(restantes, visibles.length)}
       </Repli>
     </>

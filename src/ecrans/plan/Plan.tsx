@@ -17,7 +17,7 @@ import { useCompteLie } from '../donneesDuJour.ts'
 import { avantDeCommencer, rienAVoir, type ContenuAvantDeCommencer } from '../controlesDuJour.ts'
 import type { DemandeLancement } from '../lancement.ts'
 import { AvantDeCommencer } from './AvantDeCommencer.tsx'
-import { AUCUN_AVERTISSEMENT, arretsEnPremier, avecGarde, calculerAvertissements, decalerAuLendemain, entreesDesSeances, formeDuRepere, ranger } from './avertissementsPlan.ts'
+import { AUCUN_AVERTISSEMENT, avecGarde, calculerAvertissements, decalerAuLendemain, formeDuRepere, ranger } from './avertissementsPlan.ts'
 import { CommentPreparer, type CheminDePreparation } from './CommentPreparer.tsx'
 import '../../styles/plan.css'
 import { Bibliotheque } from '../exercices/Bibliotheque.tsx'
@@ -654,8 +654,10 @@ export function Plan({ onOuvrirProfil, onEnregistrerProfil, semaineInitiale, pre
 
   const habituel = profil?.grimpeSouventEnGroupe ? 'groupe' : 'solo'
   const actionsSeance = {
-    habituel: habituel as 'solo' | 'groupe', compteLie, retour,
-    onLancer: lancerDepuisLePlan, onRevoirDebrief: onOuvrirDebrief,
+    compteLie, retour,
+    onLancer: lancerDepuisLePlan,
+    // Provisoire : la fenêtre « Séance libre » (FenetreSeanceLibre) se branchera avec la nouvelle page.
+    onSeanceLibre: () => lancerDepuisLePlan({ type: 'libre', mode: habituel }), onRevoirDebrief: onOuvrirDebrief,
     onRenseigner: (seancePlanifieeId: string) => onAller({ espace: 'Progression', renseigner: { seancePlanifieeId } }),
     onDeplacer: deplacerSeanceDuPlan, onSauter: sauterSeanceDuPlan, onAnnulerSaut: annulerSautDuPlan,
   }
@@ -782,7 +784,7 @@ export function Plan({ onOuvrirProfil, onEnregistrerProfil, semaineInitiale, pre
         marque={marqueDeSeance(seancePage, moteur.realisees, aujourdhui, donnees.seances)} cycle={donnees.cycle} phases={donnees.phases}
         origine={vue === 'semaine' ? `Semaine ${numeroDeLaSeance(seancePage) ?? numeroSemaine}` : 'Plan'} niveau={niveauAffiche(seancePage, donnees.cycle)}
         fiches={toutesLesFiches(moteur.exercicesPerso)} avertissements={avertissements} aujourdhui={aujourdhui}
-        habituel={actionsSeance.habituel} compteLie={compteLie} {...(realisee ? { realiseeId: realisee.id } : {})}
+        compteLie={compteLie} onSeanceLibre={actionsSeance.onSeanceLibre} {...(realisee ? { realiseeId: realisee.id } : {})}
         retour={retour?.seanceId === seancePage.id ? retour : null}
         onRetour={fermerPage} onLancer={lancerDepuisLePlan} onRevoirDebrief={onOuvrirDebrief}
         onRenseigner={() => actionsSeance.onRenseigner(seancePage.id)}
@@ -795,7 +797,6 @@ export function Plan({ onOuvrirProfil, onEnregistrerProfil, semaineInitiale, pre
           if (ok) setRetour({ seanceId: seancePage.id, type: 'ok', texte: 'Séance décalée au lendemain.' })
           return ok
         }}
-        onGarder={garderAvertissement}
       />
     )
   }
@@ -823,14 +824,7 @@ export function Plan({ onOuvrirProfil, onEnregistrerProfil, semaineInitiale, pre
           ligne={{ seance, statut: statutSeance(seance, moteur.realisees, aujourdhui, donnees.seances) }}
           marque={marqueDeSeance(seance, moteur.realisees, aujourdhui, donnees.seances)}
           aujourdhui={aujourdhui} brouillon={donnees.cycle.etat === 'brouillon'} niveau={niveauAffiche(seance, donnees.cycle)}
-          habituel={actionsSeance.habituel} compteLie={compteLie} fiches={toutesLesFiches(moteur.exercicesPerso)}
-          avertissements={arretsEnPremier(entreesDesSeances(avertissements, [seance.id]))}
-          actionsAvertissements={{
-            propres: [], liees: [],
-            peutDecaler: (e) => e.avertissement.code === 'W-01' && e.seanceId === seance.id && decalerAuLendemain(seance, donnees.cycle, donnees.phases) !== null,
-            onDecaler: () => { if (decalerSeance(seance.id)) setRetour({ seanceId: seance.id, type: 'ok', texte: 'Séance décalée au lendemain.' }) },
-            onGarder: (e) => garderAvertissement(e.cle, true), onRouvrir: (e) => garderAvertissement(e.cle, false),
-          }}
+          compteLie={compteLie} fiches={toutesLesFiches(moteur.exercicesPerso)} onSeanceLibre={() => { setOuverture(null); actionsSeance.onSeanceLibre() }}
           {...(realisee ? { realiseeId: realisee.id } : {})}
           retour={retour?.seanceId === seance.id ? retour : null}
           // Une fenêtre à la fois (RU-10) : elle se ferme avant « Avant de commencer » ou une autre page.

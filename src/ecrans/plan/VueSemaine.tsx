@@ -135,9 +135,9 @@ function PiedDeFiche({ seance, seances, cycle, realisees, aujourdhui, actions }:
   const realisee = realisees.find((r) => !r.supprimeLe && r.seancePlanifieeId === seance.id)
   return (
     <ActionsSeance
-      seance={seance} statut={statutSeance(seance, realisees, aujourdhui, seances)} habituel={actions.habituel} niveau={niveauAffiche(seance, cycle)}
+      seance={seance} statut={statutSeance(seance, realisees, aujourdhui, seances)} niveau={niveauAffiche(seance, cycle)}
       aujourdhui={aujourdhui} compteLie={actions.compteLie} principal={false} brouillon={cycle.etat === 'brouillon'} {...(realisee ? { realiseeId: realisee.id } : {})}
-      onLancer={actions.onLancer} onRevoirDebrief={actions.onRevoirDebrief} onRenseigner={() => actions.onRenseigner(seance.id)}
+      onLancer={actions.onLancer} onSeanceLibre={actions.onSeanceLibre} onRevoirDebrief={actions.onRevoirDebrief} onRenseigner={() => actions.onRenseigner(seance.id)}
       onDeplacer={(jour) => actions.onDeplacer(seance.id, jour)} onSauter={() => actions.onSauter(seance.id)} onAnnulerSaut={() => actions.onAnnulerSaut(seance.id)}
       retour={actions.retour?.seanceId === seance.id ? actions.retour : null}
     />

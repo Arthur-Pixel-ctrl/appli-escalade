@@ -1,0 +1,36 @@
+/* La page Plan sous la frise : séance du jour, « Cette semaine », options de la séance libre (R-10).
+   Variables de index.css uniquement. */
+
+.seance-du-jour { display: flex; flex-direction: column; gap: var(--espace-4); min-width: 0; }
+.seance-du-jour > h2 { margin: 0; overflow-wrap: anywhere; }
+.seance-du-jour p { margin: 0; }
+
+/* La fiche reste compacte : la frise prend déjà le haut de la page. */
+.fiche-du-jour { display: flex; flex-direction: column; gap: var(--espace-3); padding: var(--espace-3) var(--espace-4); border-top: 6px solid var(--seance); }
+.fiche-du-jour-tete { display: flex; justify-content: space-between; align-items: center; gap: var(--espace-3); }
+.fiche-du-jour .profil-seance.compact { height: 32px; }
+.fiche-du-jour .etapes-apercu li { min-height: 32px; }
+.fiche-du-jour .recommandation { margin: 0; }
+.fiche-du-jour .bouton { min-height: 56px; }
+
+.cette-semaine { display: flex; flex-direction: column; gap: var(--espace-3); min-width: 0; }
+.cette-semaine-tete { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: var(--espace-3); }
+.cette-semaine h2, .cette-semaine p { margin: 0; }
+.cette-semaine ul { margin: 0; padding: 0; list-style: none; }
+.cette-semaine li { border-top: 1px solid var(--filet); }
+.cette-semaine li:last-child { border-bottom: 1px solid var(--filet); }
+
+/* Une séance en une ligne-bouton : jour, pastille (la couleur et le statut de la frise), nom, statut en texte. */
+.ligne-semaine { display: flex; align-items: center; gap: var(--espace-3); width: 100%; min-height: 56px; padding: var(--espace-2) var(--espace-2); text-align: left; color: var(--texte); }
+.ligne-semaine-jour { flex: none; width: 7.5ch; white-space: nowrap; font-family: var(--police-fixe); font-size: 14px; color: var(--texte-3); }
+.ligne-semaine-nom { flex: 1; min-width: 0; font-size: 15px; font-weight: 600; overflow-wrap: anywhere; }
+.ligne-semaine-nom .mention { display: block; }
+.ligne-semaine-statut { flex: none; max-width: 7em; text-align: right; font-family: var(--police-fixe); font-size: 13px; color: var(--texte-3); }
+/* Aujourd'hui : un fond et un trait, pas seulement une couleur de texte. */
+.ligne-semaine.du-jour { background: var(--surface-creuse); box-shadow: inset 4px 0 0 var(--accent); }
+.ligne-semaine.du-jour .ligne-semaine-jour, .ligne-semaine.du-jour .ligne-semaine-statut { color: var(--texte); font-weight: 700; }
+.ligne-semaine.prochaine { border: 1px solid var(--filet-fort); border-radius: var(--rayon-carte); padding: var(--espace-3) var(--espace-4); background: var(--surface); }
+@media (hover: hover) { .ligne-semaine:hover { background: var(--surface-creuse); } }
+
+/* Deux chiffres seulement (minutes, effort), jamais « 0/0 ». */
+.seance-du-jour .chiffres-cles.deux { grid-template-columns: repeat(2, minmax(0, 1fr)); }
