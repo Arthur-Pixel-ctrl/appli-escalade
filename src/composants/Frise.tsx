@@ -98,8 +98,9 @@ export function Frise({ plans, realisees, aujourdhui, jourOuvert, semaineOuverte
   }
 
   return (
-    <div className={`frise${joursPossibles ? ' deplacement' : ''}`} role="group" aria-label="Calendrier du plan">
-      <div className="frise-taille" style={{ ['--nb-semaines' as string]: colonnes.length }}>
+    <div className={`frise${joursPossibles ? ' deplacement' : ''}`} role="group" aria-label="Calendrier du plan"
+      style={{ ['--nb-semaines' as string]: colonnes.length }}>
+      <div className="frise-taille">
         <div className="frise-jours" aria-hidden="true">
           {INITIALES.map((initiale, i) => <span key={i} className={joursEntre(debut, aujourdhui) % 7 === i ? 'aujourdhui' : undefined}>{initiale}</span>)}
         </div>
