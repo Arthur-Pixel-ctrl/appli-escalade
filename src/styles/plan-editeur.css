@@ -19,6 +19,8 @@
 .editeur-seance .fiche-seance { min-width: 0; }
 /* Le nom prend sa propre ligne, entre la dureté et la bascule SOLO | GROUPE : il se lit en entier. */
 .editeur-seance .fiche-seance-nom { order: 3; flex: 1 1 100%; min-width: 0; }
+/* La même largeur que la page de la séance, qu'on vient de quitter. */
+.editeur-page { display: flex; flex-direction: column; gap: 28px; width: 100%; max-width: 720px; margin-inline: auto; }
 .editeur-seance .fiche-seance-version { order: 4; }
 .editeur-seance .fiche-seance-version { width: 100%; max-width: 280px; }
 .editeur-seance .etape-ligne { min-width: 0; }

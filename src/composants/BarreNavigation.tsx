@@ -41,7 +41,7 @@ function useEtatSynchroCourt(actif: boolean): string {
 }
 
 // La barre de navigation, la même à toutes les largeurs : en bas sous 600 px, en haut au-dessus (le CSS la place).
-// Les quatre espaces ne sont jamais désactivés ni cachés ; le bouton « Assistant » n'existe plus (il vivra dans le Plan).
+// Les trois espaces ne sont jamais désactivés ni cachés ; le bouton « Assistant » n'existe plus (il vivra dans le Plan).
 export function BarreNavigation({ espace, onChoisir, avecCompte, idContenu }: Props) {
   const mention = useEtatSynchroCourt(avecCompte)
   return (
@@ -55,7 +55,7 @@ export function BarreNavigation({ espace, onChoisir, avecCompte, idContenu }: Pr
         Aller au contenu
       </a>
       <header className="barre">
-        {/* Sous 600 px, la marque et la mention n'ont pas de place : la mention est dans la ligne de date d'Aujourd'hui. */}
+        {/* Sous 600 px, la marque et la mention n'ont pas de place : la mention est dans la ligne de date du Plan. */}
         <p className="barre-marque sauf-etroit"><Icone nom="prise" taille={28} /><span className="barre-marque-nom">Get me to 9a</span></p>
         <nav className="barre-entrees" aria-label="Navigation principale">
           {ESPACES.map(({ nom, icone }) => (

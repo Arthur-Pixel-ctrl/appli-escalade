@@ -6,7 +6,6 @@ import { useEnLigne } from '../compte/useEnLigne.ts'
 import { BarreNavigation } from '../composants/BarreNavigation.tsx'
 import type { Profil as TypeProfil } from '../donnees/profil.ts'
 import { appliquerMiseAJour } from '../miseAJour.ts'
-import { Aujourdhui } from '../ecrans/Aujourdhui.tsx'
 import { Plan } from '../ecrans/plan/Plan.tsx'
 import { Profil } from '../ecrans/Profil.tsx'
 import { Progression } from '../ecrans/Progression.tsx'
@@ -33,7 +32,7 @@ export interface ActionsEcrans {
   onOuvrirBilan: (type: TypeBilan, cycle: Cycle) => void
   onCompte: () => void
   onDonneesImportees: () => void
-  /** La séance pas terminée du carrefour (H10) : sa fiche, ses trois actions, et l'information « illisible » (D-5). */
+  /** La séance pas terminée (H10) : sa fiche, ses trois actions, et l'information « illisible » (D-5). */
   seanceGardee?: FicheSeanceGardee
   onTerminerSeanceGardee?: () => void
   onReprendreSeanceGardee?: () => void
@@ -72,35 +71,23 @@ export function MiseEnPage({
           {majPrete && (
             <button className="bandeau" onClick={appliquerMiseAJour}>Nouvelle version disponible · <b>Mettre à jour</b></button>
           )}
-          {espace === 'Aujourd’hui' && (
-            <div className="espace espace-aujourdhui">
-              <Aujourdhui
+          {espace === 'Plan' && (
+            <div className="espace espace-plan">
+              <Plan
                 profil={profil}
+                onOuvrirProfil={() => onAller({ espace: 'Profil' })}
+                onEnregistrerProfil={onEnregistrerProfil}
                 onCompte={onCompte}
                 onLancer={onLancer}
-                onOuvrirSeance={onOuvrirSeance}
-                onMisesEnGarde={onMisesEnGarde}
+                onOuvrirDebrief={onOuvrirSeance}
                 onOuvrirBilan={onOuvrirBilan}
                 onAller={onAller}
+                {...(demande?.espace === 'Plan' ? { demande } : {})}
                 {...(seanceGardee ? { seanceGardee } : {})}
                 {...(onTerminerSeanceGardee ? { onTerminerSeanceGardee } : {})}
                 {...(onReprendreSeanceGardee ? { onReprendreSeanceGardee } : {})}
                 {...(onAbandonnerSeanceGardee ? { onAbandonnerSeanceGardee } : {})}
                 {...(reprisePerdue ? { reprisePerdue } : {})}
-              />
-            </div>
-          )}
-          {espace === 'Plan' && (
-            <div className="espace espace-plan">
-              <Plan
-                onOuvrirProfil={() => onAller({ espace: 'Profil' })}
-                onEnregistrerProfil={onEnregistrerProfil}
-                onLancer={onLancer}
-                onOuvrirDebrief={onOuvrirSeance}
-                onAller={onAller}
-                semaineInitiale={demande?.espace === 'Plan' ? demande.semaine : undefined}
-                seanceInitialeId={demande?.espace === 'Plan' ? demande.seanceId : undefined}
-                preparerInitial={demande?.espace === 'Plan' ? demande.preparer : undefined}
               />
             </div>
           )}

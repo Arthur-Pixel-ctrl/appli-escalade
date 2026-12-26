@@ -20,8 +20,8 @@ function rendre(statut?: StatutMarque | null): string {
   return renderToStaticMarkup(
     <FicheSeance seance={seance} cycle={EXEMPLE_CYCLE} fiches={toutesLesFiches([])} entrees={entrees}
       contexte={{ profil: profilVersVerif(PROFIL_VIDE), douleurs: [], aujourdhui: '2026-11-25' }}
-      couleurs={salleEffective(undefined, []).couleurs} remplacement={null} {...(marque !== undefined ? { marque } : {})}
-      onChanger={rien} onSupprimer={rien} onVoirFiche={rien} onRemplacer={rien} onAnnulerRemplacement={rien} />,
+      couleurs={salleEffective(undefined, []).couleurs} {...(marque !== undefined ? { marque } : {})}
+      onChanger={rien} onSupprimer={rien} onVoirFiche={rien} onRemplacer={rien} />,
   )
 }
 
@@ -60,40 +60,23 @@ describe('FicheSeance, marque de statut (O-05)', () => {
   })
 })
 
-// Éditeur de séance en page (sous 1 024 px) : la même fiche, sans glisser, avec des replis et un menu d'étape en feuille.
-function rendreAvecEtapes(etroit: boolean): string {
-  const rien = () => {}
-  // L'exemple a plusieurs étapes : la poignée (qui demande au moins deux étapes) et les menus s'affichent.
-  const detaillee = { ...seance, niveauDetail: 'detaille' as const }
-  return renderToStaticMarkup(
-    <FicheSeance seance={detaillee} cycle={EXEMPLE_CYCLE} fiches={toutesLesFiches([])} entrees={entrees}
-      contexte={{ profil: profilVersVerif(PROFIL_VIDE), douleurs: [], aujourdhui: '2026-11-25' }}
-      couleurs={salleEffective(undefined, []).couleurs} remplacement={null} {...(etroit ? { etroit: true } : {})}
-      onGlisserEtape={rien} onChanger={rien} onSupprimer={rien} onVoirFiche={rien} onRemplacer={rien} onAnnulerRemplacement={rien} />,
-  )
-}
-
-describe('FicheSeance, éditeur en page (etroit)', () => {
-  it('l’exemple a au moins deux étapes', () => { expect(seance.solo.etapes.length).toBeGreaterThanOrEqual(2) })
-  it('avec etroit : aucune poignée, deux replis, un bouton « Actions pour » par étape', () => {
-    const html = rendreAvecEtapes(true)
-    expect(html).not.toContain('class="poignee')
+// La fiche de l'éditeur : deux replis et un menu d'étape en feuille.
+describe('FicheSeance, étapes et replis', () => {
+  it('deux replis, un bouton « Actions pour » par étape', () => {
+    const rien = () => {}
+    const detaillee = { ...seance, niveauDetail: 'detaille' as const }
+    const html = renderToStaticMarkup(
+      <FicheSeance seance={detaillee} cycle={EXEMPLE_CYCLE} fiches={toutesLesFiches([])} entrees={entrees}
+        contexte={{ profil: profilVersVerif(PROFIL_VIDE), douleurs: [], aujourdhui: '2026-11-25' }}
+        couleurs={salleEffective(undefined, []).couleurs} onChanger={rien} onSupprimer={rien} onVoirFiche={rien} onRemplacer={rien} />,
+    )
     expect(html.match(/aria-expanded/g)).toHaveLength(2)
     expect(html).toContain('Pendant la séance : ')
     expect(html).toContain('Réglages de la séance')
-    expect(html).toContain('aria-label="Actions pour « ')
-    expect(html).not.toContain('Menu de l’étape')
-  })
-  it('sans etroit : la poignée et le menu d’avant', () => {
-    const html = rendreAvecEtapes(false)
-    expect(html).toContain('class="poignee')
-    expect(html).toContain('Menu de l’étape')
-    expect(html).not.toContain('Actions pour « ')
-    expect(html).not.toContain('Pendant la séance : ')
-    // À plat sur large : le choix à deux boutons, plus de « Comme le cycle » ni de Simple (H21).
+    expect(html.match(/aria-label="Actions pour « /g)).toHaveLength(seance.solo.etapes.length)
+    // Le choix à deux boutons, plus de « Comme le cycle » ni de Simple (H21).
     expect(html).toContain('Pas à pas, avec le chrono')
     expect(html).toContain('En bref, par parties')
     expect(html).not.toContain('Comme le cycle')
-    expect(html).not.toContain('>Simple<')
   })
 })

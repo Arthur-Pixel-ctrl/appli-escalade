@@ -14,12 +14,14 @@ import '../../styles/plan-fenetres.css'
 
 // Un jour sans séance, à poser dans la fenêtre du jour. La liste des séances types s'ouvre sur place :
 // pas de seconde fenêtre par-dessus la première (RU-10).
-export function JourDeRepos({ cycle, phases, date, aujourdhui, onAjouter }: {
+export function JourDeRepos({ cycle, phases, date, aujourdhui, onAjouter, sansTitre = false }: {
   cycle: Cycle
   phases: PhaseCycle[]
   date: DateISO
   aujourdhui: DateISO
   onAjouter: (seance: SeancePlanifiee) => void
+  /** La fenêtre du jour dit déjà « Repos », à côté de ses flèches. */
+  sansTitre?: boolean
 }) {
   const [liste, setListe] = useState(false)
   // Le focus suit ce qui remplace le bouton touché ; rien à l'ouverture de la fenêtre.
@@ -50,7 +52,7 @@ export function JourDeRepos({ cycle, phases, date, aujourdhui, onAjouter }: {
   }
   return (
     <div className="fenetre-plan pile-large">
-      <p className="libelle">Repos</p>
+      {!sansTitre && <p className="libelle">Repos</p>}
       {ajoutPossible && (
         <div className="pile">
           <button type="button" autoFocus={revenu} className="bouton-second" onClick={() => setListe(true)}>Ajouter une séance type</button>

@@ -1,28 +1,7 @@
-// Petits morceaux partagés par Aujourd’hui et la page de séance : bouton de mode, contenu d’une fiche, chargement.
-import { Icone } from '../composants/Icone.tsx'
+// Le contenu d’une fiche de séance, sur la séance du jour.
 import { Repli } from '../composants/Repli.tsx'
 import { formaterDuree } from './Aujourdhui.outils.ts'
 import type { ContenuSeance } from './plan/seances.outils.ts'
-
-/** « Je grimpe seul » / « Je grimpe en groupe » : le mode habituel du profil est le seul bouton en résine. */
-export function BoutonMode({ mode, principal, titre, sousTitre, onClick }: {
-  mode: 'solo' | 'groupe'
-  principal: boolean
-  titre?: string
-  sousTitre: string
-  onClick: () => void
-}) {
-  const libelle = titre ?? (mode === 'solo' ? 'Je grimpe seul' : 'Je grimpe en groupe')
-  return (
-    <button className={principal ? 'bouton principal avec-icone' : 'bouton avec-icone'} onClick={onClick}>
-      <div className="bouton-libelles">
-        <strong>{libelle}</strong>
-        <span>{sousTitre}</span>
-      </div>
-      <Icone nom={principal ? 'suivant' : mode === 'solo' ? 'solo' : 'groupe'} taille={26} />
-    </button>
-  )
-}
 
 /**
  * Les étapes, les parties ou la recommandation, selon le niveau affiché de la séance (R-9).
@@ -57,18 +36,5 @@ export function ContenuFiche({ contenu, limite, pliablePartout = false }: { cont
         {liste(restantes, visibles.length)}
       </Repli>
     </>
-  )
-}
-
-/** Silhouettes de la fiche et des boutons pendant la lecture. */
-export function Chargement({ titre }: { titre: string }) {
-  return (
-    <main className="ecran" aria-busy="true">
-      <p className="pour-lecteur" role="status">{titre}</p>
-      <div className="silhouette titre-silhouette" />
-      <div className="silhouette grande" />
-      <div className="silhouette ligne-silhouette" />
-      <div className="silhouette ligne-silhouette" />
-    </main>
   )
 }

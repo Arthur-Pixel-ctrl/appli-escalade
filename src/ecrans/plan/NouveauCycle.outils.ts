@@ -45,7 +45,7 @@ export function rappelLieux(lieux: LieuEntrainement[]): string {
 
 const pluriel = (n: number, un: string, plusieurs: string) => `${n} ${n > 1 ? plusieurs : un}`
 
-/** Phrase du bandeau en tête de la vue 12 semaines après « Proposer un plan ». Rien n'est caché : tous les avertissements sont comptés. */
+/** Phrase du bandeau en tête du Plan après « Proposer un plan ». Rien n'est caché : tous les avertissements sont comptés. */
 export function phraseBandeauPlanPropose(plan: Pick<PlanGenere, 'seances' | 'avertissements'>): string {
   const forts = plan.avertissements.filter((a) => a.niveau === 'fort').length
   const infos = plan.avertissements.length - forts

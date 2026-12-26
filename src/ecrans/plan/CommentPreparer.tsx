@@ -1,28 +1,19 @@
-import { useEffect, useRef } from 'react'
 import { EnTetePage } from '../../composants/EnTetePage.tsx'
 import '../../styles/plan.css'
 
 export type CheminDePreparation = 'entraineur' | 'sur_mesure'
 
 // Écran U-04 : comment préparer un cycle. Même contenu à toutes les largeurs (OU § 7.1).
-// Sans cycle, c'est l'écran du Plan ; avec un cycle (après « Nouveau cycle »), « ← Plan » ramène à la vue qu'on quitte.
+// On y vient par « Préparer mon cycle » ou « Nouveau cycle » ; « ← Plan » ramène à la page Plan.
 // Troisième fiche, « Importer un plan », en phase 5 (organisation-par-usage.md § 12) : rien avant, même désactivé.
-export function CommentPreparer({ aUnCycle, onRetour, onChoisir, onExercices }: {
-  aUnCycle: boolean
-  onRetour?: () => void
+export function CommentPreparer({ onRetour, onChoisir, onExercices }: {
+  onRetour: () => void
   onChoisir: (chemin: CheminDePreparation) => void
   onExercices: () => void
 }) {
-  const titreRef = useRef<HTMLHeadingElement>(null)
-  // Avec un cycle, EnTetePage porte le focus ; sans cycle, le titre est notre propre h1 : même geste (RU-14).
-  useEffect(() => { if (!aUnCycle) titreRef.current?.focus({ preventScroll: true }) }, [aUnCycle])
-
-  const titre = 'Ton cycle de 12 semaines'
   return (
     <main className="ecran preparer">
-      {aUnCycle && onRetour
-        ? <EnTetePage origine="Plan" onRetour={onRetour} titre={titre} />
-        : <h1 ref={titreRef} className="titre moyen" tabIndex={-1}>{titre}</h1>}
+      <EnTetePage origine="Plan" onRetour={onRetour} titre="Ton cycle de 12 semaines" />
       <p className="texte-2">Trois phases de 4 semaines. Choisis comment le préparer.</p>
 
       {/* Une seule action principale : « Avec l’entraîneur » ; « Sur mesure » est un bouton second. */}

@@ -1,9 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import { EXEMPLE_CYCLE, EXEMPLE_PHASES, EXEMPLE_SEANCE_PLANIFIEE } from '../donnees/exemplesV2.ts'
-import type { Cycle, PhaseCycle, SeancePlanifiee, SeanceRealisee } from '../donnees/modele.ts'
-import type { EntreeAvertissement } from './plan/avertissementsPlan.ts'
+import type { Cycle, SeancePlanifiee, SeanceRealisee } from '../donnees/modele.ts'
 import type { SeanceEnCours } from '../donnees/seanceEnCours.ts'
-import { arretsAVenir, arretsHorsPile, arretsPasses, dernieresSeances, etatAccueil, ficheSeanceGardee, jourMois, phraseProchaineSeance, resumeMonPlan, TEXTES_ACCUEIL } from './accueil.outils.ts'
+import { etatAccueil, ficheSeanceGardee, jourMois, TEXTES_ACCUEIL } from './accueil.outils.ts'
 
 // Le cycle d'exemple commence le lundi 2026-11-16 et finit le dimanche 2027-02-07 (12 semaines).
 const cycle = (extra: Partial<Cycle> = {}): Cycle => ({ ...EXEMPLE_CYCLE, ...extra })
@@ -64,93 +63,6 @@ describe('etatAccueil : sans plan en cours', () => {
   })
 })
 
-const entree = (code: string, message: string, forme: EntreeAvertissement['forme']): EntreeAvertissement => ({
-  avertissement: { code, niveau: forme === 'arret' ? 'fort' : 'normal', message, portee: 'seance', source: 's' } as EntreeAvertissement['avertissement'],
-  cle: `${code}|${message}`, forme, garde: false, semaine: 1, phaseOrdre: 1,
-})
-
-describe('arretsHorsPile', () => {
-  const s04 = entree('S-04', 'Douleur au doigt : arrête.', 'arret')
-  it('un arrêt déjà dans la pile est absent', () => {
-    expect(arretsHorsPile([s04], [{ code: 'S-04', message: 'Douleur au doigt : arrête.' }])).toEqual([])
-  })
-  it('un arrêt absent de la pile est gardé, même avec le même code et un autre message', () => {
-    expect(arretsHorsPile([s04], [{ code: 'S-04', message: 'Autre message' }])).toEqual([s04])
-  })
-  it('un avertissement n’est pas un arrêt : absent', () => {
-    expect(arretsHorsPile([entree('W-01', 'Deux séances dures de suite.', 'avertissement')], [])).toEqual([])
-  })
-  it('deux arrêts identiques : un seul, dans l’ordre reçu', () => {
-    const autre = entree('S-05', 'Autre arrêt.', 'arret')
-    expect(arretsHorsPile([s04, autre, { ...s04 }], [])).toEqual([s04, autre])
-  })
-})
-
-describe('arretsAVenir : un jeudi 3 décembre 2026', () => {
-  const JEUDI = '2026-12-03'
-  const arretDe = (id: string | undefined, code: string): EntreeAvertissement => ({
-    ...entree(code, `Arrêt ${code}`, 'arret'), ...(id !== undefined ? { seanceId: id } : {}),
-  })
-  const mardi = seance('mar', '2026-12-01')
-  const mercredi = seance('mer', '2026-12-02')
-  const jeudiSautee = seance('jeu-sautee', JEUDI, { sauteeLe: 'x' })
-  const jeudi = seance('jeu', JEUDI)
-  const samedi = seance('sam', '2026-12-05')
-  const seances = [mardi, mercredi, jeudiSautee, jeudi, samedi]
-  const realisees = [realisee('mer')]
-
-  it('séance manquée (mardi) : écarté', () => {
-    expect(arretsAVenir([arretDe('mar', 'A')], seances, realisees, JEUDI)).toEqual([])
-  })
-  it('séance faite : écarté', () => {
-    expect(arretsAVenir([arretDe('mer', 'A')], seances, realisees, JEUDI)).toEqual([])
-  })
-  it('séance du jour sautée : écarté', () => {
-    expect(arretsAVenir([arretDe('jeu-sautee', 'A')], seances, realisees, JEUDI)).toEqual([])
-  })
-  it('séance du jour à faire : gardé', () => {
-    const e = arretDe('jeu', 'A')
-    expect(arretsAVenir([e], seances, realisees, JEUDI)).toEqual([e])
-  })
-  it('séance à venir (samedi) : gardé', () => {
-    const e = arretDe('sam', 'A')
-    expect(arretsAVenir([e], seances, realisees, JEUDI)).toEqual([e])
-  })
-  it('sans séance (portée semaine) : gardé', () => {
-    const e = arretDe(undefined, 'A')
-    expect(arretsAVenir([e], seances, realisees, JEUDI)).toEqual([e])
-  })
-  it('séance introuvable : écarté', () => {
-    expect(arretsAVenir([arretDe('inconnue', 'A')], seances, realisees, JEUDI)).toEqual([])
-  })
-  it('l’ordre reçu est gardé', () => {
-    const [a, b, c] = [arretDe('sam', 'A'), arretDe('mar', 'B'), arretDe('jeu', 'C')]
-    expect(arretsAVenir([a, b, c], seances, realisees, JEUDI)).toEqual([a, c])
-  })
-  it('arretsPasses : le complément, seulement les séances passées connues, sans doublon', () => {
-    const [mar, mer, jeu, sem, inconnue] = [arretDe('mar', 'A'), arretDe('mer', 'B'), arretDe('jeu', 'C'), arretDe(undefined, 'D'), arretDe('inconnue', 'E')]
-    const marBis = arretDe('mar', 'A')
-    expect(arretsPasses([mar, mer, jeu, sem, inconnue, marBis], seances, realisees, JEUDI)).toEqual([mar, mer])
-  })
-})
-
-describe('resumeMonPlan', () => {
-  it('semaine 6 : semaine, phase et accent en minuscules', () => {
-    // Semaine 6 = lundi 2026-11-16 + 5 × 7 jours = 2026-12-21.
-    expect(resumeMonPlan(cycle(), EXEMPLE_PHASES, '2026-12-23')).toBe('Semaine 6 sur 12 · Phase 2 · puissance')
-  })
-  it('avant le début : « Début le … »', () => {
-    expect(resumeMonPlan(cycle(), EXEMPLE_PHASES, '2026-11-10')).toBe('Début le 16 novembre')
-  })
-  it('après la fin : « Fini le … » (le dernier dimanche)', () => {
-    expect(resumeMonPlan(cycle(), EXEMPLE_PHASES, '2027-03-01')).toBe('Fini le 7 février')
-  })
-  it('phase sans accent : pas de troisième partie', () => {
-    const sansAccent: PhaseCycle[] = EXEMPLE_PHASES.map((p) => (p.ordre === 2 ? { ...p, accent: null } : p))
-    expect(resumeMonPlan(cycle(), sansAccent, '2026-12-23')).toBe('Semaine 6 sur 12 · Phase 2')
-  })
-})
-
 describe('jourMois et textes', () => {
   it('le jour local, sans décalage de fuseau', () => {
     expect(jourMois('2026-12-03')).toBe('3 décembre')
@@ -160,24 +72,6 @@ describe('jourMois et textes', () => {
     expect(TEXTES_ACCUEIL.aVenir.titre('20 novembre')).toBe('Ton cycle commence le 20 novembre')
     expect(TEXTES_ACCUEIL.termine.phrase('15 novembre')).toBe('Il s’est terminé le 15 novembre.')
     expect(TEXTES_ACCUEIL.seanceManquee('lundi')).toBe('Lundi, ta séance n’a pas eu lieu. Rien à rattraper : la suite du plan t’attend.')
-  })
-})
-
-describe('phraseProchaineSeance', () => {
-  it('dit le jour et la qualité de la prochaine séance à venir', () => {
-    const jeudi = seance('jeu', '2026-11-19', { qualite: 'technique' })
-    expect(phraseProchaineSeance([seance('mar', '2026-11-17'), jeudi], [], '2026-11-17')).toBe('Prochaine séance : jeudi, technique.')
-  })
-  it('sans séance à venir, le dit', () => {
-    expect(phraseProchaineSeance([seance('lun', '2026-11-16')], [], '2026-11-17')).toBe(TEXTES_ACCUEIL.repos.aucune)
-  })
-})
-
-describe('dernieresSeances', () => {
-  const faite = (id: string, date: string, extra: Partial<SeanceRealisee> = {}): SeanceRealisee => ({ ...realisee('x'), id, date, ...extra })
-  it('les trois plus récentes, la plus récente d’abord, sans les supprimées', () => {
-    const liste = [faite('a', '2026-11-10'), faite('b', '2026-11-14'), faite('c', '2026-11-16', { supprimeLe: 'x' }), faite('d', '2026-11-12'), faite('e', '2026-11-13')]
-    expect(dernieresSeances(liste, 3).map((r) => r.id)).toEqual(['b', 'e', 'd'])
   })
 })
 

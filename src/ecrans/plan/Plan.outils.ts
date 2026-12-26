@@ -1,14 +1,12 @@
-// Fonctions pures de l'espace Plan (cycle montré, vue par défaut, vue Cycle et fenêtre « Nouveau cycle »).
+// Fonctions pures de l'espace Plan (cycle montré, semaines et fenêtre « Nouveau cycle »).
 // Rien ici n'écrit dans la base : les écrans passent par `src/donnees/plan.ts`.
 // Rien de calculable n'est stocké (R-8) : nombre de séances, charge, semaine en cours se calculent à chaque affichage.
 import { lundiDe } from '../../donnees/debrief.ts'
 import type {
   AccentPhase, Cycle, DateISO, NiveauDetail, PhaseCycle, PhilosophieCycle, SemainePlan, SeancePlanifiee,
 } from '../../donnees/modele.ts'
-import { philosophieEffective } from '../../donnees/modele.ts'
-import { COURT_PHILOSOPHIE } from '../philosophieChoix.ts'
-import { ETIQUETTES_NIVEAU, dureeVersionSolo, niveauPropose } from '../../donnees/niveaux.ts'
-import { ajouterJours, cycleEnCours, debutPhase, debutSemaine, finCycle } from '../../donnees/plan.ts'
+import { dureeVersionSolo } from '../../donnees/niveaux.ts'
+import { ajouterJours, cycleEnCours, debutSemaine, finCycle } from '../../donnees/plan.ts'
 
 export const ETIQUETTES_ACCENT: Record<AccentPhase, string> = {
   doigts: 'Doigts',
@@ -96,16 +94,6 @@ export function nouveauCycleVide(demande: DemandeCycle, maintenant: string, nouv
 
 // ——— Niveau de détail ———
 
-/**
- * La ligne sous le choix du niveau. Tant que l'utilisateur n'a pas choisi (`choisi === null`), elle suit la proposition ;
- * s'il a choisi autre chose que la proposition, elle le dit sans insister (F6).
- */
-export function phraseNiveau(accents: (AccentPhase | null)[], choisi: NiveauDetail | null): string {
-  const propose = niveauPropose(accents)
-  if (choisi === null || choisi === propose.niveau) return propose.pourquoi
-  return `Ton choix. Pour ces accents, l’app propose ${ETIQUETTES_NIVEAU[propose.niveau]}.`
-}
-
 /** Les séances qui ont leur propre niveau, différent du niveau demandé : elles le gardent quand le cycle change. */
 export function seancesAvecNiveauPropre(seances: Pick<SeancePlanifiee, 'niveauDetail'>[], nouveau: NiveauDetail): number {
   return seances.filter((s) => s.niveauDetail !== undefined && s.niveauDetail !== nouveau).length
@@ -152,40 +140,6 @@ export function semaineDuJour(cycle: Cycle, aujourdhui: DateISO): PositionSemain
   return null
 }
 
-/**
- * La semaine à ouvrir pour lire en entier les signaux d'arrêt du plan : la prochaine qui en porte, sinon la première
- * (vue Cycle, audit de fin de phase 4 bis, I-1).
- */
-export function semaineDesArrets(parSemaine: ReadonlyMap<number, readonly { forme: string }[]>, depuis: number): number | null {
-  const avecArret = [...parSemaine.entries()]
-    .filter(([, entrees]) => entrees.some((e) => e.forme === 'arret'))
-    .map(([numero]) => numero)
-    .sort((a, b) => a - b)
-  return avecArret.find((n) => n >= depuis) ?? avecArret[0] ?? null
-}
-
-/** La ligne du repli « Réglages du cycle » : « 4 séances par semaine · niveau grandes lignes ». Sans niveau écrit, le cycle est détaillé. */
-export function resumeReglagesCycle(cycle: Pick<Cycle, 'seancesParSemaine' | 'niveauDetail' | 'philosophie'>): string {
-  const n = cycle.seancesParSemaine
-  // (H21) Le niveau se lit comme un guidage : « pas à pas » ou « en bref » (simple compris).
-  const guidage = (cycle.niveauDetail ?? 'detaille') === 'detaille' ? 'pas à pas' : 'en bref'
-  return `${n} séance${n > 1 ? 's' : ''} par semaine · ${guidage} · ${COURT_PHILOSOPHIE[philosophieEffective(cycle)]}`
-}
-
-/**
- * La ligne d'un repli de phase : « Phase 1 · doigts · 12 séances · faite » (ou « en cours », « à venir »).
- * Il faut le cycle : la phase seule ne porte pas ses dates. Sans accent choisi, la ligne le dit.
- */
-export function resumePhase(cycle: Cycle, phase: Pick<PhaseCycle, 'id' | 'ordre' | 'accent'>, seances: Pick<SeancePlanifiee, 'phaseId'>[], aujourdhui: DateISO): string {
-  const debut = debutPhase(cycle, phase)
-  const fin = ajouterJours(debut, 27)
-  const etat = fin < aujourdhui ? 'faite' : debut <= aujourdhui ? 'en cours' : 'à venir'
-  const nb = seances.filter((s) => s.phaseId === phase.id).length
-  const accent = phase.accent === null ? 'accent à choisir' : ETIQUETTES_ACCENT[phase.accent].toLowerCase()
-  const compte = nb === 0 ? 'aucune séance' : `${nb} séance${nb > 1 ? 's' : ''}`
-  return `Phase ${phase.ordre} · ${accent} · ${compte} · ${etat}`
-}
-
 /** Le cycle à montrer : le plus récemment modifié parmi ceux qui ne sont ni supprimés ni abandonnés. */
 export function cycleAMontrer(cycles: Cycle[]): Cycle | undefined {
   return cycles
@@ -206,14 +160,6 @@ export function cycleDuPlan(cycles: Cycle[], aujourdhui: DateISO, choisiId?: str
   // Le cycle en cours passe avant le plus récent : c'est lui qu'on veut pouvoir retrouver.
   const autre = [enCours, recent].find((c) => c !== undefined && c.id !== montre?.id)
   return { montre, autre }
-}
-
-/**
- * La semaine que les vues Phase et Semaine ouvrent d'abord : celle du jour ; la première avant le début du cycle,
- * la dernière après sa fin. Le Plan, lui, s'ouvre toujours sur la frise (vue Cycle), qui montre où on en est.
- */
-export function semaineParDefaut(cycle: Cycle, aujourdhui: DateISO): number {
-  return semaineDuJour(cycle, aujourdhui)?.numero ?? (aujourdhui > finCycle(cycle) ? cycle.nbSemaines : 1)
 }
 
 /** La ligne sous le titre qui parle de l'autre cycle : « Cycle en cours », « Tu prépares aussi… (brouillon) ». */

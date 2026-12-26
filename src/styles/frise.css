@@ -96,30 +96,11 @@ button.frise-cycle-nom:focus-visible { outline-offset: -3px; }
 .legende-plan ~ p { margin: var(--espace-4) 0 0; }
 .legende-hachures { height: 4px; background: repeating-linear-gradient(-45deg, var(--texte) 0 1.5px, transparent 1.5px 4px); }
 .legende-plan .pastille-seance.case-libre { background: var(--texte); }
-
-/* Le Plan : la frise, puis à gauche la séance du jour et la suite, à droite (sur large) la séance ouverte. */
-.plan-entete-compacte { display: flex; align-items: center; justify-content: space-between; gap: var(--espace-3); }
-.plan-entete-compacte .titre { font-size: 26px; }
-.plan-entete-compacte .titre .etiquette { vertical-align: 4px; }
-.plan-entete-compacte .bouton-discret { flex: none; }
-.plan-frise { display: flex; flex-direction: column; gap: var(--espace-4); min-width: 0; }
 .plan-frise-tete { display: flex; flex-direction: column; gap: var(--espace-2); min-width: 0; scroll-margin-top: 72px; }
-.plan-frise-colonnes { display: flex; flex-direction: column; gap: var(--espace-4); min-width: 0; }
-.plan-frise-suite { display: flex; flex-direction: column; gap: var(--espace-4); min-width: 0; }
-@media (min-width: 1024px) {
-  .plan-frise-colonnes { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 440px); gap: var(--espace-6); align-items: start; }
-  .apercu-panneau { position: sticky; top: var(--espace-4); }
-}
-
-.carte-du-jour { display: flex; align-items: center; gap: var(--espace-3); width: 100%; padding: var(--espace-3) var(--espace-4); text-align: left; background: var(--surface); border: 2px solid var(--texte); border-radius: var(--rayon-carte); box-shadow: var(--ombre-carte); transition: transform var(--duree-appui) var(--courbe), box-shadow var(--duree-appui); }
-.carte-du-jour:active { transform: translateY(3px); box-shadow: none; }
-@media (hover: hover) { .carte-du-jour:hover { background: var(--surface-creuse); } }
-.carte-du-jour-texte { flex: 1; display: grid; gap: 2px; min-width: 0; overflow-wrap: anywhere; }
-.carte-du-jour-texte strong { font-size: 18px; line-height: 1.25; }
 
 /* Ce que la fenêtre dit d'une séance ou d'un jour. */
 .apercu { display: flex; flex-direction: column; gap: var(--espace-3); }
-.apercu h3, .apercu p, .apercu-panneau h2 { margin: 0; }
+.apercu h3, .apercu p { margin: 0; }
 .apercu .pile { gap: var(--espace-1); }
 .apercu-tete { display: flex; align-items: center; justify-content: space-between; gap: var(--espace-3); min-height: 48px; margin-bottom: var(--espace-3); }
 .apercu-voisines { display: flex; flex: none; gap: var(--espace-2); }

@@ -5,12 +5,15 @@ describe('espaceDepuisAdresse', () => {
   it('lit l’espace écrit dans l’adresse', () => {
     expect(espaceDepuisAdresse('#espace=Plan')).toBe('Plan')
   })
-  it('retrouve « Aujourd’hui » après un aller-retour (apostrophe typographique comprise)', () => {
-    expect(espaceDepuisAdresse(hashAvecEspace('', 'Aujourd’hui'))).toBe('Aujourd’hui')
+  it('relit ce qu’elle a écrit', () => {
+    expect(hashAvecEspace('', 'Progression')).toBe('#espace=Progression')
     expect(espaceDepuisAdresse(hashAvecEspace('', 'Progression'))).toBe('Progression')
   })
+  it('envoie l’ancien onglet « Aujourd’hui » sur Plan', () => {
+    expect(espaceDepuisAdresse('#espace=Aujourd%E2%80%99hui')).toBe('Plan')
+  })
   it('lit les cinq anciennes rubriques', () => {
-    expect(espaceDepuisAdresse('#rubrique=Tableau%20de%20bord')).toBe('Aujourd’hui')
+    expect(espaceDepuisAdresse('#rubrique=Tableau%20de%20bord')).toBe('Plan')
     expect(espaceDepuisAdresse('#rubrique=Plan')).toBe('Plan')
     expect(espaceDepuisAdresse('#rubrique=Biblioth%C3%A8que')).toBe('Plan')
     expect(espaceDepuisAdresse('#rubrique=Bilans')).toBe('Progression')

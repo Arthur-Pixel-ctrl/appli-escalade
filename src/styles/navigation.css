@@ -62,7 +62,7 @@
 }
 
 /* Entre 600 et 899 px, la place manque : la marque garde son icône, son nom reste pour les lecteurs d'écran.
-   Rien d'autre ne disparaît : les quatre entrées et la mention de synchronisation restent entières. */
+   Rien d'autre ne disparaît : les trois entrées et la mention de synchronisation restent entières. */
 @media (min-width: 600px) and (max-width: 899px) {
   .barre-marque { gap: 0; }
   .barre-marque-nom { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }

@@ -3,10 +3,7 @@ import type { SeancePlanifiee } from '../../donnees/modele.ts'
 import { SEANCES_TYPES } from '../../donnees/seancesTypes.ts'
 import { fichesDeLaBibliotheque, profilVersVerif } from '../../regles/index.ts'
 import { PROFIL_VIDE } from '../../donnees/profil.ts'
-import {
-  ajouterEtape, choixSeancesTypes, copierSoloVersGroupe, duretePropose, effortParDefaut, etapeDepuisFiche, groupePasRempli, groupeVide,
-  idEtapeLibre, monterOuDescendre, positionDeLaSemaine, qualiteProposee, semaineAChange,
-} from './VueSemaine.outils.ts'
+import { ajouterEtape, choixSeancesTypes, copierSoloVersGroupe, duretePropose, effortParDefaut, etapeDepuisFiche, groupePasRempli, groupeVide, idEtapeLibre, monterOuDescendre, positionDeLaSemaine, qualiteProposee } from './VueSemaine.outils.ts'
 import { nouvelleSeanceVide } from './VuePhase.outils.ts'
 
 const cycle = { id: 'c', debut: '2026-11-23' } as never
@@ -102,13 +99,3 @@ describe('séances types', () => {
   })
 })
 
-describe('semaineAChange', () => {
-  const phases = [{ id: 'p', ordre: 1 }]
-  const a = { ...vide(), modifieLe: 'A' }
-  it('détecte une séance modifiée ou ajoutée dans la semaine affichée seulement', () => {
-    expect(semaineAChange({ phases, seances: [a] }, { phases, seances: [a] }, 1)).toBe(false)
-    expect(semaineAChange({ phases, seances: [a] }, { phases, seances: [{ ...a, modifieLe: 'B' }] }, 1)).toBe(true)
-    expect(semaineAChange({ phases, seances: [] }, { phases, seances: [a] }, 1)).toBe(true)
-    expect(semaineAChange({ phases, seances: [] }, { phases, seances: [a] }, 2)).toBe(false)
-  })
-})

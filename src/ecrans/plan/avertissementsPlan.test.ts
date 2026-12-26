@@ -7,8 +7,7 @@ import { nouveauCycleVide } from './Plan.outils.ts'
 import { nouvelleSeanceVide } from './VuePhase.outils.ts'
 import type { EntreeAvertissement } from './avertissementsPlan.ts'
 import {
-  arretsEnPremier, avecGarde, calculerAvertissements, formeDuRepere, compter, decalerAuLendemain, entreesDesSeances, nombreDuRepere, peutDecaler, phraseCompte, ranger, scinderMessage,
-  enumerer, nomDuJour, nonRenseignesDe, phraseProfilIncomplet, regrouperS03, joursDuGroupe,
+  arretsEnPremier, calculerAvertissements, decalerAuLendemain, peutDecaler, ranger, scinderMessage, enumerer, nomDuJour, nonRenseignesDe, phraseProfilIncomplet,
 } from './avertissementsPlan.ts'
 
 let n = 0
@@ -29,13 +28,6 @@ function verifier(seances: ReturnType<typeof maximale>[], gardes: string[] = [])
 describe('deux séances maximales à 24 h (W-01)', () => {
   const lundi = maximale('a', '2026-11-30')
   const mardi = maximale('b', '2026-12-01')
-  it('vise la séance du mardi et lie celle du lundi', () => {
-    const { plan } = verifier([lundi, mardi])
-    const w01 = plan.entrees.find((e) => e.avertissement.code === 'W-01')
-    expect(w01).toMatchObject({ seanceId: 'b', seanceLieeId: 'a', forme: 'avertissement', semaine: 1, phaseOrdre: 1, garde: false })
-    expect(entreesDesSeances(plan, ['a', 'b'])).toContain(w01)
-    expect(plan.parSemaine.get(1)).toContain(w01)
-  })
   it('la correction décale au lendemain et W-01 disparaît', () => {
     const { plan } = verifier([lundi, mardi])
     const w01 = plan.entrees.find((e) => e.avertissement.code === 'W-01')!
@@ -43,16 +35,6 @@ describe('deux séances maximales à 24 h (W-01)', () => {
     const decalee = decalerAuLendemain(mardi, cycle, phases)!
     expect(decalee.date).toBe('2026-12-02')
     expect(verifier([lundi, decalee]).brut.some((a) => a.code === 'W-01')).toBe(false)
-  })
-  it('« Je garde ce choix » replie l’avertissement mais il reste compté', () => {
-    const { plan: avant } = verifier([lundi, mardi])
-    const w01 = avant.entrees.find((e) => e.avertissement.code === 'W-01')!
-    const { plan } = verifier([lundi, mardi], avecGarde([], w01.cle, true))
-    const garde = plan.entrees.find((e) => e.avertissement.code === 'W-01')!
-    expect(garde.garde).toBe(true)
-    expect(compter(plan.parSemaine.get(1)!).gardes).toBe(1)
-    expect(compter(plan.parSemaine.get(1)!).total).toBe(compter(avant.parSemaine.get(1)!).total)
-    expect(nombreDuRepere(plan.parSemaine.get(1)!)).toBe(nombreDuRepere(avant.parSemaine.get(1)!))
   })
 })
 
@@ -131,15 +113,6 @@ describe('rangement et textes', () => {
     const plan = ranger([{ code: 'P-01', niveau: 'fort', message: 'm', portee: 'plan', source: 's' }], [], { cycle, phases, seances: [] })
     expect(plan.duPlan).toHaveLength(1)
   })
-  it('avecGarde ajoute et retire sans doublon', () => {
-    expect(avecGarde(['x'], 'y', true)).toEqual(['x', 'y'])
-    expect(avecGarde(['x', 'y'], 'y', true)).toEqual(['x', 'y'])
-    expect(avecGarde(['x', 'y'], 'y', false)).toEqual(['x'])
-  })
-  it('phrase de compte', () => {
-    expect(phraseCompte({ total: 0, arrets: 0, avertissements: 0, informations: 0, gardes: 0 })).toBe('Aucun avertissement')
-    expect(phraseCompte({ total: 3, arrets: 1, avertissements: 2, informations: 0, gardes: 1 })).toBe('1 signal d’arrêt, 2 avertissements dont 1 gardé')
-  })
   it('scinde le message à la première phrase', () => {
     expect(scinderMessage('Deux séances. Décale-la d’un jour.')).toEqual({ titre: 'Deux séances.', suite: 'Décale-la d’un jour.' })
     expect(scinderMessage('Une seule phrase.')).toEqual({ titre: 'Une seule phrase.', suite: '' })
@@ -155,11 +128,6 @@ describe('signaux d’arrêt : toujours devant, repère « arrêt »', () => {
     expect(rangees.map((e) => e.cle)).toEqual(['arret', 'a', 'b', 'c'])
   })
 
-  it('la forme du repère vaut « arrêt » dès qu’un arrêt est dans la liste', () => {
-    expect(formeDuRepere([entree('a', 'avertissement'), entree('z', 'arret')])).toBe('arret')
-    expect(formeDuRepere([entree('a', 'avertissement')])).toBe('avertissement')
-    expect(formeDuRepere([])).toBe('avertissement')
-  })
 })
 
 describe('profil non renseigné et S-03 regroupés (M-3)', () => {
@@ -187,43 +155,5 @@ describe('profil non renseigné et S-03 regroupés (M-3)', () => {
   })
   it('nomDuJour', () => {
     expect(nomDuJour('2026-11-24')).toBe('mardi')
-  })
-
-  // ST-TRA-02 mardi, jeudi et samedi de la semaine du 30/11 (posés dans le désordre pour vérifier le tri par date).
-  const tractions = (id: string, date: string) => seanceDepuisType(seanceTypeParId('ST-TRA-02')!, undefined, base(id, 1, date))
-  const trois = [tractions('c', '2026-12-05'), tractions('a', '2026-12-01'), tractions('b', '2026-12-03')]
-
-  it('trois séances de la même fiche : un groupe, dans l\'ordre des dates, et les comptes ne changent pas', () => {
-    const { plan } = verifier(trois)
-    const semaine = plan.parSemaine.get(1) ?? []
-    const lignes = regrouperS03(semaine, trois)
-    const groupes = lignes.filter((l) => l.type === 'groupe')
-    expect(groupes.length).toBeGreaterThan(0)
-    for (const g of groupes) {
-      if (g.type !== 'groupe') continue
-      expect(g.seanceIds).toEqual(['a', 'b', 'c'])
-      expect(g.entrees.every((e) => e.avertissement.code === 'S-03')).toBe(true)
-    }
-    const nbEntrees = lignes.reduce((t, l) => t + (l.type === 'groupe' ? l.entrees.length : 1), 0)
-    expect(nbEntrees).toBe(semaine.length)
-    expect(lignes.length).toBeLessThan(semaine.length)
-    expect(compter(semaine).total).toBe(semaine.length)
-    expect(joursDuGroupe(['a', 'b', 'c'], trois)).toBe('mardi, jeudi et samedi')
-  })
-  it('une seule séance : pas de groupe', () => {
-    const une = [tractions('a', '2026-12-01')]
-    const { plan } = verifier(une)
-    expect(regrouperS03(plan.entrees, une).every((l) => l.type === 'seule')).toBe(true)
-  })
-  it('deux messages différents : deux lignes ; un S-04 n\'est jamais regroupé ; ordre reçu gardé', () => {
-    const e = (cle: string, code: string, message: string, seanceId: string): EntreeAvertissement => ({
-      avertissement: { code, message } as Avertissement, cle, forme: 'avertissement', garde: false, seanceId, semaine: 1, phaseOrdre: 1,
-    })
-    const ss = [tractions('a', '2026-12-01'), tractions('b', '2026-12-03')]
-    const lignes = regrouperS03([
-      e('1', 'S-03', 'x', 'a'), e('2', 'S-04', 'x', 'a'), e('3', 'S-03', 'y', 'a'),
-      e('4', 'S-04', 'x', 'b'), e('5', 'S-03', 'x', 'b'), e('6', 'S-03', 'y', 'b'),
-    ], ss)
-    expect(lignes.map((l) => l.type === 'groupe' ? `G${l.entrees.map((x) => x.cle).join('')}` : l.entree.cle)).toEqual(['G15', '2', 'G36', '4'])
   })
 })

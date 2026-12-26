@@ -27,7 +27,7 @@ function lireHeures(texte: string): number | undefined | null {
   return Number.isFinite(n) && n >= 0 && n <= 14 ? n : null
 }
 
-// Le matin, en 30 secondes : cinq notes et, si on veut, les heures de sommeil. Alimente les contrôles du jour.
+// Le matin, en 30 secondes : cinq notes et, si on veut, les heures de sommeil. Le moteur de règles s’en sert.
 export function FormeDuJour({ date, initiale, onFini }: { date: DateISO; initiale?: Forme; onFini: () => void }) {
   const [reponses, setReponses] = useState<Reponses>(() => initiale
     ? { sommeil: initiale.sommeil, fatigue: initiale.fatigue, courbatures: initiale.courbatures, douleur: initiale.douleur, peau: initiale.peau }

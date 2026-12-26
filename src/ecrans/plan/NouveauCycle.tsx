@@ -306,8 +306,8 @@ export function NouveauCycle({ chemin, profil, premierCycle = true, onProposer, 
               {onOuvrirProfil && <> <button type="button" className="bouton-texte bouton-en-ligne" onClick={onOuvrirProfil} disabled={enCours}>Modifier dans ton profil</button></>}
             </p>
 
-            {/* Bilan de départ (H14) : hors plan, il se fait avant la première séance, depuis Aujourd’hui. */}
-            <p className="annotation">Avant ta première séance, l’app te proposera ton bilan de départ sur Aujourd’hui.</p>
+            {/* Bilan de départ (H14) : hors plan, il se fait avant la première séance, depuis la page Plan. */}
+            <p className="annotation">Avant ta première séance, l’app te proposera ton bilan de départ sur ton plan.</p>
 
             {echec && <p className="message-erreur" role="alert">Le plan n’a pas pu être enregistré. Réessaie.</p>}
           </>

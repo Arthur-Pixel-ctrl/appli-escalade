@@ -11,22 +11,6 @@ import { actionsDeSeance, libelleDuJour, PHRASE_SEANCE_BROUILLON } from './semai
 /** Ce qui est arrivé après une action : un message neutre, ou l'échec d'un enregistrement. */
 export interface RetourSeance { type: 'ok' | 'echec'; texte: string }
 
-/**
- * Ce que la vue Semaine large donne à chaque fiche : les mêmes actions que la page de séance (RU-07),
- * pour n'importe quelle séance. `retour` dit sur quelle séance porte le message.
- */
-export interface ActionsDeLaSemaine {
-  compteLie: boolean
-  retour: (RetourSeance & { seanceId: string }) | null
-  onLancer: (demande: DemandeLancement) => void
-  onSeanceLibre: () => void
-  onRevoirDebrief: (realiseeId: string) => void
-  onRenseigner: (seanceId: string) => void
-  onDeplacer: (seanceId: string, jour: DateISO) => void
-  onSauter: (seanceId: string) => void
-  onAnnulerSaut: (seanceId: string) => void
-}
-
 // Les actions d'une séance du plan selon son statut (organisation-par-usage.md § 7.7), les mêmes à toutes les largeurs :
 // en bas de la page de séance sous 1 024 px (`principal`), au pied de chaque fiche au-dessus (tout en boutons seconds).
 // Le composant ne lit ni n'écrit rien : le Plan reçoit les demandes et les passe à sa file d'écriture (§ 7.14).

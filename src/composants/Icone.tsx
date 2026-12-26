@@ -1,12 +1,12 @@
 import type { ReactElement } from 'react'
 import {
   BookOpen, Books, CalendarBlank, CaretDown, CaretRight, ChartLineUp, Check, ChatCircleText, CloudCheck, CloudSlash,
-  DotsSixVertical, DotsThree, Funnel, HandPalm, Info, Key, MagnifyingGlass, Plus, Sun, Timer, User, UserCircle,
+  DotsSixVertical, DotsThree, Funnel, HandPalm, Info, Key, MagnifyingGlass, Plus, Timer, User, UserCircle,
   UsersThree, Warning, X,
 } from '@phosphor-icons/react'
 
 export type NomIcone =
-  | 'aujourdhui' | 'programme' | 'bilans' | 'profil' | 'bibliotheque' | 'assistant' | 'chrono'
+  | 'programme' | 'bilans' | 'profil' | 'bibliotheque' | 'assistant' | 'chrono'
   | 'avertissement' | 'arret' | 'information' | 'hors-ligne' | 'synchronise' | 'glisser' | 'ajouter'
   | 'fermer' | 'source' | 'groupe' | 'solo' | 'filtre' | 'recherche' | 'cle' | 'suivant'
   | 'prise' | 'poutre' | 'vis' | 'deplier' | 'menu' | 'coche'
@@ -34,7 +34,7 @@ const iconesMaison: Record<'prise' | 'poutre' | 'vis', ReactElement> = {
 }
 
 const iconesPhosphor = {
-  aujourdhui: Sun, programme: CalendarBlank, bilans: ChartLineUp, profil: User, bibliotheque: Books,
+  programme: CalendarBlank, bilans: ChartLineUp, profil: User, bibliotheque: Books,
   assistant: ChatCircleText, chrono: Timer, avertissement: Warning, arret: HandPalm, information: Info,
   'hors-ligne': CloudSlash, synchronise: CloudCheck, glisser: DotsSixVertical, ajouter: Plus, fermer: X,
   source: BookOpen, groupe: UsersThree, solo: UserCircle, filtre: Funnel, recherche: MagnifyingGlass,

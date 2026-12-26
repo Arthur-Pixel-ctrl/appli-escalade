@@ -1,9 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { Cycle } from '../../donnees/modele.ts'
-import {
-  chargeRelative, cycleAMontrer, cycleDuPlan, estUnLundi, lundiSuivant, nouveauCycleVide,
-  phraseAutreCycle, phraseNiveau, resumePhase, resumeReglagesCycle, semaineDesArrets, semaineDuJour, seancesAvecNiveauPropre, semaineParDefaut,
-} from './Plan.outils.ts'
+import { chargeRelative, cycleAMontrer, cycleDuPlan, estUnLundi, lundiSuivant, nouveauCycleVide, phraseAutreCycle, semaineDuJour, seancesAvecNiveauPropre } from './Plan.outils.ts'
 
 let compteur = 0
 const id = () => `id-${++compteur}`
@@ -42,20 +39,6 @@ describe('nouveauCycleVide', () => {
     const demande = { nom: 'x', debut: '2026-11-30', seancesParSemaine: 3, accents: [null, null, null], niveauDetail: 'detaille' as const }
     expect(nouveauCycleVide({ ...demande, philosophie: 'lineaire' }, 'm', id).cycle.philosophie).toBe('lineaire')
     expect('philosophie' in nouveauCycleVide(demande, 'm', id).cycle).toBe(false)
-  })
-})
-
-describe('phraseNiveau', () => {
-  it('suit la proposition tant que rien n’est choisi', () => {
-    expect(phraseNiveau([null, null, null], null)).toContain('ne sont pas tous choisis')
-    expect(phraseNiveau(['doigts', null, null], null)).toContain('doigts, la traction ou la puissance')
-  })
-  it('dit « Ton choix » quand le choix diffère de la proposition', () => {
-    expect(phraseNiveau([null, null, null], 'simple')).toBe('Ton choix. Pour ces accents, l’app propose Détaillé.')
-    expect(phraseNiveau(['endurance', 'technique', 'resistance'], 'detaille')).toBe('Ton choix. Pour ces accents, l’app propose Grandes lignes.')
-  })
-  it('garde la phrase de la proposition quand le choix la rejoint', () => {
-    expect(phraseNiveau(['endurance', 'technique', 'resistance'], 'grandes_lignes')).toContain('endurance, la résistance ou la technique')
   })
 })
 
@@ -140,19 +123,6 @@ describe('cycleDuPlan', () => {
   })
 })
 
-describe('semaineParDefaut', () => {
-  it('la semaine du jour quand le cycle couvre aujourd’hui, premier et dernier jour compris', () => {
-    expect(semaineParDefaut(unCycle({}), AUJOURDHUI)).toBe(1)
-    expect(semaineParDefaut(unCycle({ etat: 'brouillon' }), '2026-12-28')).toBe(5)
-    expect(semaineParDefaut(unCycle({}), '2026-11-30')).toBe(1)
-    expect(semaineParDefaut(unCycle({}), '2027-02-21')).toBe(12)
-  })
-  it('la première avant le début, la dernière après la fin', () => {
-    expect(semaineParDefaut(unCycle({}), '2026-11-29')).toBe(1)
-    expect(semaineParDefaut(unCycle({}), '2027-02-22')).toBe(12)
-  })
-})
-
 describe('phraseAutreCycle', () => {
   it('dit « Cycle en cours » pour un cycle validé qui couvre aujourd’hui', () => {
     expect(phraseAutreCycle(unCycle({ nom: 'Hiver' }), AUJOURDHUI)).toBe('Cycle en cours : « Hiver »')
@@ -165,56 +135,3 @@ describe('phraseAutreCycle', () => {
   })
 })
 
-describe('resumeReglagesCycle', () => {
-  it('écrit le nombre de séances et le guidage (H21)', () => {
-    expect(resumeReglagesCycle({ seancesParSemaine: 4, niveauDetail: 'grandes_lignes' })).toBe('4 séances par semaine · en bref · accent tournant')
-    expect(resumeReglagesCycle({ seancesParSemaine: 1, niveauDetail: 'simple' })).toBe('1 séance par semaine · en bref · accent tournant')
-  })
-  it('un niveau absent compte comme détaillé', () => {
-    expect(resumeReglagesCycle({ seancesParSemaine: 3 })).toBe('3 séances par semaine · pas à pas · accent tournant')
-  })
-  it('dit l’organisation du cycle (H15) ; absente, c’est l’accent tournant', () => {
-    expect(resumeReglagesCycle({ seancesParSemaine: 3, philosophie: 'lineaire' })).toBe('3 séances par semaine · pas à pas · linéaire')
-  })
-})
-
-describe('resumePhase', () => {
-  const cycle = { debut: '2026-11-30' } as Cycle // phase 1 : 30/11 au 27/12 ; phase 2 : 28/12 au 24/01
-  const phase1 = { id: 'p1', ordre: 1 as const, accent: 'doigts' as const }
-  const phase2 = { id: 'p2', ordre: 2 as const, accent: 'puissance' as const }
-  const seances = [...Array(12)].map(() => ({ phaseId: 'p1' })).concat([{ phaseId: 'p2' }])
-  it('dit « faite » une fois la phase passée', () => {
-    expect(resumePhase(cycle, phase1, seances, '2026-12-28')).toBe('Phase 1 · doigts · 12 séances · faite')
-  })
-  it('dit « en cours » du premier au dernier jour de la phase', () => {
-    expect(resumePhase(cycle, phase1, seances, '2026-11-30')).toBe('Phase 1 · doigts · 12 séances · en cours')
-    expect(resumePhase(cycle, phase1, seances, '2026-12-27')).toBe('Phase 1 · doigts · 12 séances · en cours')
-  })
-  it('dit « à venir » avant la phase, au singulier avec une séance', () => {
-    expect(resumePhase(cycle, phase2, seances, '2026-12-02')).toBe('Phase 2 · puissance · 1 séance · à venir')
-  })
-  it('sans accent choisi ni séance, la ligne le dit', () => {
-    expect(resumePhase(cycle, { id: 'p3', ordre: 3, accent: null }, seances, '2026-12-02')).toBe('Phase 3 · accent à choisir · aucune séance · à venir')
-  })
-})
-
-describe('semaineDesArrets', () => {
-  const arret = [{ forme: 'arret' }]
-  const avertissement = [{ forme: 'avertissement' }]
-  const information = [{ forme: 'information' }]
-  const table = (...numeros: number[]) => new Map(numeros.map((n) => [n, arret]))
-
-  it('rend null sans table ou sans arrêt', () => {
-    expect(semaineDesArrets(new Map(), 1)).toBeNull()
-    expect(semaineDesArrets(new Map([[2, avertissement], [4, information]]), 1)).toBeNull()
-  })
-  it('prend la prochaine semaine qui porte un arrêt, à partir de la semaine donnée', () => {
-    expect(semaineDesArrets(table(1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12), 3)).toBe(3)
-  })
-  it('sinon la première de toutes', () => {
-    expect(semaineDesArrets(table(1, 2), 5)).toBe(1)
-  })
-  it('un seul arrêt, plus loin', () => {
-    expect(semaineDesArrets(table(7), 1)).toBe(7)
-  })
-})

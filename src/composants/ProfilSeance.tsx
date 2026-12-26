@@ -24,7 +24,7 @@ export function ProfilSeance({ parties, compact = false }: { parties: PartieDuPr
   )
 }
 
-/** « Lire le profil » : au pied de la vue Semaine. */
+/** « Lire le profil » : au pied d’une semaine. */
 export function LegendeProfil() {
   return (
     <section className="legende-profil pile" aria-labelledby="legende-profil-titre">

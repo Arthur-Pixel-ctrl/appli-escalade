@@ -1,7 +1,8 @@
 import 'fake-indexeddb/auto'
 import { beforeEach, describe, expect, it } from 'vitest'
-import { controlesDuJour } from '../ecrans/controlesDuJour.ts'
-import { etapeDepuisProtocole } from '../regles/index.ts'
+import {
+  contexteVerif, etapeDepuisProtocole, formeAffichage, seanceVersVerif, verifierJour, type EntreesContexteVerif,
+} from '../regles/index.ts'
 import { base } from './base.ts'
 import { protocoleParId } from './bibliotheque/index.ts'
 import {
@@ -87,17 +88,22 @@ describe('signalDouleur', () => {
   })
 })
 
-// Chaîne moteur : de la douleur déclarée aux contrôles du jour.
+// Chaîne moteur : de la douleur déclarée aux vérifications du jour.
 describe('douleurs et moteur', () => {
   const protocole = protocoleParId('puissance-bloc-limite')!
   const seance: SeancePlanifiee = {
     ...EXEMPLE_SEANCE_PLANIFIEE, date: '2026-11-17', groupe: null,
     solo: { nom: 'Bloc limite', durete: 'dure', etapes: [etapeDepuisProtocole(protocole, 'e1')] },
   }
-  const controles = (douleurs: DouleurDeclaree[]) => controlesDuJour({
-    profil: { ...PROFIL_VIDE, anneesPratique: 4, experiencePoutre: 'occasionnelle', tractionsStrictes: 12, tient15sSur25mm: true, majeur: true, grimpeEnTete: false },
-    exercicesPerso: [], douleurs, formes: [], objectifs: [], aujourdhui: '2026-11-17', maintenant: '2026-11-17T08:00:00.000Z',
-  }, [], { seance, cycle: EXEMPLE_CYCLE })
+  const controles = (douleurs: DouleurDeclaree[]) => {
+    const entrees: EntreesContexteVerif = {
+      profil: { ...PROFIL_VIDE, anneesPratique: 4, experiencePoutre: 'occasionnelle', tractionsStrictes: 12, tient15sSur25mm: true, majeur: true, grimpeEnTete: false },
+      exercicesPerso: [], douleurs, formes: [], objectifs: [], aujourdhui: '2026-11-17', maintenant: '2026-11-17T08:00:00.000Z',
+    }
+    const ctx = contexteVerif(entrees)
+    return verifierJour(seanceVersVerif(seance, ctx.fiches, undefined, EXEMPLE_CYCLE), ctx, [])
+      .map((avertissement) => ({ avertissement, forme: formeAffichage(avertissement) }))
+  }
 
   it('douleur alerte, séance dure : S-05 fort qui cite le signe coché, forme arrêt', () => {
     const s05 = controles([doc({ date: '2026-11-15', niveau: 'alerte', signes: [SIGNES_ARRET[2]] })]).find((c) => c.avertissement.code === 'S-05')

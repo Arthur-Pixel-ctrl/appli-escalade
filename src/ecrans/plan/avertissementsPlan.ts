@@ -152,51 +152,13 @@ export function compter(entrees: readonly EntreeAvertissement[]): ComptesAvertis
   }
 }
 
-const pluriel = (n: number, un: string, plusieurs: string) => `${n} ${n > 1 ? plusieurs : un}`
-
-/** « 2 avertissements dont 1 gardé », « 1 signal d’arrêt », « Aucun avertissement ». */
-export function phraseCompte(c: ComptesAvertissements): string {
-  if (c.total === 0) return 'Aucun avertissement'
-  const morceaux: string[] = []
-  if (c.arrets > 0) morceaux.push(pluriel(c.arrets, 'signal d’arrêt', 'signaux d’arrêt'))
-  if (c.avertissements > 0) morceaux.push(pluriel(c.avertissements, 'avertissement', 'avertissements'))
-  if (c.informations > 0) morceaux.push(pluriel(c.informations, 'information', 'informations'))
-  const base = morceaux.join(', ')
-  return c.gardes > 0 ? `${base} dont ${pluriel(c.gardes, 'gardé', 'gardés')}` : base
-}
-
-/** Le nombre du repère « triangle + nombre » : informations exclues (elles n'alertent pas), gardés inclus. */
-export function nombreDuRepere(entrees: readonly EntreeAvertissement[]): number {
-  return entrees.filter((e) => e.forme !== 'information').length
-}
 
 /** Les signaux d'arrêt passent devant, le reste garde son ordre (tri stable). */
 export function arretsEnPremier(entrees: readonly EntreeAvertissement[]): EntreeAvertissement[] {
   return [...entrees.filter((e) => e.forme === 'arret'), ...entrees.filter((e) => e.forme !== 'arret')]
 }
 
-/** Forme du repère d'une case ou d'une semaine : « arrêt » dès qu'un signal d'arrêt s'y trouve, sinon « avertissement ». */
-export function formeDuRepere(entrees: readonly EntreeAvertissement[]): 'arret' | 'avertissement' {
-  return entrees.some((e) => e.forme === 'arret') ? 'arret' : 'avertissement'
-}
-
-/** Les entrées d'une liste de séances, sans doublon (une même entrée peut viser une séance et en lier une autre). */
-export function entreesDesSeances(plan: AvertissementsDuPlan, ids: readonly string[]): EntreeAvertissement[] {
-  const vues = new Set<EntreeAvertissement>()
-  for (const id of ids) {
-    for (const e of plan.parSeance.get(id) ?? []) vues.add(e)
-    for (const e of plan.lieesParSeance.get(id) ?? []) vues.add(e)
-  }
-  return [...vues]
-}
-
 // ——— « Je garde ce choix » ———
-
-/** Ajoute (ou retire) la clé d'un avertissement dans la liste du cycle. Ne change rien si l'état est déjà celui demandé. */
-export function avecGarde(gardes: readonly string[], cle: string, garder: boolean): string[] {
-  const sans = gardes.filter((c) => c !== cle)
-  return garder ? [...sans, cle] : sans
-}
 
 // ——— Texte ———
 
@@ -270,28 +232,6 @@ export type LigneAvertissement =
   | { type: 'seule'; entree: EntreeAvertissement }
   | { type: 'groupe'; entrees: EntreeAvertissement[]; seanceIds: string[] }
 
-/** Les S-03 de même message qui visent au moins deux séances forment un groupe, à la place de la première. */
-export function regrouperS03(entrees: readonly EntreeAvertissement[], seances: readonly SeancePlanifiee[]): LigneAvertissement[] {
-  const parMessage = new Map<string, EntreeAvertissement[]>()
-  for (const e of entrees) {
-    if (e.avertissement.code !== 'S-03' || e.seanceId === undefined) continue
-    const liste = parMessage.get(e.avertissement.message)
-    if (liste) liste.push(e)
-    else parMessage.set(e.avertissement.message, [e])
-  }
-  const dateDe = (id: string) => seances.find((s) => s.id === id)?.date ?? ''
-  const lignes: LigneAvertissement[] = []
-  for (const e of entrees) {
-    const membres = e.avertissement.code === 'S-03' && e.seanceId !== undefined ? parMessage.get(e.avertissement.message) : undefined
-    const distinctes = membres ? [...new Set(membres.map((m) => m.seanceId as string))] : []
-    if (!membres || distinctes.length < 2) { lignes.push({ type: 'seule', entree: e }); continue }
-    if (membres[0] !== e) continue // déjà rangée dans le groupe de la première
-    distinctes.sort((a, b) => dateDe(a).localeCompare(dateDe(b)))
-    lignes.push({ type: 'groupe', entrees: membres, seanceIds: distinctes })
-  }
-  return lignes
-}
-
 const JOURS_SEMAINE = ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi']
 
 /** « mardi » : le jour seul, en minuscules. */
@@ -300,8 +240,3 @@ export function nomDuJour(date: DateISO): string {
   return JOURS_SEMAINE[new Date(a, m - 1, j).getDay()]
 }
 
-/** « mardi, jeudi et samedi » pour les séances d'un groupe. */
-export function joursDuGroupe(seanceIds: readonly string[], seances: readonly SeancePlanifiee[]): string {
-  const jours = seanceIds.map((id) => seances.find((s) => s.id === id)?.date).filter((d): d is DateISO => d !== undefined).map(nomDuJour)
-  return enumerer(jours)
-}

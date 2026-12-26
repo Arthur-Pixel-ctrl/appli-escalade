@@ -92,7 +92,7 @@ async function vueDepuisSeanceGardee(s: SeanceEnCours): Promise<Vue> {
 // Une seule app à toutes les largeurs (H1) : la largeur ne décide que de la mise en page.
 export default function App() {
   // Au rechargement, on revient à l'espace gardé dans l'adresse.
-  const [espace, setEspace] = useState<Espace>(() => espaceDepuisAdresse(window.location.hash) ?? 'Aujourd’hui')
+  const [espace, setEspace] = useState<Espace>(() => espaceDepuisAdresse(window.location.hash) ?? 'Plan')
   // Une demande d'un espace à un autre (§ 4.5) : oubliée dès qu'on choisit un espace par la barre.
   const [demande, setDemande] = useState<Demande | null>(null)
   // L'adresse suit l'espace, à toutes les largeurs ; sans nouvelle entrée d'historique, sans toucher au « ? » des filtres.
@@ -117,9 +117,9 @@ export default function App() {
   const dernier = useRef<SeanceEnCours | null>(null)
   // L'heure d'ouverture de l'app : sert à dire « hier » ou « aujourd'hui » dans la fiche, sans lire l'horloge à chaque rendu.
   const [ouvertLeMs] = useState(() => Date.now())
-  // Une séance gardée trop ancienne pour être rouverte d'office : proposée au carrefour (R-2).
+  // Une séance gardée trop ancienne pour être rouverte d'office : proposée sur la page Plan (R-2).
   const [seanceAProposer, setSeanceAProposer] = useState<SeanceEnCours | null>(null)
-  // Une séance gardée illisible a été effacée : on le dit au carrefour (D-5).
+  // Une séance gardée illisible a été effacée : on le dit sur la page Plan (D-5).
   const [reprisePerdue, setReprisePerdue] = useState(false)
   // Lancer une séance alors qu'une autre n'est pas terminée demande confirmation (R-5).
   const [demandeEnAttente, setDemandeEnAttente] = useState<DemandeLancement | null>(null)
