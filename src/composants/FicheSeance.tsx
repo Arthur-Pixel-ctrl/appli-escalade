@@ -189,7 +189,7 @@ function ObjectifGroupeEditeur({ numero, objectif, peutRetirer, couleurs, fiches
           </select>
         </div>
         <div className="champ">
-          <label htmlFor={idFiche}>Tiré d’un protocole</label>
+          <label htmlFor={idFiche}>Tiré d’un exercice</label>
           <select id={idFiche} value={objectif.ficheReference ?? ''} onChange={(e) => {
             if (e.target.value === '') { onChanger(sans('ficheReference')); return }
             const fiche = fichesGroupe.find((f) => f.id === e.target.value)
@@ -377,7 +377,7 @@ export function FicheSeance({ seance, cycle, fiches, entrees, contexte, couleurs
               </div>
             </fieldset>
             {groupe.miniBloc && (groupe.miniBloc.etapes.length === 0
-              ? <p className="texte-3">Mini-bloc vide : « Ajouter à… » dans la bibliothèque propose « mini-bloc de la version groupe ».</p>
+              ? <p className="texte-3">Mini-bloc vide : « Ajouter un exercice » propose ensuite « Dans le mini-bloc ».</p>
               : <ListeEtapes liste="minibloc" onAnnoncer={onAnnoncer} etapes={groupe.miniBloc.etapes} entrees={entrees} contexte={contexte}
                   onChanger={(etapes) => changerGroupe({ ...groupe, miniBloc: { moment: groupe.miniBloc!.moment, etapes } })}
                   onVoirFiche={onVoirFiche} onRemplacer={() => {}} />)}

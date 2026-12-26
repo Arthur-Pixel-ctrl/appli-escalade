@@ -1,9 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import type { Avertissement } from '../../regles/types.ts'
 import { accentsPreselectionnes, accentsSelonPoutre, estPremierCycle, ETAPES_CYCLE, philosophiePreselectionnee, nomPropose, phraseBandeauPlanPropose, rappelJours, rappelLieux, saisieModifiee, type SaisieCycle } from './NouveauCycle.outils.ts'
-
-const avertissement = (niveau: 'fort' | 'information'): Avertissement =>
-  ({ code: 'W-01', niveau, message: 'm', portee: 'plan', source: 's' })
 
 describe('accentsPreselectionnes', () => {
   it('suit accentsDeDepart', () => {
@@ -59,16 +55,9 @@ describe('rappels du profil', () => {
 })
 
 describe('phraseBandeauPlanPropose', () => {
-  it('compte séances, avertissements forts et informations', () => {
-    const phrase = phraseBandeauPlanPropose({
-      seances: new Array(36).fill(null) as never,
-      avertissements: [avertissement('fort'), avertissement('information'), avertissement('information')],
-    })
-    expect(phrase).toBe('Plan proposé : 36 séances. 1 avertissement fort, 2 informations, à voir semaine par semaine.')
-  })
-  it('accepte zéro', () => {
-    expect(phraseBandeauPlanPropose({ seances: [], avertissements: [] }))
-      .toBe('Plan proposé : 0 séance. 0 avertissement fort, 0 information, à voir semaine par semaine.')
+  it('donne le vrai nombre de séances, sans compter d’avertissements', () => {
+    expect(phraseBandeauPlanPropose({ seances: new Array(36).fill(null) as never })).toBe('Plan proposé : 36 séances. Relis-le, puis valide-le.')
+    expect(phraseBandeauPlanPropose({ seances: new Array(1).fill(null) as never })).toBe('Plan proposé : 1 séance. Relis-le, puis valide-le.')
   })
 })
 

@@ -39,7 +39,7 @@ export type ResultatValidation =
 export const MESSAGE_A07 =
   "Je ne donne pas de conseils de perte de poids. Pour progresser, mange assez, surtout les jours durs : je peux t’expliquer les repères d’assiette."
 const INFO_A05 = 'Les livres sont cités par leur titre seulement.'
-const INFO_A06 = "Une source citée par l’assistant n’est pas reconnue : elle a été retirée."
+const INFO_A06 = "Une source citée par l’entraîneur n’est pas reconnue : elle a été retirée."
 
 // Garde-fou : une réponse légitime tient largement sous cette taille.
 const TAILLE_MAX = 200_000

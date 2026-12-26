@@ -29,7 +29,7 @@ describe('FicheSeance, marque de statut (O-05)', () => {
   it('sautée : le mot, la phrase et le nom accessible', () => {
     const html = rendre('sautee')
     expect(html).toContain('Sautée')
-    expect(html).toContain('Elle ne compte plus dans les avertissements de la semaine.')
+    expect(html).toContain('Rien à rattraper : la suite du plan t’attend.')
     expect(html).toContain(`aria-label="Séance : ${seance.solo.nom}, sautée"`)
   })
   it('faite : le mot et la phrase', () => {

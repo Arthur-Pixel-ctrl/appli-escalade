@@ -15,9 +15,12 @@ interface Props {
   modifieLe?: string // date de modification du profil, affichée dans la fiche des prérequis
 }
 
-const JOURS: { valeur: JourSemaine; nom: string }[] = [
-  { valeur: 'lundi', nom: 'Lundi' }, { valeur: 'mardi', nom: 'Mardi' }, { valeur: 'mercredi', nom: 'Mercredi' }, { valeur: 'jeudi', nom: 'Jeudi' },
-  { valeur: 'vendredi', nom: 'Vendredi' }, { valeur: 'samedi', nom: 'Samedi' }, { valeur: 'dimanche', nom: 'Dimanche' },
+// Nom court à l'écran pour tenir sur un écran étroit ; le nom complet est lu par le lecteur d'écran.
+const JOURS: { valeur: JourSemaine; nom: string; complet: string }[] = [
+  { valeur: 'lundi', nom: 'Lun.', complet: 'Lundi' }, { valeur: 'mardi', nom: 'Mar.', complet: 'Mardi' },
+  { valeur: 'mercredi', nom: 'Mer.', complet: 'Mercredi' }, { valeur: 'jeudi', nom: 'Jeu.', complet: 'Jeudi' },
+  { valeur: 'vendredi', nom: 'Ven.', complet: 'Vendredi' }, { valeur: 'samedi', nom: 'Sam.', complet: 'Samedi' },
+  { valeur: 'dimanche', nom: 'Dim.', complet: 'Dimanche' },
 ]
 const LIEUX: { valeur: LieuEntrainement; nom: string }[] = [
   { valeur: 'salle_bloc', nom: 'Salle de bloc' },
@@ -147,6 +150,7 @@ export function ProfilFormulaire({ initial, titre, libelleValider, onValider, pr
             <div className="choix sept">
               {JOURS.map((j) => (
                 <button type="button" key={j.valeur} aria-pressed={p.joursDisponibles.includes(j.valeur)}
+                  aria-label={j.complet}
                   onClick={() => modifier('joursDisponibles', basculer(p.joursDisponibles, j.valeur))}>{j.nom}</button>
               ))}
             </div>
@@ -161,7 +165,7 @@ export function ProfilFormulaire({ initial, titre, libelleValider, onValider, pr
                   onClick={() => modifier('lieux', basculer(p.lieux, l.valeur))}>{l.nom}</button>
               ))}
             </div>
-            <p className="texte-3">Le générateur et l’assistant ne te proposent que des exercices faisables là. Rien de coché : salle de bloc.</p>
+            <p className="texte-3">L’app et l’entraîneur ne te proposent que des exercices faisables là. Rien de coché : salle de bloc.</p>
           </fieldset>
         </>
       )}

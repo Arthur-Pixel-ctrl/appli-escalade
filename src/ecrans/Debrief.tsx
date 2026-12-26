@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { lireSeances, type SeanceRealisee } from '../donnees/base.ts'
 import type { SeancePlanifiee } from '../donnees/modele.ts'
 import { lireSeancePlanifiee } from '../donnees/plan.ts'
@@ -31,7 +31,12 @@ function mentionEnvoi(s: SeanceRealisee, compteLie: boolean): string {
 const sansDetail = (s: Pick<SeanceRealisee, 'etapes' | 'blocs'>) => s.etapes.length === 0 && s.blocs.length === 0
 
 // Fin de séance, second temps : le débrief complet. Tout est calculé à partir des séances enregistrées.
-export function Debrief({ seanceId, salle, onFermer }: { seanceId: string; salle: Salle; onFermer: () => void }) {
+export function Debrief({ seanceId, salle, relecture = false, onFermer }: {
+  seanceId: string
+  salle: Salle
+  relecture?: boolean // un ancien débrief rouvert : on le ferme, on ne « termine » rien
+  onFermer: () => void
+}) {
   const [toutes, setToutes] = useState<SeanceRealisee[] | null>(null)
   const [echec, setEchec] = useState(false)
   // Les repères s'ouvrent ici même : pas besoin de changer l'écran affiché par l'app.
@@ -52,6 +57,11 @@ export function Debrief({ seanceId, salle, onFermer }: { seanceId: string; salle
     lireSeancePlanifiee(idPrevue).then((p) => { if (actif) setPrevue(p) }).catch(() => {})
     return () => { actif = false }
   }, [idPrevue])
+
+  // À l'arrivée (et au retour des mises en garde), le titre prend le focus : le lecteur d'écran annonce l'écran (RU-14).
+  const titre = useRef<HTMLHeadingElement>(null)
+  const lue = toutes !== null
+  useEffect(() => { titre.current?.focus({ preventScroll: true }) }, [lue, reperesOuverts])
 
   if (reperesOuverts) return <MisesEnGarde libelleFermer="Retour au débrief" onFermer={() => setReperesOuverts(false)} />
 
@@ -102,7 +112,7 @@ export function Debrief({ seanceId, salle, onFermer }: { seanceId: string; salle
       <div className="debrief-seance">
         <div className="pile">
           <p className="surtitre">{dateLongue.format(new Date(`${s.date}T12:00:00`))} · {s.mode === 'groupe' ? 'en groupe' : 'seul'} · {duree(s.dureeMin)}</p>
-          <h1 className="titre">Débrief</h1>
+          <h1 ref={titre} tabIndex={-1} className="titre">Débrief</h1>
           <p className="texte-2">{renseignee ? 'Séance renseignée après coup.' : resume(s)}</p>
           {s.seancePlanifieeId !== undefined && (
             <p className="texte-2">Séance prévue : {prevue ? `${nomDuJour(prevue.date)}, ${prevue.solo.nom}` : 'séance du plan'} · faite</p>
@@ -203,7 +213,7 @@ export function Debrief({ seanceId, salle, onFermer }: { seanceId: string; salle
           </section>
         )}
 
-        <button className="bouton principal centre" onClick={onFermer}><strong>Terminer</strong></button>
+        <button className="bouton principal centre" onClick={onFermer}><strong>{relecture ? 'Fermer' : 'Terminer'}</strong></button>
       </div>
     </main>
   )

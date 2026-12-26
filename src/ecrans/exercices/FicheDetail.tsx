@@ -118,7 +118,7 @@ export function FicheDetail({ donnees, onFermer, onAjouter }: { donnees: Donnees
         </div>
 
         {entree.aLaMain !== undefined && (
-          <p className="texte-2">Ni le générateur ni l’assistant ne la proposent ; tu peux l’ajouter à la main. Raison : {entree.aLaMain}</p>
+          <p className="texte-2">Ni l’app ni l’entraîneur ne la proposent ; tu peux l’ajouter à la main. Raison : {entree.aLaMain}</p>
         )}
 
         <p>{entree.consigne}</p>

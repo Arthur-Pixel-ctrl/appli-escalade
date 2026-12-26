@@ -135,11 +135,11 @@ export function Chrono({ titre, detail, mot, config, onQuitter }: Props) {
         {enPause
           ? <button className="bouton-chrono" onClick={chrono.reprendre}>Reprendre</button>
           : <button className="bouton-chrono" onClick={chrono.pause}>Pause</button>}
-        <button className="bouton arret centre" onClick={() => onQuitter('douleur')}>Stop, ça fait mal</button>
       </div>
       {enPause && (
         <button className="bouton-texte" onClick={() => onQuitter('abandon')}>Quitter l’exercice</button>
       )}
+      <button className="bouton-second stop-discret" onClick={() => onQuitter('douleur')}>Stop, ça fait mal</button>
     </main>
   )
 }

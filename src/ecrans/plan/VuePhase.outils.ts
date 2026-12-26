@@ -77,9 +77,16 @@ export function formatDuree(minutes: number): string | null {
   return m === 0 ? `${h} h` : `${h} h ${String(m).padStart(2, '0')}`
 }
 
-/** Le message après « Recopier la semaine 1 » : combien de séances, combien de cases laissées intactes. */
-export function phraseRecopie(nouvelles: number, ignorees: number): string {
-  return `${nouvelles} séance${nouvelles > 1 ? 's recopiées' : ' recopiée'} sur les semaines 2 et 3.` +
+/** Les numéros, dans le cycle, des semaines 1, 2 et 3 d’une phase : c’est ce que l’écran affiche. */
+export function numerosDeRecopie(ordre: 1 | 2 | 3): { source: number; cibles: [number, number] } {
+  const source = (ordre - 1) * 4 + 1
+  return { source, cibles: [source + 1, source + 2] }
+}
+
+/** Le message après la recopie : combien de séances, combien de cases laissées intactes. */
+export function phraseRecopie(nouvelles: number, ignorees: number, ordre: 1 | 2 | 3): string {
+  const [a, b] = numerosDeRecopie(ordre).cibles
+  return `${nouvelles} séance${nouvelles > 1 ? 's recopiées' : ' recopiée'} sur les semaines ${a} et ${b}.` +
     (ignorees > 0 ? ` ${ignorees} case${ignorees > 1 ? 's déjà prises n’ont' : ' déjà prise n’a'} pas été touchée${ignorees > 1 ? 's' : ''}.` : '')
 }
 

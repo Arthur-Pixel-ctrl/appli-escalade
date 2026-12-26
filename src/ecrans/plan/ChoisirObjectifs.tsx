@@ -1,8 +1,7 @@
-import { useEffect, useId, useRef, useState } from 'react'
-import { Avertissement } from '../../composants/Avertissement.tsx'
+import { useState } from 'react'
+import { Feuille } from '../../composants/Feuille.tsx'
 import type { AccentPhase, ObjectifSpecifique } from '../../donnees/modele.ts'
 import { estProposeSeulementALaMain, objectifsPourAccents } from '../../donnees/objectifsSpecifiques.ts'
-import { useRetourSysteme } from '../../miseEnPage/retour.ts'
 import { NB_OBJECTIFS_MAX } from './Plan.outils.ts'
 
 /** Un objectif tel que la fenêtre O-09 le rend : du catalogue (`modeleId`) ou écrit à la main. */
@@ -18,25 +17,16 @@ export function objectifsDuCycle(objectifs: ObjectifSpecifique[]): ObjectifChois
   return [...vus.values()]
 }
 
-// Fenêtre O-09 : 0 à 2 objectifs pour tout le cycle (UX-03). On avertit sans bloquer : pas de filtrage par prérequis
-// ici (la règle P-12 le signalera).
+// Fenêtre « Points à travailler » (O-09) : 0 à 2 pour tout le cycle (UX-03). On avertit sans bloquer : pas de filtrage
+// par prérequis ici (la règle P-12 le signalera).
 export function ChoisirObjectifs({ accents, actuels, onGarder, onAnnuler }: {
   accents: (AccentPhase | null)[]
   actuels: ObjectifChoisi[]
   onGarder: (choisis: ObjectifChoisi[]) => void
   onAnnuler: () => void
 }) {
-  const dialogue = useRef<HTMLDialogElement>(null)
-  // Le retour du système ferme la fenêtre, comme Échap (RU-09, audit de fin de phase 4 bis, I-4).
-  useRetourSysteme(() => { onAnnuler() })
-  const idTitre = useId()
   const [choisis, setChoisis] = useState<ObjectifChoisi[]>(() => actuels)
   const [mien, setMien] = useState('')
-  useEffect(() => {
-    const retour = document.activeElement as HTMLElement | null
-    dialogue.current?.showModal()
-    return () => { retour?.focus() }
-  }, [])
 
   const pleine = choisis.length >= NB_OBJECTIFS_MAX
   const propositions = objectifsPourAccents(accents)
@@ -53,12 +43,12 @@ export function ChoisirObjectifs({ accents, actuels, onGarder, onAnnuler }: {
   }
 
   return (
-    <dialog ref={dialogue} className="confirmation fenetre-large" aria-labelledby={idTitre} onCancel={(e) => { e.preventDefault(); onAnnuler() }}>
-      <div className="fiche pile-large">
-        <h2 id={idTitre} className="titre moyen">Objectifs du cycle</h2>
+    <Feuille cote titre="Points à travailler" onFermer={onAnnuler}
+      pied={<button type="button" className="bouton principal centre" onClick={() => onGarder(choisis)}><strong>Garder ces points</strong></button>}>
+      <div className="pile-large">
         <p className="texte-3">Facultatif. Un ou deux points à travailler pendant tout le cycle, en plus de l’accent de chaque phase.</p>
         <p className="mention" aria-live="polite">{choisis.length} sur {NB_OBJECTIFS_MAX}</p>
-        {pleine && <p className="texte-3">Deux objectifs au plus : retire-en un pour en choisir un autre.</p>}
+        {pleine && <p className="texte-3">Deux points au plus : retire-en un pour en choisir un autre.</p>}
 
         <ul className="liste-objectifs">
           {propositions.map((o) => {
@@ -71,7 +61,7 @@ export function ChoisirObjectifs({ accents, actuels, onGarder, onAnnuler }: {
                   <span>{o.nom}{alaMain && <> <span className="etiquette contour">À la main seulement</span></>}</span>
                 </label>
                 <p className="texte-3">{o.pourquoi}{o.testRepere ? ` ${o.testRepere}.` : ''}</p>
-                {alaMain && o.avertissementALaMain && <Avertissement niveau="avertissement" titre="À choisir avec prudence">{o.avertissementALaMain}</Avertissement>}
+                {alaMain && o.avertissementALaMain && <p className="texte-3">À choisir avec prudence : {o.avertissementALaMain}</p>}
               </li>
             )
           })}
@@ -89,12 +79,7 @@ export function ChoisirObjectifs({ accents, actuels, onGarder, onAnnuler }: {
             </div>
           ))}
         </div>
-
-        <div className="confirmation-actions">
-          <button type="button" className="bouton-second" onClick={onAnnuler}>Annuler</button>
-          <button type="button" className="bouton principal centre" onClick={() => onGarder(choisis)}><strong>Garder ces objectifs</strong></button>
-        </div>
       </div>
-    </dialog>
+    </Feuille>
   )
 }

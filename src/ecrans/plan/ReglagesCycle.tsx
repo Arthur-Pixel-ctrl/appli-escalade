@@ -166,7 +166,7 @@ export function MesCyclesReglage({ nombre, onVoir }: { nombre: number; onVoir: (
   )
 }
 
-// Les objectifs du cycle, lus comme une information ; « Choisir » ou « Changer » ouvre leur fenêtre.
+// Les points à travailler, lus comme une information ; « Choisir » ou « Changer » ouvre leur fenêtre.
 export function ObjectifsDuCycle({ objectifs, onChoisir }: { objectifs: ObjectifChoisi[]; onChoisir: () => void }) {
   if (objectifs.length === 0) {
     return <button type="button" className="bouton-texte bouton-aligne" onClick={onChoisir}>Ajouter un point à travailler</button>
@@ -174,7 +174,7 @@ export function ObjectifsDuCycle({ objectifs, onChoisir }: { objectifs: Objectif
   return (
     <div className="reglage">
       <div className="reglage-ligne">
-        <p className="mention">À travailler pendant le cycle</p>
+        <p className="mention">Points à travailler</p>
         <p className="libelle reglage-valeur">{objectifs.map((o) => o.libelle).join(' · ')}</p>
         <button type="button" className="bouton-discret" aria-label="Changer : points à travailler" onClick={onChoisir}>Changer</button>
       </div>

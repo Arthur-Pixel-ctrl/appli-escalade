@@ -9,7 +9,7 @@ export function ASavoir({ avertissements }: { avertissements: AvertissementMoteu
     <Repli titre="À savoir" resume={avertissements.length > 1 ? `${avertissements.length} points` : '1 point'} niveau={3} pliablePartout>
       <div className="pile">
         {avertissements.map((a, i) => (
-          <p key={`${a.code}-${i}`}>{a.code} · {a.message}<br /><span className="texte-3">{a.source}</span></p>
+          <p key={`${a.code}-${i}`}>{a.message}<br /><span className="texte-3">{a.source}</span></p>
         ))}
       </div>
     </Repli>

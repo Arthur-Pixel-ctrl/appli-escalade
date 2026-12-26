@@ -61,7 +61,7 @@ export interface MarqueStatut {
 
 export const PHRASES_STATUT_SEMAINE: Record<Exclude<StatutMarque, 'remplacee'>, string> = {
   faite: 'La modifier ne change pas la séance enregistrée.',
-  sautee: 'Elle ne compte plus dans les avertissements de la semaine.',
+  sautee: 'Rien à rattraper : la suite du plan t’attend.',
   manquee: 'Rien à rattraper : la suite du plan t’attend.',
 }
 

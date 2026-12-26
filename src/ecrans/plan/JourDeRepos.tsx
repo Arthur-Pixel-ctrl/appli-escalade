@@ -56,7 +56,7 @@ export function JourDeRepos({ cycle, phases, date, aujourdhui, onAjouter, sansTi
       {ajoutPossible && (
         <div className="pile">
           <button type="button" autoFocus={revenu} className="bouton-second" onClick={() => setListe(true)}>Ajouter une séance type</button>
-          <button type="button" className="bouton-second" onClick={ajouterVide}>Séance vide</button>
+          <button type="button" className="bouton-second" onClick={ajouterVide}>Ajouter une séance vide</button>
         </div>
       )}
     </div>

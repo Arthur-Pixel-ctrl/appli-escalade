@@ -25,7 +25,7 @@ export function RailBibliotheque({ entrees, contexte, remplacementDe, onVoir, on
   const filtreActif = filtres.texte !== '' || filtres.qualites.length > 0 || filtres.duree !== null || seulementConvenables
 
   return (
-    <aside className="rail dans-feuille" aria-label="Bibliothèque">
+    <aside className="rail dans-feuille" aria-label="Exercices">
       <label className="champ" htmlFor={idRecherche}>
         Recherche
         <input id={idRecherche} type="search" value={filtres.texte} placeholder="Nom, consigne, auteur" autoComplete="off" onChange={(e) => maj({ texte: e.target.value })} />
@@ -54,7 +54,7 @@ export function RailBibliotheque({ entrees, contexte, remplacementDe, onVoir, on
         Seulement ceux qui me conviennent
       </label>
       <p className="donnee rail-compteur" aria-live="polite" aria-atomic="true">{phraseCompteur(resultats.length, quiConviennent)}</p>
-      {filtreActif && resultats.length === 0 && <p className="texte-2">Aucun protocole ne correspond.</p>}
+      {filtreActif && resultats.length === 0 && <p className="texte-2">Aucun exercice ne correspond.</p>}
       {filtreActif && <button type="button" className="bouton-texte rail-vider" onClick={() => setFiltres(FILTRES_VIDES)}>Retirer les filtres</button>}
       <ul className="rail-liste">
         {resultats.map((e) => {

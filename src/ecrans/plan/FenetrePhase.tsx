@@ -4,18 +4,18 @@ import { Icone } from '../../composants/Icone.tsx'
 import type { AccentPhase, Cycle, DateISO, PhaseCycle, SeancePlanifiee } from '../../donnees/modele.ts'
 import { debutSemaine } from '../../donnees/plan.ts'
 import { Fleches } from './Fleches.tsx'
-import { phrasesDeLaMethode } from './methode.ts'
+import { phraseEnsuite, phrasesDeLaMethode } from './methode.ts'
 import {
   ACCENTS, ETIQUETTES_ACCENT, ETIQUETTES_TYPE_SEMAINE, chargeRelative, resumeSemaine, semaineDuJour,
 } from './Plan.outils.ts'
 import { Reglage } from './Reglage.tsx'
 import { intervalleDeLaSemaine, peutAjouterCeJour } from './semaine.outils.ts'
-import { SEMAINES_DE_PHASE, TEXTE_COPIE_IDENTIQUE, phraseRecopie, recopierSemaine1 } from './VuePhase.outils.ts'
+import { SEMAINES_DE_PHASE, TEXTE_COPIE_IDENTIQUE, numerosDeRecopie, phraseRecopie, recopierSemaine1 } from './VuePhase.outils.ts'
 import '../../styles/plan-fenetres.css'
 
 const horodatage = () => new Date().toISOString()
 
-// La fenêtre d'une phase : la méthode, ses 4 semaines et leur charge, l'accent, la recopie de la semaine 1.
+// La fenêtre d'une phase : la méthode, ses 4 semaines et leur charge, l'accent, la recopie de sa première semaine.
 export function FenetrePhase({ cycle, phases, seances, aujourdhui, ordre, onFermer, onOrdre, onSemaine, onChangerPhase, onChangerSeances }: {
   cycle: Cycle
   phases: PhaseCycle[]
@@ -35,6 +35,7 @@ export function FenetrePhase({ cycle, phases, seances, aujourdhui, ordre, onFerm
   const minutesMax = Math.max(0, ...phases.flatMap((p) => p.semaines.map((s) => resumeSemaine(seances, p.id, s.numero).minutes)))
   const numeroEnCours = semaineDuJour(cycle, aujourdhui)?.numero
   const semaine1Vide = !seances.some((s) => s.phaseId === phase.id && s.semaine === 1)
+  const { source, cibles } = numerosDeRecopie(ordre)
 
   const recopier = () => {
     const { nouvelles, ignorees } = recopierSemaine1(seances, phase, cycle, horodatage(), () => crypto.randomUUID())
@@ -44,7 +45,7 @@ export function FenetrePhase({ cycle, phases, seances, aujourdhui, ordre, onFerm
     const passes = nouvelles.length - aVenir.length
     setResultat({
       ordre,
-      texte: phraseRecopie(aVenir.length, ignorees) + (passes > 0 ? ` ${passes} jour${passes > 1 ? 's déjà passés n’ont' : ' déjà passé n’a'} rien reçu.` : ''),
+      texte: phraseRecopie(aVenir.length, ignorees, ordre) + (passes > 0 ? ` ${passes} jour${passes > 1 ? 's déjà passés n’ont' : ' déjà passé n’a'} rien reçu.` : ''),
     })
   }
 
@@ -61,6 +62,7 @@ export function FenetrePhase({ cycle, phases, seances, aujourdhui, ordre, onFerm
         <section className="pile">
           <h3 className="surtitre">La méthode</h3>
           {phrasesDeLaMethode(phase).map((p) => <p key={p}>{p}</p>)}
+          <p className="texte-2">{phraseEnsuite(phases, ordre)}</p>
         </section>
 
         <ul className="lignes">
@@ -100,9 +102,9 @@ export function FenetrePhase({ cycle, phases, seances, aujourdhui, ordre, onFerm
 
         <div className="pile">
           <button type="button" className="bouton-second" disabled={semaine1Vide} onClick={recopier}>
-            Recopier la semaine 1 sur les semaines 2 et 3
+            Recopier la semaine {source} sur les semaines {cibles[0]} et {cibles[1]}
           </button>
-          <p className="texte-3">{semaine1Vide ? 'La semaine 1 de la phase n’a pas encore de séance.' : TEXTE_COPIE_IDENTIQUE}</p>
+          <p className="texte-3">{semaine1Vide ? `La semaine ${source} n’a pas encore de séance.` : TEXTE_COPIE_IDENTIQUE}</p>
           <p role="status" aria-live="polite">{resultat?.ordre === ordre ? resultat.texte : ''}</p>
         </div>
       </div>

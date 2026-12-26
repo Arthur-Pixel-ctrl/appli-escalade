@@ -28,7 +28,7 @@ describe('S-01 fiche inconnue', () => {
     const a = verifier(['fiche-inventee'])
     expect(a).toHaveLength(1)
     expect(a[0]).toMatchObject({ code: 'S-01', niveau: 'fort', portee: 'etape', version: 'solo', etapeIndex: 0, seanceId: 's1' })
-    expect(a[0].message).toBe("Cet exercice n’existe pas dans ta bibliothèque (fiche-inventee). Remplace-le ou supprime l’étape.")
+    expect(a[0].message).toBe("Cet exercice n’existe pas parmi tes exercices (fiche-inventee). Remplace-le ou supprime l’étape.")
   })
   it('une fiche connue ne donne pas S-01', () => {
     expect(codes(verifier(['technique-pieds-silencieux']))).not.toContain('S-01')
@@ -43,7 +43,7 @@ describe('S-02 fiche encore à vérifier', () => {
   it('assistant : fort', () => {
     const a = verifier(['puissance-pan-gullich-stien'], {}, 'assistant').find((x) => x.code === 'S-02')
     expect(a?.niveau).toBe('fort')
-    expect(a?.message).toContain("L’assistant a proposé « ")
+    expect(a?.message).toContain("L’entraîneur a proposé « ")
     expect(a?.message).toContain('Remplace-la.')
   })
   it('cas 12 de B.11 : assistant avec la fiche de Güllich donne S-02 fort et S-03 fort', () => {
@@ -319,10 +319,10 @@ describe('prerequisNonRenseignes et S-03 (consolidation 25/11, audit phase 3)', 
 })
 
 describe('S-01 sur un exercice principal de partie (consolidation 25/11, audit phase 3)', () => {
-  const MESSAGE = "Cet exercice n’existe pas dans ta bibliothèque (fiche-inventee). Choisis un autre exercice principal pour la partie qui le cite."
+  const MESSAGE = "Cet exercice n’existe pas parmi tes exercices (fiche-inventee). Choisis un autre exercice principal pour la partie qui le cite."
   it('étape réelle : message actuel', () => {
     expect(verifier(['fiche-inventee'])[0].message).toBe(
-      "Cet exercice n’existe pas dans ta bibliothèque (fiche-inventee). Remplace-le ou supprime l’étape.",
+      "Cet exercice n’existe pas parmi tes exercices (fiche-inventee). Remplace-le ou supprime l’étape.",
     )
   })
   it('principal hors étapes inconnu : nouveau message, même cible qu\'avant', () => {

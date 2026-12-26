@@ -56,7 +56,7 @@ type Vue =
   | { nom: 'seance_en_bref'; lancement: Extract<Lancement, { mode: 'en_bref' }>; fiches: Record<string, FicheVerif>; exercicesPerso: ExercicePerso[]; reprise?: Reprise<EtatSeanceEnBref> }
   | { nom: 'questions'; brouillon: Brouillon; douleurInitiale?: boolean }
   | { nom: 'mises_en_garde'; puisDebrief?: string; premierLancement?: boolean }
-  | { nom: 'debrief'; seanceId: string }
+  | { nom: 'debrief'; seanceId: string; relecture?: boolean }
   | { nom: 'compte' }
   // Le bilan de départ ou de fin d'un cycle (H14) : hors plan, il finit par les trois questions comme une séance.
   | { nom: 'bilan'; type: TypeBilan; cycle: Cycle }
@@ -468,7 +468,7 @@ export default function App() {
   }
 
   if (vue.nom === 'debrief') {
-    return <div className="app fin-seance"><Debrief seanceId={vue.seanceId} salle={salle} onFermer={accueil} /></div>
+    return <div className="app fin-seance"><Debrief seanceId={vue.seanceId} salle={salle} relecture={vue.relecture} onFermer={accueil} /></div>
   }
 
   // Une séance n'est pas terminée (R-2) : lancer une autre demande confirmation, avertir sans bloquer (R-5).
@@ -501,7 +501,7 @@ export default function App() {
       majPrete={majPrete}
       onLancer={(demandeLancement) => { if (seanceAProposer) setDemandeEnAttente(demandeLancement); else void lancer(demandeLancement) }}
       onAller={aller}
-      onOuvrirSeance={(seanceId) => setVue({ nom: 'debrief', seanceId })}
+      onOuvrirSeance={(seanceId) => setVue({ nom: 'debrief', seanceId, relecture: true })}
       onEnregistrerProfil={async (p) => { await enregistrerProfil(p); setProfil(p) }}
       onMisesEnGarde={() => setVue({ nom: 'mises_en_garde' })}
       onOuvrirBilan={(type, cycle) => setVue({ nom: 'bilan', type, cycle })}
