@@ -288,7 +288,11 @@ export function SeanceDuJour({
         </section>
       )}
 
-      <h2 className="titre moyen" id="titre-jour">{vue.titre}</h2>
+      <div>
+        {/* Le nom d'une séance seul ne dit pas de quel jour on parle. */}
+        {etat.type === 'seance' && <p className="mention">Séance du jour</p>}
+        <h2 className="titre moyen" id="titre-jour">{vue.titre}</h2>
+      </div>
       {vue.corps}
 
       <button type="button" className="ligne" onClick={() => setFormeOuverte(true)}>

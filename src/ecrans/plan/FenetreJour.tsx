@@ -2,7 +2,7 @@ import { EtiquettesSeance } from '../../composants/EtiquettesSeance.tsx'
 import { Feuille } from '../../composants/Feuille.tsx'
 import type { DateISO, SeancePlanifiee } from '../../donnees/modele.ts'
 import { niveauAffiche } from '../../donnees/niveaux.ts'
-import { finCycle, statutSeance } from '../../donnees/plan.ts'
+import { finCycle, remplacements, statutSeance } from '../../donnees/plan.ts'
 import { toutesLesFiches } from '../../regles/index.ts'
 import { majuscule } from '../Aujourdhui.outils.ts'
 import type { DemandeLancement } from '../lancement.ts'
@@ -52,6 +52,7 @@ export function FenetreJour({
   if (ligne && plan) {
     const { seance } = ligne
     const realisee = moteur.realisees.find((r) => !r.supprimeLe && r.seancePlanifieeId === seance.id)
+    const remplacante = remplacements(plan.seances, moteur.realisees, aujourdhui).get(seance.id)
     contenu = (
       <>
         <div className="apercu-tete"><EtiquettesSeance seance={seance} />{fleches}</div>
@@ -67,6 +68,9 @@ export function FenetreJour({
           onRenseigner={() => onRenseigner(seance.id)} onDeplacer={() => onDeplacer(seance.id)}
           onAnnulerSaut={() => onAnnulerSaut(seance.id)} onVoir={() => onVoir(seance.id)}
         />
+        {remplacante && (
+          <button type="button" className="bouton-second" onClick={() => onRevoirDebrief(remplacante.id)}>Revoir le débrief de la séance libre</button>
+        )}
         {/* Deux séances le même jour : l'autre reste à un toucher. */}
         {lignes.filter((l) => l.seance.id !== seance.id).map((l) => (
           <button key={l.seance.id} type="button" className="bouton-second" onClick={() => onChoisir(date, l.seance.id)}>

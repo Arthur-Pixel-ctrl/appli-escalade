@@ -2,7 +2,7 @@
    Variables de index.css uniquement. */
 
 .seance-du-jour { display: flex; flex-direction: column; gap: var(--espace-4); min-width: 0; }
-.seance-du-jour > h2 { margin: 0; overflow-wrap: anywhere; }
+.seance-du-jour h2 { margin: 0; overflow-wrap: anywhere; }
 .seance-du-jour p { margin: 0; }
 
 /* La fiche reste compacte : la frise prend déjà le haut de la page. */

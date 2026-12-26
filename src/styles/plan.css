@@ -22,6 +22,8 @@
 .plan-colonnes, .plan-colonne-suite { display: flex; flex-direction: column; gap: var(--espace-5); min-width: 0; }
 .plan-colonne-jour { min-width: 0; }
 .plan-outils { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: var(--espace-3); padding-bottom: 4px; }
+/* Trois boutons sur deux colonnes : le dernier prend toute la ligne plutôt que de laisser un trou. */
+@media (max-width: 599px) { .plan-outils #plan-reglages { grid-column: 1 / -1; } }
 .plan-outils .bouton-second { display: inline-flex; align-items: center; justify-content: center; gap: var(--espace-2); min-height: 48px; padding: 0 var(--espace-2); }
 /* Sur large : la frise prend la largeur, dessous la séance du jour (7 colonnes) et le reste (5). */
 @media (min-width: 1024px) {
