@@ -84,9 +84,9 @@
   .panneau.bas[open] { display: flex; flex-direction: column; }
   .panneau.bas .panneau-contenu { flex: 1; height: auto; min-height: 0; }
   .panneau.bas .panneau-tete { padding-top: var(--espace-3); }
-  .panneau.bas .panneau-pied { flex-direction: row; padding: var(--espace-3) var(--espace-5) calc(var(--espace-4) + env(safe-area-inset-bottom)); }
-  .panneau.bas .panneau-pied > * { flex: 1; min-height: 52px; padding: 0 var(--espace-2); text-align: center; white-space: nowrap; }
-  .panneau.bas .panneau-pied > .bouton { flex: 1.5; font-size: 16px; }
+  .panneau.bas .panneau-pied { flex-flow: row wrap; gap: var(--espace-2); padding: var(--espace-3) var(--espace-4) calc(var(--espace-4) + env(safe-area-inset-bottom)); }
+  .panneau.bas .panneau-pied > * { flex: 1 1 auto; width: auto; min-height: 52px; padding: 0 var(--espace-2); text-align: center; white-space: nowrap; }
+  .panneau.bas .panneau-pied > .bouton { font-size: 16px; }
   .panneau.bas::backdrop { background: color-mix(in oklab, var(--texte) 24%, transparent); }
 }
 @media (min-width: 600px) and (max-width: 1023px) { .panneau.bas { border: 2px solid var(--texte); border-bottom: 0; } }
