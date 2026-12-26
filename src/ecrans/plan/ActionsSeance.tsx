@@ -4,8 +4,7 @@ import { Confirmation } from '../../composants/Confirmation.tsx'
 import { Feuille } from '../../composants/Feuille.tsx'
 import type { DateISO, NiveauDetail, SeancePlanifiee } from '../../donnees/modele.ts'
 import { joursPossibles, type StatutSeance } from '../../donnees/plan.ts'
-import { peutLancerGroupe, peutLancerSolo, sousTitreGroupe, sousTitreSolo } from '../Aujourdhui.outils.ts'
-import { BoutonMode } from '../ElementsSeance.tsx'
+import { sousTitreSolo } from '../Aujourdhui.outils.ts'
 import type { DemandeLancement } from '../lancement.ts'
 import { actionsDeSeance, libelleDuJour, PHRASE_SEANCE_BROUILLON } from './semaine.outils.ts'
 
@@ -17,10 +16,10 @@ export interface RetourSeance { type: 'ok' | 'echec'; texte: string }
  * pour n'importe quelle séance. `retour` dit sur quelle séance porte le message.
  */
 export interface ActionsDeLaSemaine {
-  habituel: 'solo' | 'groupe'
   compteLie: boolean
   retour: (RetourSeance & { seanceId: string }) | null
   onLancer: (demande: DemandeLancement) => void
+  onSeanceLibre: () => void
   onRevoirDebrief: (realiseeId: string) => void
   onRenseigner: (seanceId: string) => void
   onDeplacer: (seanceId: string, jour: DateISO) => void
@@ -32,12 +31,11 @@ export interface ActionsDeLaSemaine {
 // en bas de la page de séance sous 1 024 px (`principal`), au pied de chaque fiche au-dessus (tout en boutons seconds).
 // Le composant ne lit ni n'écrit rien : le Plan reçoit les demandes et les passe à sa file d'écriture (§ 7.14).
 export function ActionsSeance({
-  seance, statut, habituel, niveau, aujourdhui, compteLie, principal, brouillon = false, realiseeId, retour,
-  onLancer, onRevoirDebrief, onRenseigner, onDeplacer, onSauter, onAnnulerSaut,
+  seance, statut, niveau, aujourdhui, compteLie, principal, brouillon = false, realiseeId, retour,
+  onLancer, onSeanceLibre, onRevoirDebrief, onRenseigner, onDeplacer, onSauter, onAnnulerSaut,
 }: {
   seance: SeancePlanifiee
   statut: StatutSeance
-  habituel: 'solo' | 'groupe'
   niveau: NiveauDetail
   aujourdhui: DateISO
   compteLie: boolean
@@ -47,6 +45,8 @@ export function ActionsSeance({
   brouillon?: boolean
   realiseeId?: string
   onLancer: (demande: DemandeLancement) => void
+  /** Ouvre la fenêtre « Séance libre » qui remplace cette séance du jour. */
+  onSeanceLibre: () => void
   onRevoirDebrief: (realiseeId: string) => void
   onRenseigner: () => void
   onDeplacer: (jour: DateISO) => void
@@ -63,8 +63,8 @@ export function ActionsSeance({
   // Après une action, le bouton touché a souvent disparu : le focus va sur le message pour ne pas perdre le clavier.
   useEffect(() => { if (retour?.type === 'ok') zoneRetour.current?.focus() }, [retour])
 
-  const modes = ([habituel, habituel === 'groupe' ? 'solo' : 'groupe'] as const)
-    .filter((m) => (m === 'solo' ? peutLancerSolo(seance) : peutLancerGroupe(seance)))
+  // Une séance à venir se fait « maintenant » ; celle du jour se « commence ».
+  const libelleLancer = statut === 'a_venir' ? 'Faire cette séance maintenant' : 'Commencer la séance'
 
   return (
     <div className="actions-seance">
@@ -77,18 +77,16 @@ export function ActionsSeance({
 
       {brouillon && <p className="texte-3">{PHRASE_SEANCE_BROUILLON}</p>}
 
-      {possibles.lancer && modes.length > 0 && (
+      {possibles.lancer && (
         <div className="actions-seance-lancer">
-          {modes.map((mode, i) => (
-            <BoutonMode
-              key={mode}
-              mode={mode}
-              principal={principal && i === 0}
-              titre={i === 0 ? 'Faire cette séance maintenant' : mode === 'solo' ? 'La faire seul' : 'La faire en groupe'}
-              sousTitre={mode === 'solo' ? `Seul : ${sousTitreSolo(niveau).toLowerCase()}` : `En groupe : ${sousTitreGroupe(seance.groupe!)}`}
-              onClick={() => onLancer({ type: 'plan', seance, mode })}
-            />
-          ))}
+          <button
+            type="button"
+            className={principal ? 'bouton principal centre' : 'bouton-second'}
+            onClick={() => onLancer({ type: 'plan', seance, mode: 'solo' })}
+          >
+            {principal ? <><strong>{libelleLancer}</strong><span>{sousTitreSolo(niveau)}</span></> : libelleLancer}
+          </button>
+          {statut === 'aujourdhui' && <button type="button" className="bouton-second" onClick={onSeanceLibre}>Remplacer par une séance libre</button>}
         </div>
       )}
 

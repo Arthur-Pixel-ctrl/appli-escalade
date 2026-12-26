@@ -61,8 +61,7 @@ export function prochaineSeance(
   return [...seances]
     .sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0))
     .find((s) => {
-      // Seuls les jours non passés comptent ici : la liste des séances ne change donc rien.
-      const statut = statutSeance(s, realisees, aujourdhui)
+      const statut = statutSeance(s, realisees, aujourdhui, seances)
       return statut === 'aujourdhui' || statut === 'a_venir'
     })
 }

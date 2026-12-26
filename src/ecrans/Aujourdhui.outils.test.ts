@@ -15,6 +15,12 @@ const realisee = (seancePlanifieeId: string, extra: Partial<SeanceRealisee> = {}
 })
 
 describe('vueDuJour', () => {
+  it('une séance libre faite le jour même remplace tout de suite la séance prévue', () => {
+    const libre = realisee('x', { id: 'libre', date: '2026-11-17', mode: 'libre' })
+    delete libre.seancePlanifieeId
+    expect(vueDuJour([seance('mar', '2026-11-17')], [libre], '2026-11-17'))
+      .toMatchObject({ type: 'remplacee', seance: { id: 'mar' }, realisee: { id: 'libre' } })
+  })
   const lundi = seance('lun', '2026-11-16')
   const mardi = seance('mar', '2026-11-17')
   it('une séance à faire aujourd’hui', () => {
@@ -62,7 +68,7 @@ describe('la semaine et la suite', () => {
     expect(joursDeLaSemaine(seances, [], '2026-11-18')[0].libelle).toContain('pas faite')
   })
   it('une séance remplacée a sa propre case, sans « pas faite »', () => {
-    const libre = realisee('libre', { id: 'libre', date: '2026-11-17', mode: 'libre' })
+    const libre = realisee('libre', { id: 'libre', date: '2026-11-16', mode: 'libre' })
     delete libre.seancePlanifieeId
     const lundi = joursDeLaSemaine(seances, [libre], '2026-11-18')[0]
     expect(lundi.etat).toBe('remplace')

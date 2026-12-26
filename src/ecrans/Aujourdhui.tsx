@@ -109,7 +109,12 @@ export function Aujourdhui({
   const plan = donnees?.plan ?? null
   // L'état de l'écran se calcule, il n'est jamais stocké (R-8).
   const etat = useMemo(
-    () => (donnees ? etatAccueil({ cycles: donnees.cycles, plan, realisees: donnees.realisees, aujourdhui, synchroEnCours: synchroTourne }) : null),
+    () => {
+      if (!donnees) return null
+      const e = etatAccueil({ cycles: donnees.cycles, plan, realisees: donnees.realisees, aujourdhui, synchroEnCours: synchroTourne })
+      // Cet écran va disparaître (SeanceDuJour le remplace) : une séance remplacée y reste la séance du jour.
+      return e.type === 'remplacee' ? { type: 'seance' as const, seance: e.seance } : e
+    },
     [donnees, plan, aujourdhui, synchroTourne],
   )
   // Ce que le moteur dit de la semaine, gardé pour la séance du jour : on avertit, on ne bloque rien.

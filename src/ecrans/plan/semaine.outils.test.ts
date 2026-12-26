@@ -47,6 +47,9 @@ describe('actionsDeSeance (organisation-par-usage.md § 7.7)', () => {
   it('manquée : seulement la renseigner, jamais déplacer ni sauter', () => {
     expect(sur(mercredi, '2026-11-20')).toEqual({ ...AUCUNE, renseigner: true })
   })
+  it('remplacée le jour même : on peut encore la lancer, ni déplacer ni sauter', () => {
+    expect(actionsDeSeance('remplacee', mercredi, '2026-11-18')).toEqual({ ...AUCUNE, lancer: true, renseigner: true })
+  })
   it('faite : revoir le débrief', () => {
     expect(sur(mercredi, '2026-11-18', true)).toEqual({ ...AUCUNE, revoirDebrief: true })
   })
@@ -131,9 +134,9 @@ describe('premierJourLibre (I-2 : jamais sur un jour passé)', () => {
 describe('actionsDeSeance d’un cycle en brouillon (M-4)', () => {
   const s = { ...EXEMPLE_SEANCE_PLANIFIEE, id: 'bro', date: '2026-11-18' }
   const AUCUNE = { lancer: false, deplacer: false, sauter: false, annulerSaut: false, revoirDebrief: false, renseigner: false }
-  it('aujourd’hui et à venir : aucune action', () => {
-    expect(actionsDeSeance('aujourdhui', s, '2026-11-18', true)).toEqual(AUCUNE)
-    expect(actionsDeSeance('a_venir', s, '2026-11-16', true)).toEqual(AUCUNE)
+  it('aujourd’hui et à venir : seulement la déplacer', () => {
+    expect(actionsDeSeance('aujourdhui', s, '2026-11-18', true)).toEqual({ ...AUCUNE, deplacer: true })
+    expect(actionsDeSeance('a_venir', s, '2026-11-16', true)).toEqual({ ...AUCUNE, deplacer: true })
   })
   it('faite : seulement revoir le débrief', () => {
     expect(actionsDeSeance('faite', s, '2026-11-18', true)).toEqual({ ...AUCUNE, revoirDebrief: true })

@@ -4,7 +4,7 @@ import type { SeancePlanifiee } from '../../donnees/modele.ts'
 import { seanceTypeParId } from '../../donnees/seancesTypes.ts'
 import { niveauAffiche } from '../../donnees/niveaux.ts'
 import { seanceDepuisType, toutesLesFiches } from '../../regles/index.ts'
-import { AUCUN_AVERTISSEMENT } from './avertissementsPlan.ts'
+import { AUCUN_AVERTISSEMENT, type EntreeAvertissement } from './avertissementsPlan.ts'
 import { nouveauCycleVide } from './Plan.outils.ts'
 import { PageSeance } from './PageSeance.tsx'
 
@@ -20,13 +20,16 @@ const type = (extra: Partial<SeancePlanifiee> = {}): SeancePlanifiee => ({
   ...extra,
 })
 
-function rendre(seance: SeancePlanifiee, etat: 'brouillon' | 'valide' = 'brouillon') {
+function rendre(
+  seance: SeancePlanifiee, etat: 'brouillon' | 'valide' = 'brouillon',
+  extra: Partial<Parameters<typeof PageSeance>[0]> = {},
+) {
   const html = renderToStaticMarkup(
     <PageSeance
       seance={seance} statut="aujourdhui" marque={null} cycle={{ ...cycle, etat }} phases={phases} origine="Semaine 1" niveau={niveauAffiche(seance, cycle)}
-      fiches={fiches} avertissements={AUCUN_AVERTISSEMENT} aujourdhui="2026-12-02" habituel="solo" compteLie={false} retour={null}
-      onRetour={rien} onLancer={rien} onRevoirDebrief={rien} onRenseigner={rien} onDeplacer={rien} onSauter={rien} onAnnulerSaut={rien}
-      onModifier={rien} onChangerSeance={rien} onDecaler={() => false} onGarder={rien}
+      fiches={fiches} avertissements={AUCUN_AVERTISSEMENT} {...(extra.avertissements ? { avertissements: extra.avertissements } : {})} aujourdhui="2026-12-02" compteLie={false} retour={null}
+      onRetour={rien} onLancer={rien} onSeanceLibre={rien} {...extra} onRevoirDebrief={rien} onRenseigner={rien} onDeplacer={rien} onSauter={rien} onAnnulerSaut={rien}
+      onModifier={rien} onChangerSeance={rien} onDecaler={() => false}
     />,
   )
   // Les fenêtres fermées ne sont pas à l'écran.
@@ -109,12 +112,30 @@ describe('PageSeance', () => {
     expect(ecrite).toContain('4 essais max')
   })
 
-  it('les actions restent : « Faire cette séance maintenant » est le seul bouton principal', () => {
+  it('les actions restent : « Commencer la séance » est le seul bouton principal', () => {
     const valide = rendre(type(), 'valide')
-    expect(valide).toContain('Faire cette séance maintenant')
+    expect(valide).toContain('Commencer la séance')
+    expect(valide).toContain('Remplacer par une séance libre')
     expect(valide.match(/class="bouton principal/g)).toHaveLength(1)
     expect(valide).toContain('Déplacer')
     expect(valide).toContain('Sauter cette séance')
+  })
+
+  it('sans avertissement, pas de repli ; « Copier » seulement si on le propose', () => {
+    expect(html).not.toContain('À savoir')
+    expect(html).not.toContain('>Copier<')
+    expect(rendre(type(), 'valide', { onCopier: rien })).toContain('>Copier<')
+  })
+
+  it('un signal d’arrêt se lit dans « À savoir », fermé et sans rouge', () => {
+    const entree: EntreeAvertissement = {
+      avertissement: { code: 'S-04', niveau: 'fort', message: 'Doigts douloureux : pas de suspension.', portee: 'seance', source: 'test', seanceId: 's' },
+      cle: 'c', forme: 'arret', garde: false, semaine: 1, phaseOrdre: 1, seanceId: 's',
+    }
+    const avec = rendre(type(), 'valide', { avertissements: { ...AUCUN_AVERTISSEMENT, parSeance: new Map([['s', [entree]]]) } })
+    expect(avec).toMatch(/aria-expanded="false"[^>]*><strong>À savoir<\/strong>/)
+    expect(avec).toContain('Doigts douloureux')
+    expect(avec).not.toContain('signal-arret')
   })
 
   it('la vue en bloc de l’ancienne page n’est plus là', () => {

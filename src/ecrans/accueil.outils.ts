@@ -11,6 +11,7 @@ import { nomDuJour, type EntreeAvertissement } from './plan/avertissementsPlan.t
 export type EtatAccueil =
   | { type: 'seance'; seance: SeancePlanifiee }
   | { type: 'faite'; seance: SeancePlanifiee; realisee: SeanceRealisee }
+  | { type: 'remplacee'; seance: SeancePlanifiee; realisee: SeanceRealisee }
   | { type: 'repos'; sautee: boolean }
   | { type: 'brouillon'; cycle: Cycle }
   | { type: 'a_venir'; cycle: Cycle }
@@ -81,7 +82,7 @@ export function arretsAVenir(
     if (entree.seanceId === undefined) return true
     const s = seances.find((x) => x.id === entree.seanceId)
     if (!s) return false
-    const statut = statutSeance(s, [...realisees], aujourdhui)
+    const statut = statutSeance(s, [...realisees], aujourdhui, [...seances])
     return statut === 'aujourdhui' || statut === 'a_venir'
   })
 }
@@ -168,18 +169,24 @@ export const TEXTES_ACCUEIL = {
     illisible: 'Une séance en cours n’a pas pu être reprise. Tu peux la renseigner dans Progression.',
   },
   boutons: {
-    grimpeSeul: 'Je grimpe seul',
-    grimpeEnGroupe: 'Je grimpe en groupe',
     revoirDebrief: 'Revoir le débrief',
     voirSemaine: 'Voir la semaine',
     seanceQuandMeme: 'Faire une séance quand même',
     finirCycle: 'Finir mon cycle',
     seanceLibre: 'Faire une séance libre',
+    commencer: 'Commencer la séance',
+    remplacer: 'Remplacer par une séance libre',
+    quandMemeLaPrevue: 'Faire quand même la séance prévue',
+    voirSeance: 'Voir la séance',
     voirProgression: 'Voir ma progression',
     preparerSuivant: 'Préparer le cycle suivant',
     preparerCycle: 'Préparer mon cycle',
   },
   faite: { titre: 'Séance faite' },
+  remplacee: {
+    titre: 'Séance libre faite',
+    phrase: (nom: string) => `Elle remplace la séance prévue, « ${nom} ».`,
+  },
   repos: {
     titre: 'Repos',
     sautee: 'Séance sautée.',

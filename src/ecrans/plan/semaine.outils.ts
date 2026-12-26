@@ -73,17 +73,19 @@ export interface ActionsPossibles {
  * Ce qu'on propose pour une séance selon son statut (organisation-par-usage.md § 7.7), à toutes les largeurs.
  * Une séance pas faite ou remplacée ne se déplace ni ne se saute jamais : rien à rattraper (A3-6). Elle se renseigne
  * si elle a été faite sans l'app (une séance remplacée aussi : la séance libre a pu être autre chose).
+ * Remplacée le jour même, elle peut encore être lancée : on a le droit de faire les deux.
  */
 export function actionsDeSeance(statut: StatutSeance, s: SeancePlanifiee, aujourdhui: DateISO, brouillon = false): ActionsPossibles {
-  // (consolidation 02/12, audit phase 4 bis, M-4) une séance de brouillon se prépare seulement : un brouillon n'apparaît jamais dans une séance (organisation-par-usage.md § 7.12).
-  if (brouillon) {
-    return { lancer: false, deplacer: false, sauter: false, annulerSaut: false, revoirDebrief: statut === 'faite', renseigner: false }
-  }
+  // Le dernier jour de la semaine n'a plus de jour libre : « Déplacer » disparaît plutôt que d'ouvrir une feuille vide.
+  const deplacable = joursPossibles(s, aujourdhui).length > 0
   const aVenir = statut === 'aujourdhui' || statut === 'a_venir'
+  // (consolidation 02/12, audit phase 4 bis, M-4) une séance de brouillon se prépare (on peut la déplacer), elle ne se fait pas.
+  if (brouillon) {
+    return { lancer: false, deplacer: aVenir && deplacable, sauter: false, annulerSaut: false, revoirDebrief: statut === 'faite', renseigner: false }
+  }
   return {
-    lancer: aVenir,
-    // Le dernier jour de la semaine n'a plus de jour libre : « Déplacer » disparaît plutôt que d'ouvrir une feuille vide.
-    deplacer: aVenir && joursPossibles(s, aujourdhui).length > 0,
+    lancer: aVenir || (statut === 'remplacee' && s.date === aujourdhui),
+    deplacer: aVenir && deplacable,
     sauter: aVenir,
     annulerSaut: statut === 'sautee' && s.date >= aujourdhui,
     revoirDebrief: statut === 'faite',
@@ -91,8 +93,8 @@ export function actionsDeSeance(statut: StatutSeance, s: SeancePlanifiee, aujour
   }
 }
 
-/** Dite à la place des actions d'une séance de brouillon. */
-export const PHRASE_SEANCE_BROUILLON = 'Cycle en brouillon : valide-le dans la vue Cycle pour faire cette séance.'
+/** Dite à la place du lancement d'une séance de brouillon. */
+export const PHRASE_SEANCE_BROUILLON = 'Cycle en brouillon : valide-le pour faire cette séance.'
 
 // ——— Ajouter une séance : jamais sur un jour passé ———
 // (consolidation 02/12, audit phase 4 bis, I-2) On ne pose jamais une séance sur un jour passé : elle y naîtrait « Pas faite »,

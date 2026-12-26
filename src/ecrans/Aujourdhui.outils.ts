@@ -5,7 +5,7 @@ import type {
   Profil, Reglages, SeancePlanifiee, SeanceRealisee, VersionGroupe,
 } from '../donnees/modele.ts'
 import type { Qualite } from '../donnees/bibliotheque/types.ts'
-import { ajouterJours, statutSeance, type StatutSeance } from '../donnees/plan.ts'
+import { ajouterJours, remplacements, statutSeance, type StatutSeance } from '../donnees/plan.ts'
 import {
   cleAvertissement, contexteVerif, formeAffichage, planVersVerif, toutesLesFiches, verifierSemaine, type Avertissement,
 } from '../regles/index.ts'
@@ -32,17 +32,24 @@ export const libelleDurete = (d: Durete) => (d === 'dure' ? 'Séance dure' : 'S�
 export type VueDuJour =
   | { type: 'seance'; seance: SeancePlanifiee }
   | { type: 'faite'; seance: SeancePlanifiee; realisee: SeanceRealisee }
+  | { type: 'remplacee'; seance: SeancePlanifiee; realisee: SeanceRealisee }
   | { type: 'repos'; sautee: boolean }
 
-/** Une séance à faire d'abord, sinon une séance déjà faite, sinon le repos (avec « Séance sautée. » si elle l'a été). */
+/**
+ * Une séance à faire d'abord, sinon une séance déjà faite, sinon une séance remplacée par une séance libre,
+ * sinon le repos (avec « Séance sautée. » si elle l'a été).
+ */
 export function vueDuJour(seances: SeancePlanifiee[], realisees: SeanceRealisee[], aujourdhui: DateISO): VueDuJour {
   const duJour = seances.filter((s) => s.date === aujourdhui)
-  const avec = (statut: string) => duJour.find((s) => statutSeance(s, realisees, aujourdhui) === statut)
+  const avec = (statut: string) => duJour.find((s) => statutSeance(s, realisees, aujourdhui, seances) === statut)
   const aFaire = avec('aujourdhui')
   if (aFaire) return { type: 'seance', seance: aFaire }
   const faite = avec('faite')
   const realisee = faite && realisees.find((r) => !r.supprimeLe && r.seancePlanifieeId === faite.id)
   if (faite && realisee) return { type: 'faite', seance: faite, realisee }
+  const remplacee = avec('remplacee')
+  const libre = remplacee && remplacements(seances, realisees, aujourdhui).get(remplacee.id)
+  if (remplacee && libre) return { type: 'remplacee', seance: remplacee, realisee: libre }
   return { type: 'repos', sautee: avec('sautee') !== undefined }
 }
 
@@ -63,7 +70,7 @@ export function seanceManquee(
 export function prochaineAVenir(seances: SeancePlanifiee[], realisees: SeanceRealisee[], aujourdhui: DateISO): SeancePlanifiee | undefined {
   return [...seances]
     .sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0))
-    .find((s) => statutSeance(s, realisees, aujourdhui) === 'a_venir')
+    .find((s) => statutSeance(s, realisees, aujourdhui, seances) === 'a_venir')
 }
 
 // ——— La semaine en 7 cases ———

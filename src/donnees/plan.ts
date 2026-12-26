@@ -62,10 +62,11 @@ export type StatutSeance = 'faite' | 'sautee' | 'remplacee' | 'manquee' | 'aujou
 
 /**
  * Les séances du plan remplacées par une séance libre (H13), avec la séance libre qui les remplace.
- * Une séance du plan passée, ni faite ni sautée, est remplacée par une séance réalisée hors plan (non supprimée)
- * datée du même jour ou du lendemain. Une séance libre ne remplace qu'une séance : la plus ancienne qui remplit
- * la condition. On parcourt les séances libres dans l'ordre des dates pour que le résultat ne dépende pas de l'ordre
- * des listes. Calculé à chaque lecture, jamais stocké (R-8).
+ * Une séance du plan d’aujourd’hui ou passée, ni faite ni sautée, est remplacée par une séance réalisée hors plan
+ * (non supprimée) : une séance libre remplace d’abord la séance de son propre jour, sinon celle de la veille.
+ * Elle n’en remplace qu’une. Une séance d’aujourd’hui n’est donc remplacée que par une séance libre d’aujourd’hui,
+ * et tout de suite. On parcourt les séances libres dans l’ordre des dates pour que le résultat ne dépende pas
+ * de l’ordre des listes. Calculé à chaque lecture, jamais stocké (R-8).
  */
 export function remplacements(
   seances: SeancePlanifiee[], realisees: SeanceRealisee[], aujourdhui: DateISO,
@@ -73,15 +74,16 @@ export function remplacements(
   const nonSupprimees = realisees.filter((r) => !r.supprimeLe)
   const citees = new Set(nonSupprimees.map((r) => r.seancePlanifieeId))
   const candidates = seances
-    .filter((s) => !s.supprimeLe && !citees.has(s.id) && !s.sauteeLe && s.date < aujourdhui)
+    .filter((s) => !s.supprimeLe && !citees.has(s.id) && !s.sauteeLe && s.date <= aujourdhui)
     .sort((a, b) => a.date.localeCompare(b.date) || a.id.localeCompare(b.id))
   const libres = nonSupprimees
-    .filter((r) => r.seancePlanifieeId === undefined)
+    // Une date après aujourd’hui (horloge d’un autre appareil) ne remplace rien.
+    .filter((r) => r.seancePlanifieeId === undefined && r.date <= aujourdhui)
     .sort((a, b) => a.date.localeCompare(b.date) || a.creeLe.localeCompare(b.creeLe))
   const resultat = new Map<string, SeanceRealisee>()
+  const libreLe = (jour: DateISO) => candidates.find((s) => !resultat.has(s.id) && s.date === jour)
   for (const libre of libres) {
-    const veille = ajouterJours(libre.date, -1)
-    const remplacee = candidates.find((s) => !resultat.has(s.id) && (s.date === libre.date || s.date === veille))
+    const remplacee = libreLe(libre.date) ?? libreLe(ajouterJours(libre.date, -1))
     if (remplacee) resultat.set(remplacee.id, libre)
   }
   return resultat
@@ -92,18 +94,19 @@ export function remplacements(
  * faite (une séance réalisée non supprimée la cite), sautée (choix de l'utilisateur),
  * remplacée (une séance libre du même jour ou du lendemain, voir `remplacements`), pas faite (`manquee`, date passée),
  * puis aujourd'hui ou à venir. « Faite » l'emporte donc sur « sautée ».
- * `seances` : les séances du plan, pour qu'une séance libre ne remplace que la plus ancienne ; sans elles, la séance
- * est jugée seule.
+ * `seances` : les séances du plan, à donner dès que la séance peut être d’aujourd’hui ou passée : une séance libre
+ * n’en remplace qu’une, ce qu’on ne peut pas savoir en la jugeant seule.
  */
 export function statutSeance(
   s: SeancePlanifiee, realisees: SeanceRealisee[], aujourdhui: DateISO, seances: SeancePlanifiee[] = [s],
 ): StatutSeance {
   if (realisees.some((r) => !r.supprimeLe && r.seancePlanifieeId === s.id)) return 'faite'
   if (s.sauteeLe) return 'sautee'
-  if (s.date < aujourdhui) {
+  if (s.date <= aujourdhui) {
     const liste = seances.some((x) => x.id === s.id) ? seances : [...seances, s]
-    return remplacements(liste, realisees, aujourdhui).has(s.id) ? 'remplacee' : 'manquee'
+    if (remplacements(liste, realisees, aujourdhui).has(s.id)) return 'remplacee'
   }
+  if (s.date < aujourdhui) return 'manquee'
   return s.date === aujourdhui ? 'aujourdhui' : 'a_venir'
 }
 
