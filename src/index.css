@@ -523,8 +523,6 @@ form.pile-large { gap: 24px; }
 .fiche-grille-etiquettes { display: flex; flex-wrap: wrap; gap: var(--espace-1) var(--espace-2); margin: 0; padding: 0; list-style: none; }
 .fiche-grille-raison, .fiche-grille-source { margin: 0; overflow-wrap: anywhere; }
 .fiche-grille-prerequis { margin: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--espace-2); }
-.fiche-grille-arret { padding-top: var(--espace-2); padding-bottom: var(--espace-2); }
-.fiche-grille-arret .avertissement-tete { font-size: 14px; }
 .bouton-texte.fiche-grille-details { width: auto; align-self: flex-start; padding: 0; text-align: left; }
 /* Toute la fiche ouvre le panneau : la zone du bouton couvre la carte, et l'anneau de focus entoure la carte. */
 .fiche-grille-details::after { content: ''; position: absolute; inset: 0; }
@@ -557,7 +555,6 @@ form.pile-large { gap: 24px; }
 .fiche-detail-prerequis { display: flex; align-items: baseline; gap: var(--espace-3); }
 .fiche-detail-prerequis .etiquette { flex: none; }
 .bouton-texte.fiche-detail-retour { width: auto; align-self: flex-start; padding: 0; }
-.fiche-detail-arret { padding-top: var(--espace-2); padding-bottom: var(--espace-2); }
 .fiche-detail-lien { display: inline-flex; align-items: center; min-height: 48px; color: var(--texte); font-weight: 600; }
 
 /* Aperçu du chrono : plein écran au-dessus du panneau (dans le même <dialog>), avec un bandeau qui dit que ce n'est pas une séance. */

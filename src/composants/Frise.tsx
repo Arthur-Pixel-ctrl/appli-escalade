@@ -3,19 +3,21 @@ import '../styles/frise.css'
 import type { DateISO, SemainePlan, SeanceRealisee } from '../donnees/modele.ts'
 import { ajouterJours, finCycle } from '../donnees/plan.ts'
 import { ETIQUETTES_ACCENT } from '../ecrans/plan/Plan.outils.ts'
-import { colonnesDeLaFrise, couleurDuCycle, libelleCase, moisDeLaFrise, moisFonce, seancesParJour, type PlanDeCycle } from '../ecrans/plan/frise.outils.ts'
+import { colonnesDeLaFrise, couleurDuCycle, libelleCase, ligneDeLaCase, moisDeLaFrise, moisFonce, seancesLibresParJour, seancesParJour, type PlanDeCycle } from '../ecrans/plan/frise.outils.ts'
 import { joursEntre } from '../regles/base.ts'
 import { classeSeance, familleDe, type FamilleSeance } from './couleursSeance.ts'
 import { Icone } from './Icone.tsx'
 
 const INITIALES = ['L', 'M', 'M', 'J', 'V', 'S', 'D']
 const NOMS_COURTS: Partial<Record<string, string>> = { traction_gainage: 'Traction' }
+const charge = new Intl.NumberFormat('fr-FR')
+const jourMois = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'long' })
 const TYPES: Record<SemainePlan['type'], string> = { charge: '', allegee: ', allégée', affutage: ', affûtage', transition: ', transition' }
 
 // La frise du plan : tout le calendrier sur une ligne qui défile. En haut les mois et les semaines ; une case par jour,
-// de la couleur de sa séance ; dessous, les phases puis les cycles. Le même composant sert au Plan et à Aujourd'hui.
-// Elle ne modifie rien : toucher une case, une semaine ou une phase prévient l'écran.
-export function Frise({ plans, realisees, aujourdhui, jourOuvert, semaineOuverte, phaseOuverte, famille = null, joursPossibles, semainesAvecArret, onJour, onSemaine, onPhase }: {
+// de la couleur de sa séance ; dessous, les phases puis les cycles. Le même composant sert au Plan et à Progression.
+// Elle ne modifie rien : toucher une case, une semaine, une phase ou un cycle prévient l'écran.
+export function Frise({ plans, realisees, aujourdhui, jourOuvert, semaineOuverte, phaseOuverte, famille = null, joursPossibles, joursActifs, charges, onJour, onSemaine, onPhase, onCycle }: {
   plans: PlanDeCycle[] // dans l'ordre des dates (`cyclesDeLaFrise`)
   realisees: SeanceRealisee[]
   aujourdhui: DateISO
@@ -26,15 +28,21 @@ export function Frise({ plans, realisees, aujourdhui, jourOuvert, semaineOuverte
   famille?: FamilleSeance | null
   /** Pendant « Déplacer » : seuls ces jours répondent. */
   joursPossibles?: DateISO[]
-  /** Les semaines qui portent un signal d'arrêt, « cycleId-numero » : leur numéro passe en brique (RU-04). */
-  semainesAvecArret?: ReadonlySet<string>
+  /** Seuls ces jours répondent. Les autres ne sont pas grisés : on les lit toujours, à l'œil comme au clavier. */
+  joursActifs?: ReadonlySet<DateISO>
+  /** Lundi → charge de la semaine : une barre sous les cases. */
+  charges?: ReadonlyMap<DateISO, number>
   onJour: (date: DateISO) => void
-  onSemaine: (cycleId: string, numero: number) => void
-  onPhase: (cycleId: string, ordre: 1 | 2 | 3) => void
+  /** Sans `onSemaine`, `onPhase` ou `onCycle`, l'élément est du texte et non un bouton. */
+  onSemaine?: (cycleId: string, numero: number) => void
+  onPhase?: (cycleId: string, ordre: 1 | 2 | 3) => void
+  onCycle?: (cycleId: string) => void
 }) {
   const colonnes = useMemo(() => colonnesDeLaFrise(plans.map((p) => p.cycle)), [plans])
   const mois = useMemo(() => moisDeLaFrise(colonnes), [colonnes])
   const parJour = useMemo(() => seancesParJour(plans, realisees, aujourdhui), [plans, realisees, aujourdhui])
+  const libres = useMemo(() => seancesLibresParJour(plans, realisees, aujourdhui), [plans, realisees, aujourdhui])
+  const chargeMax = Math.max(0, ...colonnes.map((c) => charges?.get(c.lundi) ?? 0))
   const defilement = useRef<HTMLDivElement>(null)
 
   const debut = colonnes[0]?.lundi ?? aujourdhui
@@ -85,13 +93,19 @@ export function Frise({ plans, realisees, aujourdhui, jourOuvert, semaineOuverte
                 if (cycleId === undefined || numero === undefined) return <span key={lundi} />
                 const enCours = lundi <= aujourdhui && aujourdhui <= ajouterJours(lundi, 6)
                 const ouverte = semaineOuverte?.cycleId === cycleId && semaineOuverte.numero === numero
-                const arret = semainesAvecArret?.has(`${cycleId}-${numero}`) ?? false
                 const plan = plans.find((p) => p.cycle.id === cycleId)!
                 const type = plan.phases.flatMap((p) => p.semaines)[numero - 1]?.type ?? 'charge'
+                const classes = `frise-semaine${enCours ? ' en-cours' : ''}${ouverte ? ' ouverte' : ''}`
+                const nom = `Semaine ${numero}, ${plan.cycle.nom}${TYPES[type]}${enCours ? ', en cours' : ''}${ouverte ? ', ouverte' : ''}`
+                if (!onSemaine) {
+                  return (
+                    <span key={lundi} className={classes}>
+                      <span aria-hidden="true">{numero}</span><span className="pour-lecteur">{nom}</span>
+                    </span>
+                  )
+                }
                 return (
-                  <button key={lundi} type="button" className={`frise-semaine${enCours ? ' en-cours' : ''}${ouverte ? ' ouverte' : ''}${arret ? ' avec-arret' : ''}`}
-                    aria-current={enCours ? 'date' : undefined}
-                    aria-label={`Semaine ${numero}, ${plan.cycle.nom}${TYPES[type]}${enCours ? ', en cours' : ''}${ouverte ? ', ouverte' : ''}${arret ? ', signal d’arrêt' : ''}`}
+                  <button key={lundi} type="button" className={classes} aria-current={enCours ? 'date' : undefined} aria-label={nom}
                     onClick={() => onSemaine(cycleId, numero)}>
                     <span>{numero}</span>
                   </button>
@@ -104,10 +118,12 @@ export function Frise({ plans, realisees, aujourdhui, jourOuvert, semaineOuverte
                 const date = ajouterJours(lundi, i)
                 if (cycleId === undefined) return <span key={date} />
                 const lignes = parJour.get(date) ?? []
-                // Deux séances le même jour : la case montre la première qui reste à faire, sinon la première.
-                const ligne = lignes.find((l) => l.statut === 'aujourdhui' || l.statut === 'a_venir') ?? lignes[0]
-                const classes = ['frise-case', ligne ? `case-${ligne.statut} ${classeSeance(ligne.seance.qualite)}` : 'case-repos']
-                if (!ligne && moisFonce(date)) classes.push('mois-fonce')
+                const ligne = ligneDeLaCase(lignes)
+                const libre = libres.has(date)
+                const inactive = joursActifs !== undefined && !joursActifs.has(date)
+                const classes = ['frise-case', ligne ? `case-${ligne.statut} ${classeSeance(ligne.seance.qualite)}` : libre ? 'case-libre' : 'case-repos']
+                if (!ligne && !libre && moisFonce(date)) classes.push('mois-fonce')
+                if (inactive) classes.push('inactive')
                 if (lignes.length > 1) classes.push('double')
                 if (date === aujourdhui) classes.push('aujourdhui')
                 if (date === jourOuvert) classes.push('ouverte')
@@ -115,33 +131,67 @@ export function Frise({ plans, realisees, aujourdhui, jourOuvert, semaineOuverte
                 if (joursPossibles?.includes(date)) classes.push('possible')
                 return (
                   <button key={date} type="button" className={classes.join(' ')} data-date={date} tabIndex={date === jourAuClavier ? 0 : -1}
-                    aria-label={libelleCase(date, lignes, aujourdhui)} aria-pressed={jourOuvert === undefined ? undefined : date === jourOuvert}
+                    aria-label={libelleCase(date, lignes, aujourdhui, libre)} aria-pressed={jourOuvert === undefined ? undefined : date === jourOuvert}
                     disabled={joursPossibles !== undefined && !joursPossibles.includes(date)}
-                    onClick={() => onJour(date)} />
+                    // `aria-disabled` et non `disabled` : la case reste atteinte par les flèches et lue.
+                    aria-disabled={inactive || undefined}
+                    onClick={() => { if (!inactive) onJour(date) }} />
                 )
               }))}
             </div>
 
+            {charges && (
+              <div className="frise-charges">
+                {colonnes.map(({ lundi, numero }) => {
+                  const valeur = charges.get(lundi) ?? 0
+                  if (valeur === 0) return <span key={lundi} />
+                  const semaine = numero ?? `du ${jourMois.format(new Date(`${lundi}T12:00:00`))}`
+                  return (
+                    <span key={lundi} role="img" aria-label={`Semaine ${semaine} : charge ${charge.format(valeur)}`}
+                      className={lundi <= aujourdhui && aujourdhui <= ajouterJours(lundi, 6) ? 'en-cours' : undefined}>
+                      <i style={{ height: `${Math.round((valeur / chargeMax) * 100)}%` }} />
+                    </span>
+                  )
+                })}
+              </div>
+            )}
+
             <div className="frise-phases">
-              {plans.flatMap(({ cycle, phases }) => phases.map((phase) => (
-                <button key={phase.id} type="button"
-                  className={`frise-phase ${phase.accent ? classeSeance(phase.accent) : ''}${phaseOuverte?.cycleId === cycle.id && phaseOuverte.ordre === phase.ordre ? ' ouverte' : ''}`}
-                  style={{ gridColumn: `${colonneDe(cycle.debut) + (phase.ordre - 1) * 4 + 1} / span 4` }}
-                  aria-label={`Phase ${phase.ordre}, ${phase.accent ? ETIQUETTES_ACCENT[phase.accent] : 'accent à choisir'}, ${cycle.nom}`}
-                  onClick={() => onPhase(cycle.id, phase.ordre)}>
-                  <span className="frise-phase-trait" aria-hidden="true">{phase.semaines.map((s) => <i key={s.numero} className={s.type === 'charge' ? undefined : 'allegee'} />)}</span>
-                  <span className="frise-phase-nom">{phase.accent ? NOMS_COURTS[phase.accent] ?? ETIQUETTES_ACCENT[phase.accent] : 'À choisir'}<Icone nom="suivant" taille={12} /></span>
-                </button>
-              )))}
+              {plans.flatMap(({ cycle, phases }) => phases.map((phase) => {
+                const classes = `frise-phase ${phase.accent ? classeSeance(phase.accent) : ''}${phaseOuverte?.cycleId === cycle.id && phaseOuverte.ordre === phase.ordre ? ' ouverte' : ''}`
+                const style = { gridColumn: `${colonneDe(cycle.debut) + (phase.ordre - 1) * 4 + 1} / span 4` }
+                const nom = `Phase ${phase.ordre}, ${phase.accent ? ETIQUETTES_ACCENT[phase.accent] : 'accent à choisir'}, ${cycle.nom}`
+                const dessin = (
+                  <>
+                    <span className="frise-phase-trait" aria-hidden="true">{phase.semaines.map((s) => <i key={s.numero} className={s.type === 'charge' ? undefined : 'allegee'} />)}</span>
+                    <span className="frise-phase-nom" aria-hidden={onPhase ? undefined : true}>
+                      {phase.accent ? NOMS_COURTS[phase.accent] ?? ETIQUETTES_ACCENT[phase.accent] : 'À choisir'}
+                      {onPhase && <Icone nom="suivant" taille={12} />}
+                    </span>
+                  </>
+                )
+                return onPhase ? (
+                  <button key={phase.id} type="button" className={classes} style={style} aria-label={nom} onClick={() => onPhase(cycle.id, phase.ordre)}>{dessin}</button>
+                ) : (
+                  <span key={phase.id} className={classes} style={style}>{dessin}<span className="pour-lecteur">{nom}</span></span>
+                )
+              }))}
             </div>
 
             <div className="frise-cycles">
-              {plans.map(({ cycle }) => (
-                <p key={cycle.id} className={`frise-cycle cycle-${couleurDuCycle(cycle)}`}
-                  style={{ gridColumn: `${colonneDe(cycle.debut) + 1} / span ${colonneDe(finCycle(cycle)) - colonneDe(cycle.debut) + 1}` }}>
-                  <span>{cycle.nom}{cycle.etat === 'brouillon' && ', brouillon'}</span>
-                </p>
-              ))}
+              {plans.map(({ cycle }) => {
+                const nom = `${cycle.nom}${cycle.etat === 'brouillon' ? ', brouillon' : ''}`
+                return (
+                  <p key={cycle.id} className={`frise-cycle cycle-${couleurDuCycle(cycle)}${onCycle ? ' touchable' : ''}`}
+                    style={{ gridColumn: `${colonneDe(cycle.debut) + 1} / span ${colonneDe(finCycle(cycle)) - colonneDe(cycle.debut) + 1}` }}>
+                    {onCycle ? (
+                      <button type="button" className="frise-cycle-nom" aria-label={`Cycle ${nom}`} onClick={() => onCycle(cycle.id)}>
+                        <span>{nom}</span><Icone nom="suivant" taille={12} />
+                      </button>
+                    ) : <span className="frise-cycle-nom"><span>{nom}</span></span>}
+                  </p>
+                )
+              })}
             </div>
           </div>
         </div>

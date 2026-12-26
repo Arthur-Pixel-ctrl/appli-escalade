@@ -123,9 +123,9 @@ export function FicheDetail({ donnees, onFermer, onAjouter }: { donnees: Donnees
 
         <p>{entree.consigne}</p>
 
-        {/* Contre-indication : signal d'arrêt, annoncé à l'ouverture. Il avertit, il ne bloque rien. */}
+        {/* Contre-indication : annoncée à l'ouverture, sans surface rouge. Elle avertit, elle ne bloque rien. */}
         {etat.contreIndications.length > 0 && (
-          <Avertissement niveau="arret" titre={texteContreIndication(etat.contreIndications)}>
+          <Avertissement niveau="information" titre={texteContreIndication(etat.contreIndications)}>
             Ne fais pas cet exercice avec cette douleur. Choisis-en un qui ne la sollicite pas, ou demande conseil à un professionnel.
           </Avertissement>
         )}
@@ -183,12 +183,10 @@ export function FicheDetail({ donnees, onFermer, onAjouter }: { donnees: Donnees
             </li>
             <li>{phraseLimiteSemaine(entree.fiche.maxParSemaine)}.</li>
           </ul>
-          <div className="signal-arret fiche-detail-arret">
-            <p className="texte-2">
-              <strong>Arrête tout de suite</strong> au moindre claquement, douleur aiguë et soudaine, gonflement ou engourdissement.
-              Les repères complets sont dans les mises en garde de ton profil.
-            </p>
-          </div>
+          <p className="texte-2">
+            <strong>Arrête tout de suite</strong> au moindre claquement, douleur aiguë et soudaine, gonflement ou engourdissement.
+            Les repères complets sont dans les mises en garde de ton profil.
+          </p>
         </section>
 
         {entree.progression && (

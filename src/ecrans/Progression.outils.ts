@@ -1,7 +1,8 @@
 import type { SeanceRealisee } from '../donnees/base.ts'
 import { chargeSeance, lundiDe } from '../donnees/debrief.ts'
 import type { DateISO } from '../donnees/modele.ts'
-import { ajouterJours } from '../donnees/plan.ts'
+import { ajouterJours, remplacements } from '../donnees/plan.ts'
+import { ligneDeLaCase, seancesLibresParJour, seancesParJour, type PlanDeCycle } from './plan/frise.outils.ts'
 
 // Fonctions pures de l'écran Progression : rien n'est stocké, tout se recalcule à l'affichage (R-8).
 
@@ -77,6 +78,32 @@ export function groupesParSemaine(realisees: SeanceRealisee[]): GroupeSemaine[] 
     groupes.set(lundi, groupe)
   }
   return [...groupes.values()]
+}
+
+/** La charge de chaque semaine, par son lundi : les barres sous la frise. */
+export function chargesParSemaine(realisees: SeanceRealisee[]): Map<DateISO, number> {
+  return new Map(groupesParSemaine(realisees).map((g) => [g.lundi, g.charge]))
+}
+
+/** Ce que fait une case de la frise dans Progression : revoir un débrief, ou renseigner la séance pas faite. */
+export type ActionJour = { debrief: string } | { renseigner: string }
+
+/** Les jours qui répondent : passés ou aujourd'hui, avec une séance. Les autres ne sont pas dans la liste. */
+export function actionsDesJours(plans: PlanDeCycle[], realisees: SeanceRealisee[], aujourdhui: DateISO): Map<DateISO, ActionJour> {
+  const actions = new Map<DateISO, ActionJour>()
+  for (const [date, lignes] of seancesParJour(plans, realisees, aujourdhui)) {
+    if (date > aujourdhui) continue
+    const { seance, statut } = ligneDeLaCase(lignes)!
+    const plan = plans.find((p) => p.seances.includes(seance))!
+    const realisee = statut === 'remplacee'
+      ? remplacements(plan.seances, realisees, aujourdhui).get(seance.id)
+      : realisees.find((r) => !r.supprimeLe && r.seancePlanifieeId === seance.id)
+    if (realisee) actions.set(date, { debrief: realisee.id })
+    // Un brouillon n'est pas encore un plan : rien à y renseigner.
+    else if (plan.cycle.etat === 'valide') actions.set(date, { renseigner: seance.id })
+  }
+  for (const [date, libre] of seancesLibresParJour(plans, realisees, aujourdhui)) actions.set(date, { debrief: libre.id })
+  return actions
 }
 
 /** « seul », « en groupe » ou « libre ». */

@@ -17,7 +17,7 @@ import { useCompteLie } from '../donneesDuJour.ts'
 import { avantDeCommencer, rienAVoir, type ContenuAvantDeCommencer } from '../controlesDuJour.ts'
 import type { DemandeLancement } from '../lancement.ts'
 import { AvantDeCommencer } from './AvantDeCommencer.tsx'
-import { AUCUN_AVERTISSEMENT, avecGarde, calculerAvertissements, decalerAuLendemain, formeDuRepere, ranger } from './avertissementsPlan.ts'
+import { AUCUN_AVERTISSEMENT, avecGarde, calculerAvertissements, decalerAuLendemain, ranger } from './avertissementsPlan.ts'
 import { CommentPreparer, type CheminDePreparation } from './CommentPreparer.tsx'
 import '../../styles/plan.css'
 import { Bibliotheque } from '../exercices/Bibliotheque.tsx'
@@ -518,8 +518,6 @@ export function Plan({ onOuvrirProfil, onEnregistrerProfil, semaineInitiale, pre
     ? [...donnees.voisins, { cycle: donnees.cycle, phases: donnees.phases, seances: donnees.seances }].sort((a, b) => a.cycle.debut.localeCompare(b.cycle.debut))
     : []), [donnees])
   const parJour = useMemo(() => seancesParJour(plans, moteur?.realisees ?? [], jourLocal()), [plans, moteur])
-  const semainesAvecArret = useMemo(() => new Set([...avertissements.parSemaine]
-    .filter(([, entrees]) => formeDuRepere(entrees) === 'arret').map(([numero]) => `${donnees?.cycle.id}-${numero}`)), [avertissements, donnees?.cycle.id])
 
   // Toucher un autre cycle de la frise le montre : ses avertissements, ses réglages et ses actions suivent.
   const dansLeCycle = (cycleId: string, suite: () => void) => {
@@ -743,7 +741,6 @@ export function Plan({ onOuvrirProfil, onEnregistrerProfil, semaineInitiale, pre
             {...(vue === 'cycle' && caseOuverte ? { jourOuvert: caseOuverte.date } : {})}
             {...(vue === 'cycle' ? { famille } : {})}
             {...(vue === 'cycle' && deplacee ? { joursPossibles: joursPossibles(deplacee, aujourdhui) } : {})}
-            semainesAvecArret={semainesAvecArret}
             onJour={(date) => (deplacee ? deplacerSurLaFrise(deplacee.id, date) : ouvrirJour(date))}
             onSemaine={(cycleId, numero) => dansLeCycle(cycleId, () => ouvrirSemaine(numero))}
             onPhase={(cycleId, ordre) => dansLeCycle(cycleId, () => { setOrdrePhase(ordre); setVue('phase') })}

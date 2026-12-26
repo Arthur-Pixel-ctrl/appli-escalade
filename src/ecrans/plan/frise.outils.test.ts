@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { Cycle, SeancePlanifiee, SeanceRealisee } from '../../donnees/modele.ts'
 import {
-  colonnesDeLaFrise, couleurDuCycle, cyclesDeLaFrise, libelleCase, moisDeLaFrise, moisFonce, seancesParJour, voisines, type PlanDeCycle,
+  colonnesDeLaFrise, couleurDuCycle, cyclesDeLaFrise, libelleCase, moisDeLaFrise, moisFonce, seancesLibresParJour, seancesParJour, voisines, type PlanDeCycle,
 } from './frise.outils.ts'
 import { nouveauCycleVide } from './Plan.outils.ts'
 import { nouvelleSeanceVide } from './VuePhase.outils.ts'
@@ -90,9 +90,18 @@ describe('les cases', () => {
     expect(voisines(parJour, { seanceId: 'a' }).avant).toBeUndefined()
     expect(voisines(parJour, { date: '2026-12-18' })).toMatchObject({ avant: { seance: { id: 'a' } }, apres: { seance: { id: 'b' } } })
   })
+  it('une séance libre a sa case un jour sans séance prévue, jamais deux fois', () => {
+    const libre = (id: string, date: string) => ({ id, date, creeLe: date, mode: 'libre' }) as SeanceRealisee
+    // Le 23 : lendemain d'une séance pas faite (le 22), elle la remplace. Le 18 : rien à remplacer. Le 15 : jour prévu.
+    const libres = seancesLibresParJour(plans, [faite, libre('rempl', '2026-12-23'), libre('seule', '2026-12-18'), libre('prevu', '2026-12-15')], '2026-12-26')
+    expect([...libres.keys()]).toEqual(['2026-12-18'])
+    expect(seancesLibresParJour(plans, [libre('a', '2026-12-23')], '2026-12-26').size).toBe(0)
+    expect(seancesLibresParJour(plans, [{ ...libre('x', '2026-12-18'), supprimeLe: 'x' }], '2026-12-26').size).toBe(0)
+  })
   it('se disent en mots', () => {
     expect(libelleCase('2026-12-15', parJour.get('2026-12-15')!, '2026-12-22')).toBe('mardi 15 décembre, Suspensions, faite')
     expect(libelleCase('2026-12-22', parJour.get('2026-12-22')!, '2026-12-22')).toBe('mardi 22 décembre, aujourd’hui, Bloc limite')
     expect(libelleCase('2026-12-16', [], '2026-12-22')).toBe('mercredi 16 décembre, repos')
+    expect(libelleCase('2026-12-24', [], '2026-12-26', true)).toBe('jeudi 24 décembre, Séance libre, faite')
   })
 })

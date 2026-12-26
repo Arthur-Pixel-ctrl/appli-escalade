@@ -4,6 +4,7 @@ import { QUALITES } from '../donnees/bibliotheque/filtres.ts'
 import { nouveauCycleVide } from '../ecrans/plan/Plan.outils.ts'
 import { LegendeSeances } from '../ecrans/plan/LegendePlan.tsx'
 import { nouvelleSeanceVide } from '../ecrans/plan/VuePhase.outils.ts'
+import type { SeanceRealisee } from '../donnees/modele.ts'
 import { FAMILLES, classeSeance } from './couleursSeance.ts'
 import { Frise } from './Frise.tsx'
 
@@ -40,16 +41,42 @@ describe('Frise', () => {
     expect(uneCase(rendre(), '2026-12-22')).toContain('tabindex="0"')
     expect(uneCase(rendre({ jourOuvert: '2026-12-26' }), '2026-12-26')).toContain('tabindex="0"')
   })
-  it('la semaine en cours, la semaine ouverte et un signal d’arrêt se disent aussi en mots', () => {
-    const html = rendre({ semaineOuverte: { cycleId: cycle.id, numero: 4 }, semainesAvecArret: new Set([`${cycle.id}-3`]) })
+  it('la semaine en cours et la semaine ouverte se disent aussi en mots', () => {
+    const html = rendre({ semaineOuverte: { cycleId: cycle.id, numero: 4 } })
     expect(html).toContain('aria-label="Semaine 2, Hiver, en cours"')
-    expect(html).toContain('aria-label="Semaine 3, Hiver, signal d’arrêt"')
     expect(html).toContain('aria-label="Semaine 4, Hiver, allégée, ouverte"')
   })
   it('pendant « Déplacer », seuls les jours possibles répondent', () => {
     const html = rendre({ joursPossibles: ['2026-12-24'] })
     expect(uneCase(html, '2026-12-24')).not.toContain('disabled')
     expect(uneCase(html, '2026-12-25')).toContain('disabled')
+  })
+  it('sans `onSemaine`, `onPhase` ni `onCycle`, ce sont des textes', () => {
+    const html = rendre({ onSemaine: undefined, onPhase: undefined })
+    expect(html.match(/<button/g)).toHaveLength(84) // les jours seuls
+    expect(html).toContain('<span class="pour-lecteur">Semaine 2, Hiver, en cours</span>')
+    expect(rendre({ onCycle: rien })).toContain('aria-label="Cycle Hiver, brouillon"')
+  })
+  it('`joursActifs` : les autres jours ne répondent pas, sans être grisés ni retirés du clavier', () => {
+    const html = rendre({ joursActifs: new Set(['2026-12-15']) })
+    expect(uneCase(html, '2026-12-15')).not.toContain('aria-disabled')
+    expect(uneCase(html, '2026-12-26')).toContain('aria-disabled="true"')
+    expect(html).not.toContain('disabled=""')
+  })
+  it('une séance libre un jour sans séance prévue a sa case', () => {
+    const libre = { id: 'r', date: '2026-12-24', mode: 'libre' } as SeanceRealisee
+    const html = rendre({ realisees: [libre], aujourdhui: '2026-12-26' })
+    expect(uneCase(html, '2026-12-23')).toContain('case-repos')
+    // Jeudi 24 : la libre remplace-t-elle une séance ? Non, rien n'était prévu la veille.
+    expect(uneCase(html, '2026-12-24')).toContain('case-libre')
+    expect(uneCase(html, '2026-12-24')).toContain('jeudi 24 décembre, Séance libre, faite')
+  })
+  it('les charges : une barre nommée par semaine, la plus chargée en pleine hauteur', () => {
+    const html = rendre({ charges: new Map([['2026-12-14', 210], ['2026-12-21', 420]]) })
+    expect(html).toContain('aria-label="Semaine 1 : charge 210"')
+    expect(html).toContain('height:50%')
+    expect(html).toMatch(/aria-label="Semaine 2 : charge 420" class="en-cours"/)
+    expect(rendre()).not.toContain('frise-charges')
   })
   it('une famille montrée seule met les autres en retrait', () => {
     const html = rendre({ famille: 'doigts' })

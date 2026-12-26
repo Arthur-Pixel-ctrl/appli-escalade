@@ -35,10 +35,8 @@ export function FicheProtocole({ entree, etat, onOuvrir }: { entree: EntreeBibli
         </p>
       )}
       {contreIndications.length > 0 && (
-        // Pas de role="alert" : 60 fiches pourraient l'annoncer d'un coup. Le texte est lu avec la fiche.
-        <div className="signal-arret fiche-grille-arret">
-          <div className="avertissement-tete"><Icone nom="arret" /><strong>{texteContreIndication(contreIndications)}</strong></div>
-        </div>
+        // Pas de rôle annoncé : 60 fiches parleraient d'un coup. Le texte est lu avec la fiche.
+        <p className="information"><Icone nom="information" taille={20} /><strong>{texteContreIndication(contreIndications)}</strong></p>
       )}
 
       <p className="texte-3 fiche-grille-source">Source : {entree.source}</p>

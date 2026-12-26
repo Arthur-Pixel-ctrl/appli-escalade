@@ -1,7 +1,20 @@
 import type { ElementEtat } from '../ecrans/plan/Assistant.outils.ts'
 import type { Avertissement as AvertissementMoteur } from '../regles/types.ts'
-import { formeAffichage } from '../regles/passerelles.ts'
-import { Avertissement } from './Avertissement.tsx'
+import { Repli } from './Repli.tsx'
+
+// Les conseils du moteur sur une proposition : un repli fermé et neutre. Il informe, l’élément reste gardable.
+export function ASavoir({ avertissements }: { avertissements: AvertissementMoteur[] }) {
+  if (avertissements.length === 0) return null
+  return (
+    <Repli titre="À savoir" resume={avertissements.length > 1 ? `${avertissements.length} points` : '1 point'} niveau={3} pliablePartout>
+      <div className="pile">
+        {avertissements.map((a, i) => (
+          <p key={`${a.code}-${i}`}>{a.code} · {a.message}<br /><span className="texte-3">{a.source}</span></p>
+        ))}
+      </div>
+    </Repli>
+  )
+}
 
 // Un élément de la proposition de l’entraîneur (O-10) : ce qui change, la raison, les sources, et le tri.
 // Composant sans état : tout vient des propriétés, le panneau (`Assistant.tsx`) garde le tri.
@@ -42,12 +55,7 @@ export function ElementProposition({
       {element.raison && <p className="texte-3">{element.raison}</p>}
       {numeros.length > 0 && <p className="texte-3">Sources : {numeros.join(', ')}</p>}
 
-      {avertissements.map((a, i) => (
-        // Les signaux d’arrêt ne se replient jamais ; l’élément reste gardable (on avertit sans bloquer).
-        <Avertissement key={`${a.code}-${i}`} niveau={formeAffichage(a)} titre={`${a.code} · ${a.message}`}>
-          {a.source}
-        </Avertissement>
-      ))}
+      <ASavoir avertissements={avertissements} />
 
       {perime && <p className="mention" role="status">Ne s’applique plus. {element.erreur ?? 'Le plan a changé depuis cette proposition.'}</p>}
       {!perime && element.erreur && <p className="message-erreur" role="alert">{element.erreur}</p>}

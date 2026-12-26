@@ -26,6 +26,8 @@
 /* Le cadre centre la colonne : 480 px sous 600 px, 720 px jusqu'à 1 023 px, 1 280 px au-delà. */
 .cadre { flex: 1 0 auto; width: 100%; max-width: 480px; margin: 0 auto; padding: 0 20px; display: flex; flex-direction: column; }
 .espace { flex: 1 0 auto; display: flex; flex-direction: column; }
+/* L'en-tête des trois pages : la mention, puis le titre juste dessous. */
+.entete-page { display: flex; flex-direction: column; gap: var(--espace-1); }
 /* Les écrans gardent leur classe « ecran » : c'est la zone qui défile, pas eux, et le cadre donne les marges. */
 .espace .ecran { overflow: visible; padding-left: 0; padding-right: 0; }
 
