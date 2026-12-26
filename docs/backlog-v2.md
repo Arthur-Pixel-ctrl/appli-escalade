@@ -386,7 +386,7 @@ Relevé par l'audit, sans gravité, à prendre quand on touche ces écrans :
 
 | Quand | Action | Guide |
 |---|---|---|
-| Maintenant | Confirmer la page unique « Plan » (H26) et « Stop, ça fait mal » discret partout (H29) | `docs/specs/design/refonte-frise.md` § 2 |
+| Maintenant | Confirmer « Stop, ça fait mal » discret partout (H29) | `docs/specs/design/refonte-frise.md` § 2 |
 | Avant la semaine réelle | Mettre à jour l'app sur le téléphone (et l'ordinateur), sauvegarder, valider le cycle s'il est encore en brouillon ; points 4 et 5 si besoin | Phase 4 bis, « Avant le premier jour » |
 | Pendant la semaine réelle | Sept jours sur le téléphone seul, en notant ce qui est trop chargé ; les trois précautions | Phase 4 bis, « Sept jours sur le téléphone seul » |
 | Si on veut l'appel direct (option, H23) | Créer sa clé API Claude (expiration, limite de dépense) | `docs/cle-api.md` |

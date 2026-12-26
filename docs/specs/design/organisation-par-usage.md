@@ -173,7 +173,7 @@ Décisions liées :
 | 3 | **Profil** | `profil` | Toi, douleurs déclarées, règles, entraîneur virtuel, compte, données | « Enregistrer le profil » (section ouverte) |
 
 - **Une seule page au lieu d’« Aujourd’hui » et « Plan »** (H26) : les deux montraient la même séance et le même
-  calendrier. Choix proposé par Claude, **à confirmer par Arthur**.
+  calendrier. Proposé par Claude, confirmé par Arthur le 26/12.
 - **Faire** n’est pas une destination : une séance prend tout l’écran (pas de barre) et se quitte par « Quitter »
   (fenêtre de confirmation) ou par « Terminer la séance ».
 - **Exercices** et **Entraîneur** s’ouvrent depuis Plan, sous la semaine. La banque sert à construire le plan (H4).

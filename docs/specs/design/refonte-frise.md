@@ -14,7 +14,7 @@ Demande d’Arthur du 26/12/2026 : refaire le reste de l’app dans l’esprit d
 
 | Sujet | Décision | Origine |
 |---|---|---|
-| Une seule page | « Aujourd’hui » et « Plan » deviennent une page, **Plan**, qui s’ouvre au lancement. La barre passe à trois onglets : Plan, Progression, Profil. | Choix proposé par Claude, à confirmer par Arthur |
+| Une seule page | « Aujourd’hui » et « Plan » deviennent une page, **Plan**, qui s’ouvre au lancement. La barre passe à trois onglets : Plan, Progression, Profil. | Proposé par Claude, confirmé par Arthur le 26/12 |
 | Plus de vues | Cycle, Phase et Semaine disparaissent. On touche la frise, une fenêtre s’ouvre. | Arthur |
 | Signaux d’arrêt | Plus de panneau, de compte, de numéro rouge ni de feuille avant la séance. Les conseils du moteur sont dans une seule ligne fermée, « À savoir », sur la page d’une séance. | Arthur |
 | Séance du jour | Un seul bouton principal, « Commencer la séance ». En second, « Remplacer par une séance libre » ouvre une fenêtre avec les options. | Arthur |

@@ -71,7 +71,7 @@ Référence : `docs/specs/design/DESIGN.md`.
 ## 6. Où on en est
 
 - Phases 0 à 4 faites. **Phase 4 bis** (organisation par usage) codée et auditée ; corrections de l'audit (vague 4b.7) et reprise d'une séance interrompue (vague 4b.8) en ligne.
-- **Refonte autour de la frise (26/12)** : codée et auditée ; restent à confirmer par Arthur la page unique (H26) et « Stop » discret (H29).
+- **Refonte autour de la frise (26/12)** : codée, auditée et mise en ligne ; reste à confirmer par Arthur « Stop » discret (H29).
 - Les mots d'un plan qui change sans sentiment d'échec (MOT-01, H13) sont en ligne depuis le 08/12.
 - **À faire, dans l'ordre** : la semaine réelle d'Arthur sur le téléphone seul (H9) ; la poutre au choix, la technique en phase 1 et la philosophie du cycle (PHI-01 à PHI-03, faites) ; puis la fin de la **phase 5** (l'entraîneur virtuel, D-23, est en ligne ; reste l'import d'un plan et la mise à jour des outils de développement ; audit de fin de phase).
 - Ensuite : phase 6 (bilans en courbes), phase 7 (mobilité et nutrition), phase 8 (Apple Watch, en option, décision séparée).
