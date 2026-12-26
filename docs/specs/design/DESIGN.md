@@ -643,6 +643,11 @@ La page Plan et ses fenêtres : `refonte-frise.md` § 3.
 - **Légende** (`LegendeSeances`) : un bouton par famille présente, qui la montre seule. « Légende » explique le reste.
 - **Fenêtres de la frise** (`Feuille` avec `cote`) : feuille du bas sous 600 px, fenêtre centrée de 560 px, puis panneau de
   440 px accroché à droite à partir de 1 024 px, pour laisser voir la frise. Un titre, une croix, une action résine au plus.
+- **Carte des exercices** (`CarteExercices`, H31) : la même grammaire pour la page Exercices. Une ligne par type (les couleurs
+  de la légende), une colonne par durée, une case par exercice, de 21 à 32 px. Pleine = déjà fait ; claire = à essayer ;
+  contour = pas pour toi en ce moment (prérequis manquant ou douleur déclarée) ; contour résine = dans les trois prochaines
+  séances ; contour encre = ouverte. Un filtre estompe les autres cases, la carte ne bouge pas. Chaque exercice se retrouve
+  aussi par son nom, dans une ligne de 56 px. Au clavier : un seul arrêt, puis les flèches.
 - **Déplacer, Copier** : les jours possibles sont entourés sur la frise et répétés dessous en boutons de 48 px.
 
 ### Bandeaux

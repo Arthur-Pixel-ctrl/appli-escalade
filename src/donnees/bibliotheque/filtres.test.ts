@@ -5,8 +5,8 @@ import { profilVersVerif } from '../../regles/passerelles.ts'
 import type { FicheVerif } from '../../regles/types.ts'
 import { BIBLIOTHEQUE } from './index.ts'
 import {
-  FILTRES_VIDES, convient, entreesDepuis, filtresActifs, filtresDepuisRecherche, filtrer, normaliser, phraseCompteur,
-  rechercheDepuisFiltres, texteContreIndication, trier, type ContexteFiltre, type EntreeBibliotheque, type Filtres,
+  FILTRES_VIDES, convient, entreesDepuis, filtrer, normaliser, phraseCompteur, texteContreIndication, trier,
+  type ContexteFiltre, type EntreeBibliotheque, type Filtres,
 } from './filtres.ts'
 
 const PROFIL_COMPLET = profilVersVerif({
@@ -127,40 +127,13 @@ describe('exercices personnels', () => {
   })
 })
 
-describe('compteur et filtres actifs', () => {
+describe('compteur et textes', () => {
   it('phraseCompteur', () => {
     expect(phraseCompteur(12, 9)).toBe('12 exercices · 9 te conviennent')
     expect(phraseCompteur(1, 1)).toBe('1 exercice · 1 te convient')
     expect(phraseCompteur(4, 0)).toBe('4 exercices · aucun ne te convient')
     expect(phraseCompteur(0, 0)).toBe('0 exercice')
   })
-  it('chaque filtre actif se retire seul', () => {
-    const posee = f({ qualites: ['doigts', 'mental'], duree: 20, groupe: true })
-    const actifs = filtresActifs(posee)
-    expect(actifs.map((a) => a.libelle)).toEqual(['qualité : force des doigts', 'qualité : mental', 'durée : 20 min max', 'se prête au groupe'])
-    expect(actifs[0].sans.qualites).toEqual(['mental'])
-    expect(filtresActifs(actifs[3].sans)).toHaveLength(3)
-    expect(filtresActifs(FILTRES_VIDES)).toEqual([])
-    expect(filtresActifs(f({ tri: 'nom' }))).toEqual([]) // le tri n'est pas un filtre
-  })
   it('texteContreIndication nomme la zone', () => expect(texteContreIndication(['coude'])).toBe('Déconseillé : douleur déclarée (coude)'))
   it('normaliser', () => expect(normaliser('  Échelle Épaule ')).toBe('echelle epaule'))
-})
-
-describe('adresse de la page', () => {
-  it('sans filtre : adresse vide', () => expect(rechercheDepuisFiltres(FILTRES_VIDES)).toBe(''))
-  it('un exemple lisible', () => {
-    expect(rechercheDepuisFiltres(f({ qualites: ['doigts'], duree: 20 }))).toBe('?qualite=doigts&duree=20')
-    expect(filtresDepuisRecherche('?qualite=doigts&duree=20')).toEqual(f({ qualites: ['doigts'], duree: 20 }))
-  })
-  it('aller-retour avec tous les filtres', () => {
-    const tout = f({
-      texte: 'échelle & co', qualites: ['doigts', 'mobilite'], terrains: ['poutre', 'sol'], duree: 'plus', prerequis: 'pas_encore',
-      preuves: ['Étude', 'Perso'], groupe: true, partenaire: true, origine: 'perso', tri: 'duree',
-    })
-    expect(filtresDepuisRecherche(rechercheDepuisFiltres(tout))).toEqual(tout)
-  })
-  it('une valeur inconnue est ignorée, la page s’ouvre quand même', () => {
-    expect(filtresDepuisRecherche('?qualite=zzz,doigts&duree=99&prerequis=x&origine=y&tri=z&terrain=lune')).toEqual(f({ qualites: ['doigts'] }))
-  })
 })

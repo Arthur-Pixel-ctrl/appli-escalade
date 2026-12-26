@@ -22,7 +22,6 @@ export const TERRAINS: { valeur: Terrain; nom: string }[] = [
   { valeur: 'poutre', nom: 'Poutre' }, { valeur: 'pan', nom: 'Pan' }, { valeur: 'bloc', nom: 'Bloc' },
   { valeur: 'voie', nom: 'Voie' }, { valeur: 'barre', nom: 'Barre' }, { valeur: 'sol', nom: 'Sol' },
 ]
-export const PREUVES: PreuveAffichee[] = ['Étude', 'Avis de coach', 'Synthèse', 'Perso']
 export const DUREES: { valeur: FiltreDuree; nom: string }[] = [
   { valeur: 10, nom: '10 min max' }, { valeur: 20, nom: '20 min max' }, { valeur: 40, nom: '40 min max' }, { valeur: 'plus', nom: 'Plus de 40 min' },
 ]
@@ -184,76 +183,5 @@ export function phraseCompteur(total: number, quiConviennent: number): string {
   return `${exercices} · ${quiConviennent === 0 ? 'aucun ne te convient' : quiConviennent === 1 ? '1 te convient' : `${quiConviennent} te conviennent`}`
 }
 
-// ——— Filtres actifs (boutons « × qualité : doigts ») ———
-
-export interface FiltreActif { cle: string; libelle: string; sans: Filtres }
-
 const majuscule = (t: string) => t.charAt(0).toUpperCase() + t.slice(1)
 export const nomQualite = (q: Qualite) => majuscule(NOMS_QUALITES[q])
-const nomTerrain = (t: Terrain) => TERRAINS.find((x) => x.valeur === t)?.nom ?? t
-
-/** Chaque filtre posé, avec la liste de filtres obtenue en le retirant. Le tri n'est pas un filtre. */
-export function filtresActifs(f: Filtres): FiltreActif[] {
-  const actifs: FiltreActif[] = []
-  if (f.texte.trim() !== '') actifs.push({ cle: 'texte', libelle: `recherche : ${f.texte.trim()}`, sans: { ...f, texte: '' } })
-  for (const q of f.qualites) actifs.push({ cle: `qualite-${q}`, libelle: `qualité : ${NOMS_QUALITES[q]}`, sans: { ...f, qualites: f.qualites.filter((x) => x !== q) } })
-  for (const t of f.terrains) actifs.push({ cle: `terrain-${t}`, libelle: `terrain : ${nomTerrain(t).toLowerCase()}`, sans: { ...f, terrains: f.terrains.filter((x) => x !== t) } })
-  if (f.duree !== null) actifs.push({ cle: 'duree', libelle: `durée : ${DUREES.find((d) => d.valeur === f.duree)?.nom.toLowerCase()}`, sans: { ...f, duree: null } })
-  if (f.prerequis !== 'tous') {
-    actifs.push({ cle: 'prerequis', libelle: f.prerequis === 'conviennent' ? 'seulement ceux qui te conviennent' : 'ceux qui ne te conviennent pas encore', sans: { ...f, prerequis: 'tous' } })
-  }
-  for (const p of f.preuves) actifs.push({ cle: `preuve-${p}`, libelle: `preuve : ${p.toLowerCase()}`, sans: { ...f, preuves: f.preuves.filter((x) => x !== p) } })
-  if (f.groupe) actifs.push({ cle: 'groupe', libelle: 'se prête au groupe', sans: { ...f, groupe: false } })
-  if (f.partenaire) actifs.push({ cle: 'partenaire', libelle: 'partenaire nécessaire', sans: { ...f, partenaire: false } })
-  if (f.origine !== 'toutes') actifs.push({ cle: 'origine', libelle: f.origine === 'perso' ? 'origine : mes exercices' : 'origine : app', sans: { ...f, origine: 'toutes' } })
-  return actifs
-}
-
-// ——— Adresse de la page : `?qualite=doigts&duree=20` ———
-
-const CODES_PREUVE: Record<PreuveAffichee, string> = { 'Étude': 'etude', 'Avis de coach': 'coach', 'Synthèse': 'synthese', Perso: 'perso' }
-
-function liste<T extends string>(brut: string | null, permis: readonly T[]): T[] {
-  if (!brut) return []
-  const demandes = brut.split(',')
-  return permis.filter((v) => demandes.includes(v)) // une valeur inconnue est ignorée
-}
-
-/** Lit les filtres dans l'adresse. Tout ce qui est inconnu ou mal écrit est ignoré : la page s'ouvre toujours. */
-export function filtresDepuisRecherche(recherche: string): Filtres {
-  const p = new URLSearchParams(recherche)
-  const duree = p.get('duree')
-  const dureeLue = DUREES.find((d) => String(d.valeur) === duree)?.valeur ?? null
-  const prerequis = p.get('prerequis')
-  const origine = p.get('origine')
-  const tri = p.get('tri')
-  return {
-    texte: p.get('q') ?? '',
-    qualites: liste(p.get('qualite'), QUALITES),
-    terrains: liste(p.get('terrain'), TERRAINS.map((t) => t.valeur)),
-    duree: dureeLue,
-    prerequis: prerequis === 'conviennent' || prerequis === 'pas_encore' ? prerequis : 'tous',
-    preuves: PREUVES.filter((x) => (p.get('preuve') ?? '').split(',').includes(CODES_PREUVE[x])),
-    groupe: p.get('groupe') === '1',
-    partenaire: p.get('partenaire') === '1',
-    origine: origine === 'bibliotheque' || origine === 'perso' ? origine : 'toutes',
-    tri: tri === 'duree' || tri === 'nom' ? tri : 'qualite',
-  }
-}
-
-/** L'inverse : ne met dans l'adresse que ce qui n'est pas la valeur de départ. Vide si aucun filtre. */
-export function rechercheDepuisFiltres(f: Filtres): string {
-  const p = new URLSearchParams()
-  if (f.texte.trim() !== '') p.set('q', f.texte.trim())
-  if (f.qualites.length > 0) p.set('qualite', f.qualites.join(','))
-  if (f.terrains.length > 0) p.set('terrain', f.terrains.join(','))
-  if (f.duree !== null) p.set('duree', String(f.duree))
-  if (f.prerequis !== 'tous') p.set('prerequis', f.prerequis)
-  if (f.preuves.length > 0) p.set('preuve', f.preuves.map((x) => CODES_PREUVE[x]).join(','))
-  if (f.groupe) p.set('groupe', '1')
-  if (f.partenaire) p.set('partenaire', '1')
-  if (f.origine !== 'toutes') p.set('origine', f.origine)
-  if (f.tri !== 'qualite') p.set('tri', f.tri)
-  const texte = p.toString()
-  return texte === '' ? '' : `?${texte}`
-}

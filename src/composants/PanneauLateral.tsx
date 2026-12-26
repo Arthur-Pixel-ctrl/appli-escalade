@@ -7,7 +7,7 @@ import { useRetourSysteme } from '../miseEnPage/retour.ts'
 // le parent le monte pour l'ouvrir et le démonte pour le fermer.
 // Le focus va sur le titre à l'ouverture (annoncé par le lecteur d'écran) et revient
 // à l'élément d'origine à la fermeture, à la main puisque le <dialog> disparaît de la page.
-export function PanneauLateral({ idTitre, onFermer, onFermeture, children, pied, superposition }: {
+export function PanneauLateral({ idTitre, onFermer, onFermeture, children, pied, superposition, tete, bas = false }: {
   idTitre: string // identifiant du titre (h2 à tabIndex -1) rendu par le contenu
   onFermer: () => void // Échap, croix, fond : ferme ce qui est au-dessus, puis le panneau
   onFermeture?: () => void // le navigateur a fermé le panneau de lui-même (deux Échap de suite) : le parent le démonte
@@ -16,6 +16,8 @@ export function PanneauLateral({ idTitre, onFermer, onFermeture, children, pied,
   // Un volet plein écran posé par-dessus (l'aperçu du chrono). Il reste dans le même <dialog> : deux <dialog> modaux
   // l'un dans l'autre, ou l'un sur l'autre, se ferment ensemble au premier Échap. Le panneau dessous devient inerte.
   superposition?: ReactNode
+  tete?: ReactNode // à gauche de la croix : « 3 sur 80 » et ‹ ›
+  bas?: boolean // ouvert depuis la carte des exercices : feuille du bas sous 1 024 px, pour la laisser voir
 }) {
   const dialogue = useRef<HTMLDialogElement>(null)
   // Vrai quand c'est nous qui fermons le <dialog> (démontage) : l'événement `close` qui suit ne doit pas être pris
@@ -45,7 +47,7 @@ export function PanneauLateral({ idTitre, onFermer, onFermeture, children, pied,
   return (
     <dialog
       ref={dialogue}
-      className="panneau"
+      className={bas ? 'panneau bas' : 'panneau'}
       aria-labelledby={idTitre}
       // Échap : le parent démonte le panneau, pas le navigateur.
       onCancel={(e) => { e.preventDefault(); onFermer() }}
@@ -58,6 +60,7 @@ export function PanneauLateral({ idTitre, onFermer, onFermeture, children, pied,
     >
       <div className="panneau-contenu" inert={superposition ? true : undefined}>
         <div className="panneau-tete">
+          {tete}
           <button type="button" className="bouton-second panneau-fermer" aria-label="Fermer" onClick={onFermer}>
             <Icone nom="fermer" taille={24} />
           </button>

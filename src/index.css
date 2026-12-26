@@ -475,26 +475,10 @@ form.pile-large { gap: 24px; }
 .menu-case-bouton { width: 48px; min-height: 48px; border: 0; background: transparent; color: var(--texte); font-size: 20px; font-weight: 800; }
 .phase-recopier { width: auto; align-self: flex-start; padding: 0 var(--espace-4); }
 
-/* Bibliothèque sur large (D-11) : colonne de filtres de 280 px, grille de fiches (3 colonnes dès 1280 px, 2 en dessous). */
+/* En-tête de « Créer un exercice » ; la page Exercices a le sien (src/styles/exercices.css). */
 .biblio-entete { display: flex; align-items: flex-end; justify-content: space-between; gap: var(--espace-5); }
-.biblio-creer { width: auto; flex: none; min-width: 280px; }
-.biblio-corps { display: grid; grid-template-columns: 280px minmax(0, 1fr); gap: var(--espace-5); align-items: start; }
-/* La colonne reste en vue pendant que la grille défile ; trop haute pour l'écran, elle défile seule. */
-.biblio-filtres { position: sticky; top: var(--espace-4); display: flex; flex-direction: column; gap: var(--espace-4); max-height: calc(100vh - 64px - 2 * var(--espace-4)); overflow-y: auto; padding: 2px 4px 2px 2px; }
-.biblio-groupe { margin: 0; padding: 0; border: 0; min-width: 0; display: flex; flex-direction: column; gap: var(--espace-2); }
-.biblio-groupe legend { padding: 0; margin-bottom: var(--espace-2); }
 .choix.libre { display: flex; flex-wrap: wrap; gap: var(--espace-2); }
 .choix.libre button { min-height: 48px; padding: var(--espace-1) var(--espace-3); }
-.biblio-resultats { display: flex; flex-direction: column; gap: var(--espace-4); min-width: 0; }
-.biblio-barre { display: flex; align-items: center; justify-content: space-between; gap: var(--espace-4); flex-wrap: wrap; }
-.biblio-compteur { margin: 0; font-size: 17px; }
-.biblio-tri { flex-direction: row; align-items: center; gap: var(--espace-3); font-size: 15px; }
-.biblio-tri select { width: auto; min-width: 140px; }
-.biblio-actifs { display: flex; flex-wrap: wrap; align-items: center; gap: var(--espace-2); margin: 0; padding: 0; list-style: none; }
-.biblio-actifs .bouton-second { flex: none; width: auto; min-height: 48px; padding: 0 var(--espace-3); display: inline-flex; align-items: center; gap: var(--espace-2); font-size: 14px; }
-.biblio-actifs .bouton-texte { width: auto; padding: 0 var(--espace-2); }
-.biblio-grille { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--espace-5) var(--espace-4); align-items: start; }
-@media (min-width: 1280px) { .biblio-grille { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 .ecran.chargement.biblio { align-items: stretch; justify-content: flex-start; }
 
 /* Fiche de la grille : une vis, qualité et durée, nom, étiquettes, puis ce qui manque ou déconseille. */

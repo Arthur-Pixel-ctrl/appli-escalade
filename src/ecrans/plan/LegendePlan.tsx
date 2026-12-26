@@ -22,7 +22,7 @@ export function LegendeSeances({ plans, famille, onFamille }: {
   )
 }
 
-function PastilleFamille({ famille }: { famille: FamilleSeance }) {
+export function PastilleFamille({ famille }: { famille: FamilleSeance }) {
   if (famille === 'endurance') {
     return <span className="legende-nuances"><PastilleSeance qualite="resistance" /><PastilleSeance qualite="endurance" /></span>
   }

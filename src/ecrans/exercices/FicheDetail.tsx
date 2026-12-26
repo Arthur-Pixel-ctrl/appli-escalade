@@ -1,6 +1,8 @@
-import { useEffect, useId, useMemo, useRef, useState } from 'react'
+import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react'
 import { Avertissement } from '../../composants/Avertissement.tsx'
+import { Icone } from '../../composants/Icone.tsx'
 import { PanneauLateral } from '../../composants/PanneauLateral.tsx'
+import { Repli } from '../../composants/Repli.tsx'
 import { Chrono } from '../Chrono.tsx'
 import {
   nomQualite, texteContreIndication, TERRAINS, type ContexteFiltre, type EntreeBibliotheque, type EtatEntree,
@@ -12,6 +14,8 @@ import {
 import type { Forme } from '../../donnees/bibliotheque/types.ts'
 import type { ExercicePerso } from '../../donnees/modele.ts'
 import { NOMS_ZONES } from '../../regles/reglesParDefaut.ts'
+import { majuscule } from '../Aujourdhui.outils.ts'
+import { Fleches } from '../plan/Fleches.tsx'
 
 export interface DonneesFiche {
   entree: EntreeBibliotheque
@@ -59,16 +63,31 @@ export function ApercuChrono({ entree, forme, onFermer }: { entree: EntreeBiblio
   )
 }
 
+/** Ce que la carte des exercices ajoute à la fiche : où l'on en est, le voisin d'avant et d'après, le retour d'un ajout. */
+export interface SurLaCarte {
+  situation: string // « déjà fait, prévu mardi 29 décembre »
+  position?: { rang: number; total: number; precedent?: () => void; suivant?: () => void }
+  message?: ReactNode
+}
+
 // Écran O-07 : tout savoir d'un protocole avant de le poser dans le plan. Rien n'est enregistré : ce n'est pas une séance.
-// Le panneau est plein écran sous 1 024 px (src/styles/exercices.css) ; « Ajouter au plan » est dans son pied, toujours visible.
-// `onAjouter` : posé par l’éditeur de séance, il fait apparaître « Ajouter au plan » ; depuis la page Exercices, le bouton n'existe pas.
-export function FicheDetail({ donnees, onFermer, onAjouter }: { donnees: DonneesFiche; onFermer: () => void; onAjouter?: () => void }) {
+// Le panneau est plein écran sous 1 024 px (src/styles/exercices.css), ou une feuille du bas depuis la carte (`carte`).
+// `onAjouter` : posé par l’éditeur de séance (« Ajouter au plan ») ou par la carte (« Ajouter à une séance ») ;
+// sans lui, le bouton n'existe pas.
+export function FicheDetail({ donnees, onFermer, onAjouter, carte }: {
+  donnees: DonneesFiche; onFermer: () => void; onAjouter?: () => void; carte?: SurLaCarte
+}) {
   const { entree, etat, forme, reference, contexte } = donnees
   const idTitre = useId()
   const idSeries = useId()
   const idRepos = useId()
   const [demande, setDemande] = useState<DemandeReglages>({})
   const [apercu, setApercu] = useState(false)
+  const [idVu, setIdVu] = useState(entree.id)
+  const article = useRef<HTMLElement>(null)
+  // ‹ › changent d'exercice sans refermer le panneau : les réglages essayés repartent de la fiche, la lecture du haut.
+  if (idVu !== entree.id) { setIdVu(entree.id); setDemande({}); setApercu(false) }
+  useEffect(() => { article.current?.parentElement?.scrollTo(0, 0) }, [entree.id])
 
   const config = forme.forme === 'chrono' ? forme.config : undefined
   const bornes = useMemo(() => (config ? bornesReglages(config) : {}), [config])
@@ -86,7 +105,7 @@ export function FicheDetail({ donnees, onFermer, onAjouter }: { donnees: Donnees
   const pied = onAjouter || config ? (
     <>
       {onAjouter && (
-        <button type="button" className="bouton principal" aria-haspopup="dialog" onClick={onAjouter}><strong>Ajouter au plan</strong></button>
+        <button type="button" className="bouton principal" aria-haspopup="dialog" onClick={onAjouter}><strong>{carte ? 'Ajouter à une séance' : 'Ajouter au plan'}</strong></button>
       )}
       {config && (
         <button type="button" className="bouton-second" aria-haspopup="dialog" onClick={() => setApercu(true)}>Essayer le chrono</button>
@@ -101,11 +120,19 @@ export function FicheDetail({ donnees, onFermer, onAjouter }: { donnees: Donnees
       onFermer={() => (apercu ? setApercu(false) : onFermer())}
       onFermeture={onFermer}
       pied={pied}
+      bas={carte !== undefined}
+      tete={carte?.position && (
+        <div className="fenetre-tete">
+          <p className="mention" aria-live="polite">{carte.position.rang} sur {carte.position.total}<span className="pour-lecteur"> : {entree.nom}</span></p>
+          <Fleches libellePrecedent="Exercice précédent" libelleSuivant="Exercice suivant" precedent={carte.position.precedent} suivant={carte.position.suivant} />
+        </div>
+      )}
       superposition={apercu && forme.forme === 'chrono' && reglee ? (
         <ApercuChrono entree={entree} forme={{ ...forme, config: reglee }} onFermer={() => setApercu(false)} />
       ) : undefined}
     >
-      <article className="fiche-detail">
+      <article className="fiche-detail" ref={article}>
+        {carte?.message}
         <div className="pile">
           <p className="surtitre">{nomQualite(entree.qualite)} · {entree.dureeMin} min</p>
           <ul className="fiche-grille-etiquettes">
@@ -115,6 +142,7 @@ export function FicheDetail({ donnees, onFermer, onAjouter }: { donnees: Donnees
             {entree.aLaMain !== undefined && <li><span className="etiquette">À la main seulement</span></li>}
           </ul>
           <h2 id={idTitre} tabIndex={-1} className="titre moyen">{entree.nom}</h2>
+          {carte && <p className="donnee">{majuscule(carte.situation)}</p>}
         </div>
 
         {entree.aLaMain !== undefined && (
@@ -122,6 +150,11 @@ export function FicheDetail({ donnees, onFermer, onAjouter }: { donnees: Donnees
         )}
 
         <p>{entree.consigne}</p>
+
+        {/* Depuis la carte, ce qui manque se lit tout de suite : la case en contour vient de le dire. */}
+        {carte && etat.manques.length > 0 && (
+          <p className="information"><Icone nom="information" taille={20} /><span><strong>Il te manque :</strong> {etat.manques.join(' ; ')}.</span></p>
+        )}
 
         {/* Contre-indication : annoncée à l'ouverture, sans surface rouge. Elle avertit, elle ne bloque rien. */}
         {etat.contreIndications.length > 0 && (
@@ -133,6 +166,7 @@ export function FicheDetail({ donnees, onFermer, onAjouter }: { donnees: Donnees
         <section className="fiche-detail-section" aria-labelledby={`${idTitre}-reglages`}>
           <h3 id={`${idTitre}-reglages`} className="surtitre">Réglages</h3>
           <p className="donnee fiche-detail-reglages" aria-live="polite">{reglee && forme.forme === 'chrono' ? decrireForme({ ...forme, config: reglee }) : decrireForme(forme)}</p>
+          {forme.forme === 'liste' && <ol className="fiche-detail-etapes">{forme.elements.map((e) => <li key={e}>{e}</li>)}</ol>}
           {config && (bornes.series || bornes.reposSeriesS) && (
             <div className="pile">
               <p className="texte-3">Pour l’essai du chrono, tu peux faire moins de séries ou te reposer plus. Jamais l’inverse : la fiche reste la limite.</p>
@@ -189,27 +223,17 @@ export function FicheDetail({ donnees, onFermer, onAjouter }: { donnees: Donnees
           </p>
         </section>
 
-        {entree.progression && (
-          <section className="fiche-detail-section" aria-labelledby={`${idTitre}-progression`}>
-            <h3 id={`${idTitre}-progression`} className="surtitre">Pour progresser</h3>
-            <p>{entree.progression}</p>
-          </section>
-        )}
-
-        {/* Un réglage estimé n'est pas un risque : section neutre, sans rubalise ambre (l'ambre reste aux avertissements). */}
-        {entree.aVerifier && (
-          <section className="fiche-detail-section" aria-labelledby={`${idTitre}-reglage`}>
-            <h3 id={`${idTitre}-reglage`} className="surtitre">Réglage estimé</h3>
-            <p>{entree.aVerifier}</p>
-          </section>
-        )}
-
-        <section className="fiche-detail-section" aria-labelledby={`${idTitre}-source`}>
-          <h3 id={`${idTitre}-source`} className="surtitre">Source</h3>
-          <p className="texte-2">{entree.source}</p>
-          {phraseReferenceLivre && <p className="texte-2">Référence : {phraseReferenceLivre}</p>}
-          {entree.adresse && <a className="fiche-detail-lien" href={entree.adresse} target="_blank" rel="noopener noreferrer">Ouvrir la source (nouvel onglet)</a>}
-        </section>
+        {/* À consulter une fois : replié, la consigne et la sécurité passent d'abord (OU § 7.10). */}
+        <Repli titre={entree.progression ? 'Progression et source' : 'Source'} niveau={3} pliablePartout>
+          <div className="pile">
+            {entree.progression && <p>{entree.progression}</p>}
+            {/* Un réglage estimé n'est pas un risque : texte neutre, sans rubalise ambre (l'ambre reste aux avertissements). */}
+            {entree.aVerifier && <p><strong>Réglage estimé :</strong> {entree.aVerifier}</p>}
+            <p className="texte-2">Source : {entree.source}</p>
+            {phraseReferenceLivre && <p className="texte-2">Référence : {phraseReferenceLivre}</p>}
+            {entree.adresse && <a className="fiche-detail-lien" href={entree.adresse} target="_blank" rel="noopener noreferrer">Ouvrir la source (nouvel onglet)</a>}
+          </div>
+        </Repli>
       </article>
     </PanneauLateral>
   )
