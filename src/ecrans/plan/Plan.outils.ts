@@ -186,13 +186,6 @@ export function resumePhase(cycle: Cycle, phase: Pick<PhaseCycle, 'id' | 'ordre'
   return `Phase ${phase.ordre} · ${accent} · ${compte} · ${etat}`
 }
 
-/** Les 12 semaines à plat, dans l'ordre, pour la bande S1 à S12. */
-export function semainesAPlat(phases: PhaseCycle[]): { numero: number; phase: 1 | 2 | 3; semaine: 1 | 2 | 3 | 4; type: SemainePlan['type'] }[] {
-  return phases.flatMap((p) => p.semaines.map((s) => ({
-    numero: (p.ordre - 1) * 4 + s.numero, phase: p.ordre, semaine: s.numero, type: s.type,
-  })))
-}
-
 /** Le cycle à montrer : le plus récemment modifié parmi ceux qui ne sont ni supprimés ni abandonnés. */
 export function cycleAMontrer(cycles: Cycle[]): Cycle | undefined {
   return cycles
@@ -215,13 +208,12 @@ export function cycleDuPlan(cycles: Cycle[], aujourdhui: DateISO, choisiId?: str
   return { montre, autre }
 }
 
-/** La vue d'ouverture : la semaine du jour si le cycle couvre aujourd'hui (validé ou brouillon), sinon la vue Cycle. */
-export function vueParDefaut(cycle: Cycle, aujourdhui: DateISO): { vue: 'semaine'; numero: number } | { vue: 'cycle' } {
-  if (cycle.debut <= aujourdhui && aujourdhui <= finCycle(cycle)) {
-    const position = semaineDuJour(cycle, aujourdhui)
-    if (position) return { vue: 'semaine', numero: position.numero }
-  }
-  return { vue: 'cycle' }
+/**
+ * La semaine que les vues Phase et Semaine ouvrent d'abord : celle du jour ; la première avant le début du cycle,
+ * la dernière après sa fin. Le Plan, lui, s'ouvre toujours sur la frise (vue Cycle), qui montre où on en est.
+ */
+export function semaineParDefaut(cycle: Cycle, aujourdhui: DateISO): number {
+  return semaineDuJour(cycle, aujourdhui)?.numero ?? (aujourdhui > finCycle(cycle) ? cycle.nbSemaines : 1)
 }
 
 /** La ligne sous le titre qui parle de l'autre cycle : « Cycle en cours », « Tu prépares aussi… (brouillon) ». */
@@ -229,10 +221,4 @@ export function phraseAutreCycle(autre: Cycle, aujourdhui: DateISO): string {
   if (autre.etat === 'valide' && autre.debut <= aujourdhui && aujourdhui <= finCycle(autre)) return `Cycle en cours : « ${autre.nom} »`
   if (autre.etat === 'brouillon') return `Tu prépares aussi « ${autre.nom} » (brouillon)`
   return `Autre cycle : « ${autre.nom} »`
-}
-
-/** Phrase lue par un lecteur d'écran pour une case de la bande : « Semaine 4, allégée ». */
-export function libelleCaseSemaine(numero: number, type: SemainePlan['type'], enCours: boolean): string {
-  const suite = type === 'charge' ? '' : `, ${ETIQUETTES_TYPE_SEMAINE[type].toLowerCase()}`
-  return `Semaine ${numero}${suite}${enCours ? ', en cours' : ''}`
 }

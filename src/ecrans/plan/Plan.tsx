@@ -8,7 +8,7 @@ import { niveauAffiche, niveauChoisi } from '../../donnees/niveaux.ts'
 import type { CibleElement } from '../../assistant/elements.ts'
 import { Assistant } from './Assistant.tsx'
 import { ETAT_INITIAL, reduire } from './Assistant.outils.ts'
-import { avecDate, avecSaut, enregistrerCycle, enregistrerPhase, enregistrerSeancePlanifiee, lireCycles, lireExercicesPerso, lirePlanDuCycle, sansSaut, statutSeance, supprimerBrouillon, supprimerCycle } from '../../donnees/plan.ts'
+import { avecDate, avecSaut, enregistrerCycle, enregistrerPhase, enregistrerSeancePlanifiee, finCycle, joursPossibles, lireCycles, lireExercicesPerso, lirePlanDuCycle, sansSaut, statutSeance, supprimerBrouillon, supprimerCycle } from '../../donnees/plan.ts'
 import { ecrire, lireTous, lireUn, supprimer, surDonneesChangees } from '../../donnees/stockage.ts'
 import { genererCycle, toutesLesFiches } from '../../regles/index.ts'
 import { useEcranLarge } from '../../miseEnPage/useEcranLarge.ts'
@@ -17,7 +17,7 @@ import { useCompteLie } from '../donneesDuJour.ts'
 import { avantDeCommencer, rienAVoir, type ContenuAvantDeCommencer } from '../controlesDuJour.ts'
 import type { DemandeLancement } from '../lancement.ts'
 import { AvantDeCommencer } from './AvantDeCommencer.tsx'
-import { AUCUN_AVERTISSEMENT, avecGarde, calculerAvertissements, decalerAuLendemain, ranger } from './avertissementsPlan.ts'
+import { AUCUN_AVERTISSEMENT, arretsEnPremier, avecGarde, calculerAvertissements, decalerAuLendemain, entreesDesSeances, formeDuRepere, ranger } from './avertissementsPlan.ts'
 import { CommentPreparer, type CheminDePreparation } from './CommentPreparer.tsx'
 import '../../styles/plan.css'
 import { Bibliotheque } from '../exercices/Bibliotheque.tsx'
@@ -25,7 +25,7 @@ import { NouveauCycle } from './NouveauCycle.tsx'
 import { LigneAutreCycle, MesCycles } from './MesCycles.tsx'
 import { nombreDeCycles } from './MesCycles.outils.ts'
 import { estPremierCycle, phraseBandeauPlanPropose } from './NouveauCycle.outils.ts'
-import { cycleDuPlan, nouveauCycleVide, vueParDefaut, type DemandeCycle } from './Plan.outils.ts'
+import { cycleDuPlan, nouveauCycleVide, semaineParDefaut, type DemandeCycle } from './Plan.outils.ts'
 import { positionDeLaSemaine, semaineAChange } from './VueSemaine.outils.ts'
 import { joursEntre } from '../../regles/base.ts'
 import { VueCycle, type ObjectifChoisi } from './VueCycle.tsx'
@@ -34,7 +34,17 @@ import { VueSemaine } from './VueSemaine.tsx'
 import type { RetourSeance } from './ActionsSeance.tsx'
 import { EditeurSeance } from './EditeurSeance.tsx'
 import { PageSeance } from './PageSeance.tsx'
-import { marqueDeSeance } from './seances.outils.ts'
+import { marqueDeSeance, prochaineSeance } from './seances.outils.ts'
+import { ApercuSeance, SeancesVoisines } from './ApercuSeance.tsx'
+import { cyclesDeLaFrise, jourEnLettres, seancesParJour, voisines, type Ouverture, type PlanDeCycle } from './frise.outils.ts'
+import { majuscule } from '../Aujourdhui.outils.ts'
+import { DeplacerSurFrise } from './DeplacerSurFrise.tsx'
+import { LegendeSeances } from './LegendePlan.tsx'
+import { EtiquettesSeance } from '../../composants/EtiquettesSeance.tsx'
+import { Feuille } from '../../composants/Feuille.tsx'
+import { Frise } from '../../composants/Frise.tsx'
+import { PastilleSeance } from '../../composants/PastilleSeance.tsx'
+import type { FamilleSeance } from '../../composants/couleursSeance.ts'
 import { PhaseEtroite } from './PhaseEtroite.tsx'
 import { SemaineEtroite } from './SemaineEtroite.tsx'
 import { phraseSeanceDeplacee } from './semaine.outils.ts'
@@ -68,6 +78,7 @@ interface Donnees {
   phases: PhaseCycle[]
   seances: SeancePlanifiee[]
   objectifs: ObjectifSpecifique[]
+  voisins: PlanDeCycle[] // les cycles d'avant et d'après, montrés sur la frise
 }
 
 async function lireDonnees(choisiId: string | undefined): Promise<Donnees | null> {
@@ -77,7 +88,9 @@ async function lireDonnees(choisiId: string | undefined): Promise<Donnees | null
   const { phases, seances } = await lirePlanDuCycle(cycle.id)
   const ids = new Set(phases.map((p) => p.id))
   const objectifs = (await lireTous<ObjectifSpecifique>('objectifsSpecifiques')).filter((o) => ids.has(o.phaseId))
-  return { cycle, autre, cycles, phases, seances, objectifs }
+  const voisins = await Promise.all(cyclesDeLaFrise(cycle, cycles).filter((c) => c.id !== cycle.id)
+    .map(async (c) => ({ cycle: c, ...await lirePlanDuCycle(c.id) })))
+  return { cycle, autre, cycles, phases, seances, objectifs, voisins }
 }
 
 // Ce que le moteur a besoin de savoir en plus du plan : douleurs, forme du jour, séances faites, réglages, exercices perso.
@@ -100,7 +113,7 @@ async function lireDonneesMoteur(): Promise<DonneesMoteur> {
 
 // Espace Plan (Préparer) : le cycle et ses trois vues, à toutes les largeurs. Les écritures passent par `src/donnees/plan.ts`.
 // `onOuvrirProfil` : ouvre la rubrique Profil (donné par la mise en page) ; sans lui, la fenêtre n'affiche pas le lien.
-// `semaineInitiale` : ouvre le Plan en vue Semaine sur ce numéro (borné au cycle) ; sans elle, la vue vient de `vueParDefaut`.
+// `semaineInitiale` : ouvre le Plan en vue Semaine sur ce numéro (borné au cycle) ; sans elle, il s'ouvre sur la frise (vue Cycle).
 // `preparerInitial` : ouvre le Plan sur U-04 « Comment préparer » (demande venue d'un autre espace).
 // `seanceInitialeId` : ouvre une séance (page U-03 sous 1 024 px ; sur large, sa semaine avec la fiche focalisée).
 // `onLancer`, `onOuvrirDebrief`, `onAller` : lancer une séance, revoir un débrief, aller renseigner une séance pas faite.
@@ -155,7 +168,7 @@ export function Plan({ onOuvrirProfil, onEnregistrerProfil, semaineInitiale, pre
   const [ficheOuverteId, setFicheOuverteId] = useState<string | undefined>(undefined)
   // Le cycle choisi dans cette visite (après une création, ou par « Ouvrir ») : une ref suffit, rien ne s'affiche avec lui.
   const choisiId = useRef<string | undefined>(undefined)
-  // Vrai tant que la vue d'ouverture reste à choisir : au premier chargement, puis quand on change de cycle.
+  // Vrai tant que la semaine d'ouverture reste à choisir : au premier chargement, puis quand on change de cycle.
   const vueAChoisir = useRef(semaineInitiale === undefined)
   // D'où l'on est parti vers U-04 ou Exercices : le focus y revient au retour (RU-14).
   const retourFocus = useRef<string | undefined>(undefined)
@@ -187,21 +200,23 @@ export function Plan({ onOuvrirProfil, onEnregistrerProfil, semaineInitiale, pre
   const [avant, setAvant] = useState<{ demande: Extract<DemandeLancement, { type: 'plan' }>; contenu: ContenuAvantDeCommencer } | null>(null)
   // Ce que le générateur vient de proposer : montré en tête de la vue 12 semaines (jamais bloquant).
   const [planPropose, setPlanPropose] = useState<{ cycleId: string; phrase: string; manques: string[] } | null>(null)
+  // La frise : la case ouverte, la famille de la légende montrée seule, la séance qu'on déplace.
+  const [ouverture, setOuverture] = useState<Ouverture | null>(null)
+  const [famille, setFamille] = useState<FamilleSeance | null>(null)
+  const [deplaceeId, setDeplaceeId] = useState<string | null>(null)
   // Les écritures en attente, une par document : un changement n'est jamais perdu, il est retenté.
   const enAttente = useRef(new Map<string, () => Promise<void>>())
   const minuteur = useRef<number | undefined>(undefined)
 
   const recharger = useCallback(() => {
     lireDonnees(choisiId.current).then((d) => {
-      // La vue d'ouverture dépend du cycle montré : la semaine du jour s'il couvre aujourd'hui, sinon la vue Cycle.
+      // Le Plan s'ouvre sur la frise (vue Cycle) ; Phase et Semaine s'ouvriront sur la semaine du jour.
       if (d && vueAChoisir.current) {
         vueAChoisir.current = false
-        const ouverture = vueParDefaut(d.cycle, jourLocal())
-        if (ouverture.vue === 'semaine') {
-          setNumeroSemaine(ouverture.numero)
-          setOrdrePhase(positionDeLaSemaine(ouverture.numero).ordre)
-        }
-        setVue(ouverture.vue)
+        const numero = semaineParDefaut(d.cycle, jourLocal())
+        setNumeroSemaine(numero)
+        setOrdrePhase(positionDeLaSemaine(numero).ordre)
+        setVue('cycle')
       }
       setDonnees(d); setEchecLecture(false); setChangeAilleurs(false)
     }).catch(() => setEchecLecture(true))
@@ -338,6 +353,8 @@ export function Plan({ onOuvrirProfil, onEnregistrerProfil, semaineInitiale, pre
   const montrerLeNouveau = (cycleId: string, vueDuJour: boolean) => {
     choisiId.current = cycleId
     vueAChoisir.current = vueDuJour
+    setOuverture(null)
+    setDeplaceeId(null)
     setChemin(null)
     setPage('plan')
     recharger()
@@ -440,11 +457,11 @@ export function Plan({ onOuvrirProfil, onEnregistrerProfil, semaineInitiale, pre
     focusSeance.current = id
     setPageSeance(null)
   }
-  // À la fermeture de la page, on revient à la liste, sur la semaine de la séance, et le focus va à sa ligne.
+  // À la fermeture de la page, on revient d'où l'on vient : à la case de la frise, ou à la liste de la semaine, sur sa ligne.
   const fermerPage = () => {
     const s = donnees?.seances.find((x) => x.id === pageSeance)
     const numero = s ? numeroDeLaSeance(s) : null
-    if (numero !== null && numero !== numeroSemaine) ouvrirSemaine(numero)
+    if (vue === 'semaine' && numero !== null && numero !== numeroSemaine) ouvrirSemaine(numero)
     focusSeance.current = pageSeance ?? undefined
     setPageSeance(null)
     setEditeurId(null)
@@ -454,7 +471,8 @@ export function Plan({ onOuvrirProfil, onEnregistrerProfil, semaineInitiale, pre
   const fermerApresRetrait = () => {
     const s = donnees?.seances.find((x) => x.id === pageSeance)
     const numero = s ? numeroDeLaSeance(s) : null
-    if (numero !== null && numero !== numeroSemaine) ouvrirSemaine(numero)
+    if (numero !== null) ouvrirSemaine(numero)
+    setOuverture(null)
     setPageSeance(null)
     setEditeurId(null)
     setRetour(null)
@@ -484,13 +502,49 @@ export function Plan({ onOuvrirProfil, onEnregistrerProfil, semaineInitiale, pre
   useEffect(() => {
     if (focusSeance.current === undefined || pageSeance !== null || page !== 'plan') return
     let essais = 0
+    // Sur la frise (vue Cycle), une séance est la case de son jour.
+    const jour = donnees?.seances.find((s) => s.id === focusSeance.current)?.date
+    const selecteur = vue === 'cycle' ? `[data-date="${jour}"]` : `[data-seance="${focusSeance.current}"]`
     const minuteurFocus = window.setInterval(() => {
-      const cible = document.querySelector<HTMLElement>(`[data-seance="${focusSeance.current}"]`)
+      const cible = document.querySelector<HTMLElement>(selecteur)
       if (cible) cible.focus()
       if (cible || ++essais >= 40) { focusSeance.current = undefined; window.clearInterval(minuteurFocus) }
     }, 50)
     return () => window.clearInterval(minuteurFocus)
-  }, [pageSeance, page, vue, numeroSemaine, donnees])
+  }, [pageSeance, page, vue, numeroSemaine, donnees, deplaceeId])
+
+  // ——— La frise ———
+  const plans = useMemo((): PlanDeCycle[] => (donnees
+    ? [...donnees.voisins, { cycle: donnees.cycle, phases: donnees.phases, seances: donnees.seances }].sort((a, b) => a.cycle.debut.localeCompare(b.cycle.debut))
+    : []), [donnees])
+  const parJour = useMemo(() => seancesParJour(plans, moteur?.realisees ?? [], jourLocal()), [plans, moteur])
+  const semainesAvecArret = useMemo(() => new Set([...avertissements.parSemaine]
+    .filter(([, entrees]) => formeDuRepere(entrees) === 'arret').map(([numero]) => `${donnees?.cycle.id}-${numero}`)), [avertissements, donnees?.cycle.id])
+
+  // Toucher un autre cycle de la frise le montre : ses avertissements, ses réglages et ses actions suivent.
+  const dansLeCycle = (cycleId: string, suite: () => void) => {
+    setRetour(null)
+    setDeplaceeId(null)
+    if (donnees?.cycle.id === cycleId) { suite(); return }
+    lireDonnees(cycleId).then((d) => { choisiId.current = cycleId; setDonnees(d); suite() }).catch(() => setEchecLecture(true))
+  }
+  const ouvrirCase = (seance: SeancePlanifiee) => dansLeCycle(seance.cycleId, () => setOuverture({ seanceId: seance.id }))
+  const ouvrirJour = (date: string) => {
+    const plan = plans.find((p) => p.cycle.debut <= date && date <= finCycle(p.cycle))
+    if (!plan) return
+    const lignes = parJour.get(date) ?? []
+    const ligne = lignes.find((l) => l.statut === 'aujourdhui' || l.statut === 'a_venir') ?? lignes[0]
+    if (vue === 'cycle') {
+      if (ligne) ouvrirCase(ligne.seance)
+      else dansLeCycle(plan.cycle.id, () => setOuverture({ date }))
+      return
+    }
+    // Dans les vues Phase et Semaine, une case mène à sa semaine, et à la fiche de sa séance.
+    dansLeCycle(plan.cycle.id, () => {
+      ouvrirSemaine(Math.floor(joursEntre(plan.cycle.debut, date) / 7) + 1)
+      focusSeance.current = ligne?.seance.id
+    })
+  }
 
   // Déplacer, sauter, annuler le saut : une seule façon d'écrire le plan, la file d'écriture (OU § 7.14).
   // Les règles (jours possibles, pas de rattrapage) viennent des fonctions pures de `src/donnees/plan.ts`.
@@ -642,31 +696,73 @@ export function Plan({ onOuvrirProfil, onEnregistrerProfil, semaineInitiale, pre
     )
   }
 
+  const aujourdhui = jourLocal()
+  const attenteMoteur = <div className="chargement-forme"><div className="silhouette titre-silhouette" /></div>
+  const deplacee = donnees.seances.find((s) => s.id === deplaceeId)
+  // La case ouverte de la frise, si sa séance existe encore ; sur large, le panneau montre à défaut la prochaine séance.
+  const prochaine = moteur ? prochaineSeance(donnees.seances, moteur.realisees, aujourdhui) : undefined
+  const demandee: Ouverture | null = deplacee ? { seanceId: deplacee.id } : ouverture ?? (large && prochaine ? { seanceId: prochaine.id } : null)
+  const seanceOuverte = demandee && 'seanceId' in demandee ? donnees.seances.find((s) => s.id === demandee.seanceId) : undefined
+  const caseOuverte = demandee && 'date' in demandee ? { date: demandee.date } : seanceOuverte ? { date: seanceOuverte.date, seance: seanceOuverte } : null
+  const deplacerSurLaFrise = (id: string, jour: string) => {
+    deplacerSeanceDuPlan(id, jour)
+    setDeplaceeId(null)
+    setOuverture({ seanceId: id })
+  }
+  // L'autre cycle utile n'est rappelé en une ligne que si la frise ne le montre pas déjà (dates qui se chevauchent, trop loin).
+  const autreHorsFrise = donnees.autre && !plans.some((p) => p.cycle.id === donnees.autre!.id) ? donnees.autre : undefined
+  const outils = (
+    <>
+      <button type="button" id="plan-exercices" className="bouton-second" onClick={() => aller('exercices', 'plan-exercices')}>
+        <Icone nom="bibliotheque" taille={20} /> Exercices
+      </button>
+      <button type="button" id="plan-entraineur" className="bouton-second" aria-expanded={entraineurOuvert} onClick={() => (entraineurOuvert ? fermerEntraineur() : ouvrirEntraineur('plan-entraineur'))}>
+        Entraîneur
+      </button>
+    </>
+  )
   // L'en-tête commun des trois vues, bâti une fois ici et posé par chaque vue sous son titre (OU § 7.3) :
-  // la ligne « autre cycle », le choix de vue, le bouton « Exercices ».
+  // la frise, sa légende, le choix de vue. « Exercices » et « Entraîneur » : à côté du choix sur large, en bas de page à l'étroit.
   const selecteurVue = (
     <div className="plan-commun">
-      {donnees.autre && (
+      {autreHorsFrise && (
         <LigneAutreCycle
-          autre={donnees.autre} aujourdhui={jourLocal()} nombreDeCycles={nombreDeCycles(donnees.cycles)}
-          onOuvrir={() => ouvrirAutreCycle(donnees.autre!.id)} onMesCycles={() => setMesCycles(true)}
+          autre={autreHorsFrise} aujourdhui={aujourdhui} nombreDeCycles={nombreDeCycles(donnees.cycles)}
+          onOuvrir={() => ouvrirAutreCycle(autreHorsFrise.id)} onMesCycles={() => setMesCycles(true)}
         />
       )}
+      <div className="plan-frise-tete">
+        {/* Sans les séances faites, « pas faite » s'afficherait un instant partout : on les attend. */}
+        {moteur ? (
+          <Frise
+            plans={plans} realisees={moteur.realisees} aujourdhui={aujourdhui}
+            {...(vue === 'semaine' ? { semaineOuverte: { cycleId: donnees.cycle.id, numero: numeroSemaine } } : {})}
+            {...(vue === 'phase' ? { phaseOuverte: { cycleId: donnees.cycle.id, ordre: ordrePhase } } : {})}
+            {...(vue === 'cycle' && caseOuverte ? { jourOuvert: caseOuverte.date } : {})}
+            {...(vue === 'cycle' ? { famille } : {})}
+            {...(vue === 'cycle' && deplacee ? { joursPossibles: joursPossibles(deplacee, aujourdhui) } : {})}
+            semainesAvecArret={semainesAvecArret}
+            onJour={(date) => (deplacee ? deplacerSurLaFrise(deplacee.id, date) : ouvrirJour(date))}
+            onSemaine={(cycleId, numero) => dansLeCycle(cycleId, () => ouvrirSemaine(numero))}
+            onPhase={(cycleId, ordre) => dansLeCycle(cycleId, () => { setOrdrePhase(ordre); setVue('phase') })}
+          />
+        ) : <div className="frise-attente" />}
+        {vue === 'cycle' && (deplacee ? (
+          <DeplacerSurFrise
+            key={deplacee.id} seance={deplacee} jours={joursPossibles(deplacee, aujourdhui)}
+            onChoisir={(jour) => deplacerSurLaFrise(deplacee.id, jour)}
+            onAnnuler={() => { focusSeance.current = deplacee.id; setDeplaceeId(null) }}
+          />
+        ) : <LegendeSeances plans={plans} famille={famille} onFamille={setFamille} />)}
+      </div>
       <div className="plan-commun-vues">
-        <SelecteurVue vue={vue} onChoisir={setVue} />
-        <button type="button" id="plan-exercices" className="bouton-second" onClick={() => aller('exercices', 'plan-exercices')}>
-          <Icone nom="bibliotheque" taille={20} /> Exercices
-        </button>
-        <button type="button" id="plan-entraineur" className="bouton-second" aria-expanded={entraineurOuvert} onClick={() => (entraineurOuvert ? fermerEntraineur() : ouvrirEntraineur('plan-entraineur'))}>
-          Entraîneur
-        </button>
+        <SelecteurVue vue={vue} onChoisir={(v) => { setDeplaceeId(null); setVue(v) }} />
+        {large && outils}
       </div>
     </div>
   )
-  const aujourdhui = jourLocal()
   // La page de séance (U-03) remplace la vue sous 1 024 px ; si la séance a disparu entre-temps, on garde la liste.
   const seancePage = !large && pageSeance !== null ? donnees.seances.find((s) => s.id === pageSeance) : undefined
-  const attenteMoteur = <div className="chargement-forme"><div className="silhouette titre-silhouette" /></div>
   const contenuSeance = () => {
     if (!seancePage) return null
     if (!moteur) return attenteMoteur
@@ -684,7 +780,7 @@ export function Plan({ onOuvrirProfil, onEnregistrerProfil, semaineInitiale, pre
       <PageSeance
         seance={seancePage} statut={statutSeance(seancePage, moteur.realisees, aujourdhui, donnees.seances)}
         marque={marqueDeSeance(seancePage, moteur.realisees, aujourdhui, donnees.seances)} cycle={donnees.cycle} phases={donnees.phases}
-        numeroSemaine={numeroDeLaSeance(seancePage) ?? numeroSemaine} niveau={niveauAffiche(seancePage, donnees.cycle)}
+        origine={vue === 'semaine' ? `Semaine ${numeroDeLaSeance(seancePage) ?? numeroSemaine}` : 'Plan'} niveau={niveauAffiche(seancePage, donnees.cycle)}
         fiches={toutesLesFiches(moteur.exercicesPerso)} avertissements={avertissements} aujourdhui={aujourdhui}
         habituel={actionsSeance.habituel} compteLie={compteLie} {...(realisee ? { realiseeId: realisee.id } : {})}
         retour={retour?.seanceId === seancePage.id ? retour : null}
@@ -703,6 +799,70 @@ export function Plan({ onOuvrirProfil, onEnregistrerProfil, semaineInitiale, pre
       />
     )
   }
+  // Ce que la fenêtre (étroit) ou le panneau (large) montre de la case ouverte.
+  const contenuDeLaCase = () => {
+    if (!caseOuverte || !moteur) return null
+    const { date, seance } = caseOuverte
+    const { avant: precedente, apres: suivante } = voisines(parJour, seance ? { seanceId: seance.id } : { date })
+    const autres = <SeancesVoisines {...(precedente ? { avant: precedente } : {})} {...(suivante ? { apres: suivante } : {})} onOuvrir={ouvrirCase} />
+    if (!seance) {
+      const numero = Math.floor(joursEntre(donnees.cycle.debut, date) / 7) + 1
+      return (
+        <>
+          <div className="apercu-tete"><p className="libelle">Repos</p>{autres}</div>
+          <button type="button" className="bouton-second" onClick={() => { setOuverture(null); ouvrirSemaine(numero) }}>Ouvrir la semaine {numero}</button>
+        </>
+      )
+    }
+    const realisee = moteur.realisees.find((r) => !r.supprimeLe && r.seancePlanifieeId === seance.id)
+    return (
+      <>
+        <div className="apercu-tete"><EtiquettesSeance seance={seance} />{autres}</div>
+        <ApercuSeance
+          key={seance.id}
+          ligne={{ seance, statut: statutSeance(seance, moteur.realisees, aujourdhui, donnees.seances) }}
+          marque={marqueDeSeance(seance, moteur.realisees, aujourdhui, donnees.seances)}
+          aujourdhui={aujourdhui} brouillon={donnees.cycle.etat === 'brouillon'} niveau={niveauAffiche(seance, donnees.cycle)}
+          habituel={actionsSeance.habituel} compteLie={compteLie} fiches={toutesLesFiches(moteur.exercicesPerso)}
+          avertissements={arretsEnPremier(entreesDesSeances(avertissements, [seance.id]))}
+          actionsAvertissements={{
+            propres: [], liees: [],
+            peutDecaler: (e) => e.avertissement.code === 'W-01' && e.seanceId === seance.id && decalerAuLendemain(seance, donnees.cycle, donnees.phases) !== null,
+            onDecaler: () => { if (decalerSeance(seance.id)) setRetour({ seanceId: seance.id, type: 'ok', texte: 'Séance décalée au lendemain.' }) },
+            onGarder: (e) => garderAvertissement(e.cle, true), onRouvrir: (e) => garderAvertissement(e.cle, false),
+          }}
+          {...(realisee ? { realiseeId: realisee.id } : {})}
+          retour={retour?.seanceId === seance.id ? retour : null}
+          // Une fenêtre à la fois (RU-10) : elle se ferme avant « Avant de commencer » ou une autre page.
+          onLancer={(d) => { setOuverture(null); lancerDepuisLePlan(d) }}
+          onRevoirDebrief={onOuvrirDebrief} onRenseigner={() => actionsSeance.onRenseigner(seance.id)}
+          onDeplacer={() => { setRetour(null); setOuverture(null); setDeplaceeId(seance.id) }}
+          onAnnulerSaut={() => annulerSautDuPlan(seance.id)}
+          onVoir={() => { setOuverture(null); ouvrirSeance(seance.id) }}
+        />
+      </>
+    )
+  }
+  const seanceMontree = large ? (
+    caseOuverte && (
+      <section className="fiche apercu-panneau" aria-labelledby="titre-apercu">
+        <h2 className="sous-titre" id="titre-apercu">
+          {/* Rien d'ouvert : le panneau propose la prochaine séance, et le dit. */}
+          {ouverture || deplacee ? majuscule(jourEnLettres(caseOuverte.date)) : `${caseOuverte.date === aujourdhui ? 'Séance du jour' : 'Prochaine séance'} · ${jourEnLettres(caseOuverte.date)}`}
+        </h2>
+        {contenuDeLaCase()}
+      </section>
+    )
+  ) : prochaine && (
+    <button type="button" className="carte-du-jour" aria-haspopup="dialog" onClick={() => ouvrirCase(prochaine)}>
+      <PastilleSeance qualite={prochaine.qualite} />
+      <span className="carte-du-jour-texte">
+        <span className="mention">{prochaine.date === aujourdhui ? 'Séance du jour' : `Prochaine séance · ${jourEnLettres(prochaine.date)}`}</span>
+        <strong>{prochaine.solo.nom}</strong>
+      </span>
+      <Icone nom="suivant" taille={24} />
+    </button>
+  )
   const feuilleAvant = avant && (
     <AvantDeCommencer
       nomSeance={avant.demande.seance.solo.nom} contenu={avant.contenu} onFermer={() => setAvant(null)}
@@ -754,7 +914,7 @@ export function Plan({ onOuvrirProfil, onEnregistrerProfil, semaineInitiale, pre
           phases={donnees.phases}
           seances={donnees.seances}
           realisees={moteur?.realisees}
-          aujourdhui={jourLocal()}
+          aujourdhui={aujourdhui}
           numero={borner(numeroSemaine, donnees.cycle.nbSemaines)}
           selecteurVue={selecteurVue}
           changeAilleurs={changeAilleurs}
@@ -774,7 +934,7 @@ export function Plan({ onOuvrirProfil, onEnregistrerProfil, semaineInitiale, pre
             cycle={donnees.cycle}
             phases={donnees.phases}
             seances={donnees.seances}
-            aujourdhui={jourLocal()}
+            aujourdhui={aujourdhui}
             ordre={ordrePhase}
             selecteurVue={selecteurVue}
             onChoisirPhase={setOrdrePhase}
@@ -787,7 +947,7 @@ export function Plan({ onOuvrirProfil, onEnregistrerProfil, semaineInitiale, pre
             cycle={donnees.cycle}
             phases={donnees.phases}
             seances={donnees.seances}
-            aujourdhui={jourLocal()}
+            aujourdhui={aujourdhui}
             ordre={ordrePhase}
             selecteurVue={selecteurVue}
             onChoisirPhase={setOrdrePhase}
@@ -803,7 +963,7 @@ export function Plan({ onOuvrirProfil, onEnregistrerProfil, semaineInitiale, pre
           phases={donnees.phases}
           seances={donnees.seances}
           objectifs={donnees.objectifs}
-          aujourdhui={jourLocal()}
+          aujourdhui={aujourdhui}
           onCycle={changerCycle}
           onPhase={changerPhase}
           onObjectifs={changerObjectifs}
@@ -813,10 +973,15 @@ export function Plan({ onOuvrirProfil, onEnregistrerProfil, semaineInitiale, pre
           onMesCycles={() => setMesCycles(true)}
           onOuvrirSemaine={ouvrirSemaine}
           selecteurVue={selecteurVue}
+          seanceMontree={seanceMontree}
           avertissements={avertissements}
           onGarder={garderAvertissement}
           onOuvrirProfil={onOuvrirProfil}
         />
+      )}
+      {!large && !seancePage && <div className="plan-outils">{outils}</div>}
+      {!large && !seancePage && vue === 'cycle' && caseOuverte && !deplacee && (
+        <Feuille titre={majuscule(jourEnLettres(caseOuverte.date))} onFermer={() => { setOuverture(null); setRetour(null) }}>{contenuDeLaCase()}</Feuille>
       )}
     </main>,
   )

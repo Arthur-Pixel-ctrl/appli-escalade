@@ -3,15 +3,16 @@ import { useEcranLarge } from '../miseEnPage/useEcranLarge.ts'
 import { Icone } from './Icone.tsx'
 
 // Un repli (divulgation progressive, H2) : sous 1 024 px, une ligne qui dit ce qu'elle cache, avec ses nombres ;
-// sur large, une section ouverte. Jamais pour un signal d'arrêt ni pour ce que RU-04 interdit de cacher.
-export function Repli({ titre, resume, niveau = 2, ouvertAuDepart = false, children }: {
+// sur large, une section ouverte, sauf `pliablePartout`, qui garde le repli à toutes les largeurs. Jamais pour un signal d'arrêt ni pour ce que RU-04 interdit de cacher.
+export function Repli({ titre, resume, niveau = 2, ouvertAuDepart = false, pliablePartout = false, children }: {
   titre: string
   resume?: string // les nombres utiles quand c'est fermé (RU-05)
   niveau?: 2 | 3 // niveau du titre dans la page
   ouvertAuDepart?: boolean
+  pliablePartout?: boolean // pour ce qui se règle une fois et se consulte peu (les réglages d'un cycle)
   children: ReactNode
 }) {
-  const large = useEcranLarge()
+  const large = useEcranLarge() && !pliablePartout
   const [ouvert, setOuvert] = useState(ouvertAuDepart)
   const idZone = useId()
   const Titre = niveau === 2 ? 'h2' : 'h3'

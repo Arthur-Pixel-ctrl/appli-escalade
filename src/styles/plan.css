@@ -18,3 +18,6 @@
 .plan-commun-vues .choix { flex: 1 1 280px; max-width: 420px; }
 .plan-commun-vues .bouton-second { flex: none; width: auto; padding: 0 var(--espace-4); display: inline-flex; align-items: center; justify-content: center; gap: var(--espace-2); }
 
+/* À l'étroit, « Exercices » et « Entraîneur » sont en bas : la frise et la séance du jour passent d'abord. */
+.plan-outils { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--espace-3); padding-bottom: 4px; }
+.plan-outils .bouton-second { display: inline-flex; align-items: center; justify-content: center; gap: var(--espace-2); padding: 0 var(--espace-2); }

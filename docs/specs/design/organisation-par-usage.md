@@ -94,8 +94,8 @@ visible sans défiler, barre comprise.
 | N° | Règle | Comment vérifier | D’où elle vient |
 |---|---|---|---|
 | **RU-01** | **Une action principale** (résine) par écran, au plus. Elle est dans le flux, juste après ce qu’elle concerne (la fiche de la séance du jour, le résumé de la semaine, le titre d’une liste longue), **à la même place relative à toutes les largeurs**. Sur un écran de séance ou un formulaire, elle est à la fin. Jamais dans la barre, jamais collée en bas de l’écran par-dessus le contenu. | Protocole § 2.1, compte `principales` : 0 ou 1, à 390 et à 1280. | `DESIGN.md` § 9 ; `parcours-et-ecrans.md` principe 2 |
-| **RU-02** | **Cibles de 48 × 48 px** au moins, **64 px** pour les actions de séance, **8 px** au moins entre deux cibles voisines. Deux exceptions : les cases de la bande des 12 semaines (24 px de large au moins, 48 px de haut), parce que « Semaine précédente » et « Semaine suivante » (48 px) font la même chose ; un bouton en ligne dans une phrase (`bouton-en-ligne`, par exemple « Compléter mon profil »), 24 px de haut au moins. | Protocole § 2.1, liste `ciblesTropPetites` vide à 390. | Google : 48 × 48 dp et 8 dp d’écart ; Apple : 44 × 44 pt ; WCAG 2.2, critère 2.5.8 (24 px ; exceptions d’un contrôle équivalent et d’une cible dans une phrase) |
-| **RU-03** | **Divulgation progressive** sous 1 024 px : au plus **5 blocs** dans le premier écran ; au plus **7 replis** par écran. Un bloc = un enfant direct du contenu : en-tête, fiche, groupe de boutons, ligne ; les signaux d’arrêt ne comptent pas ; l’en-tête d’une vue du Plan et l’en-tête commun du Plan qui le suit (§ 7.3 : ligne « autre cycle », choix de vue, « Exercices ») forment **un seul bloc**, comme « ← {origine} », la mention et le titre d’une page. Un repli a un libellé qui dit ce qu’il montre (« Réglages du cycle », « Voir les 5 autres étapes »). **Un seul niveau** : pas de repli dans un repli ; le « Pourquoi ? » d’un avertissement est le seul second niveau admis. À 1 024 px et plus, les replis sont des sections ouvertes, sans bouton. **Formulaire** (U-02 temps 1, O-13, O-08, « Mon profil » ouvert) : la limite de 5 blocs ne s’applique pas ; les champs restent dans l’ordre, chacun avec son libellé, le facultatif replié (RU-11), l’action principale à la fin, sous le pli s’il le faut (RU-01) ; le premier écran montre le titre et le premier champ. Pourquoi : un formulaire coupé en écrans pour tenir la règle serait plus long à remplir, pas plus lisible. **Exception (H18, 13/12)** : « Nouveau cycle » (O-13) est un parcours en écrans successifs, une question par écran, parce que chaque réponse y est déjà proposée : on confirme plus qu'on ne remplit. **Un réglage déjà choisi** (vue Cycle, récapitulatif de O-13) se lit comme une information, « Changer » à côté ; ses choix s'ouvrent dessous. Ce n'est pas un repli au sens de cette règle : il peut se trouver dans un repli. | À 390 : compter les blocs du premier écran ; protocole § 2.1, compte `replis`. | Apple, *Disclosure controls* (l’essentiel visible, libellé descriptif) ; Nielsen Norman Group, *Progressive disclosure* (deux niveaux au plus, déclencheur dont on devine l’effet) |
+| **RU-02** | **Cibles de 48 × 48 px** au moins, **64 px** pour les actions de séance, **8 px** au moins entre deux cibles voisines. Deux exceptions : la frise du plan (H25 : cases, numéros de semaine et phases, 22 px de large au moins), parce que des boutons de 48 px font la même chose : la carte de la prochaine séance, « Séance précédente » et « Séance suivante » dans la fenêtre, « Semaine précédente » et « Semaine suivante », le choix de la phase, les jours de « Déplacer » ; un bouton en ligne dans une phrase (`bouton-en-ligne`, par exemple « Compléter mon profil »), 24 px de haut au moins. | Protocole § 2.1, liste `ciblesTropPetites` vide à 390. | Google : 48 × 48 dp et 8 dp d’écart ; Apple : 44 × 44 pt ; WCAG 2.2, critère 2.5.8 (24 px ; exceptions d’un contrôle équivalent et d’une cible dans une phrase) |
+| **RU-03** | **Divulgation progressive** sous 1 024 px : au plus **5 blocs** dans le premier écran ; au plus **7 replis** par écran. Un bloc = un enfant direct du contenu : en-tête, fiche, groupe de boutons, ligne ; les signaux d’arrêt ne comptent pas ; l’en-tête d’une vue du Plan et l’en-tête commun du Plan qui le suit (§ 7.3 : frise et légende, choix de vue) forment **un seul bloc**, comme « ← {origine} », la mention et le titre d’une page. Un repli a un libellé qui dit ce qu’il montre (« Réglages du cycle », « Voir les 5 autres étapes »). **Un seul niveau** : pas de repli dans un repli ; le « Pourquoi ? » d’un avertissement est le seul second niveau admis. À 1 024 px et plus, les replis sont des sections ouvertes, sans bouton, sauf dans la vue Cycle, où réglages, phases et informations restent repliés (H25). **Formulaire** (U-02 temps 1, O-13, O-08, « Mon profil » ouvert) : la limite de 5 blocs ne s’applique pas ; les champs restent dans l’ordre, chacun avec son libellé, le facultatif replié (RU-11), l’action principale à la fin, sous le pli s’il le faut (RU-01) ; le premier écran montre le titre et le premier champ. Pourquoi : un formulaire coupé en écrans pour tenir la règle serait plus long à remplir, pas plus lisible. **Exception (H18, 13/12)** : « Nouveau cycle » (O-13) est un parcours en écrans successifs, une question par écran, parce que chaque réponse y est déjà proposée : on confirme plus qu'on ne remplit. **Un réglage déjà choisi** (vue Cycle, récapitulatif de O-13) se lit comme une information, « Changer » à côté ; ses choix s'ouvrent dessous. Ce n'est pas un repli au sens de cette règle : il peut se trouver dans un repli. | À 390 : compter les blocs du premier écran ; protocole § 2.1, compte `replis`. | Apple, *Disclosure controls* (l’essentiel visible, libellé descriptif) ; Nielsen Norman Group, *Progressive disclosure* (deux niveaux au plus, déclencheur dont on devine l’effet) |
 | **RU-04** | **Jamais replié, jamais caché** : un signal d’arrêt (rubalise brique) ; « Stop, ça fait mal » **pendant l’effort** (H19, 13/12 : sur le chrono, les étapes d’essais ou de chrono d’une séance guidée, une séance en bref démarrée, la séance en groupe et le bilan ; pas pendant une étape en liste comme l’échauffement, où la douleur se signale aux trois questions ; H22 : en séance libre et en groupe, bouton second brique au pied de l’écran) ; le signal de douleur et la liste des douleurs déclarées ouvertes ; le statut d’une séance (faite, sautée, pas faite, remplacée) ; « BROUILLON » sur un cycle non validé ; les rappels de sécurité d’une séance (« À respecter », rappel du bloc) ; le coût estimé avant une demande à l’entraîneur (phase 5) ; toute phrase qui dit qu’une donnée n’est pas enregistrée ou pas envoyée ; les questions de sécurité d’un exercice perso. Un **avertissement ambre** peut être résumé et compté dans une vue d’ensemble (semaine, carrefour) s’il est ouvert en entier là où il est le plus précis (page de séance, fiche) ; là, son titre reste visible et seuls son « Pourquoi ? » et sa suite se replient (ou « Je garde ce choix », qui le réduit à une ligne). **Vue d’ensemble de plusieurs semaines** (vues Cycle et Phase, aux deux largeurs ; H8) : les signaux d’arrêt du plan y sont **regroupés**, ni répétés ni repliés : leur nombre en brique dans la ligne chiffrée et dans le résumé de chaque repli qui en contient (RU-05), un repère brique avec son nombre sur chaque semaine concernée, et « Ouvrir la semaine {n} ». Chacun reste **en entier** là où il se lit pour agir : sa semaine (vue Semaine), la page ou la fiche de sa séance, le carrefour (séances d’aujourd’hui et à venir de la semaine, § 5.1) et « Avant de commencer » (§ 7.7). Pourquoi : avec une douleur déclarée, un cycle de 12 semaines en porte une centaine ; répétés en entier, ils rendaient la vue Cycle inutilisable au téléphone et usaient la confiance dans les signaux. Les seuls signaux d’arrêt du plan viennent des douleurs déclarées (S-04, S-05, S-06), dont le signal reste en tête du carrefour. | Revue de chaque écran à 390 : aucun de ces éléments dans un repli fermé ; dans une vue d’ensemble, chaque signal d’arrêt compté et repéré sur sa semaine. | `CLAUDE.md` (signaux d’arrêt visibles) ; C-03 (pile jamais limitée) ; `parcours-et-ecrans.md` § 4 (ouvert au niveau le plus précis, résumé ailleurs) ; H8 |
 | **RU-05** | **Un repli ne cache pas de compte** : fermé, il montre les nombres utiles (« 3 avertissements », « 5 autres étapes · 45 min », « 2 objectifs »). Un avertissement résumé reste compté partout. | À 390 : chaque repli fermé a un résumé chiffré quand son contenu se compte. | `parcours-et-ecrans.md` § 4 |
 | **RU-06** | **Rien ne dépend du survol ni du glisser.** Chaque glisser-déposer a son bouton (« Ajouter à… », « Monter », « Descendre », « Déplacer », « Copier », « Coller ») ; sous 1 024 px, pas de glisser du tout. Chaque infobulle a son équivalent visible au toucher. Sur large au doigt (iPad en paysage), la page défile même quand le doigt part d’une fiche ou d’une étiquette. | Chaque parcours du plan au toucher seul à 390, puis au clavier seul à 1280. | Vercel, *Touch & Interaction* (gestes doublés d’un toucher et du clavier) ; Apple, *Accessibility* |
@@ -302,7 +302,7 @@ Le même ordre à toutes les largeurs.
    s’il y en a, le compte de la semaine (`phraseCompte`, le même que la vue Semaine : « 3 avertissements cette
    semaine »), avec l’icône brique s’il compte un signal d’arrêt, ambre sinon ; ligne-bouton « Ouvrir la semaine »
    (chevron). Sur large, la bande des 7 jours devient la liste « Cette semaine » (jour, nom, statut) et s’ajoutent : la
-   bande des 12 semaines (une case ouvre sa semaine) ; « Avertissements ouverts » (3 lignes au plus, arrêts en premier et
+   frise du cycle (une case ouvre sa semaine) ; « Avertissements ouverts » (3 lignes au plus, arrêts en premier et
    hors limite, ligne « Ton profil ne dit pas encore… », S-03 regroupés) ; « Objectifs de la phase ». Sans plan en
    cours, le bloc se réduit à la ligne de la colonne « Mon plan » du § 5.2 et à « Ouvrir mon plan » (états « Cycle en
    brouillon » et « Cycle à venir »), ou n’apparaît pas (autres états).
@@ -464,43 +464,57 @@ système fait comme « Précédent ». Chaque étape finit par « Continuer » (
 (`cycleAMontrer`). Pourquoi : un brouillon du cycle suivant ne doit pas cacher, dans le Plan, la semaine qu’on est en
 train de faire. Après « Proposer un plan » ou « Commencer vide », le nouveau cycle devient le cycle choisi.
 
-**En-tête commun aux trois vues** (dans cet ordre) : mention du cycle (nom, « BROUILLON » s’il y a lieu) ; s’il existe un
-autre cycle utile (le cycle en cours, ou le dernier cycle modifié, quand ce n’est pas celui montré), une ligne
+**En-tête commun aux trois vues** (dans cet ordre) : le titre de la vue (« BROUILLON » s’il y a lieu) ; s’il existe un
+autre cycle utile que la frise ne montre pas (dates qui se chevauchent, plus de 8 semaines d’écart), une ligne
 « Tu prépares aussi « {nom} » (brouillon) · Ouvrir » ou « Cycle en cours : « {nom} » · Ouvrir », suivie de
-« · Mes cycles » dès qu’il existe au moins trois cycles (O-14, M-3 : chaque cycle reste atteignable) ; le choix de vue
-**« Cycle · Phase · Semaine »** (choix encre) ; le bouton second « Exercices ».
+« · Mes cycles » dès qu’il existe au moins trois cycles (O-14, M-3 : chaque cycle reste atteignable) ; la **frise du
+plan** (H25) ; le choix de vue **« Cycle · Phase · Semaine »** (choix encre). « Exercices » et « Entraîneur » (seconds) sont à
+côté du choix de vue sur large, en bas de page à l’étroit.
+
+**La frise** (`Frise`, fonctions pures dans `frise.outils.ts`) montre le cycle choisi et, s’ils ne le chevauchent pas,
+jusqu’à deux cycles avant et deux après. Toucher un numéro ouvre la vue Semaine, une phase la vue Phase. Toucher un
+jour ouvre la fenêtre de sa séance dans la vue Cycle (§ 7.4), ou sa semaine dans les deux autres. Toucher un autre cycle en
+fait le cycle montré. Au clavier : une seule case reçoit la tabulation, les flèches vont d’un jour ou d’une semaine à l’autre.
 
 Quand le plan change sur un autre appareil pendant l’édition, la vue Semaine le dit : « Ce plan a changé sur un autre
 appareil. · Voir la nouvelle version » (O-05).
 
 ### 7.4 Vue Cycle (O-03)
 
-**Étroit, visible d’emblée** : nom du cycle (lecture) et « BROUILLON » ; dates (mention) ; « Niveau : Grandes lignes »
-(mention) ; « Valider le cycle » (second, si brouillon) ; action principale « Ouvrir la semaine en cours » (ou « Ouvrir la
-semaine 1 ») ; le **résumé des avertissements** (ci-dessous) ; la bande des 12 semaines ; la **phase en cours** ouverte
-(ou la phase 1 avant le début).
-**Replié** : « Réglages du cycle » (résumé « {n} séances par semaine · niveau {niveau} » ; dedans : nom modifiable, séances
-par semaine, niveau, objectif du cycle, « Mes cycles · {n} cycles » avec « Voir » (O-14), « Nouveau cycle ») ; les deux autres phases, chacune avec sa ligne (« Phase 1 ·
-doigts · 12 séances · faite », « Phase 2 · puissance · 12 séances · à venir ») et, s’il y a au moins un arrêt ou un
-avertissement, son compte en résumé (`phraseCompte` des entrées de la phase : « 36 signaux d’arrêt, 3 informations »,
-RU-05). Dans une phase
-ouverte : accent (lu, avec « Changer »), 4 lignes de semaine avec leur résumé, leur repère
-brique et son nombre s’il y a des signaux d’arrêt, et « Ouvrir la semaine {n} » ; le type et la réduction d’une semaine
-restent dans sa ligne (liste de choix en 16 px, RU-11).
-**Large** : O-03, en 3 colonnes à partir de 1 200 px, avec le même résumé et les mêmes repères par semaine.
+(H25, 26/12) **La frise d’abord, le reste à la demande**, à toutes les largeurs :
+1. titre « Semaine {n} sur 12 » (le nom du cycle s’il ne couvre pas aujourd’hui), « BROUILLON », et « Légende » ;
+2. la frise, la légende (un bouton par famille de séances, qui la montre seule), le choix de vue ;
+3. **étroit** : la carte « Séance du jour » ou « Prochaine séance », qui ouvre la fenêtre. **Large** : la fenêtre est un panneau à
+   droite, qui montre d’abord cette même séance ;
+4. « Valider le cycle » (action principale, si brouillon) ; le **résumé des avertissements** (ci-dessous) ;
+5. **repliés** : « Réglages du cycle » (nom, dates, séances par semaine, organisation, guidage, objectifs, « Mes cycles · {n}
+   cycles » avec « Voir » (O-14), « Nouveau cycle ») et les trois phases, chacune avec sa ligne (« Phase 1 · doigts · 12 séances · faite »)
+   et son compte d’avertissements (`phraseCompte`, RU-05). Dans une phase : accent (lu, avec « Changer »), 4 lignes de semaine avec
+   leur résumé, leur repère et son nombre, « Ouvrir la semaine {n} » ; le type et la réduction d’une semaine se règlent à la demande.
+
+**La fenêtre d’une séance** (`ApercuSeance` ; feuille à l’étroit, RU-10) : date ; « Séance précédente » et « Séance suivante » ; qualité et
+dureté ; nom ; statut, durée, exercices ; profil ; signaux d’arrêt et avertissements en entier ; « Faire cette séance
+maintenant » (action principale, le jour même seulement) ; « Voir la séance » (U-03 ou sa fiche), puis selon le statut
+« Déplacer », « Annuler le saut », « Revoir le débrief », « Je l’ai faite : la renseigner » ; « Au programme » replié. Un jour de repos dit
+« Repos » et mène à sa semaine. Sauter et modifier une séance se font depuis « Voir la séance ».
+
+**« Déplacer »** ferme la fenêtre et entoure sur la frise les jours possibles (`joursPossibles` : la même semaine) ; les mêmes jours sont
+dessous en boutons de 48 px, avec « Laisser où elle est ». Une fois déplacée, la fenêtre se rouvre avec le message et les avertissements.
 
 **Le résumé des avertissements, aux deux largeurs** :
-- la ligne chiffrée (`phraseCompte` : « 104 signaux d’arrêt, 9 informations »), avec l’icône **brique** (`arret`) dès
+- la ligne chiffrée (`phraseCompte` : « 104 signaux d’arrêt »), avec l’icône **brique** (`arret`) dès
   qu’elle compte un signal d’arrêt, l’icône ambre sinon ;
 - s’il y a un signal d’arrêt : la phrase « Les signaux d’arrêt se lisent en entier dans leur semaine et sur leur
   séance. » suivie du bouton en ligne « Ouvrir la semaine {n} », où {n} est la première semaine qui en porte un, à
   partir de la semaine en cours (avant le début : à partir de la semaine 1 ; s’il n’y en a plus à partir de la semaine
   en cours : la première du cycle) ;
-- la ligne « Ton profil ne dit pas encore… » et les avertissements de portée plan.
+- les avertissements de portée plan ;
+- le repli « À savoir » avec son compte : « Ton profil ne dit pas encore… » et les informations de portée plan (une
+  information n’alerte pas ; elle n’est pas dans la ligne chiffrée).
 
 Aucun signal d’arrêt en entier dans cette vue (RU-04, H8).
-**Premier écran à 390** (RU-03) : l’en-tête (celui de la vue et l’en-tête commun), le résumé des avertissements, la bande
-des 12 semaines, « Réglages du cycle », la phase en cours : 5 blocs.
+**Premier écran à 390** (RU-03) : l’en-tête (celui de la vue et l’en-tête commun, frise comprise), la séance du jour, le résumé
+des avertissements, « À savoir », « Réglages du cycle » : 5 blocs.
 
 ### 7.5 Vue Phase (O-04)
 
@@ -541,7 +555,7 @@ n’a pas eu lieu » ; une séance faite sans l’app se renseigne (U-02).
 **Étroit, dans l’ordre** (détail : `refonte-semaine.md` § 3, décision H21) :
 1. En-tête : mention « {cycle} · Phase {n} · {accent} » (et BROUILLON) ; titre « Semaine {n} sur {nbSemaines} » ; dates et
    type de semaine ; trois chiffres : séances, durée au total, faites (« 1/3 »). Pas d’action principale sur cette vue.
-2. Bande des 12 semaines ; « Semaine précédente » et « Semaine suivante » (seconds, 48 px).
+2. En-tête commun avec la frise (§ 7.3) ; « Semaine précédente » et « Semaine suivante » (seconds, 48 px).
 3. Signaux d’arrêt de la semaine, en entier.
 4. Repli « Avertissements de la semaine », avec le compte en résumé (`phraseCompte` : « 1 signal d’arrêt, 3 avertissements
    dont 1 gardé ») : la ligne de profil incomplet, puis une ligne par avertissement (titre et « Voir la séance », qui ouvre
@@ -660,8 +674,9 @@ jour dans Aujourd’hui. Tu pourras encore modifier le cycle. »
 
 ### 7.13 Vue par défaut et demandes
 
-En ouvrant le Plan : la vue **Semaine** de la semaine du jour si le cycle montré couvre la date du jour (validé ou
-brouillon) ; sinon la vue **Cycle** ; sans cycle, U-04. Même règle à toutes les largeurs (fonction pure `vueParDefaut`).
+En ouvrant le Plan : la vue **Cycle**, à toutes les largeurs (H25) : la frise dit où on en est, la séance du jour est à un
+toucher. Phase et Semaine s’ouvrent ensuite sur la semaine du jour (fonction pure `semaineParDefaut` : la première avant le début,
+la dernière après la fin). Sans cycle, U-04.
 Une demande (§ 4.5) l’emporte : semaine demandée, ou séance demandée (page U-03 sous 1 024 px ; semaine de la séance avec
 sa fiche focalisée sur large). Après « Proposer un plan », la vue Cycle s’ouvre avec le bandeau du générateur.
 
@@ -869,7 +884,7 @@ Lexique ; toute tâche reprend ces mots tels quels, à toutes les largeurs.
 ### 11.2 Mêmes composants
 
 Les deux structures emploient les mêmes composants : `Avertissement`, `AvertissementDuMoteur`, `FicheSeance`,
-`BoutonMode`, `ContenuFiche`, `BandeSemaines`, `Confirmation`, `PanneauLateral`, `RailBibliotheque`, et quatre composants
+`BoutonMode`, `ContenuFiche`, `Frise`, `Confirmation`, `PanneauLateral`, `RailBibliotheque`, et quatre composants
 communs à la mise en page par usage : `Repli` (un bouton `aria-expanded` et sa zone ; section ouverte sur large),
 `Feuille` (feuille du bas ou fenêtre centrée selon la largeur), `EnTetePage` (« ← {origine} » et titre focalisé) et
 `ActionsSeance` (les actions d’une séance du plan selon son statut). Un écran ne garde deux versions que pour la

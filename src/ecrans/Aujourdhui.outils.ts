@@ -4,7 +4,8 @@ import type {
   Cycle, DateISO, DouleurDeclaree, Durete, ExercicePerso, FormeDuJour, NiveauDetail, ObjectifSpecifique, PhaseCycle,
   Profil, Reglages, SeancePlanifiee, SeanceRealisee, VersionGroupe,
 } from '../donnees/modele.ts'
-import { ajouterJours, statutSeance } from '../donnees/plan.ts'
+import type { Qualite } from '../donnees/bibliotheque/types.ts'
+import { ajouterJours, statutSeance, type StatutSeance } from '../donnees/plan.ts'
 import {
   cleAvertissement, contexteVerif, formeAffichage, planVersVerif, toutesLesFiches, verifierSemaine, type Avertissement,
 } from '../regles/index.ts'
@@ -69,7 +70,8 @@ export function prochaineAVenir(seances: SeancePlanifiee[], realisees: SeanceRea
 
 export type EtatJour = 'fait' | 'aujourdhui' | 'prevu' | 'manque' | 'remplace' | 'saute' | 'repos'
 
-export interface CaseJour { date: DateISO; initiale: string; etat: EtatJour; libelle: string }
+/** `seance` : le type et le statut de la séance du jour, pour sa case colorée ; absente un jour de repos. */
+export interface CaseJour { date: DateISO; initiale: string; etat: EtatJour; libelle: string; seance?: { qualite: Qualite; statut: StatutSeance } }
 
 /** Les 7 jours de la semaine du jour. Aujourd'hui garde sa case « aujourd'hui », faite ou non (le libellé le dit). */
 export function joursDeLaSemaine(seances: SeancePlanifiee[], realisees: SeanceRealisee[], aujourdhui: DateISO): CaseJour[] {
@@ -80,9 +82,12 @@ export function joursDeLaSemaine(seances: SeancePlanifiee[], realisees: SeanceRe
     const statuts = duJour.map((s) => statutSeance(s, realisees, aujourdhui, seances))
     const premiere = duJour[0]?.solo.nom
     const jour = majuscule(nom)
+    // Deux séances le même jour : celle qui reste à faire d'abord, comme dans la frise du plan.
+    const place = Math.max(0, statuts.findIndex((s) => s === 'aujourdhui' || s === 'a_venir'))
+    const seance = duJour[place] ? { seance: { qualite: duJour[place].qualite, statut: statuts[place] } } : {}
     if (date === aujourdhui) {
       const fait = statuts.includes('faite') && !statuts.includes('aujourdhui')
-      return { date, initiale: INITIALES[i], etat: 'aujourdhui' as const, libelle: `${jour}, aujourd’hui${fait ? ', fait' : ''}` }
+      return { date, initiale: INITIALES[i], etat: 'aujourdhui' as const, libelle: `${jour}, aujourd’hui${fait ? ', fait' : ''}`, ...seance }
     }
     const etat: EtatJour = statuts.includes('faite') ? 'fait'
       : statuts.includes('a_venir') ? 'prevu'
@@ -93,7 +98,7 @@ export function joursDeLaSemaine(seances: SeancePlanifiee[], realisees: SeanceRe
       fait: `${jour}, ${premiere}, fait`, prevu: `${jour}, ${premiere}`, manque: `${jour}, ${premiere}, pas faite`, remplace: `${jour}, ${premiere}, remplacée`,
       saute: `${jour}, ${premiere}, sautée`, repos: `${jour}, repos`, aujourdhui: '',
     }
-    return { date, initiale: INITIALES[i], etat, libelle: mots[etat] }
+    return { date, initiale: INITIALES[i], etat, libelle: mots[etat], ...seance }
   })
 }
 

@@ -2,17 +2,18 @@ import { useEffect, useMemo, useState, type ReactNode } from 'react'
 // Le CSS de la zone, après le thème (R-10).
 import '../../styles/plan-semaine.css'
 import { Avertissement } from '../../composants/Avertissement.tsx'
-import { BandeSemaines } from '../../composants/BandeSemaines.tsx'
 import { AvertissementDuMoteur, type AvertissementsFiche } from '../../composants/FicheSeance.tsx'
 import { Icone } from '../../composants/Icone.tsx'
 import { EtiquettesSeance } from '../../composants/EtiquettesSeance.tsx'
 import { LegendeProfil, ProfilSeance } from '../../composants/ProfilSeance.tsx'
+import { PastilleSeance } from '../../composants/PastilleSeance.tsx'
+import { classeSeance } from '../../composants/couleursSeance.ts'
 import { Repli } from '../../composants/Repli.tsx'
 import { BIBLIOTHEQUE } from '../../donnees/bibliotheque/index.ts'
 import { entreesDepuis, nomQualite } from '../../donnees/bibliotheque/filtres.ts'
 import type { Cycle, DateISO, PhaseCycle, SeancePlanifiee, SeanceRealisee } from '../../donnees/modele.ts'
 import type { FicheVerif } from '../../regles/index.ts'
-import { ajouterJours, debutSemaine, type StatutSeance } from '../../donnees/plan.ts'
+import { debutSemaine, type StatutSeance } from '../../donnees/plan.ts'
 import { libelleSeanceType } from '../../donnees/seancesTypes.ts'
 import { surDonneesChangees } from '../../donnees/stockage.ts'
 import { resumeDeSeance, seanceDepuisType, toutesLesFiches } from '../../regles/index.ts'
@@ -21,7 +22,7 @@ import {
   compter, entreesDesSeances, formeDuRepere, joursDuGroupe, nombreDuRepere, nonRenseignesDe, phraseCompte, phraseProfilIncomplet,
   regrouperS03, scinderMessage, type AvertissementsDuPlan, type EntreeAvertissement,
 } from './avertissementsPlan.ts'
-import { ETIQUETTES_ACCENT, dateCourte, resumeSemaine, semaineDuJour, semainesAPlat } from './Plan.outils.ts'
+import { ETIQUETTES_ACCENT, dateCourte, resumeSemaine } from './Plan.outils.ts'
 import { ETIQUETTES_STATUT, ligneDureeExercices } from './seances.outils.ts'
 import { JOURS_LONGS, nouvelleSeanceVide } from './VuePhase.outils.ts'
 import type { ChangementSeances } from './VuePhase.tsx'
@@ -142,21 +143,9 @@ export function SemaineEtroite({
 
       <div className="plan-selecteur pile">{selecteurVue}</div>
 
-      <div className="pile">
-        <div className="bande-etroite">
-          <BandeSemaines
-            semaines={semainesAPlat(phases).map((s) => ({
-              numero: s.numero, type: s.type, faite: ajouterJours(debutSemaine(cycle, { ordre: s.phase }, s.semaine), 6) < aujourdhui,
-            }))}
-            numeroEnCours={semaineDuJour(cycle, aujourdhui)?.numero ?? null}
-            numeroOuvert={numero}
-            onChoisir={onChoisirSemaine}
-          />
-        </div>
-        <div className="deux-boutons egaux">
-          <button type="button" className="bouton-second" disabled={numero <= 1} onClick={() => onChoisirSemaine(numero - 1)}>Semaine précédente</button>
-          <button type="button" className="bouton-second" disabled={numero >= cycle.nbSemaines} onClick={() => onChoisirSemaine(numero + 1)}>Semaine suivante</button>
-        </div>
+      <div className="deux-boutons egaux">
+        <button type="button" className="bouton-second" disabled={numero <= 1} onClick={() => onChoisirSemaine(numero - 1)}>Semaine précédente</button>
+        <button type="button" className="bouton-second" disabled={numero >= cycle.nbSemaines} onClick={() => onChoisirSemaine(numero + 1)}>Semaine suivante</button>
       </div>
 
       {enEntier.length > 0 && (
@@ -275,7 +264,7 @@ function CarteSeance({ seance, fiches, duJour, entrees, onOuvrir }: {
   const resume = resumeDeSeance(seance, fiches)
   const nb = nombreDuRepere(entrees)
   return (
-    <button type="button" className={`carte-seance${duJour ? ' du-jour' : ''}`} data-seance={seance.id} onClick={onOuvrir}>
+    <button type="button" className={`carte-seance ${classeSeance(seance.qualite)}${duJour ? ' du-jour' : ''}`} data-seance={seance.id} onClick={onOuvrir}>
       <span className="carte-seance-tete">
         <EtiquettesSeance seance={seance} />
         {nb > 0 && (
@@ -295,8 +284,8 @@ function CarteSeance({ seance, fiches, duJour, entrees, onOuvrir }: {
 // Une séance faite, sautée, pas faite ou remplacée : une ligne. Le statut n'est jamais caché (RU-04).
 function CarteReduite({ seance, statut, onOuvrir }: { seance: SeancePlanifiee; statut: StatutSeance; onOuvrir: () => void }) {
   return (
-    <button type="button" className={`carte-reduite${statut === 'faite' ? ' faite' : ''}`} data-seance={seance.id} onClick={onOuvrir}>
-      {statut === 'faite' && <span className="carte-coche"><Icone nom="coche" taille={20} /></span>}
+    <button type="button" className="carte-reduite" data-seance={seance.id} onClick={onOuvrir}>
+      <PastilleSeance qualite={seance.qualite} statut={statut} />
       <span className="carte-reduite-texte">
         <strong>{seance.solo.nom}</strong>
         <span>{ETIQUETTES_STATUT[statut]} · {nomQualite(seance.qualite)} · {seance.solo.durete === 'dure' ? 'dure' : 'légère'}</span>

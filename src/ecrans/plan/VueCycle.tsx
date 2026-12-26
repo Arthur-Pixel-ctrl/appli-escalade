@@ -1,6 +1,5 @@
-import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
 import { Avertissement } from '../../composants/Avertissement.tsx'
-import { BandeSemaines } from '../../composants/BandeSemaines.tsx'
 import { phraseNombreDeCycles } from './MesCycles.outils.ts'
 import { Confirmation } from '../../composants/Confirmation.tsx'
 import { philosophieEffective, type AccentPhase, type Cycle, type DateISO, type NiveauDetail, type ObjectifSpecifique, type PhaseCycle, type SemainePlan, type SeancePlanifiee } from '../../donnees/modele.ts'
@@ -18,9 +17,10 @@ import { useRetourSysteme } from '../../miseEnPage/retour.ts'
 // Le CSS de la zone, après le thème (R-10).
 import '../../styles/plan-cycle.css'
 import { compter, formeDuRepere, nombreDuRepere, nonRenseignesDe, phraseCompte, phraseProfilIncomplet, type AvertissementsDuPlan, type EntreeAvertissement } from './avertissementsPlan.ts'
+import { LireLeCalendrier } from './LegendePlan.tsx'
 import {
   ACCENTS, ETIQUETTES_ACCENT, ETIQUETTES_TYPE_SEMAINE, NB_OBJECTIFS_MAX, REDUCTIONS_ALLEGEE, REDUCTION_PAR_DEFAUT,
-  chargeRelative, dateCourte, dateLongue, estUnLundi, resumePhase, resumeReglagesCycle, resumeSemaine, semaineDesArrets, semaineDuJour, semainesAPlat, seancesAvecNiveauPropre,
+  chargeRelative, dateCourte, dateLongue, estUnLundi, resumePhase, resumeReglagesCycle, resumeSemaine, semaineDesArrets, semaineDuJour, semaineParDefaut, seancesAvecNiveauPropre,
 } from './Plan.outils.ts'
 
 /** Un objectif tel que la fenêtre O-09 le rend : du catalogue (`modeleId`) ou écrit à la main. */
@@ -44,8 +44,10 @@ interface Props {
   onMesCycles?: () => void
   /** Mène à la vue Semaine (« Ouvrir la semaine N », clic sur une semaine). */
   onOuvrirSemaine: (numero: number) => void
-  /** L'en-tête commun du Plan (autre cycle, choix « Cycle · Phase · Semaine », « Exercices »), tenu par Plan.tsx. */
+  /** La frise et l'en-tête commun du Plan (choix « Cycle · Phase · Semaine »…), tenus par Plan.tsx. */
   selecteurVue: ReactNode
+  /** La séance ouverte (panneau, sur large) ou la prochaine à faire (carte, à l'étroit), tenue par Plan.tsx. */
+  seanceMontree?: ReactNode
   /** Avertissements du moteur, calculés une fois par `Plan` : ici, des repères ambre par semaine et un résumé en tête (D-18). */
   avertissements: AvertissementsDuPlan
   /** « Je garde ce choix » (`garder`) ou « Revoir » : `Plan` met à jour `Cycle.avertissementsGardes`. */
@@ -56,9 +58,9 @@ interface Props {
 
 const TYPES_CHOISIS: SemainePlan['type'][] = ['charge', 'allegee', 'affutage']
 
-// Écran O-03 : la structure du cycle. Sur large, trois colonnes de phases ; sous 1 024 px (OU § 7.4), l'essentiel d'abord,
-// les réglages et les phases dans des replis. Mêmes données, mêmes mots, mêmes fonctions : seule la disposition change.
-export function VueCycle({ cycle, phases, seances, objectifs, aujourdhui, onCycle, onPhase, onObjectifs, onNiveau, onNouveauCycle, nombreDeCycles, onMesCycles, onOuvrirSemaine, selecteurVue, avertissements, onGarder, onOuvrirProfil }: Props) {
+// Écran O-03 : la structure du cycle (OU § 7.4). La frise d'abord, puis la séance du jour ; les réglages et les phases sont
+// dans des replis à toutes les largeurs. Sur large, la séance ouverte est à droite : seule la disposition change.
+export function VueCycle({ cycle, phases, seances, objectifs, aujourdhui, onCycle, onPhase, onObjectifs, onNiveau, onNouveauCycle, nombreDeCycles, onMesCycles, onOuvrirSemaine, selecteurVue, seanceMontree, avertissements, onGarder, onOuvrirProfil }: Props) {
   // Ici seuls les avertissements de plan et de phase s'ouvrent : pas de séance, donc pas de correction en un clic.
   const actionsPlan: AvertissementsFiche = {
     propres: [], liees: [], peutDecaler: () => false, onDecaler: () => {},
@@ -67,17 +69,12 @@ export function VueCycle({ cycle, phases, seances, objectifs, aujourdhui, onCycl
   const large = useEcranLarge()
   const [niveauDemande, setNiveauDemande] = useState<NiveauDetail | null>(null)
   const [validation, setValidation] = useState(false)
+  const [legende, setLegende] = useState(false)
   const [objectifsOuverts, setObjectifsOuverts] = useState(false)
-  const lignes = useRef(new Map<number, HTMLElement>())
-  const enregistrerLigne = useCallback((numero: number, el: HTMLElement | null) => {
-    if (el) lignes.current.set(numero, el); else lignes.current.delete(numero)
-  }, [])
 
   const position = semaineDuJour(cycle, aujourdhui)
-  const plat = semainesAPlat(phases)
   const minutesMax = Math.max(0, ...phases.flatMap((p) => p.semaines.map((s) => resumeSemaine(seances, p.id, s.numero).minutes)))
   const aDesSeances = seances.length > 0
-  const numeroAOuvrir = position?.numero ?? (aujourdhui > finCycle(cycle) ? cycle.nbSemaines : 1)
 
   // (H21) Le niveau du cycle ne dit plus que comment ses séances sont guidées : pas à pas, ou en bref (simple compris).
   const guidageCycle: Guidage = (cycle.niveauDetail ?? 'detaille') === 'detaille' ? 'detaille' : 'grandes_lignes'
@@ -93,80 +90,28 @@ export function VueCycle({ cycle, phases, seances, objectifs, aujourdhui, onCycl
   const reglageSeances = <SeancesParSemaine cycle={cycle} onCycle={onCycle} />
   const reglageNiveau = <GuidageDuCycle guidage={guidageCycle} onDemander={setNiveauDemande} />
   const reglageOrganisation = <OrganisationDuCycle cycle={cycle} onCycle={onCycle} />
-  const valider = cycle.etat === 'brouillon' && (
-    <button type="button" className="bouton-second" onClick={() => setValidation(true)}>Valider le cycle</button>
-  )
-  const ouvrir = (
-    <button type="button" className="bouton principal centre" onClick={() => onOuvrirSemaine(numeroAOuvrir)}>
-      <strong>{position ? 'Ouvrir la semaine en cours' : `Ouvrir la semaine ${numeroAOuvrir}`}</strong>
-    </button>
-  )
-
-  const enTete = large ? (
-    <header className="plan-entete pile-large">
-      <div className="plan-entete-ligne">
-        <NomDuCycle key={cycle.nom} nom={cycle.nom} onChanger={(nom) => onCycle({ ...cycle, nom })} />
-        {cycle.etat === 'brouillon' && <span className="etiquette contour">Brouillon</span>}
-      </div>
-
-      <div className="plan-entete-grille">
-        <DebutDuCycle key={cycle.id} cycle={cycle} verrouille={aDesSeances} onChanger={(debut) => onCycle({ ...cycle, debut })} />
-        {reglageSeances}
-        {reglageOrganisation}
-        {reglageNiveau}
-        <ObjectifDuCycle cycle={cycle} onChanger={(objectif) => onCycle({ ...cycle, objectif })} />
-        {reglageObjectifs}
-        {reglageMesCycles}
-      </div>
-
-      <div className="plan-actions">
-        {valider}
-        <button type="button" id="plan-nouveau-cycle" className="bouton-second" onClick={onNouveauCycle}>Nouveau cycle</button>
-        {ouvrir}
-      </div>
-    </header>
-  ) : (
-    // Étroit : le nom se lit (il se modifie dans les réglages), puis dates, niveau, « Valider le cycle » (second)
-    // et l'action principale. « Brouillon » reste ici, jamais dans un repli (RU-04).
-    <header className="pile cycle-resume">
-      <div className="plan-entete-ligne">
-        <h1 className="titre moyen plan-nom-lecture">{cycle.nom}</h1>
-        {cycle.etat === 'brouillon' && <span className="etiquette contour">Brouillon</span>}
-      </div>
-      <p className="mention">{dateCourte(cycle.debut)} → {dateCourte(finCycle(cycle))}</p>
-      <div className="plan-actions">
-        {valider}
-        {ouvrir}
-      </div>
-    </header>
-  )
-
   const phasesAffichees = phases.map((phase) => {
     const colonne = (
       <ColonnePhase
         key={phase.id}
-        etroit={!large}
         cycle={cycle}
         phase={phase}
         seances={seances}
         minutesMax={minutesMax}
         numeroEnCours={position?.numero ?? null}
-        enregistrerLigne={enregistrerLigne}
         avertissements={avertissements}
         actionsAvertissements={actionsPlan}
         onPhase={onPhase}
         onOuvrirSemaine={onOuvrirSemaine}
       />
     )
-    if (large) return colonne
-    // La phase en cours (ou la première avant le début) est ouverte ; les autres se résument en une ligne.
-    // Le compte des signaux et avertissements de la phase se lit sur la ligne fermée (RU-05) : un arrêt n'est jamais caché.
+    // Une ligne par phase, fermée : la frise montre déjà où on en est. Le compte des signaux et avertissements de la phase se lit sur la ligne fermée (RU-05) : un arrêt n'est jamais caché.
     const entreesPhase = avertissements.parPhase.get(phase.ordre) ?? []
     const compteDeLaPhase = nombreDuRepere(entreesPhase) > 0 ? phraseCompte(compter(entreesPhase)) : undefined
     return (
       // La classe met le compte en brique quand la phase porte un signal d'arrêt (le texte le dit aussi : pas seulement la couleur).
       <div key={phase.id} className={formeDuRepere(entreesPhase) === 'arret' ? 'phase-avec-arret' : undefined}>
-        <Repli titre={resumePhase(cycle, phase, seances, aujourdhui)} resume={compteDeLaPhase} ouvertAuDepart={phase.ordre === (position?.phase ?? 1)}>
+        <Repli titre={resumePhase(cycle, phase, seances, aujourdhui)} resume={compteDeLaPhase} pliablePartout>
           {colonne}
         </Repli>
       </div>
@@ -174,43 +119,49 @@ export function VueCycle({ cycle, phases, seances, objectifs, aujourdhui, onCycl
   })
 
   return (
-    <div className={large ? 'plan-vue' : 'plan-vue cycle-etroit'}>
-      {enTete}
+    <div className="plan-vue vue-cycle">
+      <header className="plan-entete-compacte">
+        <h1 className="titre moyen" tabIndex={-1}>
+          {position ? <>Semaine {position.numero} <span className="semaine-sur">sur {cycle.nbSemaines}</span></> : cycle.nom}
+          {/* « Brouillon » reste en tête, jamais dans un repli (RU-04). */}
+          {cycle.etat === 'brouillon' && <> <span className="etiquette contour">Brouillon</span></>}
+        </h1>
+        <button type="button" className="bouton-discret" aria-haspopup="dialog" onClick={() => setLegende(true)}>Légende</button>
+      </header>
 
       <div className="plan-selecteur pile">{selecteurVue}</div>
 
-      <ResumeAvertissements entrees={avertissements.entrees} duPlan={avertissements.duPlan} parSemaine={avertissements.parSemaine}
-        depuis={numeroAOuvrir} actions={actionsPlan} onOuvrirSemaine={onOuvrirSemaine} onOuvrirProfil={onOuvrirProfil} />
+      <div className="plan-frise-colonnes">
+        <div className="plan-frise-suite">
+          {!large && seanceMontree}
+          {cycle.etat === 'brouillon' && (
+            <button type="button" className="bouton principal centre" onClick={() => setValidation(true)}><strong>Valider le cycle</strong></button>
+          )}
 
-      <div className="bande-cycle">
-        <BandeSemaines
-          semaines={plat.map((s) => ({
-            numero: s.numero,
-            type: s.type,
-            faite: ajouterJours(debutSemaine(cycle, { ordre: s.phase }, s.semaine), 6) < aujourdhui,
-          }))}
-          numeroEnCours={position?.numero ?? null}
-          onChoisir={onOuvrirSemaine}
-        />
+          <ResumeAvertissements entrees={avertissements.entrees} duPlan={avertissements.duPlan} parSemaine={avertissements.parSemaine}
+            depuis={semaineParDefaut(cycle, aujourdhui)} actions={actionsPlan} onOuvrirSemaine={onOuvrirSemaine} onOuvrirProfil={onOuvrirProfil} />
+
+          <div>
+            <Repli titre="Réglages du cycle" resume={resumeReglagesCycle(cycle)} pliablePartout>
+              <div className="pile-large">
+                <NomDuCycle key={cycle.nom} nom={cycle.nom} onChanger={(nom) => onCycle({ ...cycle, nom })} />
+                <DebutDuCycle key={cycle.id} cycle={cycle} verrouille={aDesSeances} onChanger={(debut) => onCycle({ ...cycle, debut })} />
+                {reglageSeances}
+                {reglageOrganisation}
+                {reglageNiveau}
+                <ObjectifDuCycle cycle={cycle} onChanger={(objectif) => onCycle({ ...cycle, objectif })} />
+                {reglageObjectifs}
+                {reglageMesCycles}
+                <button type="button" id="plan-nouveau-cycle" className="bouton-second" onClick={onNouveauCycle}>Nouveau cycle</button>
+              </div>
+            </Repli>
+            {phasesAffichees}
+          </div>
+        </div>
+        {large && seanceMontree}
       </div>
 
-      {!large && (
-        <Repli titre="Réglages du cycle" resume={resumeReglagesCycle(cycle)}>
-          <div className="pile-large">
-            <NomDuCycle key={cycle.nom} nom={cycle.nom} avecLibelle onChanger={(nom) => onCycle({ ...cycle, nom })} />
-            <DebutDuCycle key={cycle.id} cycle={cycle} verrouille={aDesSeances} sansDates onChanger={(debut) => onCycle({ ...cycle, debut })} />
-            {reglageSeances}
-            {reglageOrganisation}
-            {reglageNiveau}
-            <ObjectifDuCycle cycle={cycle} onChanger={(objectif) => onCycle({ ...cycle, objectif })} />
-            {reglageObjectifs}
-            {reglageMesCycles}
-            <button type="button" id="plan-nouveau-cycle" className="bouton-second" onClick={onNouveauCycle}>Nouveau cycle</button>
-          </div>
-        </Repli>
-      )}
-
-      <div className="plan-phases">{phasesAffichees}</div>
+      {legende && <LireLeCalendrier onFermer={() => setLegende(false)} />}
 
       <Confirmation
         ouverte={validation}
@@ -245,8 +196,7 @@ export function VueCycle({ cycle, phases, seances, objectifs, aujourdhui, onCycl
 // ——— En-tête ———
 
 // Le nom se modifie en place : on enregistre en quittant le champ ou sur Entrée, jamais un nom vide.
-// `avecLibelle` : dans le repli étroit, un libellé visible (RU-11) ; dans l'en-tête large, le champ fait office de titre.
-function NomDuCycle({ nom, avecLibelle = false, onChanger }: { nom: string; avecLibelle?: boolean; onChanger: (nom: string) => void }) {
+function NomDuCycle({ nom, onChanger }: { nom: string; onChanger: (nom: string) => void }) {
   const [saisie, setSaisie] = useState(nom)
   const idChamp = useId()
   const valider = () => {
@@ -254,13 +204,14 @@ function NomDuCycle({ nom, avecLibelle = false, onChanger }: { nom: string; avec
     if (propre === '') setSaisie(nom)
     else if (propre !== nom) onChanger(propre)
   }
-  const champ = (
-    <input id={idChamp} className="plan-nom" {...(avecLibelle ? {} : { 'aria-label': 'Nom du cycle' })} value={saisie} maxLength={60}
-      onChange={(e) => setSaisie(e.target.value)} onBlur={valider}
-      onKeyDown={(e) => { if (e.key === 'Enter') e.currentTarget.blur() }} />
+  return (
+    <div className="champ">
+      <label htmlFor={idChamp}>Nom du cycle</label>
+      <input id={idChamp} value={saisie} maxLength={60}
+        onChange={(e) => setSaisie(e.target.value)} onBlur={valider}
+        onKeyDown={(e) => { if (e.key === 'Enter') e.currentTarget.blur() }} />
+    </div>
   )
-  if (!avecLibelle) return champ
-  return <div className="champ"><label htmlFor={idChamp}>Nom du cycle</label>{champ}</div>
 }
 
 // Séances par semaine : quatre choix, enregistrés aussitôt (les avertissements se recalculent dans `Plan`).
@@ -336,8 +287,7 @@ function GuidageDuCycle({ guidage, onDemander }: { guidage: Guidage; onDemander:
 
 // Changer le début déplacerait les dates des séances déjà posées (elles sont enregistrées avec leur date) :
 // tant qu'il y en a, la date est en lecture seule.
-// `sansDates` : dans le repli étroit, les dates sont déjà lues en tête de page, on ne les répète pas.
-function DebutDuCycle({ cycle, verrouille, sansDates = false, onChanger }: { cycle: Cycle; verrouille: boolean; sansDates?: boolean; onChanger: (debut: DateISO) => void }) {
+function DebutDuCycle({ cycle, verrouille, onChanger }: { cycle: Cycle; verrouille: boolean; onChanger: (debut: DateISO) => void }) {
   const [saisie, setSaisie] = useState(cycle.debut)
   const [erreur, setErreur] = useState('')
   const idErreur = useId()
@@ -345,10 +295,8 @@ function DebutDuCycle({ cycle, verrouille, sansDates = false, onChanger }: { cyc
   if (verrouille) {
     return (
       <div className="pile">
-        {!sansDates && <>
-          <p className="mention">Dates</p>
-          <p className="libelle">{dateLongue(cycle.debut)} → {dateLongue(fin)}</p>
-        </>}
+        <p className="mention">Dates</p>
+        <p className="libelle">{dateLongue(cycle.debut)} → {dateLongue(fin)}</p>
         <p className="texte-3">Des séances sont déjà posées : pour décaler le cycle, crée-en un nouveau.</p>
       </div>
     )
@@ -413,26 +361,23 @@ function ObjectifDuCycle({ cycle, onChanger }: { cycle: Cycle; onChanger: (o: Cy
 
 // ——— Colonne d'une phase ———
 
-function ColonnePhase({ etroit, cycle, phase, seances, minutesMax, numeroEnCours, enregistrerLigne, avertissements, actionsAvertissements, onPhase, onOuvrirSemaine }: {
-  etroit: boolean // dans un repli : ni carte ni titre (le repli porte déjà « Phase 1 · … »)
+function ColonnePhase({ cycle, phase, seances, minutesMax, numeroEnCours, avertissements, actionsAvertissements, onPhase, onOuvrirSemaine }: {
   cycle: Cycle
   phase: PhaseCycle
   seances: SeancePlanifiee[]
   minutesMax: number
   numeroEnCours: number | null
-  enregistrerLigne: (numero: number, el: HTMLElement | null) => void
   avertissements: AvertissementsDuPlan
   actionsAvertissements: AvertissementsFiche
   onPhase: (p: PhaseCycle) => void
   onOuvrirSemaine: (numero: number) => void
 }) {
-  const idTitre = useId()
   const [reglerSemaines, setReglerSemaines] = useState(false)
   const debut = debutPhase(cycle, phase)
   // Rattachés à la phase seule (ni semaine ni séance) : on les ouvre ici, au niveau le plus précis.
-  // Étroit : les arrêts de portée phase ne sont pas répétés dans un repli (le compte de la phase les porte).
+  // Les arrêts de portée phase ne sont pas répétés ici : le compte, sur la ligne du repli, les porte.
   const duNiveauPhase = (avertissements.parPhase.get(phase.ordre) ?? [])
-    .filter((e) => e.semaine === null && e.seanceId === undefined && !(etroit && e.forme === 'arret'))
+    .filter((e) => e.semaine === null && e.seanceId === undefined && e.forme !== 'arret')
 
   const changerSemaine = (numero: number, modif: Partial<SemainePlan>) => {
     onPhase({
@@ -449,11 +394,8 @@ function ColonnePhase({ etroit, cycle, phase, seances, minutesMax, numeroEnCours
   }
 
   return (
-    <section className={etroit ? 'pile-large phase-colonne' : 'fiche pile-large phase-colonne'} {...(etroit ? { 'aria-label': `Phase ${phase.ordre}` } : { 'aria-labelledby': idTitre })}>
-      <div className="pile">
-        {!etroit && <h2 className="sous-titre" id={idTitre}>Phase {phase.ordre}</h2>}
-        <p className="donnee">{dateCourte(debut)} → {dateCourte(ajouterJours(debut, 27))}</p>
-      </div>
+    <section className="pile-large phase-colonne" aria-label={`Phase ${phase.ordre}`}>
+      <p className="donnee">{dateCourte(debut)} → {dateCourte(ajouterJours(debut, 27))}</p>
 
       {/* (UX-01) L'accent choisi se lit ; le menu n'apparaît qu'après « Changer », ou d'emblée s'il reste à choisir. */}
       <Reglage libelle="Accent" valeur={phase.accent === null ? 'Pas encore choisi' : ETIQUETTES_ACCENT[phase.accent]} ouvertAuDepart={phase.accent === null}>
@@ -483,8 +425,6 @@ function ColonnePhase({ etroit, cycle, phase, seances, minutesMax, numeroEnCours
           return (
             <li
               key={s.numero}
-              ref={(el) => enregistrerLigne(numero, el)}
-              tabIndex={-1}
               className={`semaine-ligne${allegee ? ' allegee' : ''}${repere > 0 ? ' avertie' : ''}${formeDuRepere(deLaSemaine) === 'arret' ? ' arret' : ''}${numero === numeroEnCours ? ' en-cours' : ''}`}
               aria-current={numero === numeroEnCours ? 'date' : undefined}
             >
@@ -549,9 +489,12 @@ function ResumeAvertissements({ entrees, duPlan, parSemaine, depuis, actions, on
   const champs = nonRenseignesDe(entrees)
   const aUnArret = formeDuRepere(entrees) === 'arret'
   const semaineAOuvrir = aUnArret ? semaineDesArrets(parSemaine, depuis) : null
+  const alertes = entrees.filter((e) => e.forme !== 'information')
+  const informations = entrees.length - alertes.length
+  const infosDuPlan = duPlan.filter((e) => e.forme === 'information')
   return (
     <section className="pile" aria-label="Avertissements du plan">
-      <p className={aUnArret ? 'donnee resume-avertissements resume-arret' : 'donnee resume-avertissements'}><Icone nom={aUnArret ? 'arret' : 'avertissement'} taille={20} /> {phraseCompte(compter(entrees))}</p>
+      {alertes.length > 0 && <p className={aUnArret ? 'donnee resume-avertissements resume-arret' : 'donnee resume-avertissements'}><Icone nom={aUnArret ? 'arret' : 'avertissement'} taille={20} /> {phraseCompte(compter(alertes))}</p>}
       {semaineAOuvrir !== null && (
         <p className="texte-2">
           Les signaux d’arrêt se lisent en entier dans leur semaine et sur leur séance.
@@ -559,12 +502,21 @@ function ResumeAvertissements({ entrees, duPlan, parSemaine, depuis, actions, on
           <button type="button" className="bouton-texte bouton-en-ligne" onClick={() => onOuvrirSemaine(semaineAOuvrir)}>Ouvrir la semaine {semaineAOuvrir}</button>
         </p>
       )}
-      {champs.length > 0 && (
-        <Avertissement niveau="information" titre={phraseProfilIncomplet(champs)}>
-          Ce qui n’est pas renseigné compte comme non rempli, par prudence.{onOuvrirProfil && <> <button type="button" className="bouton-texte bouton-en-ligne" onClick={onOuvrirProfil}>Compléter mon profil</button></>}
-        </Avertissement>
+      {duPlan.filter((e) => e.forme !== 'information').map((e) => <AvertissementDuMoteur key={e.cle} entree={e} actions={actions} />)}
+      {/* Une information n'alerte pas : elle se lit à la demande, avec son compte sur la ligne (RU-05). */}
+      {informations > 0 && (
+        <Repli titre="À savoir" resume={phraseCompte(compter(entrees.filter((e) => e.forme === 'information')))} pliablePartout>
+          <div className="pile">
+            {champs.length > 0 && (
+              <Avertissement niveau="information" titre={phraseProfilIncomplet(champs)}>
+                Ce qui n’est pas renseigné compte comme non rempli, par prudence.{onOuvrirProfil && <> <button type="button" className="bouton-texte bouton-en-ligne" onClick={onOuvrirProfil}>Compléter mon profil</button></>}
+              </Avertissement>
+            )}
+            {infosDuPlan.map((e) => <AvertissementDuMoteur key={e.cle} entree={e} actions={actions} />)}
+            {informations > infosDuPlan.length + champs.length && <p className="texte-3">Les autres informations se lisent dans leur semaine et sur leur séance.</p>}
+          </div>
+        </Repli>
       )}
-      {duPlan.map((e) => <AvertissementDuMoteur key={e.cle} entree={e} actions={actions} />)}
     </section>
   )
 }

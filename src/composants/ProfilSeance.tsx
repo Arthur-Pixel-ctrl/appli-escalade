@@ -30,7 +30,7 @@ export function LegendeProfil() {
     <section className="legende-profil pile" aria-labelledby="legende-profil-titre">
       <h2 className="surtitre" id="legende-profil-titre">Lire le profil</h2>
       <ul className="legende-profil-liste">
-        <li><span className="pastille-profil effort" aria-hidden="true" />Effort principal</li>
+        <li><span className="pastille-profil effort" aria-hidden="true" />Effort principal, dans la couleur de la séance</li>
         <li><span className="pastille-profil milieu" aria-hidden="true" />Technique, antagonistes, complément</li>
         <li><span className="pastille-profil doux" aria-hidden="true" />Échauffement, retour au calme</li>
       </ul>

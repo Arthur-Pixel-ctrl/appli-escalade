@@ -1,9 +1,10 @@
 // « Mon plan » de l'accueil carrefour (OU § 5.1, bloc 6) : où j'en suis dans le cycle, et le chemin vers la semaine.
 // Même contenu à toutes les largeurs ; sur large, un aperçu de plus (liste de la semaine, 12 semaines, avertissements, objectifs).
 // Il ne modifie rien du plan (OU § 5.5).
-import { BandeSemaines } from '../composants/BandeSemaines.tsx'
 import { Avertissement } from '../composants/Avertissement.tsx'
+import { Frise } from '../composants/Frise.tsx'
 import { Icone } from '../composants/Icone.tsx'
+import { PastilleSeance } from '../composants/PastilleSeance.tsx'
 import type { Cycle, ObjectifSpecifique, PhaseCycle, SeancePlanifiee, SeanceRealisee } from '../donnees/modele.ts'
 import type { Demande } from '../miseEnPage/navigation.ts'
 import { arretsPasses, resumeMonPlan, TEXTES_ACCUEIL } from './accueil.outils.ts'
@@ -13,11 +14,7 @@ import {
   type AvertissementsDuPlan,
 } from './plan/avertissementsPlan.ts'
 import { semaineDuJour } from './plan/Plan.outils.ts'
-import { casesDeLaBande, ETIQUETTES_STATUT, objectifsDeLaPhase, seancesDeLaSemaine } from './plan/seances.outils.ts'
-
-const MARQUES = {
-  fait: 'coche', aujourdhui: 'point', prevu: 'carre', repos: 'tiret', manque: 'pointille', remplace: 'tiret', saute: 'tiret',
-} as const
+import { ETIQUETTES_STATUT, objectifsDeLaPhase, seancesDeLaSemaine } from './plan/seances.outils.ts'
 
 const jourLong = new Intl.DateTimeFormat('fr-FR', { weekday: 'long', day: 'numeric', month: 'short' })
 function enJour(date: string): string {
@@ -68,7 +65,7 @@ export function BlocMonPlan({ large, cycle, phases, seances, realisees, objectif
             {joursDeLaSemaine(seances, realisees, aujourdhui).map((c) => (
               <li key={c.date} className={`jour ${c.etat}`} aria-label={c.libelle}>
                 <b aria-hidden="true">{c.initiale}</b>
-                <i className={`marque ${MARQUES[c.etat]}`} aria-hidden="true" />
+                {c.seance ? <PastilleSeance {...c.seance} /> : <i className={`marque ${c.etat === 'aujourdhui' ? 'point' : 'tiret'}`} aria-hidden="true" />}
               </li>
             ))}
           </ul>
@@ -76,10 +73,11 @@ export function BlocMonPlan({ large, cycle, phases, seances, realisees, objectif
       </div>
 
       {large && (
-        <BandeSemaines
-          semaines={casesDeLaBande(cycle, phases, aujourdhui)}
-          numeroEnCours={position?.numero ?? null}
-          onChoisir={(n) => onAller({ espace: 'Plan', semaine: n })}
+        <Frise
+          plans={[{ cycle, phases, seances }]} realisees={realisees} aujourdhui={aujourdhui}
+          onJour={(date) => onAller({ espace: 'Plan', semaine: semaineDuJour(cycle, date)?.numero ?? 1 })}
+          onSemaine={(_, n) => onAller({ espace: 'Plan', semaine: n })}
+          onPhase={(_, ordre) => onAller({ espace: 'Plan', semaine: (ordre - 1) * 4 + 1 })}
         />
       )}
 
@@ -112,7 +110,7 @@ function ListeDeLaSemaine({ numero, phases, seances, realisees, aujourdhui }: {
     <ul className="liste-lignes">
       {jours.map(({ seance, statut }) => (
         <li key={seance.id} className="ligne haute">
-          <span>{enJour(seance.date)}<small>{seance.solo.nom}</small></span>
+          <span className="avec-case"><PastilleSeance qualite={seance.qualite} statut={statut} />{enJour(seance.date)}<small>{seance.solo.nom}</small></span>
           <span className="donnee">{ETIQUETTES_STATUT[statut]}</span>
         </li>
       ))}

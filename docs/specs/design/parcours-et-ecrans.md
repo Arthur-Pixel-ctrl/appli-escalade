@@ -350,7 +350,7 @@ quand le panneau de l’entraîneur est ouvert, il occupe 404 px à droite et le
 
 ### O-02 Tableau de bord
 N’existe plus : fusionné, avec T-06, dans l’accueil carrefour U-01. Son contenu est le bloc « Mon plan » sur large
-(`organisation-par-usage.md` § 5.1, bloc 6 : liste « Cette semaine », bande des 12 semaines, « Avertissements
+(`organisation-par-usage.md` § 5.1, bloc 6 : liste « Cette semaine », frise du cycle, « Avertissements
 ouverts », « Objectifs de la phase ») ; ses états « aucun cycle » et « cycle terminé » sont ceux du carrefour (§ 5.2).
 
 ### O-03 Vue Cycle

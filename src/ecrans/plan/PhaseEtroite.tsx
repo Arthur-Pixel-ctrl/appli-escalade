@@ -4,6 +4,7 @@ import '../../styles/plan-phase.css'
 import { Confirmation } from '../../composants/Confirmation.tsx'
 import { Feuille } from '../../composants/Feuille.tsx'
 import { Icone } from '../../composants/Icone.tsx'
+import { PastilleSeance } from '../../composants/PastilleSeance.tsx'
 import { Repli } from '../../composants/Repli.tsx'
 import type { SeancePlanifiee } from '../../donnees/modele.ts'
 import { ajouterJours, debutSemaine } from '../../donnees/plan.ts'
@@ -147,6 +148,7 @@ export function PhaseEtroite({
                           <span className="phase-seance-texte">
                             <strong>{s.solo.nom}</strong>
                             <span className="phase-seance-infos">
+                              <PastilleSeance qualite={s.qualite} />
                               <span className={s.solo.durete === 'dure' ? 'etiquette' : 'etiquette contour'}>{s.solo.durete === 'dure' ? 'Dure' : 'Légère'}</span>
                               {nombreDuRepere(entrees) > 0 && <RepereAvertissements entrees={entrees} />}
                             </span>

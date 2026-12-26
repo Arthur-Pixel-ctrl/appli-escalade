@@ -23,7 +23,7 @@ const type = (extra: Partial<SeancePlanifiee> = {}): SeancePlanifiee => ({
 function rendre(seance: SeancePlanifiee, etat: 'brouillon' | 'valide' = 'brouillon') {
   const html = renderToStaticMarkup(
     <PageSeance
-      seance={seance} statut="aujourdhui" marque={null} cycle={{ ...cycle, etat }} phases={phases} numeroSemaine={1} niveau={niveauAffiche(seance, cycle)}
+      seance={seance} statut="aujourdhui" marque={null} cycle={{ ...cycle, etat }} phases={phases} origine="Semaine 1" niveau={niveauAffiche(seance, cycle)}
       fiches={fiches} avertissements={AUCUN_AVERTISSEMENT} aujourdhui="2026-12-02" habituel="solo" compteLie={false} retour={null}
       onRetour={rien} onLancer={rien} onRevoirDebrief={rien} onRenseigner={rien} onDeplacer={rien} onSauter={rien} onAnnulerSaut={rien}
       onModifier={rien} onChangerSeance={rien} onDecaler={() => false} onGarder={rien}

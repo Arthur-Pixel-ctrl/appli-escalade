@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { jourLocal, lireSeances, type SeanceRealisee } from '../donnees/base.ts'
 import { chargeSeance } from '../donnees/debrief.ts'
+import { PastilleSeance } from '../composants/PastilleSeance.tsx'
 import type { ExercicePerso, SeancePlanifiee } from '../donnees/modele.ts'
 import { lireExercicesPerso, lirePlanEnCours } from '../donnees/plan.ts'
 import type { Profil } from '../donnees/profil.ts'
@@ -142,7 +143,7 @@ export function Progression({ profil, onOuvrir, renseigner }: {
           <div>
             {groupe.seances.map((s) => (
               <button key={s.id} className="ligne haute" onClick={() => onOuvrir(s.id)}>
-                <span>{s.nom}<small>{dateCourte.format(enDate(s.date))} · {libelleMode(s)}</small></span>
+                <span className="avec-case">{s.qualite && <PastilleSeance qualite={s.qualite} />}{s.nom}<small>{dateCourte.format(enDate(s.date))} · {libelleMode(s)}</small></span>
                 <span className="chiffres">charge {nombre.format(chargeSeance(s))}</span>
               </button>
             ))}
