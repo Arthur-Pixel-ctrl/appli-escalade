@@ -633,7 +633,8 @@ La page Plan et ses fenêtres : `refonte-frise.md` § 3.
   ouverte = encre pleine) ; les 7 jours ; les phases (trait de 3 px dans la couleur de l'accent, hachuré sur une semaine
   allégée) ; les cycles (nom, puis trait de 2 px jusqu'à la fin). Les mois se distinguent par le fond des jours de repos, un
   peu plus foncé un mois sur deux, sans trait. Aujourd'hui = contour résine ; case ouverte = contour encre. Une colonne fait
-  22 à 32 px selon la place. Un jour, une semaine, une phase et un nom de cycle ouvrent chacun leur fenêtre. Au clavier,
+  22 à 32 px selon la place (26 au moins sous 1 024 px). Le calendrier continue, en plus léger, 4 semaines avant le
+  premier cycle et 8 après le dernier : même avec un seul cycle, la frise glisse. Un jour, une semaine, une phase et un nom de cycle ouvrent chacun leur fenêtre. Au clavier,
   chaque rangée est un seul arrêt, puis les flèches.
 - **États d'une case** : pleine = faite ; claire = à venir ; contour = pas faite ou sautée ; moitié = remplacée par une séance
   libre ; encre = séance libre un jour où rien n'était prévu. Aucune case, aucun numéro n'est rouge.
