@@ -3,14 +3,15 @@ import { Avertissement } from '../../composants/Avertissement.tsx'
 import { Frise } from '../../composants/Frise.tsx'
 import { Icone } from '../../composants/Icone.tsx'
 import type { FamilleSeance } from '../../composants/couleursSeance.ts'
-import { jourLocal } from '../../donnees/base.ts'
 import type { Cycle, DateISO, ObjectifSpecifique, SeancePlanifiee } from '../../donnees/modele.ts'
 import { niveauAffiche, niveauChoisi } from '../../donnees/niveaux.ts'
-import { avecDate, avecSaut, cycleEnCours, joursPossibles, lireSeancePlanifiee, sansSaut, statutSeance } from '../../donnees/plan.ts'
+import { avecDate, avecSaut, joursPossibles, lireSeancePlanifiee, sansSaut, statutSeance } from '../../donnees/plan.ts'
 import type { Profil } from '../../donnees/profil.ts'
+import { ecrireAppareil, lireAppareil } from '../../donnees/stockage.ts'
 import { toutesLesFiches } from '../../regles/index.ts'
 import type { CibleElement } from '../../assistant/elements.ts'
 import type { Demande } from '../../miseEnPage/navigation.ts'
+import { useAujourdhui } from '../../miseEnPage/useAujourdhui.ts'
 import { useEcranLarge } from '../../miseEnPage/useEcranLarge.ts'
 import { majuscule } from '../Aujourdhui.outils.ts'
 import type { TypeBilan } from '../Bilan.outils.ts'
@@ -24,7 +25,7 @@ import { SeanceDuJour } from '../SeanceDuJour.tsx'
 import type { RetourSeance } from './ActionsSeance.tsx'
 import { Assistant } from './Assistant.tsx'
 import { ETAT_INITIAL, reduire } from './Assistant.outils.ts'
-import { AUCUN_AVERTISSEMENT, calculerAvertissements, decalerAuLendemain, nonRenseignesDe, ranger } from './avertissementsPlan.ts'
+import { AUCUN_AVERTISSEMENT, calculerAvertissements, conseilsDuJour, decalerAuLendemain, nonRenseignesDe, ranger } from './avertissementsPlan.ts'
 import { ChoisirObjectifs, objectifsDuCycle } from './ChoisirObjectifs.tsx'
 import { CommentPreparer, type CheminDePreparation } from './CommentPreparer.tsx'
 import { copierAuJour, joursPourCopier } from './copier.outils.ts'
@@ -36,7 +37,7 @@ import { FenetrePhase } from './FenetrePhase.tsx'
 import { FenetreSemaine } from './FenetreSemaine.tsx'
 import type { Fenetre } from './fenetres.ts'
 import { jourEnLettres } from './frise.outils.ts'
-import { LegendeSeances, LireLeCalendrier } from './LegendePlan.tsx'
+import { LegendeSeances, LireLeCalendrier, PHRASE_TOUCHER_LA_FRISE } from './LegendePlan.tsx'
 import { LigneAutreCycle, MesCycles } from './MesCycles.tsx'
 import { nombreDeCycles } from './MesCycles.outils.ts'
 import { NouveauCycle } from './NouveauCycle.tsx'
@@ -84,7 +85,15 @@ export function Plan({
   const mentionSynchro = useMentionSynchro()
   const plan = usePlan(profil, onEnregistrerProfil)
   const { donnees, moteur, montrer, changerSeances } = plan
-  const aujourdhui = jourLocal()
+  const aujourdhui = useAujourdhui()
+  // Un nouveau jour : les statuts, le cycle montré et « Cette semaine » peuvent avoir changé.
+  const jourLu = useRef(aujourdhui)
+  const { recharger } = plan
+  useEffect(() => {
+    if (jourLu.current === aujourdhui) return
+    jourLu.current = aujourdhui
+    recharger()
+  }, [aujourdhui, recharger])
 
   // `cycleId` : la fenêtre d'une semaine, d'une phase ou d'un cycle touché sur la frise parle de ce cycle-là,
   // sans changer celui que la page montre. Absent : le cycle montré.
@@ -95,6 +104,22 @@ export function Plan({
   const [pageSeance, setPageSeance] = useState<{ id: string; editeur: boolean } | null>(null)
   const [retour, setRetour] = useState<(RetourSeance & { seanceId: string }) | null>(null)
   const [annonce, setAnnonce] = useState('')
+  // « Touche un jour… » : jusqu’à la première fenêtre ouverte sur cet appareil. `undefined` : pas encore lu.
+  const [friseDejaOuverte, setFriseDejaOuverte] = useState<boolean | undefined>(undefined)
+  useEffect(() => { lireAppareil<boolean>('friseDejaOuverte').then((v) => setFriseDejaOuverte(v === true)).catch(() => {}) }, [])
+  if (fenetre !== null && friseDejaOuverte === false) {
+    setFriseDejaOuverte(true)
+    void ecrireAppareil('friseDejaOuverte', true).catch(() => {})
+  }
+  // La case qui retrouve le focus quand « Déplacer » ou « Copier » est annulé, une fois la frise réactivée.
+  const aFocaliser = useRef<DateISO | undefined>(undefined)
+  useEffect(() => {
+    if (deplacement !== null || aFocaliser.current === undefined) return
+    caseDuJour(aFocaliser.current)?.focus({ preventScroll: true })
+    aFocaliser.current = undefined
+  }, [deplacement])
+  // Après la création d’un cycle : le haut de la page et son titre, pas le bouton d’où l’on venait.
+  const cycleCree = useRef(false)
   const [famille, setFamille] = useState<FamilleSeance | null>(null)
   const [page, setPage] = useState<Page>(demande?.preparer ? 'preparer' : 'plan')
   const [chemin, setChemin] = useState<CheminDePreparation | null>(null)
@@ -213,7 +238,10 @@ export function Plan({
       setRetour({ seanceId: id, type: 'echec', texte: 'Le changement n’a pas été enregistré. Réessaie.' })
     }
   }
-  const deplacer = (id: string, jour: DateISO) => modifierSeance(id, (s) => avecDate(s, jour, aujourdhui), phraseSeanceDeplacee(jour))
+  const deplacer = (id: string, jour: DateISO) => {
+    const avant = trouver(id)?.date ?? jour
+    modifierSeance(id, (s) => avecDate(s, jour, aujourdhui), phraseSeanceDeplacee(jour, avant))
+  }
   const sauter = (id: string) => modifierSeance(id, (s) => avecSaut(s, new Date().toISOString()), 'Séance sautée.')
   const annulerSaut = (id: string) => modifierSeance(id, sansSaut, 'Saut annulé.')
 
@@ -236,8 +264,8 @@ export function Plan({
     setFenetre({ type: 'jour', date: jour, seanceId: id })
   }
   const annulerDeplacement = () => {
-    const date = trouver(deplacement?.id)?.date
-    if (date !== undefined) caseDuJour(date)?.focus({ preventScroll: true })
+    // La case est encore désactivée tant que le choix est ouvert : le focus attend.
+    aFocaliser.current = trouver(deplacement?.id)?.date
     setDeplacement(null)
   }
 
@@ -275,6 +303,15 @@ export function Plan({
   useEffect(() => {
     // Les outils sont en bas du plan : la page qu'ils ouvrent commence en haut.
     if (page !== 'plan') { document.querySelector('.zone-contenu')?.scrollTo(0, 0); return }
+    if (cycleCree.current) {
+      cycleCree.current = false
+      retourFocus.current = undefined
+      requestAnimationFrame(() => {
+        document.querySelector('.zone-contenu')?.scrollTo(0, 0)
+        document.querySelector<HTMLElement>('main:not([hidden]) h1')?.focus({ preventScroll: true })
+      })
+      return
+    }
     if (retourFocus.current === undefined) return
     let essais = 0
     const minuteur = window.setInterval(() => {
@@ -369,8 +406,8 @@ export function Plan({
         {chemin !== null && (
           <NouveauCycle
             chemin={chemin} profil={profil} premierCycle={estPremierCycle(donnees?.cycles ?? [])}
-            onProposer={async (d) => { await plan.proposer(d); setChemin(null); setPage('plan') }}
-            onCommencerVide={async (d) => { await plan.creer(d); setChemin(null); setPage('plan') }}
+            onProposer={async (d) => { await plan.proposer(d); cycleCree.current = true; setChemin(null); setPage('plan') }}
+            onCommencerVide={async (d) => { await plan.creer(d); cycleCree.current = true; setChemin(null); setPage('plan') }}
             onAnnuler={() => setChemin(null)} onOuvrirProfil={onOuvrirProfil}
           />
         )}
@@ -381,7 +418,7 @@ export function Plan({
   const cycle = montre?.cycle
   const position = cycle ? semaineDuJour(cycle, aujourdhui) : null
   const titre = !cycle ? 'Plan' : position ? `Semaine ${position.numero} sur ${cycle.nbSemaines}` : cycle.nom
-  const enCours = plans.find((p) => p.cycle.id === cycleEnCours(donnees?.cycles ?? [], aujourdhui)?.id)
+  const enCours = donnees?.enCours
   const autreHorsFrise = donnees?.autre && !plans.some((p) => p.cycle.id === donnees.autre!.id) ? donnees.autre : undefined
   const deplacee = trouver(deplacement?.id)
   const planDeplace = deplacee && planDe(deplacee)
@@ -413,10 +450,21 @@ export function Plan({
       aujourdhui, maintenant: moteur.maintenant,
     }), p.cycle.avertissementsGardes, p)
     const copiable = joursPourCopier(p.seances, p.cycle, aujourdhui).length > 0
+    const statut = statutSeance(seancePage, moteur.realisees, aujourdhui, p.seances)
+    const conseils = seancePage.date === aujourdhui && p.cycle.etat === 'valide' && (statut === 'aujourdhui' || statut === 'remplacee')
+      ? conseilsDuJour({
+        cycle: p.cycle, phases: p.phases, seances: p.seances, objectifs, profil,
+        ...(moteur.reglages ? { reglages: { reglesSecurite: moteur.reglages.reglesSecurite } } : {}),
+        exercicesPerso: moteur.exercicesPerso, douleurs: moteur.douleurs, formes: moteur.formes, realisees: moteur.realisees,
+        aujourdhui, maintenant: moteur.maintenant,
+      }, seancePage)
+      : []
+    // « Déplacer » et « Copier » : on revient à la frise pour choisir le jour.
+    const surLaFrise = (geste: 'deplacer' | 'copier') => { setPageSeance(null); setRetour(null); setDeplacement({ id: seancePage.id, geste }) }
     return (
       <PageSeance
         key={seancePage.id}
-        seance={seancePage} statut={statutSeance(seancePage, moteur.realisees, aujourdhui, p.seances)}
+        seance={seancePage} statut={statut} conseils={conseils}
         marque={marqueDeSeance(seancePage, moteur.realisees, aujourdhui, p.seances)} cycle={p.cycle} phases={p.phases}
         origine="Plan" niveau={niveauAffiche(seancePage, p.cycle)} fiches={toutesLesFiches(moteur.exercicesPerso)}
         avertissements={avertissements} aujourdhui={aujourdhui} compteLie={compteLie}
@@ -425,9 +473,9 @@ export function Plan({
         onRetour={fermerPage} onLancer={onLancer} onSeanceLibre={() => setSeanceLibre({ seance: seancePage })}
         onRevoirDebrief={onOuvrirDebrief}
         onRenseigner={() => onAller({ espace: 'Progression', renseigner: { seancePlanifieeId: seancePage.id } })}
-        onDeplacer={(jour) => deplacer(seancePage.id, jour)} onSauter={() => sauter(seancePage.id)}
+        onDeplacer={() => surLaFrise('deplacer')} onSauter={() => sauter(seancePage.id)}
         onAnnulerSaut={() => annulerSaut(seancePage.id)}
-        {...(copiable ? { onCopier: () => { setPageSeance(null); setRetour(null); setDeplacement({ id: seancePage.id, geste: 'copier' }) } } : {})}
+        {...(copiable ? { onCopier: () => surLaFrise('copier') } : {})}
         onModifier={() => setPageSeance({ id: seancePage.id, editeur: true })}
         onChangerSeance={(s) => changerSeances({ ecrites: [s], retirees: [] })}
         onDecaler={() => {
@@ -468,6 +516,7 @@ export function Plan({
             onRevoirDebrief={onOuvrirDebrief}
             onRenseigner={(id) => onAller({ espace: 'Progression', renseigner: { seancePlanifieeId: id } })}
             onDeplacer={(id) => { fermer(); setDeplacement({ id, geste: 'deplacer' }) }}
+            onRenseignerLibre={() => onAller({ espace: 'Progression', renseigner: {} })}
             onAnnulerSaut={annulerSaut} onVoir={(id) => voirPage(id)}
           />
         )
@@ -528,9 +577,13 @@ export function Plan({
     }), vise.cycle.avertissementsGardes, vise).entrees
     : AUCUN_AVERTISSEMENT.entrees)
 
+  const alerteEcriture = plan.echecEcriture && (
+    <Avertissement niveau="avertissement" titre="Changement pas encore enregistré">Nouvel essai dans quelques secondes. Tes changements restent à l’écran.</Avertissement>
+  )
+
   return avecEntraineur(
     <>
-      {seancePage && <main className="ecran">{contenuSeance()}</main>}
+      {seancePage && <main className="ecran">{alerteEcriture}{contenuSeance()}</main>}
       <main className="ecran serre plan-ecran" hidden={!!seancePage}>
         <header className="entete-page">
           <div className="ligne-date">
@@ -547,9 +600,7 @@ export function Plan({
           </div>
         </header>
 
-        {plan.echecEcriture && (
-          <Avertissement niveau="avertissement" titre="Changement pas encore enregistré">Nouvel essai dans quelques secondes. Tes changements restent à l’écran.</Avertissement>
-        )}
+        {alerteEcriture}
         <p className="mention plan-annonce" role="status" aria-live="polite">{annonce}</p>
         {plan.planPropose && plan.planPropose.cycleId === cycle?.id && (
           <div className="pile">
@@ -580,6 +631,7 @@ export function Plan({
                 onCycle={(cycleId) => ouvrirDans(cycleId, { type: 'cycle' })}
               />
             ) : <div className="frise-attente" />}
+            {friseDejaOuverte === false && !deplacement && <p className="texte-3">{PHRASE_TOUCHER_LA_FRISE}</p>}
             {deplacement && deplacee && jours ? (
               <DeplacerSurFrise
                 key={`${deplacement.geste}-${deplacee.id}`} seance={deplacee} geste={deplacement.geste} jours={jours}
@@ -604,6 +656,7 @@ export function Plan({
               {...(onReprendreSeanceGardee ? { onReprendreSeanceGardee } : {})}
               {...(onAbandonnerSeanceGardee ? { onAbandonnerSeanceGardee } : {})}
               {...(reprisePerdue ? { reprisePerdue } : {})}
+              discret={deplacement !== null}
             />
           </div>
           <div className="plan-colonne-suite">

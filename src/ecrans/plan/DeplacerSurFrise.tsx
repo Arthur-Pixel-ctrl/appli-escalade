@@ -1,9 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
+import { lundiDe } from '../../donnees/debrief.ts'
 import type { DateISO, SeancePlanifiee } from '../../donnees/modele.ts'
 import { useRetourSysteme } from '../../miseEnPage/retour.ts'
-import { dateCourte } from './Plan.outils.ts'
-import { libelleDuJour } from './semaine.outils.ts'
-import { nomDuJour } from './avertissementsPlan.ts'
+import { libelleDuJour, libelleDuJourLoin } from './semaine.outils.ts'
 
 /** Au-delà, la liste serait plus longue que la page : le reste est derrière un bouton. */
 const JOURS_AU_DEPART = 8
@@ -22,15 +21,19 @@ export function DeplacerSurFrise({ seance, geste, jours, onChoisir, onAnnuler }:
     titre.current?.closest('.plan-frise-tete')?.scrollIntoView({ block: 'nearest' })
   }, [])
   const copie = geste === 'copier'
-  const montres = tous ? jours : jours.slice(0, JOURS_AU_DEPART)
+  const deLaSemaine = (jour: DateISO) => lundiDe(jour) === lundiDe(seance.date)
+  // Déplacer : la semaine de la séance d’abord. S’il n’y reste aucun jour, les premiers des semaines suivantes.
+  const proches = copie ? [] : jours.filter(deLaSemaine)
+  const auDepart = proches.length > 0 ? proches : jours.slice(0, JOURS_AU_DEPART)
+  const montres = tous ? jours : auDepart
   return (
     <section className="pile" aria-labelledby="titre-deplacer">
       <h2 className="sous-titre" id="titre-deplacer" tabIndex={-1} ref={titre}>{copie ? 'Copier' : 'Déplacer'} « {seance.solo.nom} » au…</h2>
       <div className="jours-possibles" role="group" aria-label="Jours possibles">
         {montres.map((jour) => (
-          // Une copie peut partir loin : le mois est dit.
+          // Hors de sa semaine (ou pour une copie, qui peut partir loin), le mois est dit.
           <button key={jour} type="button" className="bouton-second" onClick={() => onChoisir(jour)}>
-            {copie ? `${nomDuJour(jour).slice(0, 3)}. ${dateCourte(jour)}` : libelleDuJour(jour)}
+            {!copie && deLaSemaine(jour) ? libelleDuJour(jour) : libelleDuJourLoin(jour)}
           </button>
         ))}
       </div>

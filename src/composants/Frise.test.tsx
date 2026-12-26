@@ -37,9 +37,14 @@ describe('Frise', () => {
     expect(uneCase(html, '2026-12-22')).toContain('case-repos aujourdhui')
   })
   it('une seule case reçoit la tabulation : celle du jour, ou celle qui est ouverte', () => {
-    expect(rendre().match(/tabindex="0"/g)).toHaveLength(1)
+    expect(rendre().match(/data-date="[^"]*" tabindex="0"/g)).toHaveLength(1)
     expect(uneCase(rendre(), '2026-12-22')).toContain('tabindex="0"')
     expect(uneCase(rendre({ jourOuvert: '2026-12-26' }), '2026-12-26')).toContain('tabindex="0"')
+  })
+  it('les semaines, les phases et les cycles : un seul arrêt de tabulation par rangée', () => {
+    // Une case, une semaine, une phase, un cycle.
+    expect(rendre({ onCycle: rien }).match(/tabindex="0"/g)).toHaveLength(4)
+    expect(rendre()).toMatch(/aria-label="Semaine 2, Hiver, en cours" tabindex="0"/)
   })
   it('la semaine en cours et la semaine ouverte se disent aussi en mots', () => {
     const html = rendre({ semaineOuverte: { cycleId: cycle.id, numero: 4 } })

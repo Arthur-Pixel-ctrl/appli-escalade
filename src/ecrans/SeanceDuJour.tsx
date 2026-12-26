@@ -7,6 +7,7 @@ import { Confirmation } from '../composants/Confirmation.tsx'
 import { PastilleSeance } from '../composants/PastilleSeance.tsx'
 import { ProfilSeance } from '../composants/ProfilSeance.tsx'
 import { classeSeance } from '../composants/couleursSeance.ts'
+import { EtiquettesSeance } from '../composants/EtiquettesSeance.tsx'
 import { jourLocal } from '../donnees/base.ts'
 import { resumeForme } from '../donnees/formes.ts'
 import type { Cycle, SeancePlanifiee } from '../donnees/modele.ts'
@@ -16,7 +17,8 @@ import { ecrireAppareil, lireAppareil } from '../donnees/stockage.ts'
 import { itemsRouges, resumeDeSeance, toutesLesFiches } from '../regles/index.ts'
 import { bilanDuMoment, etatDuBilan, type TypeBilan } from './Bilan.outils.ts'
 import { etatAccueil, jourMois, TEXTES_ACCUEIL as T, type FicheSeanceGardee } from './accueil.outils.ts'
-import { dateDuPlanConnu, formaterDuree, libelleDurete, majuscule, prochaineAVenir, seanceManquee } from './Aujourdhui.outils.ts'
+import { dateDuPlanConnu, formaterDuree, majuscule, prochaineAVenir, seanceManquee } from './Aujourdhui.outils.ts'
+import { useAujourdhui } from '../miseEnPage/useAujourdhui.ts'
 import { useDonneesDuJour, useSynchroEnCours } from './donneesDuJour.ts'
 import { ContenuFiche } from './ElementsSeance.tsx'
 import { FormeDuJour } from './FormeDuJour.tsx'
@@ -49,19 +51,20 @@ interface Props {
   onAbandonnerSeanceGardee?: () => void
   /** Une séance gardée était illisible : elle a été effacée, on le dit (D-5). */
   reprisePerdue?: boolean
+  /** Pendant « Déplacer » ou « Copier » : la fiche n’a plus de bouton résine, le choix du jour passe devant. */
+  discret?: boolean
 }
 
 // La séance du jour, en tête de la page Plan sous la frise : une fiche et un seul bouton principal
 // (refonte-frise.md § 3). La page porte déjà le titre et la date ; aucun avertissement du moteur ici.
 export function SeanceDuJour({
   profil, onCompte, onLancer, onOuvrirDebrief, onOuvrirBilan, onRenseigner, onVoirSeance, onFinirCycle, onPreparer, onSeanceLibre,
-  seanceGardee, onTerminerSeanceGardee, onReprendreSeanceGardee, onAbandonnerSeanceGardee, reprisePerdue,
+  seanceGardee, onTerminerSeanceGardee, onReprendreSeanceGardee, onAbandonnerSeanceGardee, reprisePerdue, discret = false,
 }: Props) {
   const session = useSession()
   const enLigne = useEnLigne()
   const synchroTourne = useSynchroEnCours()
-  // Lu une seule fois à l'ouverture de la page.
-  const [aujourdhui] = useState(() => jourLocal())
+  const aujourdhui = useAujourdhui()
   const { donnees, echec } = useDonneesDuJour(aujourdhui)
   const plan = donnees?.plan ?? null
   // L'état se calcule, il n'est jamais stocké (R-8).
@@ -107,7 +110,7 @@ export function SeanceDuJour({
   const bilanEnTete = etat.type === 'a_venir' && bilanAFaire !== null
 
   const principal = (libelle: string, onClick: () => void) => (
-    <button type="button" className="bouton principal centre" onClick={onClick}><strong>{libelle}</strong></button>
+    <button type="button" className={discret ? 'bouton centre' : 'bouton principal centre'} onClick={onClick}><strong>{libelle}</strong></button>
   )
   const second = (libelle: string, onClick: () => void) => (
     <button type="button" className="bouton centre" onClick={onClick}><strong>{libelle}</strong></button>
@@ -147,6 +150,17 @@ export function SeanceDuJour({
             </>
           ),
         }
+      case 'libre':
+        return {
+          titre: T.remplacee.titre,
+          corps: (
+            <>
+              <p className="texte-2">{T.repos.libreMalgreSaut}</p>
+              {chiffres(etat.realisee.dureeMin, etat.realisee.effortPercu)}
+              {principal(T.boutons.revoirDebrief, () => onOuvrirDebrief(etat.realisee.id))}
+            </>
+          ),
+        }
       case 'repos': {
         const prochaine = plan && prochaineAVenir(plan.seances, realisees, aujourdhui)
         return {
@@ -179,7 +193,7 @@ export function SeanceDuJour({
             <>
               <div className={`fiche fiche-du-jour ${classeSeance(seance.qualite)}`}>
                 <p className="fiche-du-jour-tete">
-                  <span className="etiquette">{libelleDurete(seance.solo.durete)}</span>
+                  <EtiquettesSeance seance={seance} />
                   {duree > 0 && <span className="donnee">{formaterDuree(duree)}</span>}
                 </p>
                 <ProfilSeance parties={resumeDeSeance(seance, fiches).parties} compact />
@@ -211,7 +225,7 @@ export function SeanceDuJour({
           titre: T.aVenir.titre(jourMois(etat.cycle.debut)),
           corps: bilanAFaire ? (
             <>
-              <p className="texte-2">{T.bilan.depart.phrase} {T.bilan.enDeuxFois}</p>
+              <p className="texte-2">{T.bilan.avantLeCycle} {T.bilan.enDeuxFois}</p>
               <div className="pile">
                 {principal(T.bilan.faire, ouvrirBilan)}
                 {libre(false)}

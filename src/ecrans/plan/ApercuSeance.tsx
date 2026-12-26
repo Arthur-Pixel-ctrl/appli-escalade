@@ -16,7 +16,7 @@ import { ETIQUETTES_STATUT, ligneDureeExercices, type LigneJour, type MarqueStat
 // (exercices détaillés, guidage, modification) est derrière « Voir la séance ».
 // Sous 1 024 px elle est dans une feuille ; sur large, dans un panneau à droite. Même contenu (RU-07).
 export function ApercuSeance({
-  ligne, marque, aujourdhui, brouillon, niveau, compteLie, fiches, realiseeId, retour,
+  ligne, marque, aujourdhui, brouillon, niveau, compteLie, fiches, realiseeId, libreId, retour,
   onLancer, onSeanceLibre, onRevoirDebrief, onRenseigner, onDeplacer, onAnnulerSaut, onVoir,
 }: {
   ligne: LigneJour
@@ -27,6 +27,8 @@ export function ApercuSeance({
   compteLie: boolean
   fiches: Record<string, FicheVerif>
   realiseeId?: string
+  /** La séance libre qui remplace celle-ci. */
+  libreId?: string
   retour: RetourSeance | null
   onLancer: (demande: DemandeLancement) => void
   onSeanceLibre: () => void
@@ -41,6 +43,9 @@ export function ApercuSeance({
   const possibles = actionsDeSeance(statut, seance, aujourdhui, brouillon)
   // On ne propose de la commencer ici que le jour même ; une séance à venir se lance depuis sa page.
   const aCommencer = possibles.lancer && statut !== 'a_venir'
+  // Remplacée aujourd’hui : le débrief de ce qui a été fait passe devant, comme sur la fiche du jour.
+  const remplaceeCeJour = statut === 'remplacee' && seance.date === aujourdhui && libreId !== undefined
+  const lancer = () => onLancer({ type: 'plan', seance, mode: 'solo' })
   // Après « Déplacer », le bouton touché a disparu : le focus va sur le message.
   const zoneRetour = useRef<HTMLParagraphElement>(null)
   useEffect(() => { if (retour?.type === 'ok') zoneRetour.current?.focus() }, [retour])
@@ -61,8 +66,13 @@ export function ApercuSeance({
       {/* La phrase d'une séance faite parle de la modifier : elle n'a de sens que sur sa page. */}
       {marque && marque.statut !== 'faite' && <p className="texte-2">{marque.phrase}</p>}
 
-      {aCommencer && (
-        <button type="button" className="bouton principal centre" onClick={() => onLancer({ type: 'plan', seance, mode: 'solo' })}>
+      {remplaceeCeJour ? (
+        <div className="pile">
+          <button type="button" className="bouton principal centre" onClick={() => onRevoirDebrief(libreId)}><strong>Revoir le débrief</strong></button>
+          {aCommencer && <button type="button" className="bouton-second" onClick={lancer}>Faire quand même la séance prévue</button>}
+        </div>
+      ) : aCommencer && (
+        <button type="button" className="bouton principal centre" onClick={lancer}>
           <strong>Commencer la séance</strong>
           <span>{sousTitreSolo(niveau)}</span>
         </button>
@@ -74,6 +84,7 @@ export function ApercuSeance({
         {possibles.deplacer && <button type="button" className="bouton-second" onClick={onDeplacer}>Déplacer</button>}
         {possibles.annulerSaut && <button type="button" className="bouton-second" onClick={onAnnulerSaut}>Annuler le saut</button>}
         {possibles.revoirDebrief && realiseeId !== undefined && <button type="button" className="bouton-second" onClick={() => onRevoirDebrief(realiseeId)}>Revoir le débrief</button>}
+        {!remplaceeCeJour && libreId !== undefined && <button type="button" className="bouton-second" onClick={() => onRevoirDebrief(libreId)}>Revoir le débrief de la séance libre</button>}
         {possibles.renseigner && <button type="button" className="bouton-second" onClick={onRenseigner}>Je l’ai faite : la renseigner</button>}
       </div>
 

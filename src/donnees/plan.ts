@@ -2,7 +2,9 @@
 // et valeurs dérivées (architecture § 3.5 : « calculé, jamais stocké »).
 // Les dates de début, la fin d'un cycle, le statut d'une séance se calculent ici à chaque lecture ;
 // aucune de ces valeurs n'est enregistrée dans la base.
+import { NOM_BILAN } from '../ecrans/Bilan.outils.ts'
 import { avecReprise, base, jourLocal } from './base.ts'
+import { joursEntre } from '../regles/base.ts'
 import { lundiDe } from './debrief.ts'
 import type {
   Cycle, DateISO, ExercicePerso, Horodatage, PhaseCycle, SallePerso, SeancePlanifiee, SeanceRealisee,
@@ -60,10 +62,15 @@ export function cycleTermine(cycle: Cycle, aujourdhui: DateISO): boolean {
 // `manquee` s'affiche « Pas faite » (H13) : le nom interne reste, seuls les mots changent.
 export type StatutSeance = 'faite' | 'sautee' | 'remplacee' | 'manquee' | 'aujourdhui' | 'a_venir'
 
+/** L’écran du bilan enregistre une séance « libre » à son nom : c’est à cela qu’on le reconnaît. */
+export const estUnBilan = (r: Pick<SeanceRealisee, 'mode' | 'nom'>): boolean =>
+  r.mode === 'libre' && Object.values(NOM_BILAN).includes(r.nom)
+
 /**
  * Les séances du plan remplacées par une séance libre (H13), avec la séance libre qui les remplace.
  * Une séance du plan d’aujourd’hui ou passée, ni faite ni sautée, est remplacée par une séance réalisée hors plan
  * (non supprimée) : une séance libre remplace d’abord la séance de son propre jour, sinon celle de la veille.
+ * Un bilan (de départ ou de fin) se fait hors plan : il ne remplace rien.
  * Elle n’en remplace qu’une. Une séance d’aujourd’hui n’est donc remplacée que par une séance libre d’aujourd’hui,
  * et tout de suite. On parcourt les séances libres dans l’ordre des dates pour que le résultat ne dépende pas
  * de l’ordre des listes. Calculé à chaque lecture, jamais stocké (R-8).
@@ -78,7 +85,7 @@ export function remplacements(
     .sort((a, b) => a.date.localeCompare(b.date) || a.id.localeCompare(b.id))
   const libres = nonSupprimees
     // Une date après aujourd’hui (horloge d’un autre appareil) ne remplace rien.
-    .filter((r) => r.seancePlanifieeId === undefined && r.date <= aujourdhui)
+    .filter((r) => r.seancePlanifieeId === undefined && r.date <= aujourdhui && !estUnBilan(r))
     .sort((a, b) => a.date.localeCompare(b.date) || a.creeLe.localeCompare(b.creeLe))
   const resultat = new Map<string, SeanceRealisee>()
   const libreLe = (jour: DateISO) => candidates.find((s) => !resultat.has(s.id) && s.date === jour)
@@ -111,14 +118,14 @@ export function statutSeance(
 }
 
 /**
- * Les jours où on peut déplacer une séance depuis la page de séance ou la fiche : ceux de sa semaine (du lundi au dimanche)
- * qui ne sont pas passés, sauf son jour actuel. Une séance passée (pas faite, remplacée) ou sautée n'en a aucun : pas de rattrapage (A3-6).
+ * Les jours où on peut déplacer une séance : ceux de sa phase (4 semaines) qui ne sont pas passés, sauf son jour actuel.
+ * Une séance passée (pas faite, remplacée) ou sautée n'en a aucun : pas de rattrapage (A3-6).
  * Un jour qui a déjà une séance reste possible : les avertissements le diront, rien n'est bloqué.
  */
 export function joursPossibles(s: SeancePlanifiee, aujourdhui: DateISO): DateISO[] {
   if (s.date < aujourdhui || s.sauteeLe) return []
-  const lundi = lundiDe(s.date)
-  return [0, 1, 2, 3, 4, 5, 6].map((i) => ajouterJours(lundi, i)).filter((jour) => jour >= aujourdhui && jour !== s.date)
+  const debut = ajouterJours(lundiDe(s.date), -(s.semaine - 1) * 7)
+  return Array.from({ length: 28 }, (_, i) => ajouterJours(debut, i)).filter((jour) => jour >= aujourdhui && jour !== s.date)
 }
 
 /** Durée d'une version solo : somme des durées de ses étapes (en minutes). */
@@ -241,10 +248,11 @@ export async function supprimerBrouillon(cycleId: string): Promise<void> {
 /** La séance au nouveau jour. `aujourdhui` vient de l'appelant : pas d'horloge cachée. */
 export function avecDate(s: SeancePlanifiee, jour: DateISO, aujourdhui: DateISO): SeancePlanifiee {
   if (!joursPossibles(s, aujourdhui).includes(jour)) {
-    throw new Error('Ce jour n’est pas possible : même semaine, pas avant aujourd’hui.')
+    throw new Error('Ce jour n’est pas possible : même phase, pas avant aujourd’hui.')
   }
-  // `semaine` et `phaseId` ne changent pas : le jour reste dans la même semaine.
-  return { ...s, date: jour }
+  // `phaseId` ne change pas ; le numéro de semaine suit le nouveau jour.
+  const decalage = joursEntre(lundiDe(s.date), lundiDe(jour)) / 7
+  return { ...s, date: jour, semaine: (s.semaine + decalage) as SeancePlanifiee['semaine'] }
 }
 
 /** La séance sautée : on garde l'instant du choix, le statut « sautée » se calcule (§ 3.5). */
@@ -264,7 +272,7 @@ async function lireOuErreur(id: string): Promise<SeancePlanifiee> {
   return s
 }
 
-/** Déplace une séance à un autre jour de sa semaine. */
+/** Déplace une séance à un autre jour de sa phase. */
 export async function deplacerSeance(id: string, nouvelleDate: DateISO, aujourdhui: DateISO): Promise<void> {
   await ecrire('seancesPlanifiees', avecDate(await lireOuErreur(id), nouvelleDate, aujourdhui))
 }

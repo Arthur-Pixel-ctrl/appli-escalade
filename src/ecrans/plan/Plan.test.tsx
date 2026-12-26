@@ -28,7 +28,7 @@ const seance: SeancePlanifiee = { ...EXEMPLE_SEANCE_PLANIFIEE, id: 'mar', date: 
 
 function rendre(cycle: Cycle | null) {
   const plan = cycle ? { cycle, phases: EXEMPLE_PHASES, seances: [seance] } : null
-  jeu.plan = plan && { cycles: [cycle], montreId: plan.cycle.id, autre: undefined, plans: [plan], objectifs: [] }
+  jeu.plan = plan && { cycles: [cycle], montreId: plan.cycle.id, autre: undefined, plans: [plan], enCours: plan, objectifs: [] }
   jeu.duJour = {
     cycles: cycle ? [cycle] : [], plan, realisees: [], exercicesPerso: [], douleurs: [], formes: [], objectifs: [],
     reglages: undefined, resultatsTests: [],

@@ -47,8 +47,10 @@ function versDate(jour: DateISO): Date {
   const [a, m, j] = jour.split('-').map(Number)
   return new Date(a, m - 1, j)
 }
-export function dateCourte(jour: DateISO): string { return jourMois.format(versDate(jour)) }
-export function dateLongue(jour: DateISO): string { return jourMoisAnnee.format(versDate(jour)) }
+/** « 1 janvier » → « 1er janvier » : le français le dit ainsi, pas le formateur. */
+export const en1er = (texte: string): string => texte.replace(/(^|[^\d])1(?= \p{L}|$)/u, '$11er')
+export function dateCourte(jour: DateISO): string { return en1er(jourMois.format(versDate(jour))) }
+export function dateLongue(jour: DateISO): string { return en1er(jourMoisAnnee.format(versDate(jour))) }
 
 // ——— Création ———
 
@@ -140,11 +142,16 @@ export function semaineDuJour(cycle: Cycle, aujourdhui: DateISO): PositionSemain
   return null
 }
 
-/** Le cycle à montrer : le plus récemment modifié parmi ceux qui ne sont ni supprimés ni abandonnés. */
-export function cycleAMontrer(cycles: Cycle[]): Cycle | undefined {
-  return cycles
-    .filter((c) => !c.supprimeLe && !c.abandonneLe)
-    .sort((a, b) => (a.modifieLe < b.modifieLe ? 1 : a.modifieLe > b.modifieLe ? -1 : 0))[0]
+/**
+ * Le cycle à montrer : le plus récemment modifié parmi ceux qui ne sont ni supprimés ni abandonnés.
+ * S’il est fini et qu’un cycle validé attend son début, c’est celui-là (on ne dit pas « cycle fini » alors que la suite est prête).
+ */
+export function cycleAMontrer(cycles: Cycle[], aujourdhui?: DateISO): Cycle | undefined {
+  const actifs = cycles.filter((c) => !c.supprimeLe && !c.abandonneLe)
+  const recent = [...actifs].sort((a, b) => (a.modifieLe < b.modifieLe ? 1 : a.modifieLe > b.modifieLe ? -1 : 0))[0]
+  if (aujourdhui === undefined || !recent || finCycle(recent) >= aujourdhui) return recent
+  const aVenir = actifs.filter((c) => c.etat === 'valide' && c.debut > aujourdhui).sort((a, b) => a.debut.localeCompare(b.debut))
+  return aVenir[0] ?? recent
 }
 
 /**
@@ -155,7 +162,7 @@ export function cycleAMontrer(cycles: Cycle[]): Cycle | undefined {
 export function cycleDuPlan(cycles: Cycle[], aujourdhui: DateISO, choisiId?: string): { montre: Cycle | undefined; autre: Cycle | undefined } {
   const choisi = choisiId === undefined ? undefined : cycles.find((c) => c.id === choisiId && !c.supprimeLe)
   const enCours = cycleEnCours(cycles, aujourdhui)
-  const recent = cycleAMontrer(cycles)
+  const recent = cycleAMontrer(cycles, aujourdhui)
   const montre = choisi ?? enCours ?? recent
   // Le cycle en cours passe avant le plus récent : c'est lui qu'on veut pouvoir retrouver.
   const autre = [enCours, recent].find((c) => c !== undefined && c.id !== montre?.id)

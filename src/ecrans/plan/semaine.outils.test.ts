@@ -33,15 +33,19 @@ describe('actionsDeSeance (organisation-par-usage.md § 7.7)', () => {
   it('à venir : les mêmes', () => {
     expect(sur(mercredi, '2026-11-16')).toEqual({ ...AUCUNE, lancer: true, deplacer: true, sauter: true })
   })
-  it('un dimanche : pas de déplacer, car aucun jour ne reste', () => {
-    const dimanche = { ...mercredi, date: '2026-11-22' }
-    expect(sur(dimanche, '2026-11-22')).toEqual({ ...AUCUNE, lancer: true, sauter: true })
+  it('le dernier jour de la phase : pas de déplacer, car aucun jour ne reste', () => {
+    const dernier = { ...mercredi, date: '2026-12-13', semaine: 4 as const }
+    expect(sur(dernier, '2026-12-13')).toEqual({ ...AUCUNE, lancer: true, sauter: true })
   })
   it('manquée : seulement la renseigner, jamais déplacer ni sauter', () => {
     expect(sur(mercredi, '2026-11-20')).toEqual({ ...AUCUNE, renseigner: true })
   })
-  it('remplacée le jour même : on peut encore la lancer, ni déplacer ni sauter', () => {
-    expect(actionsDeSeance('remplacee', mercredi, '2026-11-18')).toEqual({ ...AUCUNE, lancer: true, renseigner: true })
+  it('remplacée le jour même : on peut encore la faire, la déplacer ou la sauter', () => {
+    expect(actionsDeSeance('remplacee', mercredi, '2026-11-18'))
+      .toEqual({ ...AUCUNE, lancer: true, deplacer: true, sauter: true, renseigner: true })
+  })
+  it('remplacée un jour passé : seulement la renseigner', () => {
+    expect(actionsDeSeance('remplacee', mercredi, '2026-11-19')).toEqual({ ...AUCUNE, renseigner: true })
   })
   it('faite : revoir le débrief', () => {
     expect(sur(mercredi, '2026-11-18', true)).toEqual({ ...AUCUNE, revoirDebrief: true })

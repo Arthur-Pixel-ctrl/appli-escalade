@@ -4,8 +4,8 @@
 import type { Cycle, DateISO, DouleurDeclaree, ExercicePerso, FormeDuJour, ObjectifSpecifique, PhaseCycle, Profil, Reglages, SeancePlanifiee, SeanceRealisee } from '../../donnees/modele.ts'
 import { ajouterJours, debutSemaine } from '../../donnees/plan.ts'
 import {
-  cleAvertissement, contexteVerif, formeAffichage, planVersVerif, toutesLesFiches, verifierPlan,
-  type Avertissement, type PrerequisNonRenseigne,
+  cleAvertissement, contexteVerif, formeAffichage, planVersVerif, realiseeVersVerif, seanceVersVerif, toutesLesFiches, verifierJour,
+  verifierPlan, type Avertissement, type PrerequisNonRenseigne,
 } from '../../regles/index.ts'
 
 export type FormeAvertissement = 'information' | 'avertissement' | 'arret'
@@ -73,6 +73,54 @@ export function calculerAvertissements(d: DonneesDeVerification): Avertissement[
     origine: 'utilisateur', fiches: toutesLesFiches(d.exercicesPerso), aujourdhui: d.aujourdhui,
   })
   return verifierPlan(plan, ctx)
+}
+
+/** Les conseils du jour (forme du matin, 48 h, peau…) pour la séance d’aujourd’hui. Ils ne bloquent rien. */
+export function conseilsDuJour(d: DonneesDeVerification, seance: SeancePlanifiee): EntreeAvertissement[] {
+  const ctx = contexteVerif({
+    profil: d.profil, ...(d.reglages ? { reglages: d.reglages } : {}), exercicesPerso: d.exercicesPerso,
+    douleurs: d.douleurs, formes: d.formes, objectifs: d.objectifs, aujourdhui: d.aujourdhui, maintenant: d.maintenant,
+  })
+  const realisees = d.realisees.filter((r) => !r.supprimeLe).map(realiseeVersVerif)
+  return verifierJour(seanceVersVerif(seance, ctx.fiches, undefined, d.cycle), ctx, realisees).map((a) => ({
+    avertissement: a, cle: cleAvertissement(a), forme: formeAffichage(a), garde: false, seanceId: seance.id, semaine: null, phaseOrdre: null,
+  }))
+}
+
+// ——— « À savoir » d’une séance ———
+
+// Les auteurs qu’on peut aller lire. Le reste des sources (« Synthèse », « Modèle de données », « Audit »…) parle de nos documents.
+const AUTEURS = /López|Hörst|BMC|Lattice|Bosquet|Bechtel|Anderson|Walsh et al\.|Gilmore et al\.|Pratique de grimpeurs/g
+
+/** La source à montrer, ou `null` quand elle n’est qu’interne. */
+export function sourceAffichee(source: string): string | null {
+  const auteurs = [...new Set(source.match(AUTEURS) ?? [])]
+  return auteurs.length > 0 ? auteurs.join(', ') : null
+}
+
+export interface LigneASavoir {
+  entree: EntreeAvertissement
+  /** La même phrase pour d’autres exercices : on ne la répète pas, on les nomme. */
+  aussi: string[]
+  /** Toutes les entrées réunies sur cette ligne. */
+  entrees: EntreeAvertissement[]
+}
+
+const NOM_CITE = /«\s([^»]+?)\s»/
+
+/** Une ligne par phrase, signaux d’arrêt en tête ; les phrases qui ne diffèrent que par l’exercice sont réunies. */
+export function lignesASavoir(entrees: readonly EntreeAvertissement[]): LigneASavoir[] {
+  const lignes = new Map<string, LigneASavoir>()
+  for (const e of arretsEnPremier(entrees)) {
+    const { code, message } = e.avertissement
+    const nom = NOM_CITE.exec(message)?.[1]
+    const cle = `${code}|${message.replace(NOM_CITE, '«»')}`
+    const ligne = lignes.get(cle)
+    if (!ligne) { lignes.set(cle, { entree: e, aussi: [], entrees: [e] }); continue }
+    ligne.entrees.push(e)
+    if (nom !== undefined && ligne.entree.avertissement.message !== message && !ligne.aussi.includes(nom)) ligne.aussi.push(nom)
+  }
+  return [...lignes.values()]
 }
 
 // ——— Rangement ———

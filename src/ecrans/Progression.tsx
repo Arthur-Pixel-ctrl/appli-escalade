@@ -1,11 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { jourLocal, lireSeances, type SeanceRealisee } from '../donnees/base.ts'
+import { lireSeances, type SeanceRealisee } from '../donnees/base.ts'
 import type { FamilleSeance } from '../composants/couleursSeance.ts'
 import { Frise } from '../composants/Frise.tsx'
 import { chargeSeance } from '../donnees/debrief.ts'
 import { PastilleSeance } from '../composants/PastilleSeance.tsx'
 import type { DateISO, ExercicePerso, SeancePlanifiee } from '../donnees/modele.ts'
-import { lireExercicesPerso, lirePlanEnCours } from '../donnees/plan.ts'
+import { lireExercicesPerso, lirePlanEnCours, lireSeancePlanifiee } from '../donnees/plan.ts'
 import type { Profil } from '../donnees/profil.ts'
 import { surDonneesChangees, surEcriture } from '../donnees/stockage.ts'
 import { toutesLesFiches } from '../regles/index.ts'
@@ -18,6 +18,8 @@ import { actionsDesJours, chargesParSemaine, groupesParSemaine, libelleMode, phr
 import { RenseignerSeance } from './RenseignerSeance.tsx'
 import { seancesARenseigner, statutsDesSeances } from './RenseignerSeance.outils.ts'
 import { useRetourSysteme } from '../miseEnPage/retour.ts'
+import { useAujourdhui } from '../miseEnPage/useAujourdhui.ts'
+import { en1er } from './plan/Plan.outils.ts'
 import '../styles/progression.css'
 
 const dateCourte = new Intl.DateTimeFormat('fr-FR', { weekday: 'short', day: 'numeric', month: 'short' })
@@ -38,13 +40,14 @@ interface Donnees {
 // Espace Progression : la frise et la charge de chaque semaine, le résumé, « Renseigner une séance » (U-02), puis les
 // séances rangées par date. Toucher une séance, ou sa case sur la frise, rouvre son débrief.
 // `renseigner` : une demande venue d'un autre écran ouvre U-02 déjà préremplie.
-export function Progression({ profil, onOuvrir, renseigner }: {
+export function Progression({ profil, onOuvrir, renseigner, onDemandeConsommee }: {
   profil: Profil
   onOuvrir: (id: string) => void
   renseigner?: { seancePlanifieeId?: string }
+  /** La demande est suivie : on l’oublie. */
+  onDemandeConsommee?: () => void
 }) {
-  // Lu une seule fois à l'ouverture : « aujourd'hui » ne change pas pendant une saisie.
-  const [aujourdhui] = useState(() => jourLocal())
+  const aujourdhui = useAujourdhui()
   const [donnees, setDonnees] = useState<Donnees | null>(null)
   const [echec, setEchec] = useState(false)
   const [semainesAffichees, setSemainesAffichees] = useState(SEMAINES_AU_DEPART)
@@ -75,6 +78,18 @@ export function Progression({ profil, onOuvrir, renseigner }: {
     setDemandeVue(renseigner)
     if (renseigner) setSaisie(renseigner)
   }
+  // La page est ouverte : la demande a servi.
+  useEffect(() => { if (renseigner) onDemandeConsommee?.() }, [renseigner, onDemandeConsommee])
+  // Une séance demandée d’un cycle éloigné n’est pas sur la frise : on la lit par son identifiant.
+  const [lointaine, setLointaine] = useState<{ id: string; seance?: SeancePlanifiee } | null>(null)
+  const idDemande = saisie?.seancePlanifieeId
+  const aLire = idDemande !== undefined && donnees !== null && !donnees.plans.some((p) => p.seances.some((s) => s.id === idDemande))
+  useEffect(() => {
+    if (!aLire) return
+    lireSeancePlanifiee(idDemande)
+      .then((seance) => setLointaine({ id: idDemande, ...(seance ? { seance } : {}) }))
+      .catch(() => setLointaine({ id: idDemande }))
+  }, [aLire, idDemande])
   // Après la fermeture de la page, le focus revient à ce qui l'avait ouverte (RU-14).
   useEffect(() => {
     if (saisie !== null || origine.current === null) return
@@ -91,10 +106,11 @@ export function Progression({ profil, onOuvrir, renseigner }: {
     return <MisesEnGarde libelleFermer="Voir le débrief" onFermer={() => onOuvrir(apresDouleur)} />
   }
 
-  if (saisie !== null && donnees) {
+  // Le formulaire coche la séance demandée à son ouverture : il attend qu’elle soit lue.
+  if (saisie !== null && donnees && (!aLire || lointaine?.id === idDemande)) {
     const candidates = donnees.planifiees ? seancesARenseigner(donnees.planifiees, donnees.seances, aujourdhui) : []
     // La frise remonte plus loin que les 7 jours proposés : la séance touchée est ajoutée à la liste.
-    const toutes = donnees.plans.flatMap((p) => p.seances)
+    const toutes = [...donnees.plans.flatMap((p) => p.seances), ...(aLire && lointaine?.seance ? [lointaine.seance] : [])]
     const demandee = toutes.find((s) => s.id === saisie.seancePlanifieeId)
     if (demandee && demandee.date <= aujourdhui && !candidates.some((s) => s.id === demandee.id)
       && !donnees.seances.some((r) => !r.supprimeLe && r.seancePlanifieeId === demandee.id)) candidates.push(demandee)
@@ -155,7 +171,7 @@ export function Progression({ profil, onOuvrir, renseigner }: {
                 plans={plans} realisees={donnees.seances} aujourdhui={aujourdhui} famille={famille}
                 joursActifs={new Set(actions.keys())} charges={chargesParSemaine(donnees.seances)} onJour={toucherJour}
               />
-              <p className="texte-3">Sous les jours, la charge de chaque semaine.</p>
+              <p className="texte-3">Sous les jours, la charge de chaque semaine : l’effort ressenti multiplié par la durée en minutes.</p>
               <LegendeSeances plans={plans} famille={famille} onFamille={setFamille} />
             </div>
           )}
@@ -174,12 +190,12 @@ export function Progression({ profil, onOuvrir, renseigner }: {
             <div className="progression-liste">
               {visibles.map((groupe) => (
                 <section key={groupe.lundi} className="pile">
-                  <h2 className="mention">Semaine du {jourMois.format(enDate(groupe.lundi))} · charge {nombre.format(groupe.charge)}</h2>
+                  <h2 className="mention">Semaine du {en1er(jourMois.format(enDate(groupe.lundi)))} · charge{'\u00a0'}{nombre.format(groupe.charge)}</h2>
                   <div>
                     {groupe.seances.map((s) => (
                       <button key={s.id} className="ligne haute" onClick={() => onOuvrir(s.id)}>
-                        <span className="avec-case">{s.qualite && <PastilleSeance qualite={s.qualite} />}{s.nom}<small>{dateCourte.format(enDate(s.date))} · {libelleMode(s)}</small></span>
-                        <span className="chiffres">charge {nombre.format(chargeSeance(s))}</span>
+                        <span className="avec-case">{s.qualite && <PastilleSeance qualite={s.qualite} />}{s.nom}<small>{en1er(dateCourte.format(enDate(s.date)))} · {libelleMode(s)}</small></span>
+                        <span className="chiffres">charge{'\u00a0'}{nombre.format(chargeSeance(s))}</span>
                       </button>
                     ))}
                   </div>
