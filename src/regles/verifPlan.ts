@@ -239,7 +239,7 @@ export function verifierStructurePlan(plan: PlanVerif, ctx: ContexteVerif): Aver
         alerte(
           'P-10',
           'information',
-          `${bloc.objectifsPersoIds.length} objectifs spécifiques sur cette phase : 2 au plus, pour qu’ils restent courts.`,
+          `${bloc.objectifsPersoIds.length} points à travailler sur cette phase : 2 au plus, pour qu’ils restent courts.`,
           'Plan de l’app, modèle de données',
           { mesocycleOrdre: bloc.ordre },
         ),
@@ -282,7 +282,7 @@ export function verifierStructurePlan(plan: PlanVerif, ctx: ContexteVerif): Aver
         alerte(
           'P-12',
           'fort',
-          `L’objectif « ${objectif.nom} » ne te convient pas aujourd’hui : ${raisons.join(' ; ')}.${remplacement}`,
+          `Le point à travailler « ${objectif.nom} » ne te convient pas aujourd’hui : ${raisons.join(' ; ')}.${remplacement}`,
           'Modèle de données (objectifs proposables)',
           { mesocycleOrdre: bloc.ordre, sujet: id },
         ),

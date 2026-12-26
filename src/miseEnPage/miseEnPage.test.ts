@@ -12,9 +12,9 @@ describe('estEcranLarge', () => {
 })
 
 describe('navigation', () => {
-  it('propose les quatre espaces dans l’ordre, sans « Bibliothèque » ni « Assistant »', () => {
+  it('propose les trois espaces dans l’ordre, sans « Bibliothèque » ni « Assistant »', () => {
     const noms = ESPACES.map((e) => e.nom)
-    expect(noms).toEqual(['Aujourd’hui', 'Plan', 'Progression', 'Profil'])
+    expect(noms).toEqual(['Plan', 'Progression', 'Profil'])
     expect(noms).not.toContain('Bibliothèque')
     expect(noms).not.toContain('Assistant')
   })

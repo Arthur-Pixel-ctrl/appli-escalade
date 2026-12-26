@@ -15,7 +15,7 @@ export interface ObjectifSpecifiqueType {
   ficheModule: string // identifiant d'une fiche qui existe dans la bibliothèque
   reglages?: ReglagesEtape
   accents: AccentPhase[] // phases où on le propose en premier
-  pourquoi: string // une phrase, affichée dans la fenêtre « Objectifs de la phase »
+  pourquoi: string // une phrase, affichée dans la fenêtre « Points à travailler »
   testRepere?: string // libellé du test, en clair
   remplacementId?: string // objectif de prévention proposé à la place si un prérequis manque ou une douleur l'écarte
   // Présent seulement si la fiche du module est hors génération : l'objectif ne se propose qu'à la main,
@@ -56,7 +56,7 @@ export const OBJECTIFS_SPECIFIQUES: ObjectifSpecifiqueType[] = [
     nom: 'Prévention des coudes',
     ficheModule: 'antagonistes-legers',
     accents: TOUS_LES_ACCENTS,
-    pourquoi: 'Partiel : seuls les extenseurs du poignet sont travaillés, aucun protocole propre au coude n’existe dans nos sources.',
+    pourquoi: 'Partiel : seuls les extenseurs du poignet sont travaillés, aucun exercice propre au coude n’existe dans nos sources.',
     remplacementId: 'OS-03',
   },
   {
@@ -96,7 +96,7 @@ export const OBJECTIFS_SPECIFIQUES: ObjectifSpecifiqueType[] = [
     pourquoi: 'Préparer le front lever par des tenues progressives à la barre.',
     remplacementId: 'OS-03',
     avertissementALaMain:
-      'Fiche d’essai : les durées et le repos ne viennent d’aucune source concordante, et Arthur ne l’a pas encore validée. Choix à ta charge, avec prudence.',
+      'Fiche d’essai : les durées et le repos ne viennent d’aucune source concordante, et elle n’est pas encore validée. Choix à ta charge, avec prudence.',
   },
   {
     id: 'OS-09',
@@ -106,7 +106,7 @@ export const OBJECTIFS_SPECIFIQUES: ObjectifSpecifiqueType[] = [
     pourquoi: 'Préparer la planche de gymnastique par l’appui incliné ; la planche complète n’est pas visée.',
     remplacementId: 'OS-03',
     avertissementALaMain:
-      'Fiche d’essai : une seule source, et le profil ne peut pas vérifier les prérequis. Arthur ne l’a pas encore validée. Choix à ta charge, avec prudence.',
+      'Fiche d’essai : une seule source, et le profil ne peut pas vérifier les prérequis. Elle n’est pas encore validée. Choix à ta charge, avec prudence.',
   },
   {
     id: 'OS-10',
@@ -116,7 +116,7 @@ export const OBJECTIFS_SPECIFIQUES: ObjectifSpecifiqueType[] = [
     pourquoi: 'Apprendre à chuter en bloc par étapes (50, 80 puis 100 cm au plus), avec un partenaire.',
     remplacementId: 'OS-03',
     avertissementALaMain:
-      'Les hauteurs de chute volontaire ne sont pas encore validées par Arthur. Apprends d’abord à te réceptionner (fiche « Apprendre à se réceptionner »), toujours avec un partenaire.',
+      'Les hauteurs de chute volontaire ne sont pas encore validées. Apprends d’abord à te réceptionner (fiche « Apprendre à se réceptionner »), toujours avec un partenaire.',
   },
 ]
 

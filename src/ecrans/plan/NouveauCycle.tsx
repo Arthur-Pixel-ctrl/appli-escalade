@@ -13,7 +13,6 @@ import {
   ETAPES_CYCLE, accentsPreselectionnes, accentsSelonPoutre, nomPropose, philosophiePreselectionnee, rappelJours, rappelLieux, saisieModifiee,
   type EtapeCycle, type SaisieCycle,
 } from './NouveauCycle.outils.ts'
-import type { CheminDePreparation } from './CommentPreparer.tsx'
 import { POURQUOI_POUTRE, POURQUOI_POUTRE_LINEAIRE } from '../poutreChoix.ts'
 import {
   ETIQUETTES_PHILOSOPHIE, EXEMPLES_PHILOSOPHIE, PHILOSOPHIES, QUESTION_PHILOSOPHIE, pourquoiPhilosophie,
@@ -23,10 +22,9 @@ import '../../styles/nouveau-cycle.css'
 // Parcours O-13 « Nouveau cycle » en écrans successifs (UX-01, retour d'Arthur du 13/12) : une question par écran,
 // tout est déjà proposé, on n'a qu'à confirmer. Puis un récapitulatif où chaque choix se relit en une ligne avec
 // « Changer ». Le nom est proposé et se change au récapitulatif ; le niveau ne se choisit plus ici (H21).
-// Le chemin choisi dans U-04 décide de l'action principale : « Proposer mon plan » avec l'entraîneur, « Commencer vide »
-// sur mesure ; l'autre reste là, en second. Sous 600 px, la fenêtre occupe tout l'écran (RU-10).
-export function NouveauCycle({ chemin, profil, premierCycle = true, onProposer, onCommencerVide, onAnnuler, onOuvrirProfil }: {
-  chemin: CheminDePreparation
+// Au récapitulatif, « Proposer un plan » est l'action principale, « Commencer vide » la seconde. Sous 600 px, la fenêtre
+// occupe tout l'écran (RU-10).
+export function NouveauCycle({ profil, premierCycle = true, onProposer, onCommencerVide, onAnnuler, onOuvrirProfil }: {
   profil: Profil | null
   premierCycle?: boolean // aucun cycle validé avant : le linéaire est présélectionné (A1b-2)
   onProposer: (demande: DemandeCycle) => Promise<void>
@@ -70,12 +68,6 @@ export function NouveauCycle({ chemin, profil, premierCycle = true, onProposer, 
   // La saisie à l'ouverture : on ne demande confirmation que si l'utilisateur a changé quelque chose.
   const [depart] = useState<SaisieCycle>(() => ({ nom: '', debut, seancesParSemaine: seances, accents, niveauChoisi: null, poutre, philosophie }))
   const actuelle: SaisieCycle = { nom: nomEcrit ?? '', debut, seancesParSemaine: seances, accents, niveauChoisi: null, poutre, philosophie }
-
-  const avecEntraineur = chemin === 'entraineur'
-  const actionPrincipale = avecEntraineur ? onProposer : onCommencerVide
-  const actionSeconde = avecEntraineur ? onCommencerVide : onProposer
-  const libellePrincipal = avecEntraineur ? 'Proposer mon plan' : 'Commencer vide'
-  const libelleSecond = avecEntraineur ? 'Commencer vide' : 'Proposer un plan'
 
   const rang = ETAPES_CYCLE.indexOf(etape)
 
@@ -158,7 +150,7 @@ export function NouveauCycle({ chemin, profil, premierCycle = true, onProposer, 
     >
       <form className="fiche pile-large" noValidate onSubmit={(e) => {
         e.preventDefault()
-        if (etape === 'recap') void lancer(actionPrincipale)
+        if (etape === 'recap') void lancer(onProposer)
         else continuer()
       }}>
         <div className="nouveau-cycle-tete">
@@ -228,7 +220,7 @@ export function NouveauCycle({ chemin, profil, premierCycle = true, onProposer, 
             <div className="choix-colonne" role="group" aria-label="De la poutre dans ton cycle">
               <button type="button" aria-pressed={poutre} onClick={() => choisirPoutre(true)}>
                 <strong>Oui, avec de la poutre</strong>
-                <span>Des séances de poutre, aux protocoles adaptés à ton expérience.</span>
+                <span>Des séances de poutre, avec des exercices adaptés à ton expérience.</span>
               </button>
               <button type="button" aria-pressed={!poutre} onClick={() => choisirPoutre(false)}>
                 <strong>Non, sans poutre</strong>
@@ -306,8 +298,8 @@ export function NouveauCycle({ chemin, profil, premierCycle = true, onProposer, 
               {onOuvrirProfil && <> <button type="button" className="bouton-texte bouton-en-ligne" onClick={onOuvrirProfil} disabled={enCours}>Modifier dans ton profil</button></>}
             </p>
 
-            {/* Bilan de départ (H14) : hors plan, il se fait avant la première séance, depuis Aujourd’hui. */}
-            <p className="annotation">Avant ta première séance, l’app te proposera ton bilan de départ sur Aujourd’hui.</p>
+            {/* Bilan de départ (H14) : hors plan, il se fait avant la première séance, depuis la page Plan. */}
+            <p className="annotation">Avant ta première séance, l’app te proposera ton bilan de départ sur ton plan.</p>
 
             {echec && <p className="message-erreur" role="alert">Le plan n’a pas pu être enregistré. Réessaie.</p>}
           </>
@@ -316,8 +308,8 @@ export function NouveauCycle({ chemin, profil, premierCycle = true, onProposer, 
         <div className="confirmation-actions">
           {etape === 'recap' ? (
             <>
-              <button type="submit" className="bouton principal centre" disabled={enCours}><strong>{enCours ? 'Un instant…' : libellePrincipal}</strong></button>
-              <button type="button" className="bouton-second" onClick={() => void lancer(actionSeconde)} disabled={enCours}>{libelleSecond}</button>
+              <button type="submit" className="bouton principal centre" disabled={enCours}><strong>{enCours ? 'Un instant…' : 'Proposer un plan'}</strong></button>
+              <button type="button" className="bouton-second" onClick={() => void lancer(onCommencerVide)} disabled={enCours}>Commencer vide</button>
             </>
           ) : (
             <button type="submit" className="bouton principal centre"><strong>{depuisRecap ? 'Revenir au récapitulatif' : 'Continuer'}</strong></button>

@@ -3,7 +3,7 @@ import { useEffect, useMemo, useState } from 'react'
 import '../../styles/plan-editeur.css'
 import { Confirmation } from '../../composants/Confirmation.tsx'
 import { EnTetePage } from '../../composants/EnTetePage.tsx'
-import { FicheSeance, type AvertissementsFiche } from '../../composants/FicheSeance.tsx'
+import { FicheSeance } from '../../composants/FicheSeance.tsx'
 import { BIBLIOTHEQUE } from '../../donnees/bibliotheque/index.ts'
 import { entreesDepuis, etatDe, type EntreeBibliotheque } from '../../donnees/bibliotheque/filtres.ts'
 import type { Cycle, DateISO, PhaseCycle, SeancePlanifiee, SeanceRealisee } from '../../donnees/modele.ts'
@@ -12,20 +12,19 @@ import { surDonneesChangees } from '../../donnees/stockage.ts'
 import { toutesLesFiches } from '../../regles/index.ts'
 import { majuscule } from '../Aujourdhui.outils.ts'
 import { FicheDetail, type DonneesFiche } from '../exercices/FicheDetail.tsx'
-import { decalerAuLendemain, nomDuJour, type AvertissementsDuPlan } from './avertissementsPlan.ts'
+import { nomDuJour } from './avertissementsPlan.ts'
 import { dateCourte } from './Plan.outils.ts'
 import { marqueDeSeance } from './seances.outils.ts'
-import type { ChangementSeances } from './VuePhase.tsx'
+import type { ChangementSeances } from './usePlan.ts'
 import { ajouterEtape, etapeDepuisFiche, remplacerEtape } from './VueSemaine.outils.ts'
 import { AjouterExercice, OuAjouter } from './AjouterExercice.tsx'
 import { lireContexte, type ContexteSemaine } from './semaine.outils.ts'
 
-// Éditeur de séance en page (OU § 7.8), sous 1 024 px : la même fiche que la vue Semaine (`FicheSeance`, avec `etroit`).
+// Éditeur de séance en page (OU § 7.8), à toutes les largeurs : la fiche de la séance (`FicheSeance`).
 // Rien ne s'enregistre par un bouton : chaque changement passe tout de suite par la file d'écriture du Plan (§ 7.14),
-// comme sur large. Les actions de la séance (lancer, déplacer, sauter) restent sur la page de séance (RU-07, exception c).
+// dans toutes les largeurs. Les actions de la séance (lancer, déplacer, sauter) restent sur la page de séance (RU-07, exception c).
 export function EditeurSeance({
-  seance, seances, cycle, phases, realisees, aujourdhui, avertissements,
-  onChangerSeances, onGarder, onDecaler, onRetour, onSeanceRetiree,
+  seance, seances, cycle, realisees, aujourdhui, onChangerSeances, onRetour, onSeanceRetiree,
 }: {
   seance: SeancePlanifiee
   /** Toutes les séances du cycle : une séance libre ne remplace que la plus ancienne (H13). */
@@ -34,11 +33,7 @@ export function EditeurSeance({
   phases: PhaseCycle[]
   realisees: SeanceRealisee[]
   aujourdhui: DateISO
-  avertissements: AvertissementsDuPlan
   onChangerSeances: (changement: ChangementSeances) => void
-  onGarder: (cle: string, garder: boolean) => void
-  /** « Décaler au lendemain » (W-01) : `Plan` écrit ; `false` si le lendemain sort du cycle. */
-  onDecaler: (seanceId: string) => boolean
   onRetour: () => void
   /** La séance vient d'être retirée du plan : `Plan` ferme la page. */
   onSeanceRetiree: () => void
@@ -97,16 +92,6 @@ export function EditeurSeance({
     else poser(entree, 'solo')
   }
 
-  // Les mêmes avertissements et les mêmes corrections que la fiche de la vue Semaine ; recalculés par `Plan` à chaque écriture.
-  const actionsFiche: AvertissementsFiche = {
-    propres: avertissements.parSeance.get(seance.id) ?? [],
-    liees: avertissements.lieesParSeance.get(seance.id) ?? [],
-    peutDecaler: (e) => e.avertissement.code === 'W-01' && e.seanceId === seance.id && decalerAuLendemain(seance, cycle, phases) !== null,
-    onDecaler: (e) => { if (e.seanceId && onDecaler(e.seanceId)) setMessage('Séance décalée au lendemain.') },
-    onGarder: (e) => onGarder(e.cle, true),
-    onRouvrir: (e) => onGarder(e.cle, false),
-  }
-
   const fiche = ficheOuverte !== undefined ? parId.get(ficheOuverte) : undefined
   const donneesFiche: DonneesFiche | undefined = fiche && {
     entree: fiche, etat: etatDe(fiche, contexte.filtre), contexte: contexte.filtre,
@@ -115,17 +100,17 @@ export function EditeurSeance({
   }
 
   return (
-    <>
+    <div className="editeur-page">
       {entete}
       <div className="editeur-seance">
         <p className="mention" role="status" aria-live="polite">{message}</p>
         <FicheSeance
-          etroit persos={persos} seance={seance} cycle={cycle} fiches={fiches} entrees={parId} contexte={contexte.filtre}
+          seance={seance} cycle={cycle} fiches={fiches} entrees={parId} contexte={contexte.filtre}
           couleurs={salleEffective(contexte.salleId, contexte.sallesPerso).couleurs}
-          remplacement={null} marque={marqueDeSeance(seance, realisees, aujourdhui, seances)} avertissements={actionsFiche} onAnnoncer={setMessage}
+          marque={marqueDeSeance(seance, realisees, aujourdhui, seances)} onAnnoncer={setMessage}
           onChanger={ecrire} onSupprimer={() => setARetirer(true)}
           onVoirFiche={(id) => { setRemplacer(null); setFicheOuverte(id) }}
-          onRemplacer={(index) => { setRemplacer(index); setFeuille(true) }} onAnnulerRemplacement={() => setRemplacer(null)}
+          onRemplacer={(index) => { setRemplacer(index); setFeuille(true) }}
           pied={(
             <button type="button" className="bouton principal centre" aria-haspopup="dialog" onClick={() => { setRemplacer(null); setFeuille(true) }}>
               <strong>Ajouter un exercice</strong>
@@ -158,6 +143,6 @@ export function EditeurSeance({
         onRester={() => setARetirer(false)}
         onAction={() => { setARetirer(false); onChangerSeances({ ecrites: [], retirees: [seance.id] }); onSeanceRetiree() }}
       />
-    </>
+    </div>
   )
 }

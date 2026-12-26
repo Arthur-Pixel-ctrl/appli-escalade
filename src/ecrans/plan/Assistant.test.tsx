@@ -1,6 +1,6 @@
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
-import { ElementProposition } from '../../composants/ElementProposition.tsx'
+import { ASavoir, ElementProposition } from '../../composants/ElementProposition.tsx'
 import type { ElementEtat } from './Assistant.outils.ts'
 
 const el = (extra: Partial<ElementEtat> = {}): ElementEtat => ({
@@ -21,6 +21,12 @@ describe('élément de la proposition', () => {
     expect(html).toContain('>Rejeter</button>')
     expect(html).not.toContain('principal')
     expect(html).toContain('Sources : 1')
+  })
+  it('les conseils du moteur sont dans un repli fermé « À savoir », sans rouge', () => {
+    const html = renderToStaticMarkup(<ASavoir avertissements={[{ code: 'S-01', niveau: 'fort', portee: 'seance', message: 'Douleur au doigt', source: 'Règle S-01' }]} />)
+    expect(html).toContain('aria-expanded="false"')
+    expect(html).toContain('À savoir')
+    expect(html).not.toContain('signal-arret')
   })
   it('gardé : étiquette et « Annuler » ; « Voir dans le plan » sous 1 024 px seulement', () => {
     const html = rendre(el({ statut: 'garde' }), true)

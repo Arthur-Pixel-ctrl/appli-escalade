@@ -99,7 +99,7 @@ export const MENTAL: Protocole[] = [
     maxParSemaine: 2,
     progression: 'Une fois par semaine pendant quelques mois (Knatterud). Monte d’une marche après trois vols détendus de suite. Si tu agrippes la corde, redescends d’une marche.',
     aVerifier: 'Aucune source ne chiffre le nombre de vols ni la durée d’une séance : « 3 à 5 vols » et 15 min sont nos choix. « Trois vols détendus de suite » vient de la synthèse. Maximum de 2 par semaine : proposé par nous.',
-    exclureDeLaGeneration: 'Proposée seulement après validation par Arthur du nombre de vols et de la durée (décision 9).',
+    exclureDeLaGeneration: 'Proposée seulement après validation du nombre de vols et de la durée (décision 9).',
   },
   {
     id: 'mental-chute-bloc-progressive',
@@ -132,7 +132,7 @@ export const MENTAL: Protocole[] = [
     marqueurs: [],
     maxParSemaine: 2,
     progression: 'Monte d’une marche après trois chutes détendues de suite. Si tu te crispes ou ne respires plus lentement, redescends d’une marche. Au moins une fois par semaine pendant quelques semaines.',
-    aVerifier: 'Les sources donnent la méthode (chutes de plus en plus hautes, pause, respiration, signaux d’arrêt) mais aucun chiffre pour le bloc. Hauteurs (50, 80, 100 cm), « trois chutes de suite », six chutes par séance et deux séances par semaine sont des choix de conception à valider par Arthur (décision 10).',
-    exclureDeLaGeneration: 'Hauteurs de chute volontaire en bloc et dosage non sourcés ; à valider par Arthur avant tout usage automatique (décision 10).',
+    aVerifier: 'Les sources donnent la méthode (chutes de plus en plus hautes, pause, respiration, signaux d’arrêt) mais aucun chiffre pour le bloc. Hauteurs (50, 80, 100 cm), « trois chutes de suite », six chutes par séance et deux séances par semaine sont des choix de conception à valider (décision 10).',
+    exclureDeLaGeneration: 'Hauteurs de chute volontaire en bloc et dosage non sourcés ; à valider avant tout usage automatique (décision 10).',
   },
 ]

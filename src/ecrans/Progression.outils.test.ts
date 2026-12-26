@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import type { SeanceRealisee } from '../donnees/modele.ts'
-import { groupesParSemaine, libelleMode, phraseRegularite, phraseResume, resumeDeLaSemaine, semainesDAffilee } from './Progression.outils.ts'
+import { nouveauCycleVide } from './plan/Plan.outils.ts'
+import { nouvelleSeanceVide } from './plan/VuePhase.outils.ts'
+import { actionsDesJours, chargesParSemaine, groupesParSemaine, libelleMode, phraseRegularite, phraseResume, resumeDeLaSemaine, semainesDAffilee } from './Progression.outils.ts'
 
 // Semaine du lundi 2026-11-16 au dimanche 2026-11-22.
 const faite = (id: string, date: string, extra: Partial<SeanceRealisee> = {}): SeanceRealisee => ({
@@ -82,6 +84,31 @@ describe('groupesParSemaine', () => {
   })
   it('ignore les séances supprimées', () => {
     expect(groupesParSemaine([faite('x', '2026-11-17', { supprimeLe: 'y' })])).toEqual([])
+  })
+})
+
+describe('la frise de Progression', () => {
+  const { cycle, phases } = nouveauCycleVide(
+    { nom: 'Hiver', debut: '2026-11-16', seancesParSemaine: 3, accents: [null, null, null], niveauDetail: 'detaille' }, 'm', () => crypto.randomUUID())
+  // Lundi 16 (faite), mardi 17 (pas faite), jeudi 19 (aujourd'hui), samedi 21 (à venir).
+  const seances = ([['a', 0], ['b', 1], ['c', 3], ['d', 5]] as const).map(([id, jour]) => nouvelleSeanceVide(cycle, phases[0], 1, jour, 'm', id))
+  const realisees = [faite('ra', '2026-11-16', { seancePlanifieeId: 'a' }), faite('libre', '2026-11-13', { mode: 'libre' })]
+
+  it('une barre par semaine : la charge de la semaine, par son lundi', () => {
+    expect([...chargesParSemaine(realisees)]).toEqual([['2026-11-16', 300], ['2026-11-09', 300]])
+  })
+  it('les jours passés avec une séance répondent : débrief si elle est faite, « Renseigner » sinon', () => {
+    const actions = actionsDesJours([{ cycle: { ...cycle, etat: 'valide' }, phases, seances }], realisees, '2026-11-19')
+    expect(Object.fromEntries(actions)).toEqual({
+      '2026-11-16': { debrief: 'ra' }, '2026-11-17': { renseigner: 'b' }, '2026-11-19': { renseigner: 'c' }, '2026-11-13': { debrief: 'libre' },
+    })
+  })
+  it('une case remplacée ouvre le débrief de la séance libre ; un brouillon ne demande rien', () => {
+    const libre = faite('mer', '2026-11-18', { mode: 'libre' })
+    const actions = actionsDesJours([{ cycle: { ...cycle, etat: 'valide' }, phases, seances }], [libre], '2026-11-19')
+    expect(actions.get('2026-11-17')).toEqual({ debrief: 'mer' })
+    expect(actions.has('2026-11-18')).toBe(false)
+    expect(actionsDesJours([{ cycle, phases, seances }], [], '2026-11-19').size).toBe(0)
   })
 })
 

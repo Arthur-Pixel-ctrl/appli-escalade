@@ -1,4 +1,4 @@
-// Fonctions pures de la vue Semaine et de l'éditeur de séance (D-16).
+// Fonctions pures d’une séance et de l'éditeur de séance (D-16).
 // Rien ici n'écrit dans la base : l'écran passe par `Plan.tsx` puis `src/donnees/plan.ts`.
 // Rien de calculable n'est stocké (R-8) : durée, dureté proposée, qualité proposée se recalculent à chaque affichage.
 import { protocoleParId } from '../../donnees/bibliotheque/index.ts'
@@ -167,17 +167,3 @@ export function choixSeancesTypes(fiches: FicheVerif[], profil: ProfilVerif, zon
 
 // ——— Changement venu d'un autre appareil ———
 
-/** Vrai si une séance de la semaine affichée (ou son absence) diffère entre deux lectures du plan. */
-export function semaineAChange(
-  avant: { phases: { id: string; ordre: number }[]; seances: SeancePlanifiee[] },
-  apres: { phases: { id: string; ordre: number }[]; seances: SeancePlanifiee[] },
-  numero: number,
-): boolean {
-  const { ordre, semaine } = positionDeLaSemaine(numero)
-  const deLaSemaine = (d: typeof avant) => {
-    const phase = d.phases.find((p) => p.ordre === ordre)
-    return d.seances.filter((s) => s.phaseId === phase?.id && s.semaine === semaine)
-  }
-  const resume = (liste: SeancePlanifiee[]) => liste.map((s) => `${s.id}@${s.modifieLe}`).sort().join('|')
-  return resume(deLaSemaine(avant)) !== resume(deLaSemaine(apres))
-}

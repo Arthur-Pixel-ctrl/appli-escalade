@@ -44,8 +44,10 @@ export function datesPossibles(aujourdhui: DateISO): DateISO[] {
  * `candidates` est déjà rangée de la plus récente à la plus ancienne.
  */
 export function choixParDefaut(
-  candidates: SeancePlanifiee[], aujourdhui: DateISO, demandeeId?: string,
+  candidates: SeancePlanifiee[], aujourdhui: DateISO, demandeeId?: string, dateLibre?: DateISO,
 ): { seanceId: string | null; date: DateISO } {
+  // Un jour de repos touché sur la frise : une séance libre, ce jour-là.
+  if (dateLibre) return { seanceId: null, date: dateLibre }
   const demandee = candidates.find((s) => s.id === demandeeId)
   const duJour = candidates.find((s) => s.date === aujourdhui && !s.sauteeLe)
   const passee = candidates.find((s) => s.date < aujourdhui && !s.sauteeLe)
@@ -53,9 +55,9 @@ export function choixParDefaut(
   return choisie ? { seanceId: choisie.id, date: choisie.date } : { seanceId: null, date: aujourdhui }
 }
 
-/** Le mode habituel du profil ; « seul » si la séance choisie n'a pas de version groupe (hors plan, les deux existent). */
+/** Une séance du plan se renseigne comme « Commencer la séance » la lance : seul. Une séance libre suit l'habitude du profil. */
 export function modeParDefaut(seance: SeancePlanifiee | null, grimpeSouventEnGroupe: boolean): 'solo' | 'groupe' {
-  if (seance && !seance.groupe) return 'solo'
+  if (seance) return 'solo'
   return grimpeSouventEnGroupe ? 'groupe' : 'solo'
 }
 

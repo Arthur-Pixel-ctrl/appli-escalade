@@ -1,5 +1,6 @@
 /* Bilan de départ et de fin (H14) : une colonne de 720 px au plus jusqu'à 1 023 px, deux colonnes au-delà. */
-.ecran.bilan { width: 100%; max-width: 720px; margin: 0 auto; gap: 20px; }
+/* La page entière défile (pas de cadre .app ici) : sans « overflow: visible », « Stop » ne resterait pas collé en bas. */
+.ecran.bilan { width: 100%; max-width: 720px; margin: 0 auto; gap: 20px; overflow: visible; }
 .bilan-tete, .bilan-pied { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
 .bilan-liste { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 16px; }
 .bilan-liste .fiche { display: flex; flex-direction: column; gap: 10px; }
@@ -27,18 +28,20 @@
   .bilan-grille-points { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 24px; }
 }
 
-/* Grand écran : à gauche « Stop », l'en-tête, l'avancée, puis ce qui n'est pas proposé et « Terminer mon bilan » ;
-   à droite, la liste des tests. « Stop, ça fait mal » reste collé en haut, comme sur téléphone. */
+/* Grand écran : à gauche l'en-tête, l'avancée, ce qui n'est pas proposé, « Terminer mon bilan » et « Stop » ;
+   à droite, la liste des tests. « Stop, ça fait mal » reste collé en bas, comme sur téléphone. */
 @media (min-width: 1024px) {
   .ecran.bilan {
     max-width: 1200px; padding: var(--espace-7) var(--espace-6) var(--espace-6);
     display: grid; grid-template-columns: minmax(300px, 380px) minmax(0, 1fr);
-    grid-template-areas: 'stop liste' 'tete liste' 'pied liste'; grid-template-rows: auto auto 1fr;
+    grid-template-areas: 'tete liste' 'pied liste'; grid-template-rows: auto 1fr;
     column-gap: var(--espace-7); row-gap: 20px; align-items: start;
   }
-  .ecran.bilan > .stop-seance { grid-area: stop; }
+  /* Toute la hauteur de la colonne de gauche : il peut ainsi rester collé pendant qu'on défile les tests. */
+  .ecran.bilan > .stop-discret { grid-column: 1; grid-row: 1 / -1; align-self: end; }
   .bilan-tete { grid-area: tete; }
   .bilan-liste { grid-area: liste; }
   .bilan-pied { grid-area: pied; }
   .bilan-pied .bas { margin-top: 0; }
+  .bilan-pied { padding-bottom: 80px; }
 }

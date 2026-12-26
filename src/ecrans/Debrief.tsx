@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { lireSeances, type SeanceRealisee } from '../donnees/base.ts'
 import type { SeancePlanifiee } from '../donnees/modele.ts'
 import { lireSeancePlanifiee } from '../donnees/plan.ts'
@@ -8,7 +8,6 @@ import { nomDuJour } from './plan/avertissementsPlan.ts'
 import { useCompteLie } from './donneesDuJour.ts'
 import { chargeSeance, chiffresBlocs, parCouleur, precedente, prochaineSeanceDurePossible, resume, seancesDeLaSemaine } from '../donnees/debrief.ts'
 import { PastillePrise } from '../composants/PastillePrise.tsx'
-import { Avertissement } from '../composants/Avertissement.tsx'
 import { MisesEnGarde } from './MisesEnGarde.tsx'
 import type { Salle } from '../donnees/salles.ts'
 import '../styles/fin-seance.css'
@@ -32,7 +31,12 @@ function mentionEnvoi(s: SeanceRealisee, compteLie: boolean): string {
 const sansDetail = (s: Pick<SeanceRealisee, 'etapes' | 'blocs'>) => s.etapes.length === 0 && s.blocs.length === 0
 
 // Fin de séance, second temps : le débrief complet. Tout est calculé à partir des séances enregistrées.
-export function Debrief({ seanceId, salle, onFermer }: { seanceId: string; salle: Salle; onFermer: () => void }) {
+export function Debrief({ seanceId, salle, relecture = false, onFermer }: {
+  seanceId: string
+  salle: Salle
+  relecture?: boolean // un ancien débrief rouvert : on le ferme, on ne « termine » rien
+  onFermer: () => void
+}) {
   const [toutes, setToutes] = useState<SeanceRealisee[] | null>(null)
   const [echec, setEchec] = useState(false)
   // Les repères s'ouvrent ici même : pas besoin de changer l'écran affiché par l'app.
@@ -53,6 +57,11 @@ export function Debrief({ seanceId, salle, onFermer }: { seanceId: string; salle
     lireSeancePlanifiee(idPrevue).then((p) => { if (actif) setPrevue(p) }).catch(() => {})
     return () => { actif = false }
   }, [idPrevue])
+
+  // À l'arrivée (et au retour des mises en garde), le titre prend le focus : le lecteur d'écran annonce l'écran (RU-14).
+  const titre = useRef<HTMLHeadingElement>(null)
+  const lue = toutes !== null
+  useEffect(() => { titre.current?.focus({ preventScroll: true }) }, [lue, reperesOuverts])
 
   if (reperesOuverts) return <MisesEnGarde libelleFermer="Retour au débrief" onFermer={() => setReperesOuverts(false)} />
 
@@ -103,7 +112,7 @@ export function Debrief({ seanceId, salle, onFermer }: { seanceId: string; salle
       <div className="debrief-seance">
         <div className="pile">
           <p className="surtitre">{dateLongue.format(new Date(`${s.date}T12:00:00`))} · {s.mode === 'groupe' ? 'en groupe' : 'seul'} · {duree(s.dureeMin)}</p>
-          <h1 className="titre">Débrief</h1>
+          <h1 ref={titre} tabIndex={-1} className="titre">Débrief</h1>
           <p className="texte-2">{renseignee ? 'Séance renseignée après coup.' : resume(s)}</p>
           {s.seancePlanifieeId !== undefined && (
             <p className="texte-2">Séance prévue : {prevue ? `${nomDuJour(prevue.date)}, ${prevue.solo.nom}` : 'séance du plan'} · faite</p>
@@ -112,9 +121,7 @@ export function Debrief({ seanceId, salle, onFermer }: { seanceId: string; salle
         </div>
 
         {s.douleur && (
-          <Avertissement niveau="arret" titre="Douleur signalée" correction={{ libelle: 'Relire les mises en garde', action: () => setReperesOuverts(true) }}>
-            Relis les repères avant ta prochaine séance.
-          </Avertissement>
+          <button type="button" className="ligne" onClick={() => setReperesOuverts(true)}><span>Douleur signalée</span><span>Mises en garde</span></button>
         )}
 
         {/* Le total est dans le chiffre (« 1/6 ») : la légende tient sur une ligne. */}
@@ -195,17 +202,18 @@ export function Debrief({ seanceId, salle, onFermer }: { seanceId: string; salle
           </p>
         </section>
 
-        <section className="pile">
-          <h2 className="sous-titre">La suite</h2>
-          <div>
-            {s.durete === 'dure' && <div className="ligne"><span>Ce soir</span><span>Féculents et protéines au repas</span></div>}
-            {s.durete === 'dure' && <div className="ligne"><span>Prochaine séance dure</span><span>Pas avant {jourEtHeure.format(prochaineSeanceDurePossible(s))}</span></div>}
-            {s.peau < 3 && <div className="ligne"><span>Peau</span><span>{s.peau === 1 ? 'Abîmée : laisse-la récupérer' : 'À surveiller'}</span></div>}
-            {s.douleur && <div className="ligne"><span>Douleur signalée</span><span>Relis les mises en garde</span></div>}
-          </div>
-        </section>
+        {(s.durete === 'dure' || s.peau < 3) && (
+          <section className="pile">
+            <h2 className="sous-titre">La suite</h2>
+            <div>
+              {s.durete === 'dure' && <div className="ligne"><span>Ce soir</span><span>Féculents et protéines au repas</span></div>}
+              {s.durete === 'dure' && <div className="ligne"><span>Prochaine séance dure</span><span>Pas avant {jourEtHeure.format(prochaineSeanceDurePossible(s))}</span></div>}
+              {s.peau < 3 && <div className="ligne"><span>Peau</span><span>{s.peau === 1 ? 'Abîmée : laisse-la récupérer' : 'À surveiller'}</span></div>}
+            </div>
+          </section>
+        )}
 
-        <button className="bouton principal centre" onClick={onFermer}><strong>Terminer</strong></button>
+        <button className="bouton principal centre" onClick={onFermer}><strong>{relecture ? 'Fermer' : 'Terminer'}</strong></button>
       </div>
     </main>
   )

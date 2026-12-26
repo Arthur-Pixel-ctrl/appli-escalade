@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { Avertissement } from '../composants/Avertissement.tsx'
 import { jourLocal, type SeanceRealisee } from '../donnees/base.ts'
 import type { DateISO } from '../donnees/modele.ts'
@@ -28,10 +28,18 @@ export function Questions({ contexte, onValider, erreur, douleurInitiale, date }
   const [douleur, setDouleur] = useState<boolean | null>(douleurInitiale ?? null)
   // La précision de la douleur remplace l'écran sur place : les trois réponses restent dans l'état.
   const [precision, setPrecision] = useState(false)
+  // Au retour, le focus revient au bouton qui a ouvert la précision (RU-14).
+  const boutonPreciser = useRef<HTMLButtonElement>(null)
+  const revientDeDouleur = useRef(false)
+  useEffect(() => {
+    if (precision || !revientDeDouleur.current) return
+    revientDeDouleur.current = false
+    boutonPreciser.current?.focus()
+  }, [precision])
   const complet = effort !== null && peau !== null && douleur !== null
 
   // La douleur d'une séance renseignée après coup est datée du jour de la séance (U-02).
-  if (precision) return <DeclarerDouleur date={date ?? jourLocal()} onFini={() => setPrecision(false)} />
+  if (precision) return <DeclarerDouleur date={date ?? jourLocal()} onFini={() => { revientDeDouleur.current = true; setPrecision(false) }} />
 
   return (
     <main className="ecran questions">
@@ -65,7 +73,7 @@ export function Questions({ contexte, onValider, erreur, douleurInitiale, date }
           <button aria-pressed={douleur === false} onClick={() => setDouleur(false)}>Non, rien</button>
           <button aria-pressed={douleur === true} onClick={() => setDouleur(true)}>Oui</button>
         </div>
-        {douleur === true && <button className="bouton-second" onClick={() => setPrecision(true)}>Préciser la douleur (facultatif)</button>}
+        {douleur === true && <button ref={boutonPreciser} className="bouton-second" onClick={() => setPrecision(true)}>Préciser la douleur (facultatif)</button>}
       </fieldset>
 
       {/* Les réponses ne sont pas perdues : elles restent dans l'état de l'écran. */}

@@ -1,6 +1,6 @@
 # Backlog v2 — Get me to 9a
 
-État au 08/12/2026 : les phases 0 à 4 bis sont codées (tâches faites : tableau « État » du `README.md`, `docs/archives/backlog-v2-historique.md`, `docs/archives/historique-taches.md`). Ce fichier ne garde que **ce qui reste à faire** : la semaine réelle qui clôt la phase 4 bis, puis les phases 5 et 6, puis ce qui est prévu au-delà. Les spécifications citées (`docs/specs/`, `docs/architecture-v2.md`) sont à l'état actuel et font foi.
+État au 26/12/2026 (refonte autour de la frise faite, `docs/specs/design/refonte-frise.md`) : les phases 0 à 4 bis sont codées (tâches faites : tableau « État » du `README.md`, `docs/archives/backlog-v2-historique.md`, `docs/archives/historique-taches.md`). Ce fichier ne garde que **ce qui reste à faire** : la semaine réelle qui clôt la phase 4 bis, puis les phases 5 et 6, puis ce qui est prévu au-delà. Les spécifications citées (`docs/specs/`, `docs/architecture-v2.md`) sont à l'état actuel et font foi.
 
 **Comment lire et distribuer**
 1. Les tâches sont rangées par phase, puis par **vague** : les tâches d'une même vague touchent des fichiers distincts et peuvent tourner en parallèle (3 au plus). Une vague ne démarre que quand la précédente est finie et poussée.
@@ -370,10 +370,23 @@ Les deux tâches touchent des fichiers distincts et peuvent tourner en parallèl
 
 ---
 
+# Suites de la refonte autour de la frise (26/12)
+
+Relevé par l'audit, sans gravité, à prendre quand on touche ces écrans :
+- Deux cycles validés aux mêmes dates : le dernier modifié devient le cycle en cours, sans le dire. À dire dans la confirmation de « Valider le cycle ».
+- « Quitter la séance » et « Abandonner » sont en rouge plein : réserver ce style aux suppressions définitives, ou l'écrire dans `DESIGN.md`.
+- Page d'une séance : six gros boutons empilés sous 600 px ; mettre « Sauter », « Modifier » et « Copier » sur une rangée.
+- Le conseil J-06 (test de forme) ne sort jamais : `contexteVerif` ne lui donne aucun résultat de test.
+- Vérifier la synchronisation entre deux vrais appareils pendant une modification du plan.
+- `parcours-et-ecrans.md` décrit encore le contenu des anciens écrans T-06, T-07 et O-02 à O-05 : à réécrire ou à archiver.
+
+---
+
 # Points où Arthur agit
 
 | Quand | Action | Guide |
 |---|---|---|
+| Maintenant | Confirmer « Stop, ça fait mal » discret partout (H29) | `docs/specs/design/refonte-frise.md` § 2 |
 | Avant la semaine réelle | Mettre à jour l'app sur le téléphone (et l'ordinateur), sauvegarder, valider le cycle s'il est encore en brouillon ; points 4 et 5 si besoin | Phase 4 bis, « Avant le premier jour » |
 | Pendant la semaine réelle | Sept jours sur le téléphone seul, en notant ce qui est trop chargé ; les trois précautions | Phase 4 bis, « Sept jours sur le téléphone seul » |
 | Si on veut l'appel direct (option, H23) | Créer sa clé API Claude (expiration, limite de dépense) | `docs/cle-api.md` |

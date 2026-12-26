@@ -1,6 +1,5 @@
 import 'fake-indexeddb/auto'
 import { beforeEach, describe, expect, it } from 'vitest'
-import { controlesDuJour } from '../ecrans/controlesDuJour.ts'
 import { serveurMemoire } from '../synchro/serveurMemoire.ts'
 import { synchroniser } from '../synchro/synchro.ts'
 import {
@@ -9,6 +8,7 @@ import {
 import { douleursOuvertes, lireDouleursOuvertes, marquerResolue, signalDouleur } from './douleurs.ts'
 import type { DouleurDeclaree } from './modele.ts'
 import { PROFIL_VIDE } from './profil.ts'
+import { contexteVerif, formeAffichage, verifierJourSansSeance, type EntreesContexteVerif } from '../regles/index.ts'
 import { lireTous, supprimer } from './stockage.ts'
 
 const CREE_LE = '2026-11-03T10:00:00.000Z'
@@ -200,6 +200,9 @@ describe('dateDeReprise', () => {
   })
 })
 
+const verifications = (e: EntreesContexteVerif) =>
+  verifierJourSansSeance(contexteVerif(e)).map((avertissement) => ({ avertissement, forme: formeAffichage(avertissement) }))
+
 describe('chaîne avec le moteur : J-05 sur une douleur reprise', () => {
   const entrees = (douleursLues: DouleurDeclaree[], aujourdhui: string) => ({
     profil: PROFIL_VIDE, exercicesPerso: [], douleurs: douleursLues, formes: [], objectifs: [],
@@ -214,7 +217,7 @@ describe('chaîne avec le moteur : J-05 sur une douleur reprise', () => {
 
   it('20 jours : signal d’arrêt J-05', async () => {
     const lues = await avecProfilCree(20)
-    const r = controlesDuJour(entrees(lues, jourLocal()), [])
+    const r = verifications(entrees(lues, jourLocal()))
     const j05 = r.find((c) => c.avertissement.code === 'J-05')
     expect(j05?.avertissement.message).toBe('Ta douleur (coude) dure depuis 20 jours. Consulte un médecin ou un kiné qui connaît l’escalade.')
     expect(j05?.forme).toBe('arret')
@@ -222,7 +225,7 @@ describe('chaîne avec le moteur : J-05 sur une douleur reprise', () => {
 
   it('3 jours : pas de J-05', async () => {
     const lues = await avecProfilCree(3)
-    expect(controlesDuJour(entrees(lues, jourLocal()), []).map((c) => c.avertissement.code)).not.toContain('J-05')
+    expect(verifications(entrees(lues, jourLocal())).map((c) => c.avertissement.code)).not.toContain('J-05')
   })
 })
 

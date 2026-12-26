@@ -584,8 +584,7 @@ Une ligne de 56 px (filet en haut) : à gauche le libellé de ce qui est caché,
 chiffré en `donnee` (« Réglages du cycle · 4 séances par semaine ») ; à droite un chevron vers le bas qui se retourne
 quand c'est ouvert. Bouton `aria-expanded` (composant `Repli`). Un seul niveau (le « Pourquoi ? » d'un avertissement
 est le seul second niveau). En structure large, la ligne devient le titre d'une section ouverte, sauf `pliablePartout`
-(réglages et phases d'un cycle : la frise passe d'abord). Jamais pour un signal
-d'arrêt, « Stop, ça fait mal », un statut de séance ou « BROUILLON » (RU-04).
+(« À savoir »). Jamais pour « Stop, ça fait mal », un statut de séance ou « Brouillon » (RU-04).
 
 ### Feuille
 Petite tâche liée à l'écran (choisir un jour, ajouter un exercice, filtres, menu « … »), composant `Feuille`. Moins de
@@ -598,17 +597,20 @@ ferment ; une saisie non enregistrée demande confirmation.
 « ← {origine} » en bouton discret (48 px) en haut à gauche, puis une mention facultative, puis le titre de la page, qui
 reçoit le focus à l'ouverture (composant `EnTetePage`).
 
-### Avertissement (rubalise ambre) et signal d'arrêt (rubalise brique)
+### « À savoir » : les conseils du moteur
+Depuis le 26/12 (H28), les conseils du moteur, signaux d'arrêt compris, tiennent dans une seule ligne fermée,
+« À savoir · {n} points », sur la page d'une séance et chez l'entraîneur : du texte simple, signaux d'arrêt en premier,
+sans doublon, sans code interne, sans couleur. Ni panneau, ni compte, ni repère ailleurs.
+
+### Avertissement (rubalise ambre) et arrêt (rubalise brique)
+Pour les messages de l'app elle-même : ambre pour un enregistrement en échec ou un rappel de sécurité ; brique seulement
+dans « Mises en garde », la déclaration d'une douleur et les erreurs.
 Bloc à fond coloré clair, bande rayée de 12 px à gauche (rayures de 6 px à −45°), icône triangle (avertissement) ou main levée (arrêt),
 titre en `texte-fort`, une phrase d'explication, un lien « Pourquoi ? » qui déplie la règle et sa source ; une correction
 en un clic peut suivre.
 **Jamais bloquant** : il n'y a pas de bouton « J’accepte ». L'utilisateur peut continuer.
 `role="status"` pour un avertissement apparu en direct, `role="alert"` réservé aux signaux d'arrêt.
 - **Information** : une ligne simple, icône « i » encre, texte `--texte-2`, sans fond ni rubalise, `role="status"`.
-- **« Je garde ce choix »** (avertissement ambre seulement, jamais un arrêt) le réduit à une ligne : bord gauche ambre,
-  icône, titre, « Gardé. » et « Revoir ». Il reste compté dans les résumés.
-- Dans une vue d'ensemble, un **repère** compact (icône et nombre, ambre, ou brique s'il compte un signal d'arrêt)
-  marque la semaine, la case ou la séance concernée (RU-04, RU-05).
 
 Composant `Avertissement`. Niveaux, textes et règles d'affichage : `parcours-et-ecrans.md` § 4.
 
@@ -621,32 +623,32 @@ Panneau « Entraîneur virtuel » (O-10) : 404 px à droite en structure large, 
 sous 1 024 px ; jamais dans la barre (OU § 13). Bord encre et ombre flottante.
 Les messages de l'assistant ont un liseré gauche sépia et une mention « BROUILLON ». Chaque proposition est une
 liste d'éléments ; chaque élément a trois boutons : **Garder**, **Modifier**, **Rejeter**. Les sources sont en bas de
-chaque proposition, en `texte-petit`, sous forme de liste numérotée. Les avertissements de sécurité y apparaissent
-avec la même rubalise qu'ailleurs. Détail : `parcours-et-ecrans.md` (O-10).
+chaque proposition, en `texte-petit`, sous forme de liste numérotée. Les conseils de sécurité y sont dans
+« À savoir ». Détail : `parcours-et-ecrans.md` (O-10).
 
 ### Calendrier de plan
-Mise en page des vues selon la largeur : OU § 7.4 à 7.6.
+La page Plan et ses fenêtres : `refonte-frise.md` § 3.
 - **Frise du plan** (`Frise`, H25) : tout le calendrier sur une ligne qui défile, une colonne par semaine et une case par
-  jour, sur tous les écrans du Plan et dans « Mon plan » sur large. De haut en bas : les mois ; les numéros de semaine (en
-  cours = trait résine, ouverte = encre pleine, signal d'arrêt = brique souligné) ; les 7 jours ; les phases (trait de 3 px dans la
-  couleur de l'accent, hachuré sur une semaine allégée) ; les cycles (nom, puis trait de 2 px jusqu'à la fin).
-  Les mois se distinguent par le fond des jours de repos, un peu plus foncé un mois sur deux, sans trait. Aujourd'hui =
-  contour résine ; case ouverte = contour encre. Une colonne fait 22 à 32 px selon la place.
+  jour, en tête de Plan et de Progression. De haut en bas : les mois ; les numéros de semaine (en cours = trait résine,
+  ouverte = encre pleine) ; les 7 jours ; les phases (trait de 3 px dans la couleur de l'accent, hachuré sur une semaine
+  allégée) ; les cycles (nom, puis trait de 2 px jusqu'à la fin). Les mois se distinguent par le fond des jours de repos, un
+  peu plus foncé un mois sur deux, sans trait. Aujourd'hui = contour résine ; case ouverte = contour encre. Une colonne fait
+  22 à 32 px selon la place. Un jour, une semaine, une phase et un nom de cycle ouvrent chacun leur fenêtre. Au clavier,
+  chaque rangée est un seul arrêt, puis les flèches.
+- **États d'une case** : pleine = faite ; claire = à venir ; contour = pas faite ou sautée ; moitié = remplacée par une séance
+  libre ; encre = séance libre un jour où rien n'était prévu. Aucune case, aucun numéro n'est rouge.
+- **Charge** (Progression) : une barre par semaine sous les jours, encre, résine pour la semaine en cours, avec une phrase
+  qui dit ce que « charge » veut dire.
 - **Légende** (`LegendeSeances`) : un bouton par famille présente, qui la montre seule. « Légende » explique le reste.
-- **Fenêtre d'une séance** (`ApercuSeance`) : feuille à l'étroit, panneau de 440 px à droite sur large.
-- **Vue Cycle** (O-03) : la frise, la séance du jour, puis les réglages et les phases en replis ; dans une phase, 4 lignes de
-  semaine avec leurs nombres et leur barre de charge ; la semaine allégée est hachurée et porte l'étiquette « ALLÉGÉE ».
-- **Vue Phase** (O-04), structure large : tableau de 4 semaines × 7 jours, une étiquette compacte par séance.
-- **Vue Semaine** (O-05) : 7 lignes de jours, jour et date à gauche ; aujourd'hui marqué en résine. Jour de repos : bande
-  creuse « Repos ». Jour avec séance : fiche de séance (structure large) ou bouton de séance (structure étroite).
-- Case vide : fond creux. Pendant un glisser (structure large) : zones valables sur fond `--accent-doux`, bord pointillé
-  résine 2 px, avec un texte qui dit l'effet.
+- **Fenêtres de la frise** (`Feuille` avec `cote`) : feuille du bas sous 600 px, fenêtre centrée de 560 px, puis panneau de
+  440 px accroché à droite à partir de 1 024 px, pour laisser voir la frise. Un titre, une croix, une action résine au plus.
+- **Déplacer, Copier** : les jours possibles sont entourés sur la frise et répétés dessous en boutons de 48 px.
 
 ### Bandeaux
 Sous la barre du haut, ou en haut du contenu sous 600 px ; jamais pendant une séance (OU § 4.2).
 - **Hors ligne** : bande encre, texte magnésie « Hors ligne. Tout est gardé sur cet appareil, l’envoi se fera au retour du réseau. »
 - **Synchronisation** : mention discrète (« À jour », « Envoi en cours… » ; « PAS DE COMPTE » sans compte), à droite de
-  la barre du haut ; sous 600 px, dans la ligne de date d'Aujourd’hui.
+  la barre du haut ; sous 600 px, dans la ligne de date de Plan.
 - **Mise à jour** : bande résine, texte blanc, toute la largeur, 48 px : « Nouvelle version disponible · Mettre à jour ».
 
 ### Fenêtre de confirmation
@@ -783,17 +785,14 @@ La spécification est gardée ; le code diverge sans qu'une décision l'explique
   prop `danger` : « Tout effacer », « Supprimer définitivement », « Quitter »…), alors qu'il est réservé à « Stop, ça fait mal ».
 - Onglet actif sous 600 px : l'icône reste au trait (`src/composants/BarreNavigation.tsx` l. 63) ; pas d'icône pleine.
 - Panneau latéral : ombre horizontale `-6px 0 0` (l. 511), alors que les ombres sont toujours verticales.
-- Charge de semaine : barre de 8 px, sans graduation, sans partie en rubalise ni texte « Au-dessus du repère… » (l. 424 ;
-  `src/ecrans/plan/VuePhase.tsx` l. 228, `PhaseEtroite.tsx` l. 134, `VueCycle.tsx` l. 438) ; son `aria-label` dit
+- Charge de semaine : barre de 8 px, sans graduation, sans partie en rubalise ni texte « Au-dessus du repère… » ; son `aria-label` dit
   seulement la charge en minutes.
-- Case de jour de la vue Phase : 128 px de haut, bords 1 px `--filet`, sans rayon (l. 444 et 452), au lieu du jeton
-  `calendrier-case`.
 - Échelle de profondeur (§ 4) non appliquée : fenêtres, feuilles et panneaux sont des `<dialog>` modaux (couche
-  supérieure du navigateur) ; les seuls `z-index` sont `.stop-seance` 2 (l. 253), le menu de case 5 (l. 466), le lien
-  d'évitement 10 (l. 385) et le fantôme du glisser 100 (l. 627).
+  supérieure du navigateur) ; les seuls `z-index` sont `.stop-seance` 2 (l. 253), le lien
+  d'évitement 10 (l. 385).
 - Jeton `rond` (999 px) : ni variable ni emploi.
 - Espacements : 28 px entre les blocs d'un écran (`.ecran`, l. 87) au lieu de 24 ; 10 px dans `.pile` (l. 103) au lieu
-  de 12 ; gouttière du carrefour large de 32 px (`src/styles/accueil.css` l. 42) au lieu de 24.
+  de 12.
 - Voile des fenêtres et des panneaux écrit en dur, `rgb(29 28 25 / 0.5)` (l. 371 et 513 ; le commentaire du code dit
   que `::backdrop` ne lit pas les variables), en plus de la seule exception admise (§ 11).
 

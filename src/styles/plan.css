@@ -8,16 +8,28 @@
   .preparer-chemins { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--espace-4); }
 }
 .preparer-exercices { align-self: flex-start; padding-left: 0; }
-
-/* En-tête commun des trois vues : la ligne « autre cycle », le choix de vue, le bouton « Exercices ». */
-.plan-commun { display: flex; flex-direction: column; gap: var(--espace-3); }
 .plan-autre-cycle { display: flex; flex-wrap: wrap; align-items: center; column-gap: var(--espace-3); }
 .plan-autre-cycle .mention { overflow-wrap: anywhere; }
 .plan-autre-cycle .bouton-texte { width: auto; padding: 0 var(--espace-2); }
-.plan-commun-vues { display: flex; flex-wrap: wrap; align-items: center; gap: var(--espace-3); }
-.plan-commun-vues .choix { flex: 1 1 280px; max-width: 420px; }
-.plan-commun-vues .bouton-second { flex: none; width: auto; padding: 0 var(--espace-4); display: inline-flex; align-items: center; justify-content: center; gap: var(--espace-2); }
 
-/* À l'étroit, « Exercices » et « Entraîneur » sont en bas : la frise et la séance du jour passent d'abord. */
-.plan-outils { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--espace-3); padding-bottom: 4px; }
-.plan-outils .bouton-second { display: inline-flex; align-items: center; justify-content: center; gap: var(--espace-2); padding: 0 var(--espace-2); }
+/* La page Plan (refonte-frise.md § 3) : en-tête, frise, puis la séance du jour avant le reste. */
+.ecran.plan-ecran[hidden] { display: none; } /* la page d'une séance la cache, sans la démonter */
+.plan-titre { display: flex; align-items: center; justify-content: space-between; gap: var(--espace-3); }
+.plan-titre h1 { display: flex; flex-wrap: wrap; align-items: center; column-gap: var(--espace-3); min-width: 0; overflow-wrap: anywhere; }
+/* « Légende » garde ses 48 px sans grandir l'en-tête : la frise et la séance du jour doivent tenir ensemble. */
+.plan-titre button { flex: none; margin-block: calc(-1 * var(--espace-2)); }
+.plan-annonce:empty { position: absolute; } /* vide, elle ne prend aucune place mais reste lue */
+.plan-colonnes, .plan-colonne-suite { display: flex; flex-direction: column; gap: var(--espace-5); min-width: 0; }
+.plan-colonne-jour { min-width: 0; }
+.plan-outils { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: var(--espace-3); padding-bottom: 4px; }
+/* Trois boutons sur deux colonnes : le dernier prend toute la ligne plutôt que de laisser un trou. */
+@media (max-width: 599px) { .plan-outils #plan-reglages { grid-column: 1 / -1; } }
+.plan-outils .bouton-second { display: inline-flex; align-items: center; justify-content: center; gap: var(--espace-2); min-height: 48px; padding: 0 var(--espace-2); }
+/* Sur large : la frise prend la largeur, dessous la séance du jour (7 colonnes) et le reste (5). */
+@media (min-width: 1024px) {
+  .plan-colonnes { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: var(--espace-6); align-items: start; }
+  .plan-colonne-jour { grid-column: span 7; max-width: 640px; }
+  .plan-colonne-suite { grid-column: span 5; }
+  /* L'entraîneur ouvert à droite : il ne reste la place que d'une colonne. */
+  .avec-panneau .plan-colonnes { display: flex; align-items: stretch; }
+}

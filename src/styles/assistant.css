@@ -5,8 +5,6 @@
 @media (min-width: 1024px) {
   .plan-et-entraineur.avec-panneau { display: grid; grid-template-columns: minmax(0, 1fr) 404px; gap: var(--espace-5); align-items: start; flex: 1 0 auto; }
   .plan-et-entraineur.avec-panneau > .ecran { min-width: 0; }
-  /* Le plan garde la place qui lui reste : ses colonnes s'empilent comme sous 1 200 px (la semaine suit déjà la règle de index.css). */
-  .plan-et-entraineur.avec-panneau .plan-frise-colonnes { grid-template-columns: minmax(0, 1fr); }
 }
 
 .assistant { display: flex; flex-direction: column; gap: var(--espace-4); min-width: 0; }
@@ -57,7 +55,6 @@
 .element-voir { align-self: flex-start; width: auto; padding: 0 var(--espace-3); }
 /* Survol d'un élément : la case visée du plan (contour pointillé résine). Le contour plein vient de « Voir dans le plan ». */
 .zone-visee { outline: 3px dashed var(--accent); outline-offset: 2px; }
-.zone-voulue { outline: 3px solid var(--accent); outline-offset: 2px; }
 
 /* Saisie. */
 .assistant-saisie { display: flex; flex-direction: column; gap: var(--espace-3); min-width: 0; }

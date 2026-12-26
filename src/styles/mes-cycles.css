@@ -1,8 +1,4 @@
 /* Fenêtre « Mes cycles » (O-14, R-10). Variables de index.css uniquement. */
-.mes-cycles h2:focus { outline: none; }
-.mes-cycles h2:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
-.mes-cycles-tete { display: flex; justify-content: space-between; align-items: center; gap: var(--espace-3); margin: calc(-1 * var(--espace-2)) 0 0; }
-.mes-cycles-tete .bouton-discret { padding-left: 0; text-decoration: none; color: var(--texte-2); }
 .mes-cycles-groupe { display: flex; flex-direction: column; gap: var(--espace-1); }
 .mes-cycles-liste { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; }
 .mes-cycles-ligne { display: flex; flex-direction: column; gap: var(--espace-1); padding: var(--espace-2) 0; border-top: 1px solid var(--filet); }

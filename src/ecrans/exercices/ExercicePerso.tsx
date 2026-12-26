@@ -316,7 +316,7 @@ export function ExercicePerso({ contexte, onCree, onQuitter }: {
                 <div inert>
                   {apercu && <FicheProtocole entree={apercu.entree} etat={apercu.etat} onOuvrir={() => undefined} />}
                 </div>
-                <p className="texte-3">Voici comment la fiche apparaîtra dans la bibliothèque.</p>
+                <p className="texte-3">Voici comment la fiche apparaîtra parmi les exercices.</p>
               </div>
             </Repli>
           )}
@@ -332,7 +332,7 @@ export function ExercicePerso({ contexte, onCree, onQuitter }: {
             <div inert>
               {apercu && <FicheProtocole entree={apercu.entree} etat={apercu.etat} onOuvrir={() => undefined} />}
             </div>
-            <p className="texte-3">Voici comment la fiche apparaîtra dans la bibliothèque.</p>
+            <p className="texte-3">Voici comment la fiche apparaîtra parmi les exercices.</p>
           </aside>
         )}
       </div>

@@ -9,7 +9,6 @@ import { ProfilSeance } from '../../composants/ProfilSeance.tsx'
 import { teinteDeFamille } from '../../composants/ProfilSeance.outils.ts'
 import { classeSeance } from '../../composants/couleursSeance.ts'
 import { EnTetePage } from '../../composants/EnTetePage.tsx'
-import { AvertissementDuMoteur, type AvertissementsFiche } from '../../composants/FicheSeance.tsx'
 import { Icone } from '../../composants/Icone.tsx'
 import { Repli } from '../../composants/Repli.tsx'
 import { BIBLIOTHEQUE } from '../../donnees/bibliotheque/index.ts'
@@ -21,7 +20,9 @@ import type { StatutSeance } from '../../donnees/plan.ts'
 import { resumeDeSeance, type FicheVerif } from '../../regles/index.ts'
 import { formaterDuree, majuscule } from '../Aujourdhui.outils.ts'
 import { FicheDetail, type DonneesFiche } from '../exercices/FicheDetail.tsx'
-import { arretsEnPremier, decalerAuLendemain, nomDuJour, type AvertissementsDuPlan, type EntreeAvertissement } from './avertissementsPlan.ts'
+import {
+  decalerAuLendemain, enumerer, lignesASavoir, nomDuJour, scinderMessage, sourceAffichee, type AvertissementsDuPlan, type EntreeAvertissement,
+} from './avertissementsPlan.ts'
 import { dateCourte } from './Plan.outils.ts'
 import { ETIQUETTES_STATUT, type MarqueStatut } from './seances.outils.ts'
 import { ChiffresEncadres } from './ChiffresSemaine.tsx'
@@ -30,12 +31,11 @@ import { effortParDefaut } from './VueSemaine.outils.ts'
 import type { DemandeLancement } from '../lancement.ts'
 import { ActionsSeance, type RetourSeance } from './ActionsSeance.tsx'
 
-// Page de séance du plan (U-03), sous 1 024 px (refonte-semaine.md § 4 ; actions : organisation-par-usage.md § 7.7). Sur large, la fiche de la semaine
-// montre les mêmes actions : la page n'y existe pas (RU-07, exception c). « Modifier la séance » ouvre l'éditeur en page ; sur large,
-// la fiche de la semaine est déjà éditable.
+// Page de séance du plan (U-03, refonte-frise.md § 3), à toutes les largeurs, en une colonne de 720 px au plus
+// (refonte-semaine.md § 4 ; actions : organisation-par-usage.md § 7.7). « Modifier la séance » ouvre l'éditeur en page.
 export function PageSeance({
-  seance, statut, marque, cycle, phases, origine, niveau, fiches, avertissements, aujourdhui, habituel, compteLie, realiseeId, retour,
-  onRetour, onLancer, onRevoirDebrief, onRenseigner, onDeplacer, onSauter, onAnnulerSaut, onModifier, onChangerSeance, onDecaler, onGarder,
+  seance, statut, marque, cycle, phases, origine, niveau, fiches, avertissements, conseils = [], aujourdhui, compteLie, realiseeId, retour,
+  onRetour, onLancer, onSeanceLibre, onCopier, onRevoirDebrief, onRenseigner, onDeplacer, onSauter, onAnnulerSaut, onModifier, onChangerSeance, onDecaler,
 }: {
   seance: SeancePlanifiee
   statut: StatutSeance
@@ -48,16 +48,22 @@ export function PageSeance({
   niveau: NiveauDetail
   fiches: Record<string, FicheVerif>
   avertissements: AvertissementsDuPlan
+  /** Les conseils du jour : seulement pour la séance d’aujourd’hui. */
+  conseils?: EntreeAvertissement[]
   aujourdhui: DateISO
-  habituel: 'solo' | 'groupe'
   compteLie: boolean
   realiseeId?: string
   retour: RetourSeance | null
   onRetour: () => void
   onLancer: (demande: DemandeLancement) => void
+  /** Ouvre la fenêtre « Séance libre » qui remplace cette séance du jour. */
+  onSeanceLibre: () => void
+  /** « Copier » : absent, le bouton n'existe pas. */
+  onCopier?: () => void
   onRevoirDebrief: (realiseeId: string) => void
   onRenseigner: () => void
-  onDeplacer: (jour: DateISO) => void
+  /** « Déplacer » : le choix du jour se fait sur la frise, comme « Copier ». */
+  onDeplacer: () => void
   onSauter: () => void
   onAnnulerSaut: () => void
   /** « Modifier la séance » : ouvre l'éditeur de séance. */
@@ -66,7 +72,6 @@ export function PageSeance({
   onChangerSeance: (seance: SeancePlanifiee) => void
   /** « Décaler au lendemain » (W-01) : `Plan` écrit ; `false` si le lendemain sort du cycle. */
   onDecaler: () => boolean
-  onGarder: (cle: string, garder: boolean) => void
 }) {
   // La page remplace la liste dans la même zone défilante : on repart du haut, sinon l'en-tête reste hors de vue.
   useEffect(() => { document.querySelector('.zone-contenu')?.scrollTo(0, 0) }, [])
@@ -98,22 +103,16 @@ export function PageSeance({
     ? 'Cette séance n’a pas encore d’étapes : elle se fera en bref.'
     : <><strong>Pendant la séance :</strong> {ETIQUETTES_GUIDAGE[guidage].replace(/^./, (c) => c.toLowerCase())}.</>
 
-  // Les mêmes avertissements que la fiche de la semaine : ceux que le moteur vise sur cette séance, puis ceux d'une
-  // voisine qui la citent (W-01). Un signal d'arrêt passe devant et ne se replie jamais (RU-04).
-  const vus = new Set<string>()
-  const entrees = arretsEnPremier([...(avertissements.parSeance.get(seance.id) ?? []), ...(avertissements.lieesParSeance.get(seance.id) ?? [])])
-    .filter((e) => (vus.has(e.cle) ? false : (vus.add(e.cle), true)))
-  const actions: AvertissementsFiche = {
-    propres: [], liees: [],
-    peutDecaler: (e: EntreeAvertissement) => e.avertissement.code === 'W-01' && e.seanceId === seance.id && decalerAuLendemain(seance, cycle, phases) !== null,
-    onDecaler: () => { onDecaler() },
-    onGarder: (e) => onGarder(e.cle, true),
-    onRouvrir: (e) => onGarder(e.cle, false),
-  }
+  // Ce que le moteur dit de cette séance (et d'une voisine qui la cite, W-01) : à lire si on veut, dans « À savoir »,
+  // tout au même niveau. Plus rien d'alarmant ni à refermer (refonte-frise.md § 2).
+  const aSavoir = lignesASavoir([
+    ...(avertissements.parSeance.get(seance.id) ?? []), ...(avertissements.lieesParSeance.get(seance.id) ?? []), ...conseils,
+  ])
+  const peutDecaler = decalerAuLendemain(seance, cycle, phases) !== null
 
   const objectifs = seance.groupe?.objectifs ?? []
   return (
-    <>
+    <div className="page-seance">
       <EnTetePage
         origine={origine}
         onRetour={onRetour}
@@ -129,12 +128,6 @@ export function PageSeance({
       {marque && (
         // Le statut est déjà dit dans la mention de l'en-tête ; ici, sa phrase (jamais repliée, RU-04).
         <p className="texte-2">{marque.phrase}</p>
-      )}
-
-      {entrees.length > 0 && (
-        <div className="pile">
-          {entrees.map((e) => <AvertissementDuMoteur key={e.cle} entree={e} actions={actions} />)}
-        </div>
       )}
 
       <p><EtiquettesSeance seance={seance} /></p>
@@ -203,20 +196,42 @@ export function PageSeance({
         {guidageOuvert && <ChoixGuidage choisi={guidage} onChoisir={(g) => onChangerSeance(changerNiveau(seance, g))} />}
       </section>
 
+      {aSavoir.length > 0 && (
+        <Repli titre="À savoir" pliablePartout>
+          <ul className="a-savoir">
+            {aSavoir.map(({ entree: e, aussi, entrees }) => {
+              const { titre, suite } = scinderMessage(e.avertissement.message)
+              const source = sourceAffichee(e.avertissement.source)
+              return (
+                <li key={e.cle}>
+                  <p><strong>{titre}</strong>{suite !== '' && <> {suite}</>}</p>
+                  {aussi.length > 0 && <p>Même chose pour {enumerer(aussi.map((n) => `« ${n} »`))}.</p>}
+                  {source !== null && <p className="texte-3">Source : {source}</p>}
+                  {peutDecaler && entrees.some((x) => x.avertissement.code === 'W-01' && x.seanceId === seance.id) && (
+                    <button type="button" className="bouton-discret" onClick={() => { onDecaler() }}>Décaler au lendemain</button>
+                  )}
+                </li>
+              )
+            })}
+          </ul>
+        </Repli>
+      )}
+
       <div className="actions-page">
         <ActionsSeance
-          seance={seance} statut={statut} habituel={habituel} niveau={niveau} aujourdhui={aujourdhui} compteLie={compteLie} principal brouillon={cycle.etat === 'brouillon'}
+          seance={seance} statut={statut} niveau={niveau} aujourdhui={aujourdhui} compteLie={compteLie} principal brouillon={cycle.etat === 'brouillon'}
           {...(realiseeId !== undefined ? { realiseeId } : {})}
           retour={retour}
-          onLancer={onLancer} onRevoirDebrief={onRevoirDebrief} onRenseigner={onRenseigner}
+          onLancer={onLancer} onSeanceLibre={onSeanceLibre} onRevoirDebrief={onRevoirDebrief} onRenseigner={onRenseigner}
           onDeplacer={onDeplacer} onSauter={onSauter} onAnnulerSaut={onAnnulerSaut}
         />
         {/* Pour une séance faite, sa phrase (« La modifier ne change pas la séance enregistrée. ») est déjà en tête de page.
             Toujours second (RU-01) ; l'id sert à lui rendre le focus quand l'éditeur se ferme (RU-14). */}
         <button type="button" id="seance-modifier" className="bouton-second" onClick={onModifier}>Modifier la séance</button>
+        {onCopier && <button type="button" className="bouton-second" onClick={onCopier}>Copier</button>}
       </div>
 
       {donneesFiche && <FicheDetail donnees={donneesFiche} onFermer={() => setFicheOuverte(undefined)} />}
-    </>
+    </div>
   )
 }

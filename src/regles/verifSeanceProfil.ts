@@ -119,7 +119,7 @@ function verifierEtape(
       niveau: origine === 'assistant' ? 'fort' : 'information',
       message:
         origine === 'assistant'
-          ? `L’assistant a proposé « ${fiche.nom} », qui n’est pas encore prête : ${raison}. Remplace-la.`
+          ? `L’entraîneur a proposé « ${fiche.nom} », qui n’est pas encore prête : ${raison}. Remplace-la.`
           : `« ${fiche.nom} » a un réglage encore à vérifier : ${raison}. Garde-la seulement si tu sais la régler.`,
       source: SOURCE.S02,
     })
@@ -198,8 +198,8 @@ function verifierEtape(
 /** S-01 : fiche inconnue. Une étape réelle peut être supprimée ; un exercice principal de partie se remplace (B.5). */
 function messageFicheInconnue(ficheId: string, principalDePartie: boolean): string {
   return principalDePartie
-    ? `Cet exercice n’existe pas dans ta bibliothèque (${ficheId}). Choisis un autre exercice principal pour la partie qui le cite.`
-    : `Cet exercice n’existe pas dans ta bibliothèque (${ficheId}). Remplace-le ou supprime l’étape.`
+    ? `Cet exercice n’existe pas parmi tes exercices (${ficheId}). Choisis un autre exercice principal pour la partie qui le cite.`
+    : `Cet exercice n’existe pas parmi tes exercices (${ficheId}). Remplace-le ou supprime l’étape.`
 }
 
 /**

@@ -56,7 +56,7 @@ type Vue =
   | { nom: 'seance_en_bref'; lancement: Extract<Lancement, { mode: 'en_bref' }>; fiches: Record<string, FicheVerif>; exercicesPerso: ExercicePerso[]; reprise?: Reprise<EtatSeanceEnBref> }
   | { nom: 'questions'; brouillon: Brouillon; douleurInitiale?: boolean }
   | { nom: 'mises_en_garde'; puisDebrief?: string; premierLancement?: boolean }
-  | { nom: 'debrief'; seanceId: string }
+  | { nom: 'debrief'; seanceId: string; relecture?: boolean }
   | { nom: 'compte' }
   // Le bilan de départ ou de fin d'un cycle (H14) : hors plan, il finit par les trois questions comme une séance.
   | { nom: 'bilan'; type: TypeBilan; cycle: Cycle }
@@ -92,7 +92,7 @@ async function vueDepuisSeanceGardee(s: SeanceEnCours): Promise<Vue> {
 // Une seule app à toutes les largeurs (H1) : la largeur ne décide que de la mise en page.
 export default function App() {
   // Au rechargement, on revient à l'espace gardé dans l'adresse.
-  const [espace, setEspace] = useState<Espace>(() => espaceDepuisAdresse(window.location.hash) ?? 'Aujourd’hui')
+  const [espace, setEspace] = useState<Espace>(() => espaceDepuisAdresse(window.location.hash) ?? 'Plan')
   // Une demande d'un espace à un autre (§ 4.5) : oubliée dès qu'on choisit un espace par la barre.
   const [demande, setDemande] = useState<Demande | null>(null)
   // L'adresse suit l'espace, à toutes les largeurs ; sans nouvelle entrée d'historique, sans toucher au « ? » des filtres.
@@ -102,6 +102,8 @@ export default function App() {
   }, [espace])
   const aller = (d: Demande) => { setEspace(d.espace); setDemande(d) }
   const choisirEspace = (e: Espace) => { setEspace(e); setDemande(null) }
+  // « Renseigner cette séance » ne sert qu’une fois : sinon le formulaire se rouvrirait au retour du débrief.
+  const oublierDemande = useCallback(() => setDemande(null), [])
   const [vue, setVue] = useState<Vue>({ nom: 'espaces' })
   // undefined = lecture en cours ; null = pas encore de profil (premier lancement)
   const [profil, setProfil] = useState<TypeProfil | null | undefined>(undefined)
@@ -117,9 +119,9 @@ export default function App() {
   const dernier = useRef<SeanceEnCours | null>(null)
   // L'heure d'ouverture de l'app : sert à dire « hier » ou « aujourd'hui » dans la fiche, sans lire l'horloge à chaque rendu.
   const [ouvertLeMs] = useState(() => Date.now())
-  // Une séance gardée trop ancienne pour être rouverte d'office : proposée au carrefour (R-2).
+  // Une séance gardée trop ancienne pour être rouverte d'office : proposée sur la page Plan (R-2).
   const [seanceAProposer, setSeanceAProposer] = useState<SeanceEnCours | null>(null)
-  // Une séance gardée illisible a été effacée : on le dit au carrefour (D-5).
+  // Une séance gardée illisible a été effacée : on le dit sur la page Plan (D-5).
   const [reprisePerdue, setReprisePerdue] = useState(false)
   // Lancer une séance alors qu'une autre n'est pas terminée demande confirmation (R-5).
   const [demandeEnAttente, setDemandeEnAttente] = useState<DemandeLancement | null>(null)
@@ -297,7 +299,6 @@ export default function App() {
         <SeanceSolo
           seance={lancement.seance}
           rappelBloc={rappelBlocPour(lancement)}
-          stopDiscret={!lancement.lien}
           {...vue.reprise}
           onChangement={(etat, douleurSignalee) => garder(douleurSignalee, { vue: 'seance_solo', lancement, etat })}
           onQuitter={quitter}
@@ -468,7 +469,7 @@ export default function App() {
   }
 
   if (vue.nom === 'debrief') {
-    return <div className="app fin-seance"><Debrief seanceId={vue.seanceId} salle={salle} onFermer={accueil} /></div>
+    return <div className="app fin-seance"><Debrief seanceId={vue.seanceId} salle={salle} relecture={vue.relecture} onFermer={accueil} /></div>
   }
 
   // Une séance n'est pas terminée (R-2) : lancer une autre demande confirmation, avertir sans bloquer (R-5).
@@ -501,7 +502,8 @@ export default function App() {
       majPrete={majPrete}
       onLancer={(demandeLancement) => { if (seanceAProposer) setDemandeEnAttente(demandeLancement); else void lancer(demandeLancement) }}
       onAller={aller}
-      onOuvrirSeance={(seanceId) => setVue({ nom: 'debrief', seanceId })}
+      onDemandeConsommee={oublierDemande}
+      onOuvrirSeance={(seanceId) => setVue({ nom: 'debrief', seanceId, relecture: true })}
       onEnregistrerProfil={async (p) => { await enregistrerProfil(p); setProfil(p) }}
       onMisesEnGarde={() => setVue({ nom: 'mises_en_garde' })}
       onOuvrirBilan={(type, cycle) => setVue({ nom: 'bilan', type, cycle })}

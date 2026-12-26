@@ -1,39 +1,30 @@
-import { useEffect, useRef } from 'react'
 import { EnTetePage } from '../../composants/EnTetePage.tsx'
 import '../../styles/plan.css'
 
 export type CheminDePreparation = 'entraineur' | 'sur_mesure'
 
 // Écran U-04 : comment préparer un cycle. Même contenu à toutes les largeurs (OU § 7.1).
-// Sans cycle, c'est l'écran du Plan ; avec un cycle (après « Nouveau cycle »), « ← Plan » ramène à la vue qu'on quitte.
+// On y vient par « Préparer mon cycle » ou « Nouveau cycle » ; « ← Plan » ramène à la page Plan.
 // Troisième fiche, « Importer un plan », en phase 5 (organisation-par-usage.md § 12) : rien avant, même désactivé.
-export function CommentPreparer({ aUnCycle, onRetour, onChoisir, onExercices }: {
-  aUnCycle: boolean
-  onRetour?: () => void
+export function CommentPreparer({ onRetour, onChoisir, onExercices }: {
+  onRetour: () => void
   onChoisir: (chemin: CheminDePreparation) => void
   onExercices: () => void
 }) {
-  const titreRef = useRef<HTMLHeadingElement>(null)
-  // Avec un cycle, EnTetePage porte le focus ; sans cycle, le titre est notre propre h1 : même geste (RU-14).
-  useEffect(() => { if (!aUnCycle) titreRef.current?.focus({ preventScroll: true }) }, [aUnCycle])
-
-  const titre = 'Ton cycle de 12 semaines'
   return (
     <main className="ecran preparer">
-      {aUnCycle && onRetour
-        ? <EnTetePage origine="Plan" onRetour={onRetour} titre={titre} />
-        : <h1 ref={titreRef} className="titre moyen" tabIndex={-1}>{titre}</h1>}
+      <EnTetePage origine="Plan" onRetour={onRetour} titre="Ton cycle de 12 semaines" />
       <p className="texte-2">Trois phases de 4 semaines. Choisis comment le préparer.</p>
 
-      {/* Une seule action principale : « Avec l’entraîneur » ; « Sur mesure » est un bouton second. */}
+      {/* Une seule action principale : le plan que l’app propose elle-même, atteint par « Sur mesure ». */}
       <div className="preparer-chemins">
-        <button type="button" id="plan-avec-entraineur" className="bouton principal" onClick={() => onChoisir('entraineur')}>
-          <strong>Avec l’entraîneur</strong>
-          <span>L’app te propose un cycle d’après ton profil et les règles d’entraînement. Tu le retouches ensuite.</span>
-        </button>
-        <button type="button" className="bouton" onClick={() => onChoisir('sur_mesure')}>
+        <button type="button" className="bouton principal" onClick={() => onChoisir('sur_mesure')}>
           <strong>Sur mesure</strong>
-          <span>Tu composes ton cycle toi-même, avec la banque d’exercices et les tiens.</span>
+          <span>Tu réponds à quelques questions, puis l’app te propose un plan d’après ton profil. Tu peux aussi partir d’un cycle vide.</span>
+        </button>
+        <button type="button" id="plan-avec-entraineur" className="bouton" onClick={() => onChoisir('entraineur')}>
+          <strong>Avec l’entraîneur</strong>
+          <span>Tu échanges avec Claude : l’app prépare ta demande, puis lit sa réponse. Tu gardes ce qui te convient.</span>
         </button>
       </div>
 

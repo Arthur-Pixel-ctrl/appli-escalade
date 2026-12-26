@@ -2,7 +2,7 @@ import { Feuille } from '../../composants/Feuille.tsx'
 import { RailBibliotheque } from '../../composants/RailBibliotheque.tsx'
 import type { ContexteFiltre, EntreeBibliotheque } from '../../donnees/bibliotheque/filtres.ts'
 
-// « Ajouter un exercice » (U-05, organisation-par-usage.md § 7.9) : le contenu du rail de la vue Semaine dans une feuille.
+// « Ajouter un exercice » (U-05, organisation-par-usage.md § 7.9) : la bibliothèque en raccourci dans une feuille.
 // Une fiche dont les prérequis manquent reste ajoutable : l'avertissement vient du moteur, rien ne bloque.
 // Le parent écrit dans le plan (file d'écriture du Plan) : cette feuille ne fait que choisir.
 export function AjouterExercice({ entrees, contexte, remplacerNom, onChoisir, onVoirFiche, onFermer }: {
@@ -16,8 +16,8 @@ export function AjouterExercice({ entrees, contexte, remplacerNom, onChoisir, on
 }) {
   return (
     <Feuille titre={remplacerNom === null ? 'Ajouter un exercice' : `Remplacer « ${remplacerNom} » par…`} onFermer={onFermer}>
-      <RailBibliotheque dansFeuille entrees={entrees} contexte={contexte} remplacementDe={remplacerNom}
-        onVoir={onVoirFiche} onAjouter={onChoisir} onAnnulerRemplacement={onFermer} />
+      <RailBibliotheque entrees={entrees} contexte={contexte} remplacementDe={remplacerNom}
+        onVoir={onVoirFiche} onAjouter={onChoisir} />
     </Feuille>
   )
 }

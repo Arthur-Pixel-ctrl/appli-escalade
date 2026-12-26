@@ -26,7 +26,7 @@ export function FicheProtocole({ entree, etat, onOuvrir }: { entree: EntreeBibli
 
       {/* Jamais cachée sans le dire : l'étiquette et sa raison restent à côté de la fiche. */}
       {entree.aLaMain !== undefined && (
-        <p className="texte-3 fiche-grille-raison">Ni le générateur ni l’assistant ne la proposent. Raison : {entree.aLaMain}</p>
+        <p className="texte-3 fiche-grille-raison">Ni l’app ni l’entraîneur ne la proposent. Raison : {entree.aLaMain}</p>
       )}
 
       {manques.length > 0 && (
@@ -35,10 +35,8 @@ export function FicheProtocole({ entree, etat, onOuvrir }: { entree: EntreeBibli
         </p>
       )}
       {contreIndications.length > 0 && (
-        // Pas de role="alert" : 60 fiches pourraient l'annoncer d'un coup. Le texte est lu avec la fiche.
-        <div className="signal-arret fiche-grille-arret">
-          <div className="avertissement-tete"><Icone nom="arret" /><strong>{texteContreIndication(contreIndications)}</strong></div>
-        </div>
+        // Pas de rôle annoncé : 60 fiches parleraient d'un coup. Le texte est lu avec la fiche.
+        <p className="information"><Icone nom="information" taille={20} /><strong>{texteContreIndication(contreIndications)}</strong></p>
       )}
 
       <p className="texte-3 fiche-grille-source">Source : {entree.source}</p>

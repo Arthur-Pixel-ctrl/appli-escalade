@@ -1,38 +1,12 @@
-// Fonctions pures du plan, partagées par le carrefour et la vue Semaine.
+// Fonctions pures du plan, partagées par la page Plan et ses fenêtres.
 // Rien ici n'écrit ni ne lit la base : l'écran lit, ces fonctions calculent (R-8, rien de calculable n'est stocké).
-import type {
-  Cycle, DateISO, NiveauDetail, ObjectifSpecifique, PartieSeance, PhaseCycle, SeancePlanifiee, SeanceRealisee,
-} from '../../donnees/modele.ts'
+import type { Cycle, DateISO, NiveauDetail, PartieSeance, PhaseCycle, SeancePlanifiee, SeanceRealisee } from '../../donnees/modele.ts'
 import { niveauAffiche } from '../../donnees/niveaux.ts'
-import { cycleTermine, remplacements, statutSeance, type StatutSeance } from '../../donnees/plan.ts'
+import { remplacements, statutSeance, type StatutSeance } from '../../donnees/plan.ts'
 import { partiesAffichees, recommandationAffichee, type FicheVerif, type ResumeSeance } from '../../regles/index.ts'
 import { formaterDuree } from '../Aujourdhui.outils.ts'
 import { nomDuJour } from './avertissementsPlan.ts'
-import { semaineDuJour } from './Plan.outils.ts'
 import { positionDeLaSemaine } from './VueSemaine.outils.ts'
-
-export type EtatTableau = 'aucun' | 'termine' | 'en_cours'
-
-/** Les trois états de O-02. « En cours » couvre aussi un cycle pas encore commencé (le plan est déjà là). */
-export function etatTableau(cycle: Cycle | undefined, aujourdhui: DateISO): EtatTableau {
-  if (!cycle) return 'aucun'
-  return cycleTermine(cycle, aujourdhui) ? 'termine' : 'en_cours'
-}
-
-export interface SemaineAffichee {
-  numero: number // 1 à 12
-  phase: 1 | 2 | 3
-  semaine: 1 | 2 | 3 | 4
-  /** Faux avant le début du cycle : on montre alors la semaine 1, à venir. */
-  commence: boolean
-}
-
-/** La semaine du jour ; avant le début du cycle, la semaine 1 (« Ouvrir la semaine 1 »). */
-export function semaineAffichee(cycle: Cycle, aujourdhui: DateISO): SemaineAffichee {
-  const position = semaineDuJour(cycle, aujourdhui)
-  if (position) return { numero: position.numero, phase: position.phase, semaine: position.semaine, commence: true }
-  return { numero: 1, phase: 1, semaine: 1, commence: false }
-}
 
 export interface LigneJour {
   seance: SeancePlanifiee
@@ -54,19 +28,6 @@ export function seancesDeLaSemaine(
     .map((seance) => ({ seance, statut: statutSeance(seance, realisees, aujourdhui, seances) }))
 }
 
-/** La prochaine séance à faire : la première, d'aujourd'hui ou après, ni faite ni sautée. */
-export function prochaineSeance(
-  seances: SeancePlanifiee[], realisees: SeanceRealisee[], aujourdhui: DateISO,
-): SeancePlanifiee | undefined {
-  return [...seances]
-    .sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0))
-    .find((s) => {
-      // Seuls les jours non passés comptent ici : la liste des séances ne change donc rien.
-      const statut = statutSeance(s, realisees, aujourdhui)
-      return statut === 'aujourdhui' || statut === 'a_venir'
-    })
-}
-
 /** Ce que la fiche « Prochaine séance » montre, selon le niveau affiché (R-9) : on lit, on ne change rien. */
 export type ContenuSeance =
   | { niveau: 'detaille'; lignes: { titre: string; dureeMin: number }[] }
@@ -82,15 +43,6 @@ export function contenuDeLaSeance(
   }
   if (niveau === 'grandes_lignes') return { niveau, parties: partiesAffichees(seance.solo, seance.qualite, fiches) }
   return { niveau, recommandation: recommandationAffichee(seance.solo, seance.qualite, seance.solo.durete, fiches) }
-}
-
-/** Les objectifs de la phase en cours (1 ou 2), dans leur ordre de création. */
-export function objectifsDeLaPhase(phases: PhaseCycle[], objectifs: ObjectifSpecifique[], ordre: number): ObjectifSpecifique[] {
-  const phase = phases.find((p) => p.ordre === ordre)
-  if (!phase) return []
-  return objectifs
-    .filter((o) => o.phaseId === phase.id && !o.supprimeLe)
-    .sort((a, b) => (a.creeLe < b.creeLe ? -1 : a.creeLe > b.creeLe ? 1 : 0))
 }
 
 // Les mots d'un plan qui change sans échec (H13) : jamais « manquée », « ratée », « échec » ni « en retard ».
@@ -109,7 +61,7 @@ export interface MarqueStatut {
 
 export const PHRASES_STATUT_SEMAINE: Record<Exclude<StatutMarque, 'remplacee'>, string> = {
   faite: 'La modifier ne change pas la séance enregistrée.',
-  sautee: 'Elle ne compte plus dans les avertissements de la semaine.',
+  sautee: 'Rien à rattraper : la suite du plan t’attend.',
   manquee: 'Rien à rattraper : la suite du plan t’attend.',
 }
 

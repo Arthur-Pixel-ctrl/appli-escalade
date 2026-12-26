@@ -1,8 +1,8 @@
 # Contexte de développement — Get me to 9a
 
-État au 08/12/2026. **Point d'entrée pour toute session de développement** : ce que l'app est aujourd'hui, comment elle est construite, où elle en est, et pourquoi elle est comme ça. Les détails font foi dans les documents cités ; ce fichier ne les remplace pas, il y mène.
+État au 26/12/2026. **Point d'entrée pour toute session de développement** : ce que l'app est aujourd'hui, comment elle est construite, où elle en est, et pourquoi elle est comme ça. Les détails font foi dans les documents cités ; ce fichier ne les remplace pas, il y mène.
 
-Les spécifications (`docs/specs/`, `docs/architecture-v2.md`) ont été réécrites à l'état actuel le 07/12 : elles décrivent l'app telle qu'elle est et ce qui est prévu, sans amendements. L'historique est dans Git et dans `docs/archives/`.
+Les spécifications (`docs/specs/`, `docs/architecture-v2.md`) ont été réécrites à l'état actuel le 07/12 : elles décrivent l'app telle qu'elle est et ce qui est prévu, sans amendements ; la refonte autour de la frise (26/12) y est reportée. L'historique est dans Git et dans `docs/archives/`.
 
 ---
 
@@ -18,11 +18,13 @@ Les spécifications (`docs/specs/`, `docs/architecture-v2.md`) ont été réécr
 | **Suivre** | Renseigner ses séances, pendant ou après coup ; voir sa progression |
 | **Préparer** | Construire son cycle avec l'entraîneur (« Proposer un plan », ou l'entraîneur virtuel : panneau « Entraîneur », copier-coller avec son compte Claude ou clé API en option, D-23) ou sur mesure (banque d'exercices, exercices perso, phases) |
 
-**Quatre destinations, les mêmes partout** : **Aujourd'hui** (accueil carrefour, séance du jour à un toucher, signaux d'arrêt de la semaine en tête) · **Plan** (vues Cycle, Phase, Semaine ; page de séance ; page Exercices) · **Progression** (séances faites, résumé de la semaine, « Renseigner une séance ») · **Profil** (toi, douleurs déclarées, règles, entraîneur, compte, données). Une séance prend tout l'écran, sans barre.
+**La frise est le centre de l’app** (H25, H26) : tout le calendrier sur une ligne, une case par jour, une couleur par type de séance et par cycle. On touche un jour, une semaine, une phase ou un cycle, et sa fenêtre s’ouvre.
 
-**Mise en page** : sous 1 024 px, une colonne, des replis, des pages et des feuilles ; au-dessus, plusieurs colonnes, des fiches et des panneaux. Barre en bas sous 600 px, en haut au-dessus. Sur téléphone, moins d'informations à la fois, le reste replié avec ses nombres ; **rien de ce qui touche à la sécurité n'est replié**.
+**Trois destinations, les mêmes partout** : **Plan** (l’app s’ouvre ici : la frise, la séance du jour, la semaine, Exercices, Entraîneur) · **Progression** (la même frise avec la charge de chaque semaine, les séances faites, « Renseigner une séance ») · **Profil** (toi, douleurs déclarées, règles, entraîneur, compte, données). Une séance prend tout l’écran, sans barre.
 
-Référence : `docs/specs/design/organisation-par-usage.md` (navigation, largeurs, règles d'UX RU-01 à RU-18, mots de l'écran § 11.1).
+**Mise en page** : sous 1 024 px, une colonne, des replis, des pages et des feuilles ; au-dessus, plusieurs colonnes, des fiches et des panneaux. Barre en bas sous 600 px, en haut au-dessus. Sur téléphone, moins d'informations à la fois, le reste replié avec ses nombres ; **« Stop, ça fait mal » n’est jamais replié pendant l’effort**.
+
+Référence : `docs/specs/design/organisation-par-usage.md` (navigation, largeurs, règles d'UX RU-01 à RU-18, mots de l’écran § 11.1) ; `docs/specs/design/refonte-frise.md` pour la page Plan, ses fenêtres et la séance libre.
 
 ## 2. Le modèle d'entraînement
 
@@ -40,8 +42,8 @@ Références : `docs/theorie-entrainement.md`, `docs/specs/entrainement/` (règl
 
 - **Avertir, jamais bloquer.** Aucun bouton n'est désactivé par un avertissement.
 - Règles du moteur de vérification (S, W, J, P) : 48 h entre deux séances maximales ; 2 séances de poutre intensives et 2 de bloc limite par semaine au plus ; 3 à 5 min entre efforts maximaux ; 1 séance de résistance en voie par semaine en profil bloc.
-- **Douleurs déclarées et datées** : seule source des règles de douleur (S-04 à S-06, J-03, J-05). Signaux d'arrêt toujours visibles en entier là où l'on agit ; regroupés dans les vues de plusieurs semaines.
-- « Stop, ça fait mal » toujours visible pendant une séance (64 px). Contrôles du jour (« Avant de commencer ») quel que soit l'endroit d'où l'on lance.
+- **Douleurs déclarées et datées** : seule source des règles de douleur (S-04 à S-06, J-03, J-05). Depuis le 26/12 (H28), les conseils du moteur, signaux d’arrêt compris, tiennent dans une ligne fermée, « À savoir », sur la page d’une séance ; aucun panneau rouge ni rappel avant de commencer.
+- « Stop, ça fait mal » toujours visible pendant l’effort (64 px, au pied de l’écran, H29). Les contrôles du jour (forme, 48 h, douleurs) sont dans « À savoir » de la séance du jour.
 - Les règles s'appliquent aussi à tout ce que propose l'assistant : il ne peut pas les contourner.
 
 ## 4. La technique
@@ -55,20 +57,21 @@ Références : `docs/theorie-entrainement.md`, `docs/specs/entrainement/` (règl
 | Moteur de séance | Indépendant de l'affichage (`src/moteur/`), pour une future montre (`docs/format-seance.md`) |
 | Moteur de vérification | Fonctions pures dans `src/regles/` |
 | Assistant IA | Par défaut, copier-coller avec le compte Claude de chacun : l'app prépare la demande, on recolle la réponse (H23). En option, clé API Claude gardée sur l'appareil, jamais synchronisée ; Haiku par défaut, Sonnet en option, coût estimé avant chaque demande |
-| Tests | Vitest (1 523 tests au 02/12) ; aucun `*.test.ts` hors de `src/` |
+| Tests | Vitest (environ 1 830 tests au 26/12) ; aucun `*.test.ts` hors de `src/` |
 | Publication | GitHub Actions → GitHub Pages à chaque enregistrement sur `main` |
 
 Référence : `docs/architecture-v2.md` (section 3 pour le modèle de données). Le nom du dépôt, l'adresse, la base Dexie et le projet Supabase gardent le nom `appli-escalade` : les données des téléphones en dépendent.
 
 ## 5. Le design
 
-Identité **« Topo »** : un carnet de salle. Fond magnésie à grain, encre presque noire, une seule couleur d'action (la résine, vert pétrole), titres gras et étroits, chiffres en chasse fixe, annotations sépia ; étiquette de voie, pastille de prise (seul endroit où les couleurs de blocs apparaissent), rubalise pour les avertissements. Fond clair ; thème sombre reporté. Variables de `src/index.css` seulement ; boutons de 48 px au moins ; un écran = une action principale ; chrono plein écran à fort contraste.
+Identité **« Topo »** : un carnet de salle. Fond magnésie à grain, encre presque noire, une seule couleur d'action (la résine, vert pétrole), titres gras et étroits, chiffres en chasse fixe, annotations sépia ; étiquette de voie, pastille de prise (seul endroit où les couleurs de blocs apparaissent), rubalise pour les rappels de sécurité et les erreurs. Fond clair ; thème sombre reporté. Variables de `src/index.css` seulement ; boutons de 48 px au moins ; un écran = une action principale ; chrono plein écran à fort contraste.
 
 Référence : `docs/specs/design/DESIGN.md`.
 
 ## 6. Où on en est
 
 - Phases 0 à 4 faites. **Phase 4 bis** (organisation par usage) codée et auditée ; corrections de l'audit (vague 4b.7) et reprise d'une séance interrompue (vague 4b.8) en ligne.
+- **Refonte autour de la frise (26/12)** : codée, auditée et mise en ligne ; reste à confirmer par Arthur « Stop » discret (H29).
 - Les mots d'un plan qui change sans sentiment d'échec (MOT-01, H13) sont en ligne depuis le 08/12.
 - **À faire, dans l'ordre** : la semaine réelle d'Arthur sur le téléphone seul (H9) ; la poutre au choix, la technique en phase 1 et la philosophie du cycle (PHI-01 à PHI-03, faites) ; puis la fin de la **phase 5** (l'entraîneur virtuel, D-23, est en ligne ; reste l'import d'un plan et la mise à jour des outils de développement ; audit de fin de phase).
 - Ensuite : phase 6 (bilans en courbes), phase 7 (mobilité et nutrition), phase 8 (Apple Watch, en option, décision séparée).
@@ -100,6 +103,7 @@ L'historique n'est gardé que pour expliquer les choix. Les documents d'origine 
 - **« Phase » et pas « bloc »** : pour ne pas confondre la période de 4 semaines avec un bloc d'escalade.
 - **Les douleurs datées** : sans date, une douleur ne peut déclencher ni le conseil « consulte au-delà de 3 semaines » (J-05) ni le signal d'arrêt S-06, et deux sources pour la même information prêtaient à confusion.
 - **Tout sur tous les appareils (pivot du 30/11)** : le plan v2 avait séparé l'ordinateur (organiser) et le téléphone (faire). Arthur a décidé de tout permettre partout et de découper l'app par ce qu'on veut faire maintenant, avec une seule navigation ; le téléphone reste lisible parce qu'il montre moins à la fois et replie le secondaire.
+- **Une seule page autour de la frise (26/12)** : Aujourd’hui, Cycle, Phase et Semaine montraient quatre fois le même plan, et une seule douleur déclarée remplissait l’écran de panneaux rouges. La frise montre tout d’un coup d’œil ; le détail s’ouvre au toucher.
 - **Une séance renseignée après coup compte** : sinon une séance faite sans l'app échapperait aux quotas et à la règle des 48 h.
 - **Reprendre une séance interrompue avant la semaine réelle** : si le téléphone ferme l'app (veille, appel, autre app), la séance est perdue et la seule parade est de la saisir après coup ; Arthur préfère ne pas commencer la semaine avec ce risque.
 

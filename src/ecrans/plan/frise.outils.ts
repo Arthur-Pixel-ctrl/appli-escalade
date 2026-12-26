@@ -1,8 +1,9 @@
 // Fonctions pures de la frise du plan : un calendrier sur une seule ligne, une colonne par semaine, une case par jour.
 // Rien n'est stocké : tout se calcule depuis les cycles, leurs séances et ce qui a été fait (R-8).
 import type { Cycle, DateISO, PhaseCycle, SeancePlanifiee, SeanceRealisee } from '../../donnees/modele.ts'
-import { ajouterJours, finCycle, statutSeance } from '../../donnees/plan.ts'
+import { ajouterJours, finCycle, remplacements, statutSeance } from '../../donnees/plan.ts'
 import { joursEntre } from '../../regles/base.ts'
+import { en1er } from './Plan.outils.ts'
 import { ETIQUETTES_STATUT, type LigneJour } from './seances.outils.ts'
 
 /** Un cycle avec son contenu, tel que la frise le montre. */
@@ -102,6 +103,22 @@ export function seancesParJour(plans: PlanDeCycle[], realisees: SeanceRealisee[]
   return parJour
 }
 
+/** La séance qu'une case montre quand le jour en a deux : la première qui reste à faire, sinon la première. */
+export const ligneDeLaCase = (lignes: LigneJour[]): LigneJour | undefined =>
+  lignes.find((l) => l.statut === 'aujourdhui' || l.statut === 'a_venir') ?? lignes[0]
+
+/**
+ * Les jours sans séance prévue où l'on a quand même grimpé : une séance réalisée hors plan.
+ * Une séance libre qui remplace une séance prévue est déjà montrée par la case « remplacée » : pas deux fois.
+ */
+export function seancesLibresParJour(plans: PlanDeCycle[], realisees: SeanceRealisee[], aujourdhui: DateISO): Map<DateISO, SeanceRealisee> {
+  const prevus = new Set(plans.flatMap((p) => p.seances.map((s) => s.date)))
+  const remplacantes = new Set(plans.flatMap((p) => [...remplacements(p.seances, realisees, aujourdhui).values()].map((r) => r.id)))
+  return new Map(realisees
+    .filter((r) => !r.supprimeLe && r.seancePlanifieeId === undefined && !prevus.has(r.date) && !remplacantes.has(r.id))
+    .map((r) => [r.date, r]))
+}
+
 /** Ce que la fenêtre montre : une séance, ou un jour de repos. */
 export type Ouverture = { seanceId: string } | { date: DateISO }
 
@@ -119,13 +136,13 @@ export function voisines(parJour: Map<DateISO, LigneJour[]>, ouverture: Ouvertur
 const jourLong = new Intl.DateTimeFormat('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' })
 export function jourEnLettres(date: DateISO): string {
   const [a, m, j] = date.split('-').map(Number)
-  return jourLong.format(new Date(a, m - 1, j))
+  return en1er(jourLong.format(new Date(a, m - 1, j)))
 }
 
 /** Ce qu'un lecteur d'écran dit d'une case : la couleur seule ne lui dirait rien. */
-export function libelleCase(date: DateISO, lignes: LigneJour[], aujourdhui: DateISO): string {
+export function libelleCase(date: DateISO, lignes: LigneJour[], aujourdhui: DateISO, libre = false): string {
   const jour = `${jourEnLettres(date)}${date === aujourdhui ? ', aujourd’hui' : ''}`
-  if (lignes.length === 0) return `${jour}, repos`
+  if (lignes.length === 0) return `${jour}, ${libre ? 'Séance libre, faite' : 'repos'}`
   return `${jour}, ${lignes.map(({ seance, statut }) => (
     statut === 'aujourdhui' ? seance.solo.nom : `${seance.solo.nom}, ${ETIQUETTES_STATUT[statut].toLowerCase()}`
   )).join(', puis ')}`

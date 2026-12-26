@@ -47,6 +47,14 @@ export function Profil({ profil, onEnregistrer, onMisesEnGarde, onDonneesImporte
   const [douleurs, setDouleurs] = useState<DouleurDeclaree[] | null>(null)
   const [erreurDouleurs, setErreurDouleurs] = useState('')
   const [declaration, setDeclaration] = useState(false)
+  // Au retour de la déclaration, le focus revient au bouton qui l'a ouverte (RU-14) : l'écran l'avait remplacé.
+  const boutonDouleur = useRef<HTMLButtonElement>(null)
+  const revientDeDouleur = useRef(false)
+  useEffect(() => {
+    if (declaration || !revientDeDouleur.current) return
+    revientDeDouleur.current = false
+    boutonDouleur.current?.focus()
+  }, [declaration])
   const [aResoudre, setAResoudre] = useState<DouleurDeclaree | null>(null)
   const relireDouleurs = useCallback(() => {
     lireDouleursOuvertes(jourLocal()).then((d) => { setDouleurs(d); setErreurDouleurs('') }).catch(() => setErreurDouleurs('Tes douleurs n’ont pas pu être lues. Réessaie.'))
@@ -90,13 +98,15 @@ export function Profil({ profil, onEnregistrer, onMisesEnGarde, onDonneesImporte
   }
 
   // Déclarer une douleur : l'écran prend la place du profil (une douleur peut arriver hors séance).
-  if (declaration) return <DeclarerDouleur date={jourLocal()} onFini={() => { setDeclaration(false); relireDouleurs() }} />
+  if (declaration) return <DeclarerDouleur date={jourLocal()} onFini={() => { revientDeDouleur.current = true; setDeclaration(false); relireDouleurs() }} />
 
   const resume = resumeProfil(profil)
   return (
-    <main className="ecran profil">
-      <h1 className="titre moyen">Profil</h1>
-      {resume && <p className="texte-2">{resume}</p>}
+    <main className="ecran serre profil">
+      <header className="entete-page">
+        {resume && <p className="mention">{resume}</p>}
+        <h1 className="titre moyen">Profil</h1>
+      </header>
       <div className="profil-corps">
         <div className="profil-principal" id="section-profil">
           <Repli titre="Mon profil" resume={resumeChampsACompleter(champsACompleter(profil))}>
@@ -105,12 +115,12 @@ export function Profil({ profil, onEnregistrer, onMisesEnGarde, onDonneesImporte
         </div>
         <div className="profil-sections">
 
-          {/* Jamais repliée (RU-04) : une douleur déclarée change les avertissements du plan. */}
+          {/* Jamais repliée (RU-04) : une douleur déclarée compte quand l'app propose un plan. */}
           {/* (UX-01, 13/12) Sans douleur, une seule ligne ; avec des douleurs ouvertes, la liste entière et son explication. */}
           <section className={douleurs && douleurs.length > 0 ? 'pile-large' : 'profil-douleurs-vide'} id="section-douleurs" aria-labelledby="titre-douleurs">
             <h2 id="titre-douleurs" className="sous-titre">Douleurs</h2>
             {douleurs && douleurs.length > 0 && (
-              <p className="texte-3">Tant qu’elle n’est pas marquée comme résolue, une douleur déclarée compte dans les avertissements de ton plan et du jour.</p>
+              <p className="texte-3">Tant qu’elle n’est pas marquée comme résolue, une douleur déclarée compte quand l’app te propose un plan et dans les conseils « À savoir » de tes séances.</p>
             )}
             {douleurs && douleurs.length === 0 && <p className="texte-2">Aucune en ce moment.</p>}
             {douleurs?.map((d) => (
@@ -123,7 +133,7 @@ export function Profil({ profil, onEnregistrer, onMisesEnGarde, onDonneesImporte
               </div>
             ))}
             {erreurDouleurs && <p className="texte-3" role="alert">{erreurDouleurs}</p>}
-            <button className={douleurs && douleurs.length > 0 ? 'bouton-second' : 'bouton-texte bouton-aligne'} onClick={() => setDeclaration(true)}>Déclarer une douleur</button>
+            <button className={douleurs && douleurs.length > 0 ? 'bouton-second' : 'bouton-texte bouton-aligne'} ref={boutonDouleur} onClick={() => setDeclaration(true)}>Déclarer une douleur</button>
             <Confirmation
               ouverte={aResoudre !== null}
               titre="Douleur résolue ?"

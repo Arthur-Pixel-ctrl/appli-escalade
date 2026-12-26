@@ -29,18 +29,22 @@ function PastilleFamille({ famille }: { famille: FamilleSeance }) {
   return <PastilleSeance qualite={FAMILLES.find((f) => f.id === famille)!.qualites[0]} />
 }
 
-// « Légende » : comment lire une case, une semaine, un mois. Une feuille, ouverte à la demande.
+/** Dite sous la frise jusqu’à la première fenêtre ouverte, puis en tête de « Légende ». */
+export const PHRASE_TOUCHER_LA_FRISE = 'Touche un jour, une semaine ou une phase pour l’ouvrir.'
+
+// « Légende » : comment lire une case, et ce qu'on peut toucher. Une feuille, ouverte à la demande.
 export function LireLeCalendrier({ onFermer }: { onFermer: () => void }) {
   return (
-    <Feuille titre="Lire le calendrier" onFermer={onFermer}>
+    <Feuille titre="Légende" onFermer={onFermer}>
+      <p>{PHRASE_TOUCHER_LA_FRISE}</p>
       <ul className="legende-plan">
         <li><PastilleSeance qualite="technique" statut="faite" /><span><strong>Pleine</strong> : séance faite.</span></li>
         <li><PastilleSeance qualite="technique" statut="a_venir" /><span><strong>Claire</strong> : séance à venir.</span></li>
         <li><PastilleSeance qualite="technique" statut="manquee" /><span><strong>Contour</strong> : pas faite ou sautée. Rien à rattraper.</span></li>
         <li><PastilleSeance qualite="technique" statut="remplacee" /><span><strong>Moitié</strong> : remplacée par une séance libre.</span></li>
+        <li><span className="pastille-seance case-libre" aria-hidden="true" /><span><strong>Couleur encre</strong> : séance libre, un jour où rien n’était prévu.</span></li>
         <li><PastilleFamille famille="endurance" /><span><strong>Deux nuances</strong> : la claire pour la résistance (efforts durs, de 20 secondes à 3 minutes), la foncée pour l’endurance (efforts longs et faciles).</span></li>
         <li><span className="legende-hachures" aria-hidden="true" /><span><strong>Trait hachuré</strong> : semaine allégée.</span></li>
-        <li><span className="numero-arret" aria-hidden="true">7</span><span><strong>Numéro souligné</strong> : la semaine porte un signal d’arrêt.</span></li>
       </ul>
       <p className="texte-3">Une colonne est une semaine, du lundi au dimanche. Le fond change un peu d’un mois à l’autre.</p>
     </Feuille>

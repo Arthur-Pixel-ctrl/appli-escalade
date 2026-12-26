@@ -139,6 +139,7 @@ h1[tabindex="-1"]:focus-visible, h2[tabindex="-1"]:focus-visible { outline: none
 /* Boutons en texte souligné (hérite la couleur : fonctionne aussi sur le chrono) */
 .bouton-texte, .bouton-discret { min-height: 48px; padding: 0 8px; font-size: 15px; font-weight: 700; color: inherit; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
 .bouton-texte { width: 100%; text-align: center; }
+.bouton-discret { min-width: 48px; }
 .ligne.haute { min-height: 64px; }
 
 /* Lignes : filet en haut ; seule une ligne-bouton a un chevron et réagit au survol */
@@ -166,16 +167,11 @@ button.ligne::after { content: ''; position: absolute; right: 6px; top: 50%; wid
 .jour.aujourdhui { padding-bottom: 4px; }
 .marque { display: block; }
 .marque.point { width: 12px; height: 12px; background: var(--accent); border-radius: 2px; }
-.marque.tiret { width: 12px; height: 2px; background: var(--texte-3); }
 
 /* Fiche de la séance du jour : en-tête et aperçu des étapes */
 .fiche-tete { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 12px; padding-top: 6px; }
 .etapes-apercu { margin: 0; padding: 0; list-style: none; }
 .etapes-apercu li { display: grid; grid-template-columns: 24px 1fr auto; align-items: center; gap: 12px; min-height: 44px; border-top: 1px solid var(--filet); font-size: 15px; font-weight: 500; }
-
-/* Bouton avec libellés à gauche et icône à droite */
-.bouton.avec-icone { flex-direction: row; align-items: center; justify-content: space-between; gap: 12px; }
-.bouton-libelles { display: flex; flex-direction: column; gap: 2px; }
 
 /* Cartes : simple, fiche (étiquette de voie à deux vis) */
 .carte { padding: 16px; border: 1px solid var(--filet); border-radius: var(--rayon-carte); background: var(--surface); }
@@ -221,10 +217,9 @@ button.ligne::after { content: ''; position: absolute; right: 6px; top: 50%; wid
 .chrono-nombre.extra-long { font-size: min(30vw, 120px); } /* « 100:00 » et plus */
 .chrono-sous { font-size: 20px; font-weight: 700; }
 .chrono-suite { text-align: center; font-family: var(--police-fixe); font-size: 16px; font-weight: 600; }
-.chrono-actions { display: grid; grid-template-columns: 2fr 1fr; gap: 10px; padding-bottom: 4px; }
-/* Pause / Reprendre : couleurs de la phase inversées. « Stop » est le bouton .arret commun, identique dans les trois phases. */
+.chrono-actions { display: grid; gap: 10px; padding-bottom: 4px; }
+/* Pause / Reprendre : couleurs de la phase inversées. « Stop » est le bouton .stop-discret, identique dans les trois phases. */
 .bouton-chrono { min-height: 76px; border-radius: var(--rayon-bouton); font-size: 22px; font-weight: 700; text-align: center; border: 2px solid var(--phase-texte, var(--texte)); background: var(--phase-texte, var(--texte)); color: var(--phase-fond, var(--fond)); }
-.chrono-actions .bouton.arret { min-height: 76px; padding: 8px; font-size: 16px; font-weight: 700; line-height: 1.2; }
 /* Pause : rubalise de 14 px en haut de l'écran, le décor ne porte pas le sens (le mot « En pause » est écrit). */
 .chrono-rubalise { position: absolute; top: 0; left: 0; right: 0; height: 14px; background: repeating-linear-gradient(-45deg, var(--rubalise-avertissement) 0 12px, var(--texte) 12px 24px); }
 .chrono.en-pause { padding-top: calc(36px + env(safe-area-inset-top)); }
@@ -258,11 +253,9 @@ button.ligne::after { content: ''; position: absolute; right: 6px; top: 50%; wid
 .deux-boutons.egaux .bouton { padding: 10px 8px; }
 .ecran .bas { margin-top: auto; }
 [hidden] { display: none !important; }
-/* Stop, ça fait mal : collé en haut de l'écran de séance, toujours à portée du pouce.
-   64 px : action de séance, doigts magnésiés (RU-02, audit de fin de phase 4 bis, M-10). */
-.stop-seance { position: sticky; top: 0; z-index: 2; min-height: 64px; }
-/* (H22) Séance libre et en groupe : le même geste, en bouton second brique, au pied de l'écran. */
-.bouton-second.stop-discret { flex: none; color: var(--arret); border-color: var(--arret); }
+/* « Stop, ça fait mal » : bouton second brique au pied de l'écran, collé en bas pour rester visible sans défiler.
+   64 px : action de séance, doigts magnésiés (RU-02). Fond plein : rien ne se lit au travers, même sur le chrono. */
+.bouton-second.stop-discret { position: sticky; bottom: calc(8px + env(safe-area-inset-bottom)); z-index: 2; flex: none; min-height: 64px; color: var(--arret); border-color: var(--arret); background: var(--surface); }
 .essais { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .essais .bouton-second { grid-column: 1 / -1; }
 .grand-chiffre { font-family: var(--police-fixe); font-size: 30px; font-weight: 700; line-height: 1.1; }
@@ -284,8 +277,10 @@ button.ligne::after { content: ''; position: absolute; right: 6px; top: 50%; wid
 .choix.cinq { grid-template-columns: repeat(5, 1fr); }
 .choix.trois { grid-template-columns: repeat(3, 1fr); }
 .choix.deux { grid-template-columns: repeat(2, 1fr); }
-.choix.sept { grid-template-columns: repeat(7, 1fr); }
+/* Les sept jours : quatre par ligne quand l'écran est étroit, pour garder des cibles de 48 px. */
+.choix.sept { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .choix.sept button { padding: 0 2px; font-size: 14px; }
+@media (min-width: 600px) { .choix.sept { grid-template-columns: repeat(7, minmax(0, 1fr)); } }
 .choix.cinq button { font-size: 17px; }
 
 /* Débrief et historique */
@@ -357,7 +352,7 @@ form.pile-large { gap: 24px; }
 .bandeau { width: 100%; min-height: 48px; padding: calc(8px + env(safe-area-inset-top)) 20px 8px; background: var(--accent); color: var(--sur-accent); font-size: 14px; font-weight: 500; text-align: center; }
 .bandeau.hors-ligne { background: var(--texte); color: var(--fond); }
 .bandeau + .ecran { padding-top: 24px; }
-/* Aujourd'hui : mention de synchro à côté de la date ; invitation à créer un compte (dans le flux, masquable, jamais par-dessus une action) */
+/* En-tête du Plan : mention de synchro à côté de la date ; invitation à créer un compte (dans le flux, masquable, jamais par-dessus une action) */
 .ligne-date { display: flex; flex-wrap: wrap; justify-content: space-between; column-gap: var(--espace-3); }
 .invitation-compte { display: flex; align-items: stretch; border: 2px solid var(--filet-fort); border-radius: var(--rayon-controle); background: var(--surface); }
 .invitation-texte { flex: 1; min-height: 48px; padding: var(--espace-2) var(--espace-4); font-size: 15px; font-weight: 600; text-align: left; color: var(--texte); }
@@ -399,15 +394,7 @@ form.pile-large { gap: 24px; }
 
 .case { display: flex; align-items: center; gap: var(--espace-3); min-height: 48px; font-size: 16px; font-weight: 600; }
 .case input { flex: none; width: 24px; height: 24px; accent-color: var(--texte); }
-
-/* Plan sur large : vue 12 semaines (D-14), bande S1 à S12 et fenêtre « Nouveau cycle ». */
-.plan-vue { display: flex; flex-direction: column; gap: var(--espace-5); }
-.plan-entete-ligne { display: flex; align-items: center; flex-wrap: wrap; gap: var(--espace-3); }
 .plan-objectif { grid-column: 1 / -1; }
-.plan-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: var(--espace-3); }
-.plan-actions .bouton-second { flex: none; width: auto; padding: 0 var(--espace-4); }
-.plan-actions .bouton { width: auto; min-width: 280px; }
-.plan-selecteur .choix { max-width: 420px; }
 .choix.quatre { grid-template-columns: repeat(4, 1fr); }
 .choix button:disabled { background: var(--surface-creuse); color: var(--texte-3); border-style: dashed; cursor: default; }
 .annotation { font-family: var(--police-main); font-size: 20px; line-height: 1.2; color: var(--annotation); }
@@ -440,7 +427,6 @@ form.pile-large { gap: 24px; }
 .pastille-seance.case-remplacee, .frise-case.case-remplacee::before { background: linear-gradient(135deg, var(--seance) 50%, var(--seance-claire) 50.5%); }
 
 .phase-colonne { min-width: 0; }
-.plan-semaines { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; }
 .semaine-ligne { display: flex; flex-direction: column; gap: var(--espace-2); padding: var(--espace-3) 0; border-top: 1px solid var(--filet); }
 .semaine-ligne.allegee { background: repeating-linear-gradient(-45deg, transparent 0 6px, var(--surface-creuse) 6px 7px); padding-inline: var(--espace-2); }
 .semaine-ligne.en-cours { border-top: 3px solid var(--accent); }
@@ -486,13 +472,7 @@ form.pile-large { gap: 24px; }
 .seance-nom { font-size: 14px; font-weight: 700; line-height: 1.2; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .seance-contenu { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; }
 .seance-etiquette .bouton-discret { min-height: 48px; padding: 0; text-align: left; font-size: 13px; }
-.menu-case { position: absolute; right: 2px; bottom: 2px; }
 .menu-case-bouton { width: 48px; min-height: 48px; border: 0; background: transparent; color: var(--texte); font-size: 20px; font-weight: 800; }
-.menu-case-liste { position: absolute; z-index: 5; bottom: 100%; left: 0; min-width: 220px; margin: 0; padding: var(--espace-1); list-style: none; background: var(--surface); border: 2px solid var(--texte); border-radius: var(--rayon-controle); }
-.menu-case-liste.droite { left: auto; right: 0; }
-.menu-case-liste button { width: 100%; min-height: 48px; padding: 0 var(--espace-3); border: 0; background: transparent; color: var(--texte); font-size: 15px; font-weight: 600; text-align: left; }
-.menu-case-liste button:disabled { color: var(--texte-3); }
-@media (hover: hover) { .menu-case-liste button:not(:disabled):hover { background: var(--surface-creuse); } }
 .phase-recopier { width: auto; align-self: flex-start; padding: 0 var(--espace-4); }
 
 /* Bibliothèque sur large (D-11) : colonne de filtres de 280 px, grille de fiches (3 colonnes dès 1280 px, 2 en dessous). */
@@ -523,8 +503,6 @@ form.pile-large { gap: 24px; }
 .fiche-grille-etiquettes { display: flex; flex-wrap: wrap; gap: var(--espace-1) var(--espace-2); margin: 0; padding: 0; list-style: none; }
 .fiche-grille-raison, .fiche-grille-source { margin: 0; overflow-wrap: anywhere; }
 .fiche-grille-prerequis { margin: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--espace-2); }
-.fiche-grille-arret { padding-top: var(--espace-2); padding-bottom: var(--espace-2); }
-.fiche-grille-arret .avertissement-tete { font-size: 14px; }
 .bouton-texte.fiche-grille-details { width: auto; align-self: flex-start; padding: 0; text-align: left; }
 /* Toute la fiche ouvre le panneau : la zone du bouton couvre la carte, et l'anneau de focus entoure la carte. */
 .fiche-grille-details::after { content: ''; position: absolute; inset: 0; }
@@ -557,7 +535,6 @@ form.pile-large { gap: 24px; }
 .fiche-detail-prerequis { display: flex; align-items: baseline; gap: var(--espace-3); }
 .fiche-detail-prerequis .etiquette { flex: none; }
 .bouton-texte.fiche-detail-retour { width: auto; align-self: flex-start; padding: 0; }
-.fiche-detail-arret { padding-top: var(--espace-2); padding-bottom: var(--espace-2); }
 .fiche-detail-lien { display: inline-flex; align-items: center; min-height: 48px; color: var(--texte); font-weight: 600; }
 
 /* Aperçu du chrono : plein écran au-dessus du panneau (dans le même <dialog>), avec un bandeau qui dit que ce n'est pas une séance. */
@@ -570,7 +547,6 @@ form.pile-large { gap: 24px; }
 .semaine-ouvrir { width: auto; align-self: flex-start; padding: 0; text-align: left; }
 .semaine-corps { display: grid; grid-template-columns: 312px minmax(0, 1fr); gap: var(--espace-5); align-items: start; }
 .rail { position: sticky; top: var(--espace-4); display: flex; flex-direction: column; gap: var(--espace-3); max-height: calc(100vh - 64px - 2 * var(--espace-4)); overflow-y: auto; padding: 2px 4px 2px 2px; }
-.rail-titre { margin: 0; }
 .rail-filtres { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--espace-2); }
 .rail-compteur { margin: 0; font-size: 15px; }
 .rail-liste { display: flex; flex-direction: column; gap: var(--espace-3); margin: 0; padding: 0 var(--espace-1) var(--espace-2) 0; list-style: none; }
@@ -581,11 +557,9 @@ form.pile-large { gap: 24px; }
 .rail-actions .bouton-second { flex: none; width: auto; min-height: 48px; padding: 0 var(--espace-3); box-shadow: none; }
 .rail-actions .bouton-texte { width: auto; padding: 0; }
 .rail-vider { width: auto; align-self: flex-start; padding: 0; }
-.rail-remplacement { align-items: center; justify-content: space-between; padding: var(--espace-2); border: 2px dashed var(--accent); border-radius: var(--rayon-controle); background: var(--accent-doux); color: var(--texte); }
 .bouton-texte.bouton-en-ligne { display: inline; width: auto; min-height: 48px; padding: 0 var(--espace-1); }
 /* Un bouton texte aligné à gauche, à la largeur de son texte (« Ajouter un objectif », « Changer les phases »). */
 .bouton-texte.bouton-aligne { width: auto; align-self: flex-start; justify-self: start; padding-left: 0; }
-.avertissement-ligne { max-width: 640px; }
 .semaine-colonne { min-width: 0; }
 .semaine-resume { display: flex; align-items: flex-end; justify-content: space-between; flex-wrap: wrap; gap: var(--espace-3); }
 .semaine-resume .titre { margin: 0; }
@@ -593,12 +567,6 @@ form.pile-large { gap: 24px; }
 .semaine-navigation { display: flex; flex-wrap: wrap; gap: var(--espace-3); }
 .semaine-navigation .bouton-second { flex: none; width: auto; padding: 0 var(--espace-4); }
 .semaine-jours { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; }
-.jour-ligne { display: grid; grid-template-columns: 72px minmax(0, 1fr); gap: var(--espace-3); padding: var(--espace-3) 0; border-top: 1px solid var(--filet-fort); }
-.jour-ligne.aujourdhui .jour-nom { box-shadow: inset 3px 0 0 var(--accent); padding-left: var(--espace-2); }
-.jour-nom { display: flex; flex-direction: column; gap: 2px; }
-.jour-repos { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--espace-2); min-height: 56px; padding: 0 var(--espace-3); border: 1.5px dashed var(--filet-fort); border-radius: var(--rayon-controle); background: var(--surface-creuse); }
-.jour-actions { display: flex; flex-wrap: wrap; gap: var(--espace-2) var(--espace-4); }
-.jour-actions .bouton-texte { width: auto; }
 
 /* Fiche de séance */
 .fiche-seance { display: flex; flex-direction: column; gap: var(--espace-4); }
@@ -609,11 +577,8 @@ form.pile-large { gap: 24px; }
 .fiche-seance-reglages { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: var(--espace-4); align-items: start; }
 .etapes-liste { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; }
 .etape-ligne { display: grid; grid-template-columns: 24px minmax(0, 1fr) auto auto; align-items: center; gap: var(--espace-3); min-height: 56px; padding: var(--espace-2) 0; border-top: 1px solid var(--filet); }
-.etape-ligne.a-remplacer { outline: 2px dashed var(--accent); outline-offset: 2px; }
 .etape-corps { display: flex; flex-direction: column; gap: var(--espace-1); min-width: 0; }
 .etape-titre { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
-.menu-etape { position: relative; right: auto; bottom: auto; }
-.menu-etape .menu-case-liste { top: 100%; bottom: auto; }
 .objectif-groupe { display: flex; flex-direction: column; gap: var(--espace-3); margin: 0; padding: var(--espace-3); border: 2px solid var(--filet-fort); border-radius: var(--rayon-controle); min-width: 0; }
 .objectif-grille { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--espace-3); }
 .objectif-couleur { display: flex; align-items: center; gap: var(--espace-2); }
@@ -643,56 +608,12 @@ form.pile-large { gap: 24px; }
 .biblio-cree { margin: 0; padding: var(--espace-3) var(--espace-4); border-left: 4px solid var(--accent); background: var(--surface-creuse); }
 @media (max-width: 1199px) { .perso-corps { grid-template-columns: 1fr; } .perso-apercu { position: static; } }
 .perso-essai { width: auto; align-self: flex-start; padding: 0 var(--espace-4); }
-
-/* Glisser-déposer du plan (D-17) */
-.poignee { display: inline-flex; align-items: center; justify-content: center; min-width: 32px; min-height: 48px; color: var(--texte-3); font-size: 22px; line-height: 1; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
 .rail-fiche { position: relative; }
-.rail-poignee { position: absolute; top: 0; right: 0; }
-.glissable { cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
-.glisse-source { opacity: 0.55; outline: 2px solid var(--accent); outline-offset: -2px; }
-body.glisse-en-cours, body.glisse-en-cours * { user-select: none; -webkit-user-select: none; cursor: grabbing; }
-.glisse-fantome { position: fixed; z-index: 100; max-width: 260px; padding: var(--espace-2) var(--espace-3); border: 2px solid var(--accent); border-radius: var(--rayon-carte); background: var(--surface); color: var(--texte); font-weight: 700; box-shadow: var(--ombre-flottante); transform: translate(12px, 12px) scale(1.02); pointer-events: none; }
-.zone-valable { border: 2px dashed var(--accent); border-radius: var(--rayon-controle); background: var(--accent-doux); }
-.etape-ligne.zone-valable { padding-inline: var(--espace-2); }
-.zone-survolee { outline: 3px solid var(--accent); outline-offset: 2px; }
-/* Le texte d'une zone se superpose : s'il prenait de la place, la page bougerait sous le doigt pendant le glisser. */
-.zone-valable { position: relative; }
-.zone-texte { position: absolute; z-index: 1; margin: 0; color: var(--texte); font-size: 14px; font-weight: 700; background: var(--accent-doux); pointer-events: none; }
-.jour-repos .zone-texte { inset: 0; display: flex; align-items: center; justify-content: center; padding: var(--espace-2); text-align: center; }
-.fiche-seance > .zone-texte { top: 0; left: 0; right: 0; padding: var(--espace-3); }
-.etape-ligne .zone-texte { top: 50%; right: var(--espace-2); max-width: 55%; transform: translateY(-50%); padding: var(--espace-1) var(--espace-2); font-size: 13px; text-align: right; }
-.case-jour .zone-texte { inset: 0; padding: var(--espace-1); font-size: 12px; }
-/* Mouvement réduit : ni ombre flottante ni agrandissement, le contour résine suffit. */
-@media (prefers-reduced-motion: reduce) {
-  .glisse-fantome { box-shadow: none; transform: translate(12px, 12px); }
-}
 /* Numéro et poignée d'une étape côte à côte (la poignée n'apparaît qu'à partir de deux étapes). */
 .etape-ligne { grid-template-columns: auto minmax(0, 1fr) auto auto; }
 .etape-tete { display: flex; align-items: center; gap: var(--espace-1); min-width: 24px; }
-
-/* Avertissements du plan en direct (D-18) : ambre pour avertir, brique pour arrêter ; jamais de bouton désactivé. */
-.repere-avertissements { display: inline-flex; align-items: center; gap: var(--espace-1); padding: 0 var(--espace-2); min-height: 24px; border-radius: var(--rayon-etiquette); background: var(--avertissement-fond); color: var(--avertissement); font-size: 14px; font-weight: 700; border: 1px solid var(--rubalise-avertissement); }
-.repere-avertissements svg { flex: none; }
-.fiche-seance.avertie { border-left: 6px solid var(--rubalise-avertissement); }
-.etape-ligne.fautive { background: var(--avertissement-fond); box-shadow: inset 4px 0 0 var(--rubalise-avertissement); padding-inline: var(--espace-2); }
-.etape-avertissements { margin-top: var(--espace-2); }
 .case-jour.case-avertie { box-shadow: inset 0 -4px 0 var(--rubalise-avertissement); background: var(--avertissement-fond); }
-.case-jour.case-avertie > .repere-avertissements { position: absolute; top: var(--espace-1); right: var(--espace-1); z-index: 1; }
-.phase-tableau th[scope="row"] .repere-avertissements { margin-top: var(--espace-1); }
-.semaine-ligne.avertie { border-top-color: var(--rubalise-avertissement); }
 .semaine-avertissements .surtitre { display: flex; align-items: center; gap: var(--espace-2); }
-.avertissement-resume { display: flex; flex-wrap: wrap; align-items: center; gap: var(--espace-2) var(--espace-3); margin: 0; padding: var(--espace-2) var(--espace-3); border-left: 4px solid var(--rubalise-avertissement); background: var(--avertissement-fond); font-size: 15px; color: var(--texte-2); }
-.avertissement-resume svg { color: var(--avertissement); flex: none; }
-.avertissement-resume .bouton-discret { padding: 0 var(--espace-2); }
-/* Replié par « Je garde ce choix » : une seule ligne, discrète, mais toujours comptée dans les résumés. */
-.avertissement-replie { display: flex; flex-wrap: wrap; align-items: center; gap: var(--espace-2) var(--espace-3); padding: var(--espace-1) var(--espace-3); border-left: 4px solid var(--rubalise-avertissement); font-size: 14px; color: var(--texte-2); }
-.avertissement-replie svg { color: var(--avertissement); flex: none; }
-.avertissement-replie-texte { flex: 1; min-width: 0; }
-.avertissement-replie .bouton-discret { padding: 0 var(--espace-2); }
-.resume-avertissements { display: flex; align-items: center; gap: var(--espace-2); color: var(--avertissement); }
-.repere-lie { margin: 0; }
-
-.liste-lignes { margin: 0; padding: 0; list-style: none; }
 /* D-26 : niveaux de la fiche de séance (simple, grandes lignes, détaillé). */
 .fiche-seance-niveau { margin: 0; padding: 0; border: 0; min-width: 0; }
 .fiche-seance-niveau .choix button { min-height: 56px; padding: var(--espace-2) var(--espace-3); }
@@ -713,21 +634,15 @@ body.glisse-en-cours, body.glisse-en-cours * { user-select: none; -webkit-user-s
 .choix-exercice-ligne { display: flex; align-items: center; justify-content: space-between; gap: var(--espace-3); }
 .choix-exercice-texte { min-width: 0; }
 .choix-exercice-ligne .bouton-second { flex: none; width: auto; min-height: 48px; padding: 0 var(--espace-4); box-shadow: none; }
-.avertissement-suite, .etapes-vides-actions { display: flex; flex-wrap: wrap; gap: var(--espace-3); }
-.avertissement-suite .bouton-texte { width: auto; }
+.etapes-vides-actions { display: flex; flex-wrap: wrap; gap: var(--espace-3); }
 .etapes-vides-actions .bouton-second { flex: none; width: auto; padding: 0 var(--espace-4); }
-
-/* Repère d'un signal d'arrêt (vues Phase et 12 semaines) : couleur et forme « arrêt », pas le triangle ambre. */
-.repere-avertissements.repere-arret { background: var(--arret-fond); color: var(--arret); border-color: var(--rubalise-arret); }
 .case-jour.case-arret { box-shadow: inset 0 -4px 0 var(--rubalise-arret); background: var(--arret-fond); }
-.semaine-ligne.avertie.arret { border-top-color: var(--rubalise-arret); }
 
 /* D-22 · Aujourd’hui et le plan : récapitulatif de la semaine */
 .recommandation { font-family: var(--police-titre); font-size: 22px; font-weight: 700; line-height: 1.2; }
 .jour.manque, .jour.remplace, .jour.saute { color: var(--texte-3); }
 .jour.manque { border-style: dashed; }
 .bouton-discret.retour { align-self: flex-start; padding-left: 0; }
-.semaine-jours .jour-ligne .pile .bouton { min-height: 64px; }
 
 /* D-27 · Séance en bref : chrono libre, parties cochables, rappels */
 .chrono-libre { display: flex; flex-direction: column; gap: var(--espace-3); }
@@ -792,3 +707,6 @@ body.glisse-en-cours, body.glisse-en-cours * { user-select: none; -webkit-user-s
   dialog.plein-ecran-etroit, .confirmation.plein-ecran-etroit { inset: 0; border: 0; width: 100%; max-width: none; height: 100dvh; max-height: none; margin: 0; padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); border-radius: 0; background: var(--fond); overflow-y: auto; }
   dialog.plein-ecran-etroit .fiche { border: 0; box-shadow: none; border-radius: 0; }
 }
+
+/* Les étiquettes d'une séance (type, durée) : à la ligne si la place manque. */
+.carte-etiquettes { display: flex; flex-wrap: wrap; gap: var(--espace-1) var(--espace-2); margin-right: auto; }

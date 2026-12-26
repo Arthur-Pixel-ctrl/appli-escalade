@@ -1,4 +1,4 @@
-// Fonctions pures de la vue Semaine à toutes les largeurs : les 7 jours, la mention, et ce qu'on peut faire d'une séance.
+// Fonctions pures d’une semaine : les 7 jours, la mention, et ce qu'on peut faire d'une séance.
 import type { Cycle, DateISO, PhaseCycle, SeancePlanifiee, SeanceRealisee } from '../../donnees/modele.ts'
 import { jourLocal, lireProfil } from '../../donnees/base.ts'
 import type { ContexteFiltre } from '../../donnees/bibliotheque/filtres.ts'
@@ -9,7 +9,8 @@ import { PROFIL_VIDE } from '../../donnees/profil.ts'
 import { lireTous } from '../../donnees/stockage.ts'
 import { profilVersVerif, type DouleurVerif, type ZoneDouleur } from '../../regles/index.ts'
 import { nomDuJour } from './avertissementsPlan.ts'
-import { ETIQUETTES_ACCENT, dateCourte } from './Plan.outils.ts'
+import { dateCourte, en1er } from './Plan.outils.ts'
+import { lundiDe } from '../../donnees/debrief.ts'
 import { seancesDeLaSemaine, type LigneJour } from './seances.outils.ts'
 import { positionDeLaSemaine } from './VueSemaine.outils.ts'
 
@@ -45,19 +46,8 @@ export const PHRASES_TYPE_SEMAINE: Record<'charge' | 'allegee' | 'affutage' | 't
 /** « 14 au 20 déc. » : le mois n'est dit qu'une fois quand la semaine ne change pas de mois. */
 export function intervalleDeLaSemaine(lundi: DateISO): string {
   const dimanche = ajouterJours(lundi, 6)
-  const debut = lundi.slice(5, 7) === dimanche.slice(5, 7) ? String(Number(lundi.slice(8, 10))) : dateCourte(lundi)
+  const debut = lundi.slice(5, 7) === dimanche.slice(5, 7) ? en1er(String(Number(lundi.slice(8, 10)))) : dateCourte(lundi)
   return `${debut} au ${dateCourte(dimanche)}`
-}
-
-/** « Phase 2 · puissance · semaine allégée » : la mention sous le titre de la semaine. */
-export function mentionSemaine(phases: PhaseCycle[], numero: number): string {
-  const { ordre, semaine } = positionDeLaSemaine(numero)
-  const phase = phases.find((p) => p.ordre === ordre)
-  if (!phase) return ''
-  const accent = phase.accent ? ` · ${ETIQUETTES_ACCENT[phase.accent].toLowerCase()}` : ''
-  const type = phase.semaines.find((s) => s.numero === semaine)?.type
-  const suite = type === 'allegee' ? ' · semaine allégée' : type === 'affutage' ? ' · affûtage' : type === 'transition' ? ' · transition' : ''
-  return `Phase ${ordre}${accent}${suite}`
 }
 
 export interface ActionsPossibles {
@@ -71,19 +61,21 @@ export interface ActionsPossibles {
 
 /**
  * Ce qu'on propose pour une séance selon son statut (organisation-par-usage.md § 7.7), à toutes les largeurs.
- * Une séance pas faite ou remplacée ne se déplace ni ne se saute jamais : rien à rattraper (A3-6). Elle se renseigne
+ * Une séance passée (pas faite, remplacée) ne se déplace ni ne se saute : rien à rattraper (A3-6). Elle se renseigne
  * si elle a été faite sans l'app (une séance remplacée aussi : la séance libre a pu être autre chose).
+ * Remplacée le jour même, elle reste à venir : on peut la faire, la déplacer ou la sauter.
  */
 export function actionsDeSeance(statut: StatutSeance, s: SeancePlanifiee, aujourdhui: DateISO, brouillon = false): ActionsPossibles {
-  // (consolidation 02/12, audit phase 4 bis, M-4) une séance de brouillon se prépare seulement : un brouillon n'apparaît jamais dans une séance (organisation-par-usage.md § 7.12).
+  // Le dernier jour de la phase n'a plus de jour libre : « Déplacer » disparaît plutôt que d'ouvrir une feuille vide.
+  const deplacable = joursPossibles(s, aujourdhui).length > 0
+  const aVenir = statut === 'aujourdhui' || statut === 'a_venir' || (statut === 'remplacee' && s.date === aujourdhui)
+  // (consolidation 02/12, audit phase 4 bis, M-4) une séance de brouillon se prépare (on peut la déplacer), elle ne se fait pas.
   if (brouillon) {
-    return { lancer: false, deplacer: false, sauter: false, annulerSaut: false, revoirDebrief: statut === 'faite', renseigner: false }
+    return { lancer: false, deplacer: aVenir && deplacable, sauter: false, annulerSaut: false, revoirDebrief: statut === 'faite', renseigner: false }
   }
-  const aVenir = statut === 'aujourdhui' || statut === 'a_venir'
   return {
     lancer: aVenir,
-    // Le dernier jour de la semaine n'a plus de jour libre : « Déplacer » disparaît plutôt que d'ouvrir une feuille vide.
-    deplacer: aVenir && joursPossibles(s, aujourdhui).length > 0,
+    deplacer: aVenir && deplacable,
     sauter: aVenir,
     annulerSaut: statut === 'sautee' && s.date >= aujourdhui,
     revoirDebrief: statut === 'faite',
@@ -91,39 +83,27 @@ export function actionsDeSeance(statut: StatutSeance, s: SeancePlanifiee, aujour
   }
 }
 
-/** Dite à la place des actions d'une séance de brouillon. */
-export const PHRASE_SEANCE_BROUILLON = 'Cycle en brouillon : valide-le dans la vue Cycle pour faire cette séance.'
+/** Dite à la place du lancement d'une séance de brouillon. */
+export const PHRASE_SEANCE_BROUILLON = 'Cycle en brouillon : valide-le pour faire cette séance.'
 
 // ——— Ajouter une séance : jamais sur un jour passé ———
 // (consolidation 02/12, audit phase 4 bis, I-2) On ne pose jamais une séance sur un jour passé : elle y naîtrait « Pas faite »,
 // ne se déplacerait plus (A3-6) et fausserait le carrefour. Une séance faite sans l'app se renseigne (U-02).
-
-export type SansJourLibre = 'semaine_passee' | 'pas_de_jour_libre'
-
-/** Le premier jour, du lundi au dimanche, qui est aujourd'hui ou après et sans séance ; sinon la raison. */
-export function premierJourLibre(
-  jours: readonly { date: DateISO; nbSeances: number }[], aujourdhui: DateISO,
-): { index: number } | { raison: SansJourLibre } {
-  const index = jours.findIndex((j) => j.date >= aujourdhui && j.nbSeances === 0)
-  if (index >= 0) return { index }
-  const dernier = jours[jours.length - 1]
-  return { raison: dernier !== undefined && dernier.date < aujourdhui ? 'semaine_passee' : 'pas_de_jour_libre' }
-}
-
-export const PHRASES_SANS_JOUR_LIBRE: Record<SansJourLibre, string> = {
-  semaine_passee: 'Semaine passée : on n’y ajoute plus de séance.',
-  pas_de_jour_libre: 'Tous les jours restants de la semaine ont une séance.',
-}
 
 /** Un jour de repos passé montre « Repos » seul : pas de bouton d'ajout. */
 export const peutAjouterCeJour = (date: DateISO, aujourdhui: DateISO): boolean => date >= aujourdhui
 
 // ——— Les mots des actions (mêmes à toutes les largeurs) ———
 
-/** « jeudi 4 » : le jour d'un bouton de la feuille « Déplacer ». */
-export const libelleDuJour = (date: DateISO) => `${nomDuJour(date)} ${Number(date.slice(8, 10))}`
+/** « jeudi 4 », « vendredi 1er » : un jour de la semaine en cours. */
+export const libelleDuJour = (date: DateISO) => en1er(`${nomDuJour(date)} ${Number(date.slice(8, 10))}`)
 
-export const phraseSeanceDeplacee = (date: DateISO) => `Séance déplacée à ${libelleDuJour(date)}.`
+/** « lun. 4 janv. » : un jour d’une autre semaine, le mois est dit. */
+export const libelleDuJourLoin = (date: DateISO) => `${nomDuJour(date).slice(0, 3)}. ${dateCourte(date)}`
+
+/** Le mois n’est dit que si la séance sort de sa semaine. */
+export const phraseSeanceDeplacee = (date: DateISO, avant: DateISO) =>
+  finDePhrase(`Séance déplacée à ${lundiDe(date) === lundiDe(avant) ? libelleDuJour(date) : libelleDuJourLoin(date)}`)
 
 // ——— Ajouter une séance (mêmes phrases dans la vue large et dans la liste étroite) ———
 
@@ -131,9 +111,6 @@ export const phraseSeanceDeplacee = (date: DateISO) => `Séance déplacée à ${
 export const finDePhrase = (texte: string) => (texte.endsWith('.') ? texte : `${texte}.`)
 
 export const phraseSeanceAjoutee = (nomDuJour: string) => finDePhrase(`Séance ajoutée : ${nomDuJour}`)
-
-export const phraseSeanceTypeAjoutee = (libelle: string, nomDuJour: string) =>
-  finDePhrase(`Séance type ajoutée : « ${libelle} », ${nomDuJour}`)
 
 // ——— Ce qu'il faut lire pour proposer les séances types ———
 

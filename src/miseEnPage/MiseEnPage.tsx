@@ -6,7 +6,6 @@ import { useEnLigne } from '../compte/useEnLigne.ts'
 import { BarreNavigation } from '../composants/BarreNavigation.tsx'
 import type { Profil as TypeProfil } from '../donnees/profil.ts'
 import { appliquerMiseAJour } from '../miseAJour.ts'
-import { Aujourdhui } from '../ecrans/Aujourdhui.tsx'
 import { Plan } from '../ecrans/plan/Plan.tsx'
 import { Profil } from '../ecrans/Profil.tsx'
 import { Progression } from '../ecrans/Progression.tsx'
@@ -26,6 +25,8 @@ export interface ActionsEcrans {
   onLancer: (demande: DemandeLancement) => void
   /** Ouvrir un autre espace, à un endroit précis (une demande). */
   onAller: (demande: Demande) => void
+  /** La demande a été suivie : elle ne doit pas resservir. */
+  onDemandeConsommee: () => void
   onOuvrirSeance: (seanceId: string) => void
   onEnregistrerProfil: (p: TypeProfil) => Promise<void>
   onMisesEnGarde: () => void
@@ -33,7 +34,7 @@ export interface ActionsEcrans {
   onOuvrirBilan: (type: TypeBilan, cycle: Cycle) => void
   onCompte: () => void
   onDonneesImportees: () => void
-  /** La séance pas terminée du carrefour (H10) : sa fiche, ses trois actions, et l'information « illisible » (D-5). */
+  /** La séance pas terminée (H10) : sa fiche, ses trois actions, et l'information « illisible » (D-5). */
   seanceGardee?: FicheSeanceGardee
   onTerminerSeanceGardee?: () => void
   onReprendreSeanceGardee?: () => void
@@ -51,7 +52,7 @@ interface Props extends ActionsEcrans {
 // Une seule mise en page à toutes les largeurs : la barre (en bas ou en haut selon la largeur, voir le CSS),
 // les bandeaux, puis l'espace ouvert. La largeur ne décide que de la disposition (H1).
 export function MiseEnPage({
-  espace, onChoisirEspace, demande, avecCompte, profil, majPrete,
+  espace, onChoisirEspace, demande, onDemandeConsommee, avecCompte, profil, majPrete,
   onLancer, onAller, onOuvrirSeance, onEnregistrerProfil, onMisesEnGarde, onOuvrirBilan, onCompte, onDonneesImportees,
   seanceGardee, onTerminerSeanceGardee, onReprendreSeanceGardee, onAbandonnerSeanceGardee, reprisePerdue,
 }: Props) {
@@ -72,35 +73,23 @@ export function MiseEnPage({
           {majPrete && (
             <button className="bandeau" onClick={appliquerMiseAJour}>Nouvelle version disponible · <b>Mettre à jour</b></button>
           )}
-          {espace === 'Aujourd’hui' && (
-            <div className="espace espace-aujourdhui">
-              <Aujourdhui
+          {espace === 'Plan' && (
+            <div className="espace espace-plan">
+              <Plan
                 profil={profil}
+                onOuvrirProfil={() => onAller({ espace: 'Profil' })}
+                onEnregistrerProfil={onEnregistrerProfil}
                 onCompte={onCompte}
                 onLancer={onLancer}
-                onOuvrirSeance={onOuvrirSeance}
-                onMisesEnGarde={onMisesEnGarde}
+                onOuvrirDebrief={onOuvrirSeance}
                 onOuvrirBilan={onOuvrirBilan}
                 onAller={onAller}
+                {...(demande?.espace === 'Plan' ? { demande } : {})}
                 {...(seanceGardee ? { seanceGardee } : {})}
                 {...(onTerminerSeanceGardee ? { onTerminerSeanceGardee } : {})}
                 {...(onReprendreSeanceGardee ? { onReprendreSeanceGardee } : {})}
                 {...(onAbandonnerSeanceGardee ? { onAbandonnerSeanceGardee } : {})}
                 {...(reprisePerdue ? { reprisePerdue } : {})}
-              />
-            </div>
-          )}
-          {espace === 'Plan' && (
-            <div className="espace espace-plan">
-              <Plan
-                onOuvrirProfil={() => onAller({ espace: 'Profil' })}
-                onEnregistrerProfil={onEnregistrerProfil}
-                onLancer={onLancer}
-                onOuvrirDebrief={onOuvrirSeance}
-                onAller={onAller}
-                semaineInitiale={demande?.espace === 'Plan' ? demande.semaine : undefined}
-                seanceInitialeId={demande?.espace === 'Plan' ? demande.seanceId : undefined}
-                preparerInitial={demande?.espace === 'Plan' ? demande.preparer : undefined}
               />
             </div>
           )}
@@ -110,6 +99,7 @@ export function MiseEnPage({
                 profil={profil}
                 onOuvrir={onOuvrirSeance}
                 renseigner={demande?.espace === 'Progression' ? demande.renseigner : undefined}
+                onDemandeConsommee={onDemandeConsommee}
               />
             </div>
           )}

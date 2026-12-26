@@ -1,4 +1,4 @@
-// Lecture du plan en cours et de ce qui sert à le vérifier, pour Aujourd’hui et Progression.
+// Lecture du plan en cours et de ce qui sert à la séance du jour, et l'état du compte et de la synchronisation.
 // Un seul chemin vers le plan : `lirePlanEnCours` (amendement 7 de D-22), jamais `lireSeancesEntre`.
 import { useCallback, useEffect, useState } from 'react'
 import type {
@@ -7,9 +7,11 @@ import type {
 } from '../donnees/modele.ts'
 import { comptesDisponibles } from '../compte/client.ts'
 import { useSession } from '../compte/session.ts'
+import { useEnLigne } from '../compte/useEnLigne.ts'
 import { lireCycles, lireExercicesPerso, lirePlanEnCours } from '../donnees/plan.ts'
 import { lireEtat, lireTous, lireUn, surDonneesChangees, surEcriture } from '../donnees/stockage.ts'
-import { surEtatSynchro, synchroEnCours } from '../synchro/automatique.ts'
+import { etatSynchroCourt, surEtatSynchro, synchroEnCours } from '../synchro/automatique.ts'
+import { compterEnAttente } from '../synchro/synchro.ts'
 
 export interface DonneesDuJour {
   /** Tous les cycles non supprimés : l'accueil en tire son état quand aucun plan ne couvre aujourd'hui. */
@@ -71,4 +73,22 @@ export function useCompteLie(): boolean {
     return () => { actif = false }
   }, [session.userId])
   return comptesDisponibles && session.userId !== null && lie
+}
+
+/** La mention « À JOUR », « HORS LIGNE »… : seulement si l'appareil est lié à un compte (sinon rien n'est envoyé). */
+export function useMentionSynchro(): string | null {
+  const { userId } = useSession()
+  const enLigne = useEnLigne()
+  const lie = useCompteLie()
+  const enCours = useSynchroEnCours()
+  const [enAttente, setEnAttente] = useState(0)
+  useEffect(() => {
+    if (!comptesDisponibles || !userId) return
+    let actif = true
+    const relire = () => { compterEnAttente().then((n) => { if (actif) setEnAttente(n) }).catch(() => {}) }
+    relire()
+    const arrets = [surEtatSynchro(relire), surEcriture(relire), surDonneesChangees(relire)]
+    return () => { actif = false; arrets.forEach((arreter) => arreter()) }
+  }, [userId])
+  return lie ? etatSynchroCourt({ enLigne, enCours, enAttente }) : null
 }

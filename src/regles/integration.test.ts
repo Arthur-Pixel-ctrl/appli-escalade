@@ -573,7 +573,7 @@ describe('B.11 : cas 19, principal hors étapes (consolidation 24/11)', () => {
   })
 
   it('cas 19 (d) : principal inconnu, S-01 fort seul, message propre ; sans étapes, S-01 de portée étape et S-26', () => {
-    const MESSAGE_S01 = "Cet exercice n’existe pas dans ta bibliothèque (fiche-inventee). Choisis un autre exercice principal pour la partie qui le cite."
+    const MESSAGE_S01 = "Cet exercice n’existe pas parmi tes exercices (fiche-inventee). Choisis un autre exercice principal pour la partie qui le cite."
     const avecPrincipal = (refId: string): PartieSeance[] => [
       { titre: 'Échauffement', dureeMin: 30 },
       { titre: 'Effort principal', dureeMin: 40, principal: { source: 'bibliotheque', refId } },

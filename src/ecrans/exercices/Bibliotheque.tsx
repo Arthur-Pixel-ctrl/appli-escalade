@@ -109,7 +109,7 @@ export function Bibliotheque({ onRetour, ficheInitialeId }: { onRetour?: () => v
     return (
       <main className="ecran chargement biblio" aria-busy={!echec}>
         {echec
-          ? <Avertissement niveau="avertissement" titre="La bibliothèque ne s’est pas chargée">Recharge la page pour réessayer.</Avertissement>
+          ? <Avertissement niveau="avertissement" titre="Les exercices ne se sont pas chargés">Recharge la page pour réessayer.</Avertissement>
           : <div className="biblio-grille" aria-hidden="true">{Array.from({ length: 6 }, (_, i) => <div key={i} className="silhouette grande" />)}</div>}
       </main>
     )
@@ -168,7 +168,7 @@ export function Bibliotheque({ onRetour, ficheInitialeId }: { onRetour?: () => v
       </Groupe>
       <Groupe titre="Origine">
         <Choix actif={filtres.origine === 'toutes'} onClic={() => maj({ origine: 'toutes' })}>Toutes</Choix>
-        <Choix actif={filtres.origine === 'bibliotheque'} onClic={() => maj({ origine: 'bibliotheque' })}>Bibliothèque</Choix>
+        <Choix actif={filtres.origine === 'bibliotheque'} onClic={() => maj({ origine: 'bibliotheque' })}>De l’app</Choix>
         <Choix actif={filtres.origine === 'perso'} onClic={() => maj({ origine: 'perso' })}>Mes exercices</Choix>
       </Groupe>
     </>
@@ -207,7 +207,7 @@ export function Bibliotheque({ onRetour, ficheInitialeId }: { onRetour?: () => v
         <div className="pile">
           {onRetour ? <EnTetePage origine="Plan" onRetour={onRetour} titre="Les exercices" /> : (
             <>
-              <p className="surtitre">Bibliothèque</p>
+              <p className="surtitre">Exercices</p>
               <h1 className="titre">Les exercices</h1>
             </>
           )}
@@ -253,7 +253,7 @@ export function Bibliotheque({ onRetour, ficheInitialeId }: { onRetour?: () => v
                   <p className="annotation" aria-hidden="true">tes livres, ta page</p>
                 </>
               ) : (
-                <p className="texte-2">Aucun protocole ne correspond. Retire un filtre.</p>
+                <p className="texte-2">Aucun exercice ne correspond. Retire un filtre.</p>
               )}
             </div>
           ) : (

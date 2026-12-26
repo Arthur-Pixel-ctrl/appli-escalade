@@ -39,7 +39,7 @@ export type Traitement =
 
 /** Message de A-01 (moteur-verification.md, B.9). */
 export const MESSAGE_ECHEC =
-  'L’assistant n’a pas pu proposer de brouillon. Réessaie, ou reformule ta demande.'
+  'L’entraîneur n’a pas pu proposer de brouillon. Réessaie, ou reformule ta demande.'
 
 const ENTETE_RELANCE = 'Ta réponse précédente pose ces problèmes. Corrige-les et renvoie un seul objet JSON.'
 // Un message de relance reste court : au-delà, les premiers problèmes suffisent à corriger le reste.

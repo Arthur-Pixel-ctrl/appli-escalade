@@ -160,33 +160,6 @@ describe('plan en cours et historique', () => {
     expect(p.mode).toBe('accent_tournant')
     expect(p.blocs.map((b) => b.accent)).toEqual(['technique', 'doigts', 'doigts'])
   })
-  it('historique : 4 semaines, 6 séances, dernier test, forme', () => {
-    const r = (id: string, date: string, s: Partial<SeanceRealisee> = {}): SeanceRealisee => ({
-      ...doc, id, date, mode: 'libre', nom: id, durete: 'legere', dureeMin: 60, effortPercu: 5, peau: 3, douleur: false, etapes: [], objectifs: [], blocs: [], ...s,
-    })
-    const realisees = [
-      r('a', '2026-11-24', { durete: 'dure', marqueurs: ['maximale'], effortPercu: 8 }),
-      r('b', '2026-11-17'), r('c', '2026-11-10'), r('d', '2026-11-03'), r('e', '2026-11-04'), r('f', '2026-11-05'), r('g', '2026-11-06'),
-    ]
-    const c = ctx({
-      realisees,
-      resultatsTests: [
-        { ...doc, id: 't1', testId: 'test-tractions-strictes-max', date: '2026-10-01', valeur: 10 },
-        { ...doc, id: 't2', testId: 'test-tractions-strictes-max', date: '2026-11-01', valeur: 12 },
-      ],
-      formes: [
-        { ...doc, id: 'f1', date: '2026-11-24', sommeil: 1, fatigue: 2, courbatures: 4, douleur: 5, peau: 5, heuresSommeil: 6 },
-        { ...doc, id: 'f2', date: '2026-11-23', sommeil: 4, fatigue: 4, courbatures: 4, douleur: 5, peau: 5, heuresSommeil: 7 },
-      ],
-    }).historique
-    expect(c.semaines.map((s) => s.lundi)).toEqual(['2026-11-02', '2026-11-09', '2026-11-16', '2026-11-23'])
-    expect(c.semaines[3]).toEqual({ lundi: '2026-11-23', charge: 480, seances: 1, dures: 1, maximales: 1 })
-    expect(c.semaines[0].seances).toBe(4)
-    expect(c.dernieresSeances).toHaveLength(6)
-    expect(c.dernieresSeances[0].date).toBe('2026-11-24')
-    expect(c.tests).toEqual([{ nom: 'Tractions propres', date: '2026-11-01', valeur: 12, unite: 'tractions' }])
-    expect(c.forme).toEqual({ itemsRougesAujourdhui: 2, sommeilMoyen3Nuits: 6.5 })
-  })
 })
 
 describe('ids autorisés', () => {

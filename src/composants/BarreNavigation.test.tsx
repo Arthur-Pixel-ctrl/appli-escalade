@@ -6,13 +6,13 @@ const rendu = (espace: Parameters<typeof BarreNavigation>[0]['espace']) =>
   renderToStaticMarkup(<BarreNavigation espace={espace} onChoisir={() => {}} avecCompte={false} idContenu="contenu" />)
 
 describe('BarreNavigation', () => {
-  it('montre les quatre espaces dans l’ordre', () => {
+  it('montre les trois espaces dans l’ordre', () => {
     const html = rendu('Plan')
     const noms = [...html.matchAll(/<button[^>]*class="barre-entree"[^>]*>.*?<\/svg>([^<]+)<\/button>/g)].map((m) => m[1])
-    expect(noms).toEqual(['Aujourd’hui', 'Plan', 'Progression', 'Profil'])
+    expect(noms).toEqual(['Plan', 'Progression', 'Profil'])
   })
   it('marque l’espace ouvert, et lui seul, avec aria-current="page"', () => {
-    for (const espace of ['Aujourd’hui', 'Plan', 'Progression', 'Profil'] as const) {
+    for (const espace of ['Plan', 'Progression', 'Profil'] as const) {
       const html = rendu(espace)
       expect(html.match(/aria-current="page"/g)).toHaveLength(1)
       expect(html).toMatch(new RegExp(`aria-current="page"[^>]*>.*?${espace}</button>`))

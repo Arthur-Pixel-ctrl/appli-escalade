@@ -15,6 +15,7 @@ import { useRetourSysteme } from '../miseEnPage/retour.ts'
 
 const jourLong = new Intl.DateTimeFormat('fr-FR', { weekday: 'long', day: 'numeric' })
 const jourCourt = new Intl.DateTimeFormat('fr-FR', { weekday: 'short', day: 'numeric' })
+const jourMois = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'short' })
 const dateCourte = new Intl.DateTimeFormat('fr-FR', { weekday: 'short', day: 'numeric', month: 'short' })
 // À midi : une date « 2026-11-17 » lue en heure universelle tomberait la veille à Paris.
 const enDate = (jour: DateISO) => new Date(`${jour}T12:00:00`)
@@ -25,12 +26,14 @@ interface Choix { seance: SeancePlanifiee | null; mode: Mode; dureeMin: number; 
 
 // U-02 : renseigner une séance faite sans l'app, en deux temps (quelle séance ? puis les trois questions).
 // Elle devient une séance réalisée ordinaire : elle compte comme faite dans le plan, la charge, les quotas et les 48 h.
-export function RenseignerSeance({ profil, candidates, statuts, demandeeId, fiches, aujourdhui, onAnnuler, onEnregistree }: {
+export function RenseignerSeance({ profil, candidates, statuts, demandeeId, dateLibre, fiches, aujourdhui, onAnnuler, onEnregistree }: {
   profil: Profil
   candidates: SeancePlanifiee[]
   /** Le statut de chaque séance proposée (`statutsDesSeances`) : « Pas faite », « Remplacée »… */
   statuts: ReadonlyMap<string, StatutSeance>
   demandeeId?: string
+  /** Un jour de repos où l'on a grimpé : le formulaire s'ouvre sur une séance libre à cette date. */
+  dateLibre?: DateISO
   fiches: Record<string, FicheVerif>
   aujourdhui: DateISO
   onAnnuler: () => void
@@ -38,19 +41,22 @@ export function RenseignerSeance({ profil, candidates, statuts, demandeeId, fich
 }) {
   // Le départ est calculé une fois : une relecture de la liste pendant la saisie ne change pas ce qui est coché.
   const [depart] = useState(() => {
-    const { seanceId, date } = choixParDefaut(candidates, aujourdhui, demandeeId)
+    const { seanceId, date } = choixParDefaut(candidates, aujourdhui, demandeeId, dateLibre)
     const seance = candidates.find((s) => s.id === seanceId) ?? null
     const mode = modeParDefaut(seance, profil.grimpeSouventEnGroupe)
     return { seance, date, mode, duree: dureeParDefaut(seance, mode) }
   })
   const [seance, setSeance] = useState<SeancePlanifiee | null>(depart.seance)
   const [date, setDate] = useState<DateISO>(depart.date)
-  const [mode, setMode] = useState<Mode>(depart.mode)
+  const [modeLibre, setModeLibre] = useState<Mode>(() => modeParDefaut(null, profil.grimpeSouventEnGroupe))
   const [duree, setDuree] = useState(depart.duree === null ? '' : String(depart.duree))
   const [nom, setNom] = useState('')
   const [erreurDuree, setErreurDuree] = useState(false)
-  // Ce que l'utilisateur a changé lui-même n'est plus écrasé par les valeurs par défaut d'une autre séance.
-  const [touche, setTouche] = useState({ mode: false, duree: false })
+  // La durée saisie à la main n'est plus écrasée par la durée par défaut d'une autre séance.
+  const [dureeTouchee, setDureeTouchee] = useState(false)
+  // Une séance du plan se renseigne telle qu'elle était prévue ; la question n'est posée que pour une séance libre.
+  const modeDe = (s: SeancePlanifiee | null, libre: Mode) => (s ? modeParDefaut(s, profil.grimpeSouventEnGroupe) : libre)
+  const mode = modeDe(seance, modeLibre)
   const [modifie, setModifie] = useState(false)
   const [confirmerAbandon, setConfirmerAbandon] = useState(false)
   // Temps 2 : ce qui a été choisi au temps 1, gardé tel quel jusqu'à l'enregistrement.
@@ -71,24 +77,21 @@ export function RenseignerSeance({ profil, candidates, statuts, demandeeId, fich
   // demande confirmation au lieu de perdre les réponses. L'entrée du temps 1 est reprise dans le même tour (voir retour.ts).
   useRetourSysteme(() => { setConfirmerAbandon((ouverte) => !ouverte); return false }, valide !== null)
 
+  function reprendreDuree(s: SeancePlanifiee | null, m: Mode) {
+    if (dureeTouchee) return
+    const d = dureeParDefaut(s, m)
+    setDuree(d === null ? '' : String(d))
+    setErreurDuree(false)
+  }
   function choisirSeance(s: SeancePlanifiee | null) {
-    // Les valeurs par défaut suivent la séance, sauf ce que l'utilisateur a déjà réglé lui-même.
-    const modeDefaut = modeParDefaut(s, profil.grimpeSouventEnGroupe)
-    const modeGarde = touche.mode && (s === null || s.groupe !== null || mode === 'solo') ? mode : modeDefaut
     setSeance(s)
     setDate(s ? s.date : aujourdhui)
-    setMode(modeGarde)
-    if (!touche.duree) {
-      const d = dureeParDefaut(s, modeGarde)
-      setDuree(d === null ? '' : String(d))
-      setErreurDuree(false)
-    }
+    reprendreDuree(s, modeDe(s, modeLibre))
     setModifie(true)
   }
   function choisirMode(m: Mode) {
-    setMode(m)
-    setTouche((t) => ({ ...t, mode: true }))
-    if (!touche.duree) { const d = dureeParDefaut(seance, m); setDuree(d === null ? '' : String(d)); setErreurDuree(false) }
+    setModeLibre(m)
+    reprendreDuree(null, m)
     setModifie(true)
   }
 
@@ -144,9 +147,12 @@ export function RenseignerSeance({ profil, candidates, statuts, demandeeId, fich
     )
   }
 
-  const jours = datesPossibles(aujourdhui)
-  const libelleJour = (j: DateISO, i: number) => (i === 0 ? 'Aujourd’hui' : i === 1 ? 'Hier' : jourCourt.format(enDate(j)))
-  const groupeDispo = seance === null || seance.groupe !== null
+  // Une séance plus ancienne, touchée sur la frise, garde sa date : elle est ajoutée aux jours proposés, avec son mois.
+  const recents = datesPossibles(aujourdhui)
+  const jours = [...recents, ...new Set(candidates.map((s) => s.date).filter((d) => d < recents[recents.length - 1]))]
+  const libelleJour = (j: DateISO, i: number) => (
+    i === 0 ? 'Aujourd’hui' : i === 1 ? 'Hier' : (i < recents.length ? jourCourt : jourMois).format(enDate(j))
+  )
 
   return (
     <main className="ecran serre renseigner">
@@ -158,10 +164,10 @@ export function RenseignerSeance({ profil, candidates, statuts, demandeeId, fich
         <div className="choix choix-seances">
           {candidates.map((s) => (
             <button key={s.id} aria-pressed={seance?.id === s.id} onClick={() => choisirSeance(s)}>
-              {majuscule(jourLong.format(enDate(s.date)))} · {s.solo.nom} · {ETIQUETTES_STATUT[statuts.get(s.id) ?? 'manquee']}
+              {majuscule((s.date < recents[recents.length - 1] ? dateCourte : jourLong).format(enDate(s.date)))} · {s.solo.nom} · {ETIQUETTES_STATUT[statuts.get(s.id) ?? 'manquee']}
             </button>
           ))}
-          <button aria-pressed={seance === null} onClick={() => choisirSeance(null)}>Une séance hors plan</button>
+          <button aria-pressed={seance === null} onClick={() => choisirSeance(null)}>Une séance libre</button>
         </div>
       </fieldset>
 
@@ -174,19 +180,21 @@ export function RenseignerSeance({ profil, candidates, statuts, demandeeId, fich
         </div>
       </fieldset>
 
-      <fieldset className="question">
-        <legend>Seul ou en groupe ?</legend>
-        <div className={groupeDispo ? 'choix deux' : 'choix'}>
-          <button aria-pressed={mode === 'solo'} onClick={() => choisirMode('solo')}>Seul</button>
-          {groupeDispo && <button aria-pressed={mode === 'groupe'} onClick={() => choisirMode('groupe')}>En groupe</button>}
-        </div>
-      </fieldset>
+      {seance === null && (
+        <fieldset className="question">
+          <legend>Seul ou en groupe ?</legend>
+          <div className="choix deux">
+            <button aria-pressed={mode === 'solo'} onClick={() => choisirMode('solo')}>Seul</button>
+            <button aria-pressed={mode === 'groupe'} onClick={() => choisirMode('groupe')}>En groupe</button>
+          </div>
+        </fieldset>
+      )}
 
       <label className={erreurDuree ? 'champ erreur' : 'champ'}>Durée (minutes)
         <input
           ref={champDuree} type="text" inputMode="numeric" autoComplete="off" value={duree}
           aria-invalid={erreurDuree} aria-describedby={erreurDuree ? 'erreur-duree' : undefined}
-          onChange={(e) => { setDuree(e.target.value); setErreurDuree(false); setTouche((t) => ({ ...t, duree: true })); setModifie(true) }}
+          onChange={(e) => { setDuree(e.target.value); setErreurDuree(false); setDureeTouchee(true); setModifie(true) }}
         />
         {erreurDuree && <span id="erreur-duree" className="message-erreur" role="alert">Entre 5 et 300 minutes.</span>}
       </label>

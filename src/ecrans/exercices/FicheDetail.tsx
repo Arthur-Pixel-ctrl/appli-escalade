@@ -61,7 +61,7 @@ export function ApercuChrono({ entree, forme, onFermer }: { entree: EntreeBiblio
 
 // Écran O-07 : tout savoir d'un protocole avant de le poser dans le plan. Rien n'est enregistré : ce n'est pas une séance.
 // Le panneau est plein écran sous 1 024 px (src/styles/exercices.css) ; « Ajouter au plan » est dans son pied, toujours visible.
-// `onAjouter` : posé par la vue Semaine du plan, il fait apparaître « Ajouter au plan » ; depuis la page Exercices, le bouton n'existe pas.
+// `onAjouter` : posé par l’éditeur de séance, il fait apparaître « Ajouter au plan » ; depuis la page Exercices, le bouton n'existe pas.
 export function FicheDetail({ donnees, onFermer, onAjouter }: { donnees: DonneesFiche; onFermer: () => void; onAjouter?: () => void }) {
   const { entree, etat, forme, reference, contexte } = donnees
   const idTitre = useId()
@@ -81,7 +81,7 @@ export function FicheDetail({ donnees, onFermer, onAjouter }: { donnees: Donnees
   const zones = entree.fiche.contreIndications
   const phraseReferenceLivre = phraseReference(reference)
 
-  // « Ajouter au plan » n'existe que là où il fait quelque chose (vue Semaine, éditeur de séance) :
+  // « Ajouter au plan » n'existe que là où il fait quelque chose (éditeur de séance) :
   // pas de bouton désactivé qui encombre l'écran (OU § 7.13, H2). Sans action, pas de pied du tout.
   const pied = onAjouter || config ? (
     <>
@@ -118,14 +118,14 @@ export function FicheDetail({ donnees, onFermer, onAjouter }: { donnees: Donnees
         </div>
 
         {entree.aLaMain !== undefined && (
-          <p className="texte-2">Ni le générateur ni l’assistant ne la proposent ; tu peux l’ajouter à la main. Raison : {entree.aLaMain}</p>
+          <p className="texte-2">Ni l’app ni l’entraîneur ne la proposent ; tu peux l’ajouter à la main. Raison : {entree.aLaMain}</p>
         )}
 
         <p>{entree.consigne}</p>
 
-        {/* Contre-indication : signal d'arrêt, annoncé à l'ouverture. Il avertit, il ne bloque rien. */}
+        {/* Contre-indication : annoncée à l'ouverture, sans surface rouge. Elle avertit, elle ne bloque rien. */}
         {etat.contreIndications.length > 0 && (
-          <Avertissement niveau="arret" titre={texteContreIndication(etat.contreIndications)}>
+          <Avertissement niveau="information" titre={texteContreIndication(etat.contreIndications)}>
             Ne fais pas cet exercice avec cette douleur. Choisis-en un qui ne la sollicite pas, ou demande conseil à un professionnel.
           </Avertissement>
         )}
@@ -183,12 +183,10 @@ export function FicheDetail({ donnees, onFermer, onAjouter }: { donnees: Donnees
             </li>
             <li>{phraseLimiteSemaine(entree.fiche.maxParSemaine)}.</li>
           </ul>
-          <div className="signal-arret fiche-detail-arret">
-            <p className="texte-2">
-              <strong>Arrête tout de suite</strong> au moindre claquement, douleur aiguë et soudaine, gonflement ou engourdissement.
-              Les repères complets sont dans les mises en garde de ton profil.
-            </p>
-          </div>
+          <p className="texte-2">
+            <strong>Arrête tout de suite</strong> au moindre claquement, douleur aiguë et soudaine, gonflement ou engourdissement.
+            Les repères complets sont dans les mises en garde de ton profil.
+          </p>
         </section>
 
         {entree.progression && (
