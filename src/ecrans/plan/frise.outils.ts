@@ -17,6 +17,10 @@ export interface PlanDeCycle {
 const SEMAINES_VIDES_MAX = 8
 /** De chaque côté du cycle montré : assez pour voir d'où l'on vient et où l'on va. */
 const VOISINS_MAX = 2
+// Le calendrier continue avant et après les cycles : sinon, un seul cycle tient dans la largeur d'un téléphone et la
+// frise ne glisse pas, alors qu'on s'attend à pouvoir la faire défiler comme un vrai calendrier.
+const SEMAINES_AVANT = 4
+const SEMAINES_APRES = 8
 
 /**
  * Les cycles de la frise, dans l'ordre des dates : le cycle montré, puis ses voisins qui ne le chevauchent pas.
@@ -49,11 +53,11 @@ export interface ColonneFrise {
   numero?: number // 1 à 12 dans son cycle
 }
 
-/** Toutes les semaines, du début du premier cycle à la fin du dernier, sans trou : c'est un vrai calendrier. */
+/** Toutes les semaines, d'un peu avant le premier cycle à un peu après le dernier, sans trou : c'est un vrai calendrier. */
 export function colonnesDeLaFrise(cycles: Cycle[]): ColonneFrise[] {
   if (cycles.length === 0) return []
-  const debut = cycles[0].debut
-  const nb = Math.round((joursEntre(debut, finCycle(cycles[cycles.length - 1])) + 1) / 7)
+  const debut = ajouterJours(cycles[0].debut, -7 * SEMAINES_AVANT)
+  const nb = Math.round((joursEntre(debut, finCycle(cycles[cycles.length - 1])) + 1) / 7) + SEMAINES_APRES
   return Array.from({ length: nb }, (_, i) => {
     const lundi = ajouterJours(debut, i * 7)
     const cycle = cycles.find((c) => c.debut <= lundi && lundi <= finCycle(c))

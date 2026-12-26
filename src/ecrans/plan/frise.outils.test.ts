@@ -44,15 +44,16 @@ describe('cyclesDeLaFrise', () => {
 describe('colonnes et mois', () => {
   it('une colonne par semaine, numérotée dans son cycle, vide entre deux cycles', () => {
     const colonnes = colonnesDeLaFrise([hiver.cycle, plan('Été', '2027-03-22').cycle])
-    expect(colonnes).toHaveLength(12 + 2 + 12)
-    expect(colonnes[11]).toMatchObject({ lundi: '2027-03-01', numero: 12, cycleId: hiver.cycle.id })
-    expect(colonnes[12]).toEqual({ lundi: '2027-03-08' })
-    expect(colonnes[14].numero).toBe(1)
+    expect(colonnes).toHaveLength(4 + 12 + 2 + 12 + 8)
+    expect(colonnes[0]).toEqual({ lundi: '2026-11-16' }) // quatre semaines avant le premier cycle
+    expect(colonnes[15]).toMatchObject({ lundi: '2027-03-01', numero: 12, cycleId: hiver.cycle.id })
+    expect(colonnes[16]).toEqual({ lundi: '2027-03-08' })
+    expect(colonnes[18].numero).toBe(1)
   })
   it('chaque mois se lit sur la semaine de son 1er ; un mois sans place est passé ; l’année en janvier', () => {
     const mois = moisDeLaFrise(colonnesDeLaFrise([hiver.cycle]))
-    expect(mois.map((m) => m.nom)).toEqual(['janv. 2027', 'févr.', 'mars'])
-    expect(mois[0].colonne).toBe(2) // le 1er janvier tombe dans la semaine du 28 décembre
+    expect(mois.map((m) => m.nom)).toEqual(['déc.', 'janv. 2027', 'févr.', 'mars', 'avr.', 'mai'])
+    expect(mois[1].colonne).toBe(6) // le 1er janvier tombe dans la semaine du 28 décembre
   })
   it('les mois alternent au jour près', () => {
     expect(moisFonce('2026-12-31')).toBe(false)

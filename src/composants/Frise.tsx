@@ -49,7 +49,7 @@ export function Frise({ plans, realisees, aujourdhui, jourOuvert, semaineOuverte
   const colonneDe = (date: DateISO) => Math.floor(joursEntre(debut, date) / 7)
   // Une seule case reçoit la tabulation ; les flèches vont d'un jour à l'autre (sinon, 250 arrêts au clavier).
   const dansLaFrise = (date: DateISO | undefined) => date !== undefined && colonnes[colonneDe(date)]?.cycleId !== undefined
-  const jourAuClavier = [joursPossibles?.[0], jourOuvert, aujourdhui].find(dansLaFrise) ?? debut
+  const jourAuClavier = [joursPossibles?.[0], jourOuvert, aujourdhui].find(dansLaFrise) ?? plans[0]?.cycle.debut ?? debut
 
   // La semaine qui compte (ouverte, ou celle du jour) est visible dès l'affichage, avec un peu de passé à sa gauche.
   // Ensuite, la frise ne bouge que si cette semaine sort de l'écran.
@@ -138,10 +138,13 @@ export function Frise({ plans, realisees, aujourdhui, jourOuvert, semaineOuverte
             <div className="frise-cases" onKeyDown={auClavier}>
               {colonnes.flatMap(({ lundi, cycleId }) => INITIALES.map((_, i) => {
                 const date = ajouterJours(lundi, i)
-                if (cycleId === undefined) return <span key={date} />
+                const libre = libres.has(date)
+                // Hors des cycles, le calendrier continue sans rien proposer ; seul un jour où l'on a grimpé s'ouvre.
+                if (cycleId === undefined && !libre) {
+                  return <span key={date} className={`frise-case case-repos hors-cycle${moisFonce(date) ? ' mois-fonce' : ''}${date === aujourdhui ? ' aujourdhui' : ''}`} />
+                }
                 const lignes = parJour.get(date) ?? []
                 const ligne = ligneDeLaCase(lignes)
-                const libre = libres.has(date)
                 const inactive = joursActifs !== undefined && !joursActifs.has(date)
                 const classes = ['frise-case', ligne ? `case-${ligne.statut} ${classeSeance(ligne.seance.qualite)}` : libre ? 'case-libre' : 'case-repos']
                 if (!ligne && !libre && moisFonce(date)) classes.push('mois-fonce')
