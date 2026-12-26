@@ -43,7 +43,7 @@ interface Donnees {
 export function Progression({ profil, onOuvrir, renseigner, onDemandeConsommee }: {
   profil: Profil
   onOuvrir: (id: string) => void
-  renseigner?: { seancePlanifieeId?: string }
+  renseigner?: { seancePlanifieeId?: string; date?: DateISO }
   /** La demande est suivie : on l’oublie. */
   onDemandeConsommee?: () => void
 }) {
@@ -51,7 +51,7 @@ export function Progression({ profil, onOuvrir, renseigner, onDemandeConsommee }
   const [donnees, setDonnees] = useState<Donnees | null>(null)
   const [echec, setEchec] = useState(false)
   const [semainesAffichees, setSemainesAffichees] = useState(SEMAINES_AU_DEPART)
-  const [saisie, setSaisie] = useState<{ seancePlanifieeId?: string } | null>(renseigner ?? null)
+  const [saisie, setSaisie] = useState<{ seancePlanifieeId?: string; date?: DateISO } | null>(renseigner ?? null)
   // Séance qui vient d'être enregistrée avec une douleur : les mises en garde passent avant le débrief.
   const [apresDouleur, setApresDouleur] = useState<string | null>(null)
   const boutonRenseigner = useRef<HTMLButtonElement>(null)
@@ -120,6 +120,7 @@ export function Progression({ profil, onOuvrir, renseigner, onDemandeConsommee }
         candidates={candidates}
         statuts={statutsDesSeances(candidates, toutes, donnees.seances, aujourdhui)}
         demandeeId={saisie.seancePlanifieeId}
+        dateLibre={saisie.date}
         fiches={toutesLesFiches(donnees.exercicesPerso)}
         aujourdhui={aujourdhui}
         onAnnuler={() => { origine.current ??= 'bouton'; setSaisie(null) }}

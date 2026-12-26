@@ -38,7 +38,7 @@ export function FenetreJour({
   onRenseigner: (seanceId: string) => void
   onDeplacer: (seanceId: string) => void
   /** Un jour de repos passé où l’on a grimpé : ouvre « Renseigner une séance ». */
-  onRenseignerLibre: () => void
+  onRenseignerLibre: (date: DateISO) => void
   onAnnulerSaut: (seanceId: string) => void
   onVoir: (seanceId: string) => void
 }) {
@@ -107,7 +107,7 @@ export function FenetreJour({
         {!libre && date < aujourdhui && datesPossibles(aujourdhui).includes(date) && (
           <div className="pile">
             <p className="texte-2">Tu as grimpé ce jour-là ?</p>
-            <button type="button" className="bouton-second" onClick={onRenseignerLibre}>Renseigner une séance</button>
+            <button type="button" className="bouton-second" onClick={() => onRenseignerLibre(date)}>Renseigner une séance</button>
           </div>
         )}
         {duJour && (

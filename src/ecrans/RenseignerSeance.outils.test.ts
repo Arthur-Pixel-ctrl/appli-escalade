@@ -72,12 +72,14 @@ describe('choixParDefaut', () => {
   it('une demandée absente de la liste : hors plan, aujourd’hui', () => {
     expect(choixParDefaut([], AUJOURDHUI, 'inconnue')).toEqual({ seanceId: null, date: AUJOURDHUI })
   })
+  it('un jour de repos touché sur la frise : une séance libre à cette date, même si une séance est à renseigner', () => {
+    expect(choixParDefaut([prevue('p', '2026-11-16')], AUJOURDHUI, undefined, '2026-11-15')).toEqual({ seanceId: null, date: '2026-11-15' })
+  })
 })
 
 describe('modeParDefaut et dureeParDefaut', () => {
-  it('seul sans version groupe, sinon le mode habituel du profil', () => {
-    expect(modeParDefaut(prevue('a', AUJOURDHUI, { groupe: null }), true)).toBe('solo')
-    expect(modeParDefaut(prevue('a', AUJOURDHUI), true)).toBe('groupe')
+  it('une séance du plan : seul, comme « Commencer la séance » ; libre : le mode habituel du profil', () => {
+    expect(modeParDefaut(prevue('a', AUJOURDHUI), true)).toBe('solo')
     expect(modeParDefaut(prevue('a', AUJOURDHUI), false)).toBe('solo')
     expect(modeParDefaut(null, true)).toBe('groupe')
   })

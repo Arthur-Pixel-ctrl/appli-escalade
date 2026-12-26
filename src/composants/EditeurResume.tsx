@@ -70,7 +70,7 @@ export function ChoixExercice({ titre, entrees, contexte, filtre, onChoisir, onF
       onKeyDown={(ev) => { if (ev.key === 'Escape') { ev.stopPropagation(); onFermer() } }}>
       <h3 className="libelle">{titre}</h3>
       <div className="champ">
-        <label htmlFor={idRecherche}>Chercher dans la bibliothèque</label>
+        <label htmlFor={idRecherche}>Chercher un exercice</label>
         <input ref={champ} id={idRecherche} type="search" value={recherche} autoComplete="off" placeholder="Nom ou consigne"
           onChange={(e) => setRecherche(e.target.value)} />
       </div>
@@ -139,7 +139,7 @@ function ExercicePrincipal({ principal, entrees, contexte, contexteNom, onChoisi
       )}
       <div className="exercice-principal-actions">
         <button type="button" className="bouton-second" aria-label={`${principal ? 'Changer' : 'Choisir'} l’exercice principal${contexteNom}`} onClick={onChoisir}>
-          {principal ? 'Changer' : 'Choisir dans la bibliothèque'}
+          {principal ? 'Changer' : 'Choisir un exercice'}
         </button>
         {principal && <button type="button" className="bouton-texte" aria-label={`Retirer l’exercice principal${contexteNom}`} onClick={onRetirer}>Retirer l’exercice</button>}
       </div>

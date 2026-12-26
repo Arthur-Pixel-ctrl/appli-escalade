@@ -286,7 +286,7 @@ export const DOIGTS: Protocole[] = [
     maxParSemaine: 2,
     progression: 'Garde la même charge. Après plusieurs séances sans douleur, tu peux décider de passer à 16 tenues à deux doigts, par un changement de fiche, jamais en cours de séance. N’enlève l’aide des pieds que bien plus tard, jamais en même temps qu’une autre hausse. Pas de lest. Laisse au moins 6 h avec toute autre séance.',
     aVerifier: 'Départ à 8 tenues à deux doigts, le volume de l’étude (décision 7). Rythme (10 s / 20 s), réglette de 18 à 22 mm, tension légère et paires viennent de l’étude, observationnelle, non randomisée, avec un co-auteur créateur du protocole ; « Abrahangs seul » n’y est pas significatif (+2,5 %, p = 0,12). Prérequis de 2 ans et de poutre occasionnelle, et maximum de 2 par semaine (Hooper : 1 à 2) : proposés par nous. Une douleur dans la paume se déclare comme douleur aux doigts. Durée courte (environ 5 min) : l’avertissement de durée des modules peut se déclencher.',
-    exclureDeLaGeneration: 'Proposé seulement après validation par Arthur du volume et des prérequis (décision 7).',
+    exclureDeLaGeneration: 'Proposé seulement après validation du volume et des prérequis (décision 7).',
   },
   {
     id: 'doigts-arque-doux-mur',

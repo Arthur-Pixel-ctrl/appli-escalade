@@ -26,7 +26,7 @@ export function FicheProtocole({ entree, etat, onOuvrir }: { entree: EntreeBibli
 
       {/* Jamais cachée sans le dire : l'étiquette et sa raison restent à côté de la fiche. */}
       {entree.aLaMain !== undefined && (
-        <p className="texte-3 fiche-grille-raison">Ni le générateur ni l’assistant ne la proposent. Raison : {entree.aLaMain}</p>
+        <p className="texte-3 fiche-grille-raison">Ni l’app ni l’entraîneur ne la proposent. Raison : {entree.aLaMain}</p>
       )}
 
       {manques.length > 0 && (

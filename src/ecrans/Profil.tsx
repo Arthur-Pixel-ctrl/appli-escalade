@@ -47,6 +47,14 @@ export function Profil({ profil, onEnregistrer, onMisesEnGarde, onDonneesImporte
   const [douleurs, setDouleurs] = useState<DouleurDeclaree[] | null>(null)
   const [erreurDouleurs, setErreurDouleurs] = useState('')
   const [declaration, setDeclaration] = useState(false)
+  // Au retour de la déclaration, le focus revient au bouton qui l'a ouverte (RU-14) : l'écran l'avait remplacé.
+  const boutonDouleur = useRef<HTMLButtonElement>(null)
+  const revientDeDouleur = useRef(false)
+  useEffect(() => {
+    if (declaration || !revientDeDouleur.current) return
+    revientDeDouleur.current = false
+    boutonDouleur.current?.focus()
+  }, [declaration])
   const [aResoudre, setAResoudre] = useState<DouleurDeclaree | null>(null)
   const relireDouleurs = useCallback(() => {
     lireDouleursOuvertes(jourLocal()).then((d) => { setDouleurs(d); setErreurDouleurs('') }).catch(() => setErreurDouleurs('Tes douleurs n’ont pas pu être lues. Réessaie.'))
@@ -90,7 +98,7 @@ export function Profil({ profil, onEnregistrer, onMisesEnGarde, onDonneesImporte
   }
 
   // Déclarer une douleur : l'écran prend la place du profil (une douleur peut arriver hors séance).
-  if (declaration) return <DeclarerDouleur date={jourLocal()} onFini={() => { setDeclaration(false); relireDouleurs() }} />
+  if (declaration) return <DeclarerDouleur date={jourLocal()} onFini={() => { revientDeDouleur.current = true; setDeclaration(false); relireDouleurs() }} />
 
   const resume = resumeProfil(profil)
   return (
@@ -125,7 +133,7 @@ export function Profil({ profil, onEnregistrer, onMisesEnGarde, onDonneesImporte
               </div>
             ))}
             {erreurDouleurs && <p className="texte-3" role="alert">{erreurDouleurs}</p>}
-            <button className={douleurs && douleurs.length > 0 ? 'bouton-second' : 'bouton-texte bouton-aligne'} onClick={() => setDeclaration(true)}>Déclarer une douleur</button>
+            <button className={douleurs && douleurs.length > 0 ? 'bouton-second' : 'bouton-texte bouton-aligne'} ref={boutonDouleur} onClick={() => setDeclaration(true)}>Déclarer une douleur</button>
             <Confirmation
               ouverte={aResoudre !== null}
               titre="Douleur résolue ?"

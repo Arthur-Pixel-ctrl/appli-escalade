@@ -185,7 +185,7 @@ export const RESISTANCE: Protocole[] = [
     marqueurs: ['resistance_voie'],
     maxParSemaine: 1,
     progression: 'Passe de 3 à 4 passages par tour, comme dans la source, avant de durcir la voie.',
-    aVerifier: 'La source dit 3 à 4 passages : nous partons de 3. Durée de la voie, fréquence et durée du cycle : non précisées ; 1 séance par semaine est un choix de conception validé par Arthur (décision 13).',
+    aVerifier: 'La source dit 3 à 4 passages : nous partons de 3. Durée de la voie, fréquence et durée du cycle : non précisées ; 1 séance par semaine est un choix de conception validé (décision 13).',
   },
   {
     id: 'resistance-circuits-30-mouvements',

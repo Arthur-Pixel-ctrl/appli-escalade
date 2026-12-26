@@ -52,8 +52,8 @@ describe('affichage', () => {
 
 describe('jours de repos et phrases partagées', () => {
   it('dit combien de séances sont recopiées, combien de cases sont laissées', () => {
-    expect(phraseRecopie(1, 0)).toBe('1 séance recopiée sur les semaines 2 et 3.')
-    expect(phraseRecopie(4, 1)).toBe('4 séances recopiées sur les semaines 2 et 3. 1 case déjà prise n’a pas été touchée.')
-    expect(phraseRecopie(3, 2)).toContain('2 cases déjà prises n’ont pas été touchées.')
+    expect(phraseRecopie(1, 0, 1)).toBe('1 séance recopiée sur les semaines 2 et 3.')
+    expect(phraseRecopie(4, 1, 2)).toBe('4 séances recopiées sur les semaines 6 et 7. 1 case déjà prise n’a pas été touchée.')
+    expect(phraseRecopie(3, 2, 3)).toContain('2 cases déjà prises n’ont pas été touchées.')
   })
 })

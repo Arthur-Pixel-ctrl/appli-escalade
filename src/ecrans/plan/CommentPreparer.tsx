@@ -16,15 +16,15 @@ export function CommentPreparer({ onRetour, onChoisir, onExercices }: {
       <EnTetePage origine="Plan" onRetour={onRetour} titre="Ton cycle de 12 semaines" />
       <p className="texte-2">Trois phases de 4 semaines. Choisis comment le préparer.</p>
 
-      {/* Une seule action principale : « Avec l’entraîneur » ; « Sur mesure » est un bouton second. */}
+      {/* Une seule action principale : le plan que l’app propose elle-même, atteint par « Sur mesure ». */}
       <div className="preparer-chemins">
-        <button type="button" id="plan-avec-entraineur" className="bouton principal" onClick={() => onChoisir('entraineur')}>
-          <strong>Avec l’entraîneur</strong>
-          <span>L’app te propose un cycle d’après ton profil et les règles d’entraînement. Tu le retouches ensuite.</span>
-        </button>
-        <button type="button" className="bouton" onClick={() => onChoisir('sur_mesure')}>
+        <button type="button" className="bouton principal" onClick={() => onChoisir('sur_mesure')}>
           <strong>Sur mesure</strong>
-          <span>Tu composes ton cycle toi-même, avec la banque d’exercices et les tiens.</span>
+          <span>Tu réponds à quelques questions, puis l’app te propose un plan d’après ton profil. Tu peux aussi partir d’un cycle vide.</span>
+        </button>
+        <button type="button" id="plan-avec-entraineur" className="bouton" onClick={() => onChoisir('entraineur')}>
+          <strong>Avec l’entraîneur</strong>
+          <span>Tu échanges avec Claude : l’app prépare ta demande, puis lit sa réponse. Tu gardes ce qui te convient.</span>
         </button>
       </div>
 

@@ -22,9 +22,12 @@ export function FenetreSeanceLibre({ seance, habituel, onLancer, onFermer }: {
   const lancer = (demande: DemandeLancement) => { onFermer(); onLancer(demande) }
   const choix = ([habituel, habituel === 'groupe' ? 'solo' : 'groupe'] as const)
     .map((mode) => ({ cle: mode, ...OPTIONS[mode], demande: { type: 'libre', mode } as DemandeLancement }))
-  const avecObjectifs = seance?.groupe
-    ? [{ cle: 'objectifs', titre: 'En groupe, avec les objectifs du jour', phrase: 'Elle compte comme la séance prévue', demande: { type: 'plan', seance, mode: 'groupe' } as DemandeLancement }]
-    : []
+  const bouton = (c: { titre: string; phrase: string; demande: DemandeLancement }, principal: boolean) => (
+    <button key={c.titre} type="button" className={principal ? 'bouton principal' : 'bouton'} onClick={() => lancer(c.demande)}>
+      <strong>{c.titre}</strong>
+      <span>{c.phrase}</span>
+    </button>
+  )
 
   return (
     <Feuille titre={seance ? 'Remplacer par une séance libre' : 'Séance libre'} onFermer={onFermer}>
@@ -34,15 +37,15 @@ export function FenetreSeanceLibre({ seance, habituel, onLancer, onFermer }: {
             ? `La séance prévue, « ${seance.solo.nom} », sera marquée remplacée : rien à rattraper.`
             : 'Elle sera notée dans ta progression.'}
         </p>
-        <div className="pile">
-          {/* La première suit l'habitude notée dans Profil : c'est la seule en résine. */}
-          {[...choix, ...avecObjectifs].map((c, i) => (
-            <button key={c.cle} type="button" className={i === 0 ? 'bouton principal' : 'bouton'} onClick={() => lancer(c.demande)}>
-              <strong>{c.titre}</strong>
-              <span>{c.phrase}</span>
-            </button>
-          ))}
-        </div>
+        {/* La première suit l'habitude notée dans Profil : c'est la seule en résine. */}
+        <div className="pile">{choix.map((c, i) => bouton(c, i === 0))}</div>
+        {/* À part : celle-ci ne remplace rien, la phrase du dessus ne la concerne pas. */}
+        {seance?.groupe && (
+          <div className="pile">
+            <h3 className="surtitre">Ou garde la séance prévue, en groupe</h3>
+            {bouton({ titre: 'En groupe, avec les objectifs du jour', phrase: 'Elle compte comme la séance prévue', demande: { type: 'plan', seance, mode: 'groupe' } }, false)}
+          </div>
+        )}
       </div>
     </Feuille>
   )

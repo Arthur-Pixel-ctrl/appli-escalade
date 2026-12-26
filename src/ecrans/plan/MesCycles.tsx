@@ -1,7 +1,7 @@
 import { useEffect, useId, useRef, useState } from 'react'
+import { Feuille } from '../../composants/Feuille.tsx'
 import { Confirmation } from '../../composants/Confirmation.tsx'
 import type { Cycle, DateISO } from '../../donnees/modele.ts'
-import { useRetourSysteme } from '../../miseEnPage/retour.ts'
 import { COURT_PHILOSOPHIE } from '../philosophieChoix.ts'
 import { philosophieEffective } from '../../donnees/modele.ts'
 import { groupesDeCycles, type GroupeCycles, montreMesCyclesEnTete, phraseDatesCycle, phraseNombreDeCycles, nombreDeCycles } from './MesCycles.outils.ts'
@@ -9,7 +9,7 @@ import { phraseAutreCycle } from './Plan.outils.ts'
 import '../../styles/mes-cycles.css'
 
 // Fenêtre O-14 « Mes cycles » (M-3) : atteindre chaque cycle et supprimer un brouillon dont on ne veut plus.
-// Même forme que « Nouveau cycle » : plein écran sous 600 px, centrée de 560 px au-dessus (RU-10).
+// Même forme que les autres fenêtres du plan : feuille avec sa croix (RU-10).
 // Aucune action en résine ici : « Ouvrir » et « Supprimer » sont des boutons en ligne.
 export function MesCycles({ cycles, aujourdhui, montreId, onOuvrir, onSupprimer, onFermer }: {
   cycles: Cycle[]
@@ -19,27 +19,15 @@ export function MesCycles({ cycles, aujourdhui, montreId, onOuvrir, onSupprimer,
   onSupprimer: (cycleId: string) => Promise<void>
   onFermer: () => void
 }) {
-  const dialogue = useRef<HTMLDialogElement>(null)
-  const titre = useRef<HTMLHeadingElement>(null)
-  const idTitre = useId()
+  const repere = useRef<HTMLParagraphElement>(null)
+  const idBase = useId()
   const [aSupprimer, setASupprimer] = useState<Cycle | null>(null)
   const [echec, setEchec] = useState(false)
   const [enCours, setEnCours] = useState(false)
-  const [focusTitre, setFocusTitre] = useState(0)
+  const [retourFocus, setRetourFocus] = useState(0)
 
-  // Le retour du système fait comme « Fermer » (RU-09) ; une confirmation ouverte a sa propre entrée, au-dessus.
-  useRetourSysteme(() => { onFermer(); return false })
-
-  // Ouverture à l'affichage, focus sur le titre (RU-14) ; il revient à l'élément d'origine à la fermeture.
-  useEffect(() => {
-    const retour = document.activeElement as HTMLElement | null
-    dialogue.current?.showModal()
-    titre.current?.focus({ preventScroll: true })
-    return () => { retour?.focus() }
-  }, [])
-
-  // Après une suppression : la confirmation se ferme (effet de l'enfant), puis le focus va au titre (effet du parent).
-  useEffect(() => { if (focusTitre > 0) titre.current?.focus({ preventScroll: true }) }, [focusTitre])
+  // Après une suppression : la confirmation se ferme (effet de l'enfant), puis le focus va en tête (effet du parent).
+  useEffect(() => { if (retourFocus > 0) repere.current?.focus({ preventScroll: true }) }, [retourFocus])
 
   const groupes = groupesDeCycles(cycles, aujourdhui, montreId)
 
@@ -50,8 +38,8 @@ export function MesCycles({ cycles, aujourdhui, montreId, onOuvrir, onSupprimer,
     try {
       await onSupprimer(aSupprimer.id)
       setASupprimer(null)
-      // La ligne supprimée emporte son bouton : le focus revient au titre de la fenêtre (après la fermeture de la confirmation).
-      setFocusTitre((n) => n + 1)
+      // La ligne supprimée emporte son bouton : le focus revient en tête de la fenêtre.
+      setRetourFocus((n) => n + 1)
     } catch {
       setASupprimer(null)
       setEchec(true)
@@ -61,23 +49,14 @@ export function MesCycles({ cycles, aujourdhui, montreId, onOuvrir, onSupprimer,
 
   return (
     <>
-      <dialog
-        ref={dialogue}
-        className="confirmation fenetre-large plein-ecran-etroit mes-cycles"
-        aria-labelledby={idTitre}
-        onCancel={(e) => { e.preventDefault(); onFermer() }}
-      >
-        <div className="fiche pile-large">
-          <div className="mes-cycles-tete">
-            <button type="button" className="bouton-discret" onClick={onFermer}>Fermer</button>
-            <p className="mention">{phraseNombreDeCycles(nombreDeCycles(cycles))}</p>
-          </div>
-          <h2 id={idTitre} ref={titre} tabIndex={-1} className="titre moyen">Mes cycles</h2>
+      <Feuille cote titre="Mes cycles" onFermer={onFermer}>
+        <div className="mes-cycles pile-large">
+          <p className="mention" ref={repere} tabIndex={-1}>{phraseNombreDeCycles(nombreDeCycles(cycles))}</p>
           {echec && <p className="message-erreur" role="alert">Le brouillon n’a pas pu être supprimé. Réessaie.</p>}
 
-          <ListeDesCycles groupes={groupes} idBase={idTitre} onOuvrir={onOuvrir} onSupprimer={setASupprimer} />
+          <ListeDesCycles groupes={groupes} idBase={idBase} onOuvrir={onOuvrir} onSupprimer={setASupprimer} />
         </div>
-      </dialog>
+      </Feuille>
       <Confirmation
         ouverte={aSupprimer !== null}
         titre="Supprimer ce brouillon ?"

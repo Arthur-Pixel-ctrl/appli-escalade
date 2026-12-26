@@ -129,10 +129,10 @@ describe('exercices personnels', () => {
 
 describe('compteur et filtres actifs', () => {
   it('phraseCompteur', () => {
-    expect(phraseCompteur(12, 9)).toBe('12 protocoles · 9 te conviennent')
-    expect(phraseCompteur(1, 1)).toBe('1 protocole · 1 te convient')
-    expect(phraseCompteur(4, 0)).toBe('4 protocoles · aucun ne te convient')
-    expect(phraseCompteur(0, 0)).toBe('0 protocole')
+    expect(phraseCompteur(12, 9)).toBe('12 exercices · 9 te conviennent')
+    expect(phraseCompteur(1, 1)).toBe('1 exercice · 1 te convient')
+    expect(phraseCompteur(4, 0)).toBe('4 exercices · aucun ne te convient')
+    expect(phraseCompteur(0, 0)).toBe('0 exercice')
   })
   it('chaque filtre actif se retire seul', () => {
     const posee = f({ qualites: ['doigts', 'mental'], duree: 20, groupe: true })

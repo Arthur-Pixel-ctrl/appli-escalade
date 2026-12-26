@@ -27,7 +27,7 @@ import { Assistant } from './Assistant.tsx'
 import { ETAT_INITIAL, reduire } from './Assistant.outils.ts'
 import { AUCUN_AVERTISSEMENT, calculerAvertissements, conseilsDuJour, decalerAuLendemain, nonRenseignesDe, ranger } from './avertissementsPlan.ts'
 import { ChoisirObjectifs, objectifsDuCycle } from './ChoisirObjectifs.tsx'
-import { CommentPreparer, type CheminDePreparation } from './CommentPreparer.tsx'
+import { CommentPreparer } from './CommentPreparer.tsx'
 import { copierAuJour, joursPourCopier } from './copier.outils.ts'
 import { DeplacerSurFrise } from './DeplacerSurFrise.tsx'
 import { EditeurSeance } from './EditeurSeance.tsx'
@@ -122,7 +122,7 @@ export function Plan({
   const cycleCree = useRef(false)
   const [famille, setFamille] = useState<FamilleSeance | null>(null)
   const [page, setPage] = useState<Page>(demande?.preparer ? 'preparer' : 'plan')
-  const [chemin, setChemin] = useState<CheminDePreparation | null>(null)
+  const [nouveauCycle, setNouveauCycle] = useState(false)
   // L'entraîneur virtuel (D-23, O-10) : panneau à droite sur large, page plein écran sous 1 024 px.
   // La conversation reste ici : fermer le panneau ne l'efface pas.
   const [entraineurOuvert, setEntraineurOuvert] = useState(false)
@@ -351,7 +351,7 @@ export function Plan({
     const d: DonneesPlan | null = await montrer(options.cycleId ?? donnees?.montreId ?? '')
     const vu = d?.plans.find((p) => p.cycle.id === d.montreId)
     if (!d || !vu) return
-    setPage('plan'); setChemin(null); setPageSeance(null)
+    setPage('plan'); setNouveauCycle(false); setPageSeance(null)
     if (!large) { voirDemande.current = true; setEntraineurOuvert(false) }
     const seance = d.plans.flatMap((p) => p.seances).find((s) => s.id === cible.seanceId)
     if (seance) {
@@ -400,15 +400,15 @@ export function Plan({
         <CommentPreparer
           onRetour={() => setPage('plan')}
           // « Avec l’entraîneur » ouvre l'entraîneur virtuel (D-23) ; le générateur reste derrière « Proposer un plan » de « Sur mesure ».
-          onChoisir={(c) => { if (c === 'entraineur') ouvrirEntraineur('plan-avec-entraineur'); else setChemin(c) }}
+          onChoisir={(c) => { if (c === 'entraineur') ouvrirEntraineur('plan-avec-entraineur'); else setNouveauCycle(true) }}
           onExercices={() => aller('exercices', 'plan-parcourir-exercices')}
         />
-        {chemin !== null && (
+        {nouveauCycle && (
           <NouveauCycle
-            chemin={chemin} profil={profil} premierCycle={estPremierCycle(donnees?.cycles ?? [])}
-            onProposer={async (d) => { await plan.proposer(d); cycleCree.current = true; setChemin(null); setPage('plan') }}
-            onCommencerVide={async (d) => { await plan.creer(d); cycleCree.current = true; setChemin(null); setPage('plan') }}
-            onAnnuler={() => setChemin(null)} onOuvrirProfil={onOuvrirProfil}
+            profil={profil} premierCycle={estPremierCycle(donnees?.cycles ?? [])}
+            onProposer={async (d) => { await plan.proposer(d); cycleCree.current = true; setNouveauCycle(false); setPage('plan') }}
+            onCommencerVide={async (d) => { await plan.creer(d); cycleCree.current = true; setNouveauCycle(false); setPage('plan') }}
+            onAnnuler={() => setNouveauCycle(false)} onOuvrirProfil={onOuvrirProfil}
           />
         )}
       </>,
@@ -516,7 +516,7 @@ export function Plan({
             onRevoirDebrief={onOuvrirDebrief}
             onRenseigner={(id) => onAller({ espace: 'Progression', renseigner: { seancePlanifieeId: id } })}
             onDeplacer={(id) => { fermer(); setDeplacement({ id, geste: 'deplacer' }) }}
-            onRenseignerLibre={() => onAller({ espace: 'Progression', renseigner: {} })}
+            onRenseignerLibre={(date) => onAller({ espace: 'Progression', renseigner: { date } })}
             onAnnulerSaut={annulerSaut} onVoir={(id) => voirPage(id)}
           />
         )

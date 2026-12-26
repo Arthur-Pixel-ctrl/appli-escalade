@@ -173,8 +173,8 @@ export const TRACTION_GAINAGE: Protocole[] = [
     marqueurs: ['maximale'],
     maxParSemaine: 2,
     progression: 'Variantes dans l’ordre : tuck, tuck avancé, une jambe, straddle, complet. Aucun délai n’est promis : aucune source n’en donne.',
-    aVerifier: 'Les sources divergent sur les durées de passage et ne donnent ni repos ni fréquence pour le front lever. Repos de 2 min, 2 séances par semaine et 8 tractions : choix de conception, à valider par Arthur (décision 14). Maples demande 5 × 15 s « sans lutter » pour passer à l’étape suivante.',
-    exclureDeLaGeneration: 'Fiche d’essai : durées, repos et fréquence ne viennent d’aucune source concordante ; à valider par Arthur (décision 14).',
+    aVerifier: 'Les sources divergent sur les durées de passage et ne donnent ni repos ni fréquence pour le front lever. Repos de 2 min, 2 séances par semaine et 8 tractions : choix de conception, à valider (décision 14). Maples demande 5 × 15 s « sans lutter » pour passer à l’étape suivante.',
+    exclureDeLaGeneration: 'Fiche d’essai : durées, repos et fréquence ne viennent d’aucune source concordante ; à valider (décision 14).',
   },
   {
     id: 'gainage-planche-gym-preparation',
@@ -196,6 +196,6 @@ export const TRACTION_GAINAGE: Protocole[] = [
     maxParSemaine: 2,
     progression: 'Niveau suivant quand 5 × 20 s sont propres : appui incliné, pieds surélevés, grue, grue flottante (tuck de la planche de gymnastique). Le straddle et la planche de gymnastique complète n’ont pas de fiche, et aucun délai n’est promis.',
     aVerifier: 'Une seule source (GMB). 5 × 20 s et repos de 2 à 3 min : confirmés chez GMB (nous prenons 2 min 30). GMB autorise jusqu’à 3 jours par semaine : nous mettons 2, par prudence. Prérequis de GMB (poignets solides, équilibre sur les mains, 30 s de position de pompe) : non vérifiables par le profil, dits dans la consigne. Charge sur poignets et épaules : aucun chiffre sourcé.',
-    exclureDeLaGeneration: 'Fiche d’essai : source unique, prérequis non vérifiables par le profil ; à valider par Arthur (décision 14).',
+    exclureDeLaGeneration: 'Fiche d’essai : source unique, prérequis non vérifiables par le profil ; à valider (décision 14).',
   },
 ]

@@ -41,8 +41,11 @@ export function MisesEnGarde({ onFermer, apresDouleur = false, libelleFermer, on
         <p className="texte-3">{CONDUITE_REDUCTION}</p>
       </section>
 
-      <button className="bouton principal centre" onClick={onFermer}><strong>{libelleFermer ?? (apresDouleur ? 'Revenir à la séance' : 'Fermer')}</strong></button>
-      {onTerminer && <button className="bouton-second" onClick={onTerminer}>Terminer et enregistrer</button>}
+      {/* Pendant une séance, le conseil est d'arrêter : terminer passe avant revenir. */}
+      {onTerminer && <button className="bouton principal centre" onClick={onTerminer}><strong>Terminer et enregistrer</strong></button>}
+      <button className={onTerminer ? 'bouton-second' : 'bouton principal centre'} onClick={onFermer}>
+        {libelleFermer ?? (apresDouleur ? 'Revenir à la séance' : 'Fermer')}
+      </button>
     </main>
   )
 }

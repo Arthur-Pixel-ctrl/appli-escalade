@@ -177,11 +177,11 @@ export function trier(entrees: EntreeBibliotheque[], tri: Tri): EntreeBibliotheq
   return copie.sort((a, b) => QUALITES.indexOf(a.qualite) - QUALITES.indexOf(b.qualite))
 }
 
-/** « 12 protocoles · 9 te conviennent » (annoncé à chaque changement). */
+/** « 12 exercices · 9 te conviennent » (annoncé à chaque changement). */
 export function phraseCompteur(total: number, quiConviennent: number): string {
-  const protocoles = `${total} protocole${total > 1 ? 's' : ''}`
-  if (total === 0) return '0 protocole'
-  return `${protocoles} · ${quiConviennent === 0 ? 'aucun ne te convient' : quiConviennent === 1 ? '1 te convient' : `${quiConviennent} te conviennent`}`
+  const exercices = `${total} exercice${total > 1 ? 's' : ''}`
+  if (total === 0) return '0 exercice'
+  return `${exercices} · ${quiConviennent === 0 ? 'aucun ne te convient' : quiConviennent === 1 ? '1 te convient' : `${quiConviennent} te conviennent`}`
 }
 
 // ——— Filtres actifs (boutons « × qualité : doigts ») ———
@@ -205,7 +205,7 @@ export function filtresActifs(f: Filtres): FiltreActif[] {
   for (const p of f.preuves) actifs.push({ cle: `preuve-${p}`, libelle: `preuve : ${p.toLowerCase()}`, sans: { ...f, preuves: f.preuves.filter((x) => x !== p) } })
   if (f.groupe) actifs.push({ cle: 'groupe', libelle: 'se prête au groupe', sans: { ...f, groupe: false } })
   if (f.partenaire) actifs.push({ cle: 'partenaire', libelle: 'partenaire nécessaire', sans: { ...f, partenaire: false } })
-  if (f.origine !== 'toutes') actifs.push({ cle: 'origine', libelle: f.origine === 'perso' ? 'origine : mes exercices' : 'origine : bibliothèque', sans: { ...f, origine: 'toutes' } })
+  if (f.origine !== 'toutes') actifs.push({ cle: 'origine', libelle: f.origine === 'perso' ? 'origine : mes exercices' : 'origine : app', sans: { ...f, origine: 'toutes' } })
   return actifs
 }
 

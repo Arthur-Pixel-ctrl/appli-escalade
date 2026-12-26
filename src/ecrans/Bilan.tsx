@@ -194,7 +194,6 @@ export function Bilan({ profil, cycle, type, onQuitter, onStop, onTerminer, onPr
 
   return (
     <main className="ecran bilan">
-      <button className="bouton arret centre stop-seance" onClick={() => onStop(brouillon())}>Stop, ça fait mal</button>
       {/* Grand écran : l'en-tête, l'avancée et « Terminer mon bilan » à gauche, les tests à droite (bilan.css). */}
       <div className="bilan-tete">
         <EnTetePage origine="Plan" onRetour={onQuitter} mention={mention} titre={NOM_BILAN[type]} />
@@ -331,6 +330,8 @@ export function Bilan({ profil, cycle, type, onQuitter, onStop, onTerminer, onPr
           <button className="bouton principal centre" onClick={() => onTerminer(brouillon())}><strong>Terminer mon bilan</strong></button>
         </div>
       </div>
+      {/* Seulement pendant un test : un bilan relu ou fini n'a rien à arrêter. */}
+      {enCours && <button className="bouton-second stop-discret" onClick={() => onStop(brouillon())}>Stop, ça fait mal</button>}
     </main>
   )
 }

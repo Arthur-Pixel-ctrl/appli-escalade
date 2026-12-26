@@ -199,7 +199,7 @@ describe('S-26 : séance dure sans exercice connu (décision F7)', () => {
     const a = verifierSeanceDeroule(s, ctx)
     expect(a).toHaveLength(1)
     expect(a[0]).toMatchObject({ code: 'S-26', niveau: 'information', portee: 'seance', version: 'solo' })
-    expect(a[0].message).toBe('« Ma séance » est notée dure, sans exercice de la bibliothèque : l’app la compte comme une séance dure ordinaire. Si tu y fais de la poutre ou du bloc à ta limite, choisis son exercice principal : la règle des 48 h et les quotas en tiendront compte.')
+    expect(a[0].message).toBe('« Ma séance » est notée dure, sans exercice de l’app : l’app la compte comme une séance dure ordinaire. Si tu y fais de la poutre ou du bloc à ta limite, choisis son exercice principal : la règle des 48 h et les quotas en tiendront compte.')
     expect(a[0].message).not.toContain('maximal')
   })
   it('légère : muette ; avec exercice principal résumé : muette', () => {

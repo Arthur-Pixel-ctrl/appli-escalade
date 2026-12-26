@@ -378,7 +378,7 @@ describe('verifierStructurePlan', () => {
     const ctx = ctxAvecObjectifs(objectif('a'), objectif('b'), objectif('c'))
     const a = verifier(planAvecObjectifs(['a', 'b', 'c']), ctx).filter((x) => x.code === 'P-10')
     expect(a).toHaveLength(1)
-    expect(a[0].message).toBe("3 objectifs spécifiques sur cette phase : 2 au plus, pour qu’ils restent courts.")
+    expect(a[0].message).toBe("3 points à travailler sur cette phase : 2 au plus, pour qu’ils restent courts.")
     expect(a[0].mesocycleOrdre).toBe(1)
     expect(codes(verifier(planAvecObjectifs(['a', 'b']), ctx))).not.toContain('P-10')
   })
@@ -434,7 +434,7 @@ describe('verifierStructurePlan', () => {
       expect(a).toHaveLength(1)
       expect(a[0].niveau).toBe('fort')
       expect(a[0].message).toBe(
-        "L’objectif « Traction lestée » ne te convient pas aujourd’hui : 10 tractions strictes (tu en fais 6). Essaie plutôt « Traction simple ».",
+        "Le point à travailler « Traction lestée » ne te convient pas aujourd’hui : 10 tractions strictes (tu en fais 6). Essaie plutôt « Traction simple ».",
       )
     })
 
@@ -445,7 +445,7 @@ describe('verifierStructurePlan', () => {
         objectifsPerso: { os: objectif('os', { nom: 'Levier', contreIndications: ['coude'] }) },
       })
       const a = verifier(planAvecObjectifs(['os']), ctx).filter((x) => x.code === 'P-12')
-      expect(a[0].message).toBe("L’objectif « Levier » ne te convient pas aujourd’hui : douleur déclarée (coude).")
+      expect(a[0].message).toBe("Le point à travailler « Levier » ne te convient pas aujourd’hui : douleur déclarée (coude).")
     })
 
     it('manques et douleur ensemble : raisons jointes par « ; »', () => {

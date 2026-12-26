@@ -201,8 +201,8 @@ export const TECHNIQUE: Protocole[] = [
     contreIndications: ['poignet', 'genou', 'cheville', 'dos'],
     marqueurs: [],
     progression: 'Passe à la fiche de chute progressive quand trois réceptions de suite sont souples et silencieuses.',
-    aVerifier: 'La hauteur de départ (40 à 50 cm), le plafond d’1 m et le nombre de sauts (6 par séance) sont des choix de conception à valider par Arthur ; la FFME dit seulement « amortir avec les jambes ». Les hauteurs d’exercices de White-Graff vont de 16 à 42 pouces, réception sur deux pieds au-dessus. Aucune source lue ne prouve que cet entraînement réduit les blessures.',
-    exclureDeLaGeneration: 'Hauteurs et nombre de sauts de réception à valider par Arthur (sécurité, décision 10).',
+    aVerifier: 'La hauteur de départ (40 à 50 cm), le plafond d’1 m et le nombre de sauts (6 par séance) sont des choix de conception à valider ; la FFME dit seulement « amortir avec les jambes ». Les hauteurs d’exercices de White-Graff vont de 16 à 42 pouces, réception sur deux pieds au-dessus. Aucune source lue ne prouve que cet entraînement réduit les blessures.',
+    exclureDeLaGeneration: 'Hauteurs et nombre de sauts de réception à valider (sécurité, décision 10).',
   },
   {
     id: 'technique-rappel-securite-bloc',

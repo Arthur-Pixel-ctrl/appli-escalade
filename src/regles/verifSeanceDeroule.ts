@@ -140,7 +140,7 @@ function verifsOrdre(s: SeanceVerif, v: VersionVerif, version: Version, ctx: Con
           avertir(
             'S-24',
             'information',
-            `Le module « ${e.fiche.nom} » dure ${d} min : un objectif spécifique tient en 10 à 15 min.`,
+            `Le module « ${e.fiche.nom} » dure ${d} min : un point à travailler tient en 10 à 15 min.`,
             'Plan v2, Modèle de données',
             s,
             version,
@@ -173,7 +173,7 @@ function verifsOrdre(s: SeanceVerif, v: VersionVerif, version: Version, ctx: Con
       avertir(
         'S-14',
         'information',
-        'Deux protocoles de suspensions maximales dans la même séance : garde-en un, ou réduis le volume de chacun de 25 à 30 %.',
+        'Deux exercices de suspensions maximales dans la même séance : garde-en un, ou réduis le volume de chacun de 25 à 30 %.',
         'Synthèse (López ; Hörst)',
         s,
         version,
@@ -390,7 +390,7 @@ function verifSansExercice(s: SeanceVerif, ctx: ContexteVerif): Avertissement[] 
   const a = avertir(
     'S-26',
     'information',
-    `« ${s.nom} » est notée dure, sans exercice de la bibliothèque : l’app la compte comme une séance dure ordinaire. Si tu y fais de la poutre ou du bloc à ta limite, choisis son exercice principal : la règle des 48 h et les quotas en tiendront compte.`,
+    `« ${s.nom} » est notée dure, sans exercice de l’app : l’app la compte comme une séance dure ordinaire. Si tu y fais de la poutre ou du bloc à ta limite, choisis son exercice principal : la règle des 48 h et les quotas en tiendront compte.`,
     "Choix de l’app (décision d’Arthur)",
     s,
     'solo',
