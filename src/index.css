@@ -614,11 +614,6 @@ form.pile-large { gap: 24px; }
 .etape-tete { display: flex; align-items: center; gap: var(--espace-1); min-width: 24px; }
 .case-jour.case-avertie { box-shadow: inset 0 -4px 0 var(--rubalise-avertissement); background: var(--avertissement-fond); }
 .semaine-avertissements .surtitre { display: flex; align-items: center; gap: var(--espace-2); }
-/* Replié par « Je garde ce choix » : une seule ligne, discrète, mais toujours comptée dans les résumés. */
-.avertissement-replie { display: flex; flex-wrap: wrap; align-items: center; gap: var(--espace-2) var(--espace-3); padding: var(--espace-1) var(--espace-3); border-left: 4px solid var(--rubalise-avertissement); font-size: 14px; color: var(--texte-2); }
-.avertissement-replie svg { color: var(--avertissement); flex: none; }
-.avertissement-replie-texte { flex: 1; min-width: 0; }
-.avertissement-replie .bouton-discret { padding: 0 var(--espace-2); }
 /* D-26 : niveaux de la fiche de séance (simple, grandes lignes, détaillé). */
 .fiche-seance-niveau { margin: 0; padding: 0; border: 0; min-width: 0; }
 .fiche-seance-niveau .choix button { min-height: 56px; padding: var(--espace-2) var(--espace-3); }

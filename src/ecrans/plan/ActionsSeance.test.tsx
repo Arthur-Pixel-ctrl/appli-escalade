@@ -37,7 +37,7 @@ describe('ActionsSeance', () => {
   })
   it('remplacée le jour même : on peut encore la commencer, sans la remplacer une seconde fois', () => {
     const html = rendre('remplacee', true)
-    expect(html).toContain('Commencer la séance')
+    expect(html).toContain('Faire quand même la séance prévue')
     expect(html).not.toContain('Remplacer par une séance libre')
   })
   it('manquée : la renseigner, ni « Déplacer » ni « Sauter cette séance »', () => {

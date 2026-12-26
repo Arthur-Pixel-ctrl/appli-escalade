@@ -18,10 +18,10 @@ Demande d’Arthur du 26/12/2026 : refaire le reste de l’app dans l’esprit d
 | Plus de vues | Cycle, Phase et Semaine disparaissent. On touche la frise, une fenêtre s’ouvre. | Arthur |
 | Signaux d’arrêt | Plus de panneau, de compte, de numéro rouge ni de feuille avant la séance. Les conseils du moteur sont dans une seule ligne fermée, « À savoir », sur la page d’une séance. | Arthur |
 | Séance du jour | Un seul bouton principal, « Commencer la séance ». En second, « Remplacer par une séance libre » ouvre une fenêtre avec les options. | Arthur |
-| « Stop, ça fait mal » | Reste **pendant l’effort** : il termine la séance et note la douleur. Ce n’est pas un avertissement. « Mises en garde » et les douleurs restent dans Profil. | Lecture de Claude, à confirmer |
+| « Stop, ça fait mal » | Reste **pendant l’effort**, partout en version discrète, au pied de l’écran : il termine la séance et note la douleur. Ce n’est pas un avertissement. « Mises en garde » et les douleurs restent dans Profil. | Lecture de Claude, à confirmer |
 | Glisser-déposer | Disparaît avec les vues larges. Déplacer et Copier se font sur la frise, à toutes les largeurs. | Conséquence |
 
-**Conséquence à connaître** : une douleur déclarée n’est plus rappelée au moment de commencer une séance. Elle compte toujours quand l’app propose un plan, et se lit dans « À savoir » et dans Profil.
+**Conséquence à connaître** : une douleur déclarée n’est plus rappelée au moment de commencer une séance. Elle compte toujours quand l’app propose un plan, et se lit dans « À savoir » et dans Profil. « À savoir » de la séance du jour contient aussi les contrôles du jour (forme, 48 h).
 
 ## 3. La page Plan
 
@@ -42,10 +42,12 @@ Une fenêtre à la fois (RU-10). Même contenu à toutes les largeurs : feuille 
 | On touche | La fenêtre montre |
 |---|---|
 | Une séance | L’essentiel, le profil, ‹ ›, et ses actions : voir, déplacer, revoir le débrief, renseigner |
-| Un jour de repos | « Repos », et « Ajouter une séance » si le jour n’est pas passé |
+| Un jour de repos | « Repos », et « Ajouter une séance » si le jour n’est pas passé ; un des 7 derniers jours : « Tu as grimpé ce jour-là ? » |
 | Un numéro de semaine | Dates, type, chiffres, les 7 jours, ‹ ›, réglage du type et de la réduction |
-| Une phase | La méthode : pourquoi cet accent, ses 4 semaines et leur charge, changer l’accent, recopier la semaine 1 |
+| Une phase | La méthode : pourquoi cet accent, ses 4 semaines et leur charge, ce qui vient ensuite, changer l’accent, recopier sa première semaine. Les numéros sont ceux du cycle (5 à 8 pour la phase 2) |
 | Un nom de cycle | Nom, dates, réglages, les 3 phases, points à travailler, Mes cycles, Nouveau cycle, Valider |
+
+« Déplacer » (jusqu’à la fin de la phase) et « Copier » reviennent à la frise, où l’on touche le jour voulu. Tant qu’aucune fenêtre n’a été ouverte, une ligne sous la frise dit : « Touche un jour, une semaine ou une phase pour l’ouvrir. »
 
 « Voir la séance » ouvre sa page (`PageSeance`), à toutes les largeurs désormais ; « Modifier la séance » ouvre l’éditeur.
 
@@ -73,7 +75,7 @@ Trois options au plus, chacune lance la séance en un toucher. La première suit
 - **En groupe** : tu notes tes blocs.
 - **En groupe, avec les objectifs du jour** : seulement si la séance du jour a une version en groupe ; elle compte comme la séance prévue.
 
-Une séance libre faite le jour même remplace **tout de suite** la séance prévue (avant, il fallait attendre le lendemain). S’il y a le choix, elle remplace celle du jour avant celle de la veille.
+Une séance libre faite le jour même remplace **tout de suite** la séance prévue (avant, il fallait attendre le lendemain). S’il y a le choix, elle remplace celle du jour avant celle de la veille. Un bilan ne remplace rien. Remplacée aujourd’hui, la séance prévue peut encore être faite, déplacée ou sautée.
 
 ## 4. Progression et Profil
 
@@ -131,7 +133,17 @@ Frise : `semainesAvecArret` disparaît ; `onSemaine`, `onPhase`, `onCycle(cycleI
         `joursActifs?: ReadonlySet<DateISO>` (les autres cases ne répondent pas, sans être grisées) ; `charges?: ReadonlyMap<DateISO, number>` (lundi → charge)
 ```
 
-## 8. Vérification avant livraison
+## 8. Ce que l’audit a changé (26/12)
+
+Deux relectures (données ; UX et cohérence), 36 points corrigés. Les plus importants :
+- **Une modification du plan pouvait se perdre** quand beaucoup d’enregistrements se suivaient (déjà le cas avant la refonte) : un seul enregistrement à la fois désormais (`fileEcritures.ts`).
+- L’app laissée ouverte la nuit restait sur la séance de la veille : une seule date du jour (`useAujourdhui`).
+- « Renseigner une séance » se rouvrait tout seul après le débrief.
+- Mêmes fenêtres, mêmes mots et mêmes numéros de semaine partout ; « Mes cycles » et « Points à travailler » compris.
+
+Ce qui n’existe plus, volontairement : le glisser-déposer, « Je garde ce choix » et les corrections en un clic des avertissements, « La faire en groupe » pour une séance à venir, les avertissements de semaine, de phase et de cycle. Ce qui reste à faire : `docs/backlog-v2.md`, « Suites de la refonte ».
+
+## 9. Vérification avant livraison
 
 - Chaque état du § 3, chaque fenêtre, Progression, Profil, séance libre lancée puis débriefée : à 390, 768 et 1 280 px ; débordement à 360 et 1 024 px ; aucune erreur de console.
 - Avec une douleur déclarée : aucun rouge en dehors des endroits permis (§ 5, règle 4).

@@ -44,8 +44,12 @@ export function ActionsSeance({
   // Après une action, le bouton touché a souvent disparu : le focus va sur le message pour ne pas perdre le clavier.
   useEffect(() => { if (retour?.type === 'ok') zoneRetour.current?.focus() }, [retour])
 
-  // Une séance à venir se fait « maintenant » ; celle du jour se « commence ».
-  const libelleLancer = statut === 'a_venir' ? 'Faire cette séance maintenant' : 'Commencer la séance'
+  // Une séance à venir se fait « maintenant » ; celle du jour se « commence ». Remplacée aujourd'hui par une séance libre,
+  // la refaire en plus n'est plus l'action principale.
+  const remplacee = statut === 'remplacee'
+  const lancerPrincipal = principal && !remplacee
+  const libelleLancer = remplacee ? 'Faire quand même la séance prévue'
+    : statut === 'a_venir' ? 'Faire cette séance maintenant' : 'Commencer la séance'
 
   return (
     <div className="actions-seance">
@@ -62,10 +66,10 @@ export function ActionsSeance({
         <div className="actions-seance-lancer">
           <button
             type="button"
-            className={principal ? 'bouton principal centre' : 'bouton-second'}
+            className={lancerPrincipal ? 'bouton principal centre' : 'bouton-second'}
             onClick={() => onLancer({ type: 'plan', seance, mode: 'solo' })}
           >
-            {principal ? <><strong>{libelleLancer}</strong><span>{sousTitreSolo(niveau)}</span></> : libelleLancer}
+            {lancerPrincipal ? <><strong>{libelleLancer}</strong><span>{sousTitreSolo(niveau)}</span></> : libelleLancer}
           </button>
           {statut === 'aujourdhui' && <button type="button" className="bouton-second" onClick={onSeanceLibre}>Remplacer par une séance libre</button>}
         </div>
