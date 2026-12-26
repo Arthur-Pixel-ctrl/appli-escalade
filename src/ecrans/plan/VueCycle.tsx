@@ -1,30 +1,30 @@
-import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
 import { Avertissement } from '../../composants/Avertissement.tsx'
-import { phraseNombreDeCycles } from './MesCycles.outils.ts'
 import { Confirmation } from '../../composants/Confirmation.tsx'
-import { philosophieEffective, type AccentPhase, type Cycle, type DateISO, type NiveauDetail, type ObjectifSpecifique, type PhaseCycle, type SemainePlan, type SeancePlanifiee } from '../../donnees/modele.ts'
-import { ETIQUETTES_GUIDAGE, type Guidage } from '../../donnees/niveaux.ts'
-import {
-  AIDE_CHANGER_PHILOSOPHIE, ETIQUETTES_PHILOSOPHIE, EXEMPLES_PHILOSOPHIE, PHILOSOPHIES,
-} from '../philosophieChoix.ts'
-import { ajouterJours, debutPhase, debutSemaine, finCycle } from '../../donnees/plan.ts'
-import { estProposeSeulementALaMain, objectifsPourAccents } from '../../donnees/objectifsSpecifiques.ts'
+import { type AccentPhase, type Cycle, type DateISO, type NiveauDetail, type ObjectifSpecifique, type PhaseCycle, type SemainePlan, type SeancePlanifiee } from '../../donnees/modele.ts'
+import type { Guidage } from '../../donnees/niveaux.ts'
+import { ajouterJours, debutPhase, debutSemaine } from '../../donnees/plan.ts'
 import { AvertissementDuMoteur, type AvertissementsFiche } from '../../composants/FicheSeance.tsx'
 import { Icone } from '../../composants/Icone.tsx'
 import { Repli } from '../../composants/Repli.tsx'
 import { useEcranLarge } from '../../miseEnPage/useEcranLarge.ts'
-import { useRetourSysteme } from '../../miseEnPage/retour.ts'
 // Le CSS de la zone, après le thème (R-10).
 import '../../styles/plan-cycle.css'
 import { compter, formeDuRepere, nombreDuRepere, nonRenseignesDe, phraseCompte, phraseProfilIncomplet, type AvertissementsDuPlan, type EntreeAvertissement } from './avertissementsPlan.ts'
 import { LireLeCalendrier } from './LegendePlan.tsx'
 import {
-  ACCENTS, ETIQUETTES_ACCENT, ETIQUETTES_TYPE_SEMAINE, NB_OBJECTIFS_MAX, REDUCTIONS_ALLEGEE, REDUCTION_PAR_DEFAUT,
-  chargeRelative, dateCourte, dateLongue, estUnLundi, resumePhase, resumeReglagesCycle, resumeSemaine, semaineDesArrets, semaineDuJour, semaineParDefaut, seancesAvecNiveauPropre,
+  ACCENTS, ETIQUETTES_ACCENT, ETIQUETTES_TYPE_SEMAINE, REDUCTIONS_ALLEGEE, REDUCTION_PAR_DEFAUT,
+  chargeRelative, dateCourte, resumePhase, resumeReglagesCycle, resumeSemaine, semaineDesArrets, semaineDuJour, semaineParDefaut, seancesAvecNiveauPropre,
 } from './Plan.outils.ts'
+import { ChangerNiveau } from './ChangerNiveau.tsx'
+import { ChoisirObjectifs, objectifsDuCycle, type ObjectifChoisi } from './ChoisirObjectifs.tsx'
+import { Reglage } from './Reglage.tsx'
+import {
+  DebutDuCycle, GuidageDuCycle, MesCyclesReglage, NomDuCycle, ObjectifDuCycle, ObjectifsDuCycle, OrganisationDuCycle, SeancesParSemaine,
+} from './ReglagesCycle.tsx'
+import { TYPES_CHOISIS, reglerSemaine } from './semainesPhase.outils.ts'
 
-/** Un objectif tel que la fenêtre O-09 le rend : du catalogue (`modeleId`) ou écrit à la main. */
-export interface ObjectifChoisi { modeleId?: string; libelle: string }
+export type { ObjectifChoisi }
 
 interface Props {
   cycle: Cycle
@@ -55,8 +55,6 @@ interface Props {
   /** Ouvre la rubrique Profil ; sans lui, la ligne « profil non renseigné » n'a pas de bouton. */
   onOuvrirProfil?: () => void
 }
-
-const TYPES_CHOISIS: SemainePlan['type'][] = ['charge', 'allegee', 'affutage']
 
 // Écran O-03 : la structure du cycle (OU § 7.4). La frise d'abord, puis la séance du jour ; les réglages et les phases sont
 // dans des replis à toutes les largeurs. Sur large, la séance ouverte est à droite : seule la disposition change.
@@ -193,172 +191,6 @@ export function VueCycle({ cycle, phases, seances, objectifs, aujourdhui, onCycl
   )
 }
 
-// ——— En-tête ———
-
-// Le nom se modifie en place : on enregistre en quittant le champ ou sur Entrée, jamais un nom vide.
-function NomDuCycle({ nom, onChanger }: { nom: string; onChanger: (nom: string) => void }) {
-  const [saisie, setSaisie] = useState(nom)
-  const idChamp = useId()
-  const valider = () => {
-    const propre = saisie.trim()
-    if (propre === '') setSaisie(nom)
-    else if (propre !== nom) onChanger(propre)
-  }
-  return (
-    <div className="champ">
-      <label htmlFor={idChamp}>Nom du cycle</label>
-      <input id={idChamp} value={saisie} maxLength={60}
-        onChange={(e) => setSaisie(e.target.value)} onBlur={valider}
-        onKeyDown={(e) => { if (e.key === 'Enter') e.currentTarget.blur() }} />
-    </div>
-  )
-}
-
-// Séances par semaine : quatre choix, enregistrés aussitôt (les avertissements se recalculent dans `Plan`).
-function SeancesParSemaine({ cycle, onCycle }: { cycle: Cycle; onCycle: (c: Cycle) => void }) {
-  return (
-    <Reglage libelle="Séances par semaine" valeur={String(cycle.seancesParSemaine)}>
-      <div className="choix quatre" role="group" aria-label="Séances par semaine">
-        {[2, 3, 4, 5].map((n) => (
-          <button key={n} type="button" aria-pressed={cycle.seancesParSemaine === n}
-            onClick={() => n !== cycle.seancesParSemaine && onCycle({ ...cycle, seancesParSemaine: n })}>{n}</button>
-        ))}
-      </div>
-    </Reglage>
-  )
-}
-
-// (H15) L'organisation du cycle : linéaire ou accent tournant, enregistrée aussitôt. Les séances déjà posées ne changent
-// pas : le choix règle les vérifications du plan et ce que l'entraîneur propose.
-function OrganisationDuCycle({ cycle, onCycle }: { cycle: Cycle; onCycle: (c: Cycle) => void }) {
-  const actuelle = philosophieEffective(cycle)
-  return (
-    <Reglage libelle="Organisation" valeur={ETIQUETTES_PHILOSOPHIE[actuelle]}>
-      <div className="choix-colonne" role="group" aria-label="Organisation du cycle">
-        {PHILOSOPHIES.map((p) => (
-          <button key={p} type="button" aria-pressed={actuelle === p}
-            onClick={() => p !== actuelle && onCycle({ ...cycle, philosophie: p })}>
-            <strong>{ETIQUETTES_PHILOSOPHIE[p]}</strong>
-            <span>{EXEMPLES_PHILOSOPHIE[p]}</span>
-          </button>
-        ))}
-      </div>
-      <p className="texte-3">{AIDE_CHANGER_PHILOSOPHIE}</p>
-    </Reglage>
-  )
-}
-
-// (UX-01, retour d'Arthur du 13/12) Un réglage déjà choisi se lit comme une information ; ses choix n'apparaissent
-// qu'après « Changer ». On distingue ainsi ce qui est décidé de ce qui reste à choisir.
-function Reglage({ libelle, valeur, children, libelleChanger = 'Changer', ouvertAuDepart = false }: {
-  libelle: string; valeur: ReactNode; children: ReactNode; libelleChanger?: string; ouvertAuDepart?: boolean
-}) {
-  const [ouvert, setOuvert] = useState(ouvertAuDepart)
-  const idZone = useId()
-  return (
-    <div className="reglage">
-      <div className="reglage-ligne">
-        <p className="mention">{libelle}</p>
-        <p className="libelle reglage-valeur">{valeur}</p>
-        <button type="button" className="bouton-discret" aria-expanded={ouvert} aria-controls={idZone}
-          aria-label={ouvert ? `Fermer : ${libelle}` : `${libelleChanger} : ${libelle}`} onClick={() => setOuvert(!ouvert)}>
-          {ouvert ? 'Fermer' : libelleChanger}
-        </button>
-      </div>
-      {ouvert && <div className="reglage-zone pile" id={idZone}>{children}</div>}
-    </div>
-  )
-}
-
-// (H21) Comment les séances sont guidées : deux choix, comme sur la page d'une séance. Changer demande d'abord
-// confirmation (fenêtre `ChangerNiveau`) ; rien n'est effacé.
-function GuidageDuCycle({ guidage, onDemander }: { guidage: Guidage; onDemander: (n: NiveauDetail) => void }) {
-  return (
-    <Reglage libelle="Pendant les séances" valeur={ETIQUETTES_GUIDAGE[guidage]}>
-      <div className="choix deux" role="group" aria-label="Pendant les séances">
-        {(['detaille', 'grandes_lignes'] as const).map((g) => (
-          <button key={g} type="button" aria-pressed={guidage === g}
-            onClick={() => g !== guidage && onDemander(g)}>{ETIQUETTES_GUIDAGE[g]}</button>
-        ))}
-      </div>
-    </Reglage>
-  )
-}
-
-// Changer le début déplacerait les dates des séances déjà posées (elles sont enregistrées avec leur date) :
-// tant qu'il y en a, la date est en lecture seule.
-function DebutDuCycle({ cycle, verrouille, onChanger }: { cycle: Cycle; verrouille: boolean; onChanger: (debut: DateISO) => void }) {
-  const [saisie, setSaisie] = useState(cycle.debut)
-  const [erreur, setErreur] = useState('')
-  const idErreur = useId()
-  const fin = finCycle(cycle)
-  if (verrouille) {
-    return (
-      <div className="pile">
-        <p className="mention">Dates</p>
-        <p className="libelle">{dateLongue(cycle.debut)} → {dateLongue(fin)}</p>
-        <p className="texte-3">Des séances sont déjà posées : pour décaler le cycle, crée-en un nouveau.</p>
-      </div>
-    )
-  }
-  return (
-    <div className={erreur ? 'champ erreur' : 'champ'}>
-      <label htmlFor="plan-debut">Début (un lundi)</label>
-      <input id="plan-debut" type="date" value={saisie} aria-invalid={erreur !== ''} aria-describedby={erreur ? idErreur : undefined}
-        onChange={(e) => {
-          setSaisie(e.target.value)
-          if (e.target.value === '') return
-          if (estUnLundi(e.target.value)) { setErreur(''); if (e.target.value !== cycle.debut) onChanger(e.target.value) }
-          else setErreur('Choisis un lundi : le cycle commence toujours en début de semaine.')
-        }} />
-      {erreur ? <p className="message-erreur" id={idErreur}>{erreur}</p> : <p className="texte-3">Fin : {dateLongue(fin)}</p>}
-    </div>
-  )
-}
-
-// Objectif du cycle (facultatif) : un libellé libre et une date. Sans libellé, pas de date.
-function ObjectifDuCycle({ cycle, onChanger }: { cycle: Cycle; onChanger: (o: Cycle['objectif']) => void }) {
-  const [libelle, setLibelle] = useState(cycle.objectif?.libelle ?? '')
-  const [date, setDate] = useState(cycle.objectif?.date ?? '')
-  const enregistrer = (l: string, d: string) => {
-    const propre = l.trim()
-    const nouveau = propre === '' ? undefined : { libelle: propre, ...(d ? { date: d } : {}) }
-    if (JSON.stringify(nouveau) !== JSON.stringify(cycle.objectif)) onChanger(nouveau)
-  }
-  // (UX-01) Facultatif, donc caché tant qu'il n'y en a pas : un bouton « Ajouter un objectif » ouvre les deux champs.
-  const [ouvert, setOuvert] = useState(false)
-  const objectif = cycle.objectif
-  const champs = (
-    <div className="deux-champs plan-objectif">
-      <label className="champ">Ton objectif
-        <input value={libelle} maxLength={80} placeholder="Ex. Enchaîner mon 7a" autoFocus={ouvert} onChange={(e) => setLibelle(e.target.value)}
-          onBlur={() => enregistrer(libelle, libelle.trim() === '' ? '' : date)} />
-      </label>
-      <label className="champ">Pour quand (facultatif)
-        <input type="date" value={date} disabled={libelle.trim() === ''}
-          onChange={(e) => { setDate(e.target.value); enregistrer(libelle, e.target.value) }} />
-      </label>
-    </div>
-  )
-  if (!objectif && !ouvert) {
-    return <button type="button" className="bouton-texte bouton-aligne" onClick={() => setOuvert(true)}>Ajouter un objectif</button>
-  }
-  if (!objectif) {
-    return (
-      <div className="pile">
-        {champs}
-        <button type="button" className="bouton-texte bouton-aligne" onClick={() => { setOuvert(false); setLibelle(''); setDate('') }}>Pas d’objectif</button>
-      </div>
-    )
-  }
-  return (
-    <Reglage libelle="Objectif" libelleChanger="Modifier"
-      valeur={<>{objectif.libelle}{objectif.date ? <span className="texte-3"> · {dateLongue(objectif.date)}</span> : null}</>}>
-      {champs}
-    </Reglage>
-  )
-}
-
 // ——— Colonne d'une phase ———
 
 function ColonnePhase({ cycle, phase, seances, minutesMax, numeroEnCours, avertissements, actionsAvertissements, onPhase, onOuvrirSemaine }: {
@@ -379,19 +211,7 @@ function ColonnePhase({ cycle, phase, seances, minutesMax, numeroEnCours, averti
   const duNiveauPhase = (avertissements.parPhase.get(phase.ordre) ?? [])
     .filter((e) => e.semaine === null && e.seanceId === undefined && e.forme !== 'arret')
 
-  const changerSemaine = (numero: number, modif: Partial<SemainePlan>) => {
-    onPhase({
-      ...phase,
-      semaines: phase.semaines.map((s) => {
-        if (s.numero !== numero) return s
-        const suivante = { ...s, ...modif }
-        // Une semaine de charge n'a pas de réduction ; les autres gardent la leur, 50 % par défaut.
-        if (suivante.type === 'charge') delete suivante.reductionPct
-        else suivante.reductionPct = suivante.reductionPct ?? REDUCTION_PAR_DEFAUT
-        return suivante
-      }),
-    })
-  }
+  const changerSemaine = (numero: number, modif: Partial<SemainePlan>) => onPhase(reglerSemaine(phase, numero, modif))
 
   return (
     <section className="pile-large phase-colonne" aria-label={`Phase ${phase.ordre}`}>
@@ -518,166 +338,5 @@ function ResumeAvertissements({ entrees, duPlan, parSemaine, depuis, actions, on
         </Repli>
       )}
     </section>
-  )
-}
-
-// ——— Fenêtres ———
-
-// Changement de niveau : même fenêtre que Confirmation, avec en plus le lien « Les passer aussi en … ».
-function ChangerNiveau({ niveau, nbAvecNiveauPropre, onRester, onChanger }: {
-  niveau: NiveauDetail
-  nbAvecNiveauPropre: number
-  onRester: () => void
-  onChanger: (effacerNiveauxPropres: boolean) => void
-}) {
-  const dialogue = useRef<HTMLDialogElement>(null)
-  // Le retour du système ferme la fenêtre, comme Échap (RU-09, audit de fin de phase 4 bis, I-4).
-  useRetourSysteme(() => { onRester() })
-  const boutonRester = useRef<HTMLButtonElement>(null)
-  const idTitre = useId()
-  const idTexte = useId()
-  useEffect(() => {
-    const retour = document.activeElement as HTMLElement | null
-    dialogue.current?.showModal()
-    boutonRester.current?.focus() // action sûre d'abord
-    return () => { retour?.focus() }
-  }, [])
-  const texte = nbAvecNiveauPropre === 0
-    ? 'Les séances suivront ce niveau. Rien n’est effacé.'
-    : `Les séances suivront ce niveau. Rien n’est effacé. ${nbAvecNiveauPropre} séance${nbAvecNiveauPropre > 1 ? 's gardent' : ' garde'} ${nbAvecNiveauPropre > 1 ? 'leur' : 'son'} propre niveau.`
-  return (
-    <dialog ref={dialogue} className="confirmation" aria-labelledby={idTitre} aria-describedby={idTexte}
-      onCancel={(e) => { e.preventDefault(); onRester() }}>
-      <div className="fiche pile-large">
-        <h2 id={idTitre} className="titre moyen">Guider les séances : {ETIQUETTES_GUIDAGE[niveau === 'detaille' ? 'detaille' : 'grandes_lignes'].toLowerCase()} ?</h2>
-        <p id={idTexte}>{texte}</p>
-        <div className="confirmation-actions">
-          <button ref={boutonRester} type="button" className="bouton-second" onClick={onRester}>Rester</button>
-          <button type="button" className="bouton principal centre" onClick={() => onChanger(false)}><strong>Changer le niveau</strong></button>
-          {nbAvecNiveauPropre > 0 && (
-            <button type="button" className="bouton-texte" onClick={() => onChanger(true)}>Les guider aussi comme ça</button>
-          )}
-        </div>
-      </div>
-    </dialog>
-  )
-}
-
-// Fenêtre O-09 : 0 à 2 objectifs pour tout le cycle (UX-03). On avertit sans bloquer : pas de filtrage par prérequis
-// ici (la règle P-12 le signalera).
-function ChoisirObjectifs({ accents, actuels, onGarder, onAnnuler }: {
-  accents: (AccentPhase | null)[]
-  actuels: ObjectifChoisi[]
-  onGarder: (choisis: ObjectifChoisi[]) => void
-  onAnnuler: () => void
-}) {
-  const dialogue = useRef<HTMLDialogElement>(null)
-  // Le retour du système ferme la fenêtre, comme Échap (RU-09, audit de fin de phase 4 bis, I-4).
-  useRetourSysteme(() => { onAnnuler() })
-  const idTitre = useId()
-  const [choisis, setChoisis] = useState<ObjectifChoisi[]>(() => actuels)
-  const [mien, setMien] = useState('')
-  useEffect(() => {
-    const retour = document.activeElement as HTMLElement | null
-    dialogue.current?.showModal()
-    return () => { retour?.focus() }
-  }, [])
-
-  const pleine = choisis.length >= NB_OBJECTIFS_MAX
-  const propositions = objectifsPourAccents(accents)
-  const dejaChoisi = (id: string) => choisis.some((c) => c.modeleId === id)
-  const mesObjectifs = choisis.filter((c) => !propositions.some((o) => o.id === c.modeleId))
-  const basculer = (id: string, nom: string) => {
-    setChoisis(dejaChoisi(id) ? choisis.filter((c) => c.modeleId !== id) : pleine ? choisis : [...choisis, { modeleId: id, libelle: nom }])
-  }
-  const ajouterLeMien = () => {
-    const propre = mien.trim()
-    if (propre === '' || pleine) return
-    setChoisis([...choisis, { libelle: propre }])
-    setMien('')
-  }
-
-  return (
-    <dialog ref={dialogue} className="confirmation fenetre-large" aria-labelledby={idTitre} onCancel={(e) => { e.preventDefault(); onAnnuler() }}>
-      <div className="fiche pile-large">
-        <h2 id={idTitre} className="titre moyen">Objectifs du cycle</h2>
-        <p className="texte-3">Facultatif. Un ou deux points à travailler pendant tout le cycle, en plus de l’accent de chaque phase.</p>
-        <p className="mention" aria-live="polite">{choisis.length} sur {NB_OBJECTIFS_MAX}</p>
-        {pleine && <p className="texte-3">Deux objectifs au plus : retire-en un pour en choisir un autre.</p>}
-
-        <ul className="liste-objectifs">
-          {propositions.map((o) => {
-            const coche = dejaChoisi(o.id)
-            const alaMain = estProposeSeulementALaMain(o)
-            return (
-              <li key={o.id}>
-                <label className="case">
-                  <input type="checkbox" checked={coche} disabled={!coche && pleine} onChange={() => basculer(o.id, o.nom)} />
-                  <span>{o.nom}{alaMain && <> <span className="etiquette contour">À la main seulement</span></>}</span>
-                </label>
-                <p className="texte-3">{o.pourquoi}{o.testRepere ? ` ${o.testRepere}.` : ''}</p>
-                {alaMain && o.avertissementALaMain && <Avertissement niveau="avertissement" titre="À choisir avec prudence">{o.avertissementALaMain}</Avertissement>}
-              </li>
-            )
-          })}
-        </ul>
-
-        <div className="pile">
-          <label className="champ">Écrire le mien
-            <input value={mien} maxLength={80} onChange={(e) => setMien(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); ajouterLeMien() } }} />
-          </label>
-          <button type="button" className="bouton-second" disabled={mien.trim() === '' || pleine} onClick={ajouterLeMien}>Ajouter le mien</button>
-          {mesObjectifs.map((c) => (
-            <div className="ligne" key={c.libelle}>
-              <span>{c.libelle}</span>
-              <button type="button" className="bouton-discret" onClick={() => setChoisis(choisis.filter((x) => x !== c))}>Retirer</button>
-            </div>
-          ))}
-        </div>
-
-        <div className="confirmation-actions">
-          <button type="button" className="bouton-second" onClick={onAnnuler}>Annuler</button>
-          <button type="button" className="bouton principal centre" onClick={() => onGarder(choisis)}><strong>Garder ces objectifs</strong></button>
-        </div>
-      </div>
-    </dialog>
-  )
-}
-
-// (UX-03) Un objectif du cycle est enregistré sur chaque phase : on le lit une fois (même fiche, même libellé).
-function objectifsDuCycle(objectifs: ObjectifSpecifique[]): ObjectifChoisi[] {
-  const vus = new Map<string, ObjectifChoisi>()
-  for (const o of objectifs) {
-    const cle = `${o.modeleId ?? ''}|${o.libelle}`
-    if (!vus.has(cle)) vus.set(cle, { ...(o.modeleId ? { modeleId: o.modeleId } : {}), libelle: o.libelle })
-  }
-  return [...vus.values()]
-}
-
-// Les objectifs du cycle, lus comme une information ; « Choisir » ou « Changer » ouvre la fenêtre O-09.
-// (M-3, O-14) Une ligne lue « Mes cycles · 3 cycles », « Voir » à côté : la fenêtre liste chaque cycle.
-function MesCyclesReglage({ nombre, onVoir }: { nombre: number; onVoir: () => void }) {
-  return (
-    <div className="reglage">
-      <div className="reglage-ligne">
-        <p className="libelle reglage-valeur">Mes cycles · {phraseNombreDeCycles(nombre)}</p>
-        <button type="button" id="plan-mes-cycles" className="bouton-discret" aria-label="Voir mes cycles" onClick={onVoir}>Voir</button>
-      </div>
-    </div>
-  )
-}
-
-function ObjectifsDuCycle({ objectifs, onChoisir }: { objectifs: ObjectifChoisi[]; onChoisir: () => void }) {
-  if (objectifs.length === 0) {
-    return <button type="button" className="bouton-texte bouton-aligne" onClick={onChoisir}>Ajouter un point à travailler</button>
-  }
-  return (
-    <div className="reglage">
-      <div className="reglage-ligne">
-        <p className="mention">À travailler pendant le cycle</p>
-        <p className="libelle reglage-valeur">{objectifs.map((o) => o.libelle).join(' · ')}</p>
-        <button type="button" className="bouton-discret" aria-label="Changer : points à travailler" onClick={onChoisir}>Changer</button>
-      </div>
-    </div>
   )
 }

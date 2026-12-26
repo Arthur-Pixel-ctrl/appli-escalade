@@ -1,0 +1,48 @@
+/* Les fenêtres du plan (semaine, phase, cycle, jour de repos). Variables de index.css uniquement (R-10). */
+
+/* À partir de 1 024 px, la feuille est accrochée à droite et le fond à peine voilé : la frise reste visible. */
+@media (min-width: 1024px) {
+  .feuille.cote { inset: 0 0 0 auto; margin: 0; width: 440px; max-width: 440px; height: 100%; max-height: 100%; border: 0; border-left: 2px solid var(--texte); border-radius: 0; box-shadow: none; }
+  .feuille.cote::backdrop { background: color-mix(in oklab, var(--texte) 12%, transparent); }
+}
+
+/* (UX-01) Un réglage déjà choisi : libellé, valeur et « Changer » sur une ligne ; les choix en dessous, à la demande. */
+.reglage { min-width: 0; }
+.reglage-ligne { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: 'libelle action' 'valeur action'; align-items: center; column-gap: var(--espace-5); }
+.reglage-ligne .mention { grid-area: libelle; margin: 0; }
+.reglage-valeur { grid-area: valeur; margin: 0; overflow-wrap: anywhere; }
+.reglage-ligne .bouton-discret { grid-area: action; padding: 0 var(--espace-2); }
+.reglage-zone { padding-top: var(--espace-2); }
+
+.fenetre-plan h3, .fenetre-plan p { margin: 0; }
+/* La tête d'une fenêtre : ce qu'on lit à gauche, ‹ › à droite, toujours à la même place. */
+.fenetre-tete { display: flex; align-items: center; justify-content: space-between; gap: var(--espace-3); }
+.fenetre-tete > :first-child { min-width: 0; }
+.fleches { display: flex; flex: none; gap: var(--espace-2); }
+.fleches .bouton-second { flex: none; width: 48px; min-height: 48px; padding: 0; display: inline-flex; align-items: center; justify-content: center; box-shadow: none; }
+/* Au bout du cycle, la flèche reste là (le focus aussi) mais ne répond plus. */
+.fleches .bouton-second[aria-disabled='true'] { border: 2px dashed var(--filet-fort); background: var(--surface-creuse); color: var(--texte-3); cursor: default; transform: none; }
+.fleches .precedente svg { transform: rotate(180deg); }
+
+/* Une ligne qui s'ouvre : jour, semaine ou phase. */
+.lignes { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; }
+.lignes li { border-top: 1px solid var(--filet); }
+.lignes li:last-child { border-bottom: 1px solid var(--filet); }
+.ligne-bouton { width: 100%; min-height: 56px; padding: var(--espace-2) 0; display: flex; align-items: center; gap: var(--espace-3); border: 0; background: none; color: var(--texte); text-align: left; font-size: 16px; }
+@media (hover: hover) { .ligne-bouton:hover { background: var(--surface-creuse); } }
+.ligne-bouton > svg { flex: none; }
+.ligne-texte { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; overflow-wrap: anywhere; }
+.ligne-texte small { font-size: 14px; color: var(--texte-3); }
+.ligne-jour { flex: none; width: 4.6em; font-family: var(--police-fixe); font-size: 14px; font-weight: 600; }
+.ligne-bouton[aria-current] .ligne-jour, .ligne-bouton[aria-current] strong { color: var(--accent); }
+.ligne-bouton.repos .ligne-texte { color: var(--texte-3); }
+.ligne-ajouter { display: inline-flex; flex: none; align-items: center; gap: var(--espace-1); font-size: 14px; font-weight: 700; }
+.ligne-texte .barre-charge { display: block; margin-top: var(--espace-1); }
+
+.fenetre-plan .chiffres-encadres { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: var(--espace-2); margin: 0; padding: 0; list-style: none; }
+.fenetre-plan .chiffres-encadres li { min-width: 0; padding: var(--espace-3); border: 1px solid var(--filet-fort); border-radius: var(--rayon-carte); }
+.fenetre-plan .chiffres-encadres b { display: block; font-family: var(--police-fixe); font-size: 20px; font-weight: 700; line-height: 1.1; }
+.fenetre-plan .chiffres-encadres span { display: block; margin-top: var(--espace-1); font-size: 14px; color: var(--texte-3); }
+.fenetre-plan .plan-objectif { grid-template-columns: minmax(0, 1fr); }
+/* Une ligne de réglage sans libellé (« Mes cycles ») : sa valeur reste en face de son bouton. */
+.reglage-ligne > .reglage-valeur:first-child { grid-area: 1 / 1 / 3 / 2; }

@@ -2,15 +2,17 @@ import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
 import { Confirmation } from './Confirmation.tsx'
 import { Icone } from './Icone.tsx'
 import { useRetourSysteme } from '../miseEnPage/retour.ts'
+import '../styles/plan-fenetres.css'
 
 // Une petite tâche liée à l'écran : feuille du bas sous 600 px, fenêtre centrée au-dessus (CSS).
 // Même mécanique que PanneauLateral : un <dialog> modal, monté par le parent pour l'ouvrir, démonté pour le fermer.
 // Une seule feuille à la fois : une feuille qui en ouvre une autre se ferme d'abord (RU-10).
-export function Feuille({ titre, onFermer, aConfirmer = false, pied, children }: {
+export function Feuille({ titre, onFermer, aConfirmer = false, pied, cote = false, children }: {
   titre: string
   onFermer: () => void
   aConfirmer?: boolean // une saisie non enregistrée : fermer demande d'abord confirmation
   pied?: ReactNode // actions toujours visibles en bas
+  cote?: boolean // à partir de 1 024 px, accrochée à droite pour laisser voir la frise
   children: ReactNode
 }) {
   const dialogue = useRef<HTMLDialogElement>(null)
@@ -48,7 +50,7 @@ export function Feuille({ titre, onFermer, aConfirmer = false, pied, children }:
     <>
       <dialog
         ref={dialogue}
-        className="feuille"
+        className={cote ? 'feuille cote' : 'feuille'}
         aria-labelledby={idTitre}
         // Échap : on garde la main, c'est le parent qui démonte la feuille.
         onCancel={(e) => { e.preventDefault(); fermer() }}
