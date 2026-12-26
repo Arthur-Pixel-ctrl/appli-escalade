@@ -1,9 +1,9 @@
 import { useEffect, useId, useRef, useState, type PointerEvent, type ReactNode } from 'react'
 // Le CSS de la zone, après le thème (R-10).
 import '../../styles/plan-phase.css'
-import { BandeSemaines } from '../../composants/BandeSemaines.tsx'
 import { Confirmation } from '../../composants/Confirmation.tsx'
 import { Feuille } from '../../composants/Feuille.tsx'
+import { PastilleSeance } from '../../composants/PastilleSeance.tsx'
 import { Icone } from '../../composants/Icone.tsx'
 import { idZone, lireZone } from '../../composants/glisser.ts'
 import { FantomeGlisse } from '../../composants/FantomeGlisse.tsx'
@@ -13,7 +13,7 @@ import { dureeVersionSolo } from '../../donnees/niveaux.ts'
 import { ajouterJours, debutSemaine } from '../../donnees/plan.ts'
 import { compter, entreesDesSeances, formeDuRepere, nombreDuRepere, phraseCompte, type AvertissementsDuPlan } from './avertissementsPlan.ts'
 import {
-  ETIQUETTES_ACCENT, ETIQUETTES_TYPE_SEMAINE, chargeRelative, dateCourte, resumeSemaine, semaineDuJour, semainesAPlat,
+  ETIQUETTES_ACCENT, ETIQUETTES_TYPE_SEMAINE, chargeRelative, dateCourte, resumeSemaine, semaineDuJour,
 } from './Plan.outils.ts'
 import {
   JOURS_COURTS, JOURS_LONGS, SEMAINES_DE_PHASE, TEXTE_COPIE_IDENTIQUE, copierSurCase, dateDeLaCase, deplacerSurCase, formatDuree,
@@ -51,9 +51,7 @@ export function VuePhase({ cycle, phases, seances, aujourdhui, ordre, selecteurV
   const [aRetirer, setARetirer] = useState<{ cible: Case; seances: SeancePlanifiee[] } | null>(null)
   const [aDeplacer, setADeplacer] = useState<SeancePlanifiee | null>(null)
   const [message, setMessage] = useState('')
-  const [semaineOuverte, setSemaineOuverte] = useState<number | null>(null)
   const glisse = useGlisser<SeancePlanifiee>()
-  const lignes = useRef(new Map<number, HTMLElement>())
   const idTitre = useId()
   const idNoteRecopie = useId()
 
@@ -104,14 +102,6 @@ export function VuePhase({ cycle, phases, seances, aujourdhui, ordre, selecteurV
     onAnnule: (_s, cause) => setMessage(cause === 'echap' ? 'Glisser annulé, rien n’a changé.' : 'Rien n’a été déposé : aucune case libre.'),
   }
 
-  const allerALaSemaine = (numero: number) => {
-    const phaseVisee = (Math.floor((numero - 1) / 4) + 1) as 1 | 2 | 3
-    if (phaseVisee !== phase.ordre) onChoisirPhase(phaseVisee)
-    setSemaineOuverte(numero)
-    // La ligne n'existe qu'après l'affichage de la phase visée.
-    window.setTimeout(() => { const l = lignes.current.get(numero); l?.scrollIntoView({ block: 'center' }); l?.focus() }, 0)
-  }
-
   return (
     <div className="plan-vue">
       <header className="plan-entete pile-large">
@@ -141,16 +131,6 @@ export function VuePhase({ cycle, phases, seances, aujourdhui, ordre, selecteurV
         ))}
       </div>
 
-      <BandeSemaines
-        semaines={semainesAPlat(phases).map((s) => ({
-          numero: s.numero, type: s.type,
-          faite: ajouterJours(debutSemaine(cycle, { ordre: s.phase }, s.semaine), 6) < aujourdhui,
-        }))}
-        numeroEnCours={position?.numero ?? null}
-        numeroOuvert={semaineOuverte}
-        onChoisir={allerALaSemaine}
-      />
-
       <section className="pile-large" aria-labelledby={idTitre}>
         {seancesPhase.length === 0 && <p className="annotation">Commence par la semaine 1</p>}
         <table className="phase-tableau">
@@ -171,8 +151,6 @@ export function VuePhase({ cycle, phases, seances, aujourdhui, ordre, selecteurV
               const deLaSemaine = avertissements.parSemaine.get(numero) ?? []
               return (
                 <tr key={semaine}
-                  ref={(el) => { if (el) lignes.current.set(numero, el); else lignes.current.delete(numero) }}
-                  tabIndex={-1}
                   className={`${type !== 'charge' ? 'allegee' : ''}${numero === position?.numero ? ' en-cours' : ''}`}
                   aria-current={numero === position?.numero ? 'date' : undefined}>
                   <th scope="row">
@@ -293,6 +271,7 @@ function EtiquetteSeance({ seance, cycle, saisie, onGlisser, onDeplacer, onOuvri
   return (
     <div className={`seance-etiquette glissable${saisie ? ' glisse-source' : ''}`} onPointerDown={onGlisser} onContextMenu={(e) => e.preventDefault()}>
       <div className="seance-etiquette-tete">
+        <PastilleSeance qualite={seance.qualite} />
         <span className={seance.solo.durete === 'dure' ? 'etiquette' : 'etiquette contour'}>{seance.solo.durete === 'dure' ? 'Dure' : 'Légère'}</span>
         <span className="seance-icones">
           <Icone nom="solo" taille={16} libelle="Version solo" />

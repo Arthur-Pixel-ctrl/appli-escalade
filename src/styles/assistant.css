@@ -6,7 +6,7 @@
   .plan-et-entraineur.avec-panneau { display: grid; grid-template-columns: minmax(0, 1fr) 404px; gap: var(--espace-5); align-items: start; flex: 1 0 auto; }
   .plan-et-entraineur.avec-panneau > .ecran { min-width: 0; }
   /* Le plan garde la place qui lui reste : ses colonnes s'empilent comme sous 1 200 px (la semaine suit déjà la règle de index.css). */
-  .plan-et-entraineur.avec-panneau .plan-phases, .plan-et-entraineur.avec-panneau .plan-entete-grille { grid-template-columns: minmax(0, 1fr); }
+  .plan-et-entraineur.avec-panneau .plan-frise-colonnes { grid-template-columns: minmax(0, 1fr); }
 }
 
 .assistant { display: flex; flex-direction: column; gap: var(--espace-4); min-width: 0; }

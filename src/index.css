@@ -13,7 +13,7 @@
   /* Un rôle par couleur. */
   --accent: #0F5A54;          /* résine : action principale, en cours, focus */
   --accent-presse: #0B4540;
-  --accent-doux: #D5E6E2;     /* fait, ou zone de dépôt */
+  --accent-doux: #D5E6E2;     /* zone de dépôt valable, élément gardé */
   --sur-accent: #FFFFFF;
   --relief: #1D1C19;          /* ombre dure des éléments en relief */
   --annotation: #7A4420;      /* sépia : notes manuscrites */
@@ -28,6 +28,17 @@
   --chrono-preparation-fond: #1D1C19;  --chrono-preparation-texte: #F6F4EE;
   --chrono-effort-fond: #F6F4EE;       --chrono-effort-texte: #1D1C19;
   --chrono-repos-fond: #0F5A54;        --chrono-repos-texte: #FBFAF7;
+  /* Type de séance : une couleur sourde par famille, la même partout (cases du plan, étiquettes, listes).
+     Résistance et endurance sont deux nuances d'une même famille. Le nom de la séance est toujours écrit à côté. */
+  --seance-technique: #3F6F94;
+  --seance-doigts: #C4713A;
+  --seance-traction: #6E9365;
+  --seance-puissance: #94476A;
+  --seance-resistance: #D0A53C;
+  --seance-endurance: #8C7423;
+  --seance-mobilite: #7E8A8C;
+  /* Cycles : une couleur chacun, à tour de rôle dans la frise du plan. */
+  --cycle-1: #7A4420; --cycle-2: #0F5A54; --cycle-3: #5B6B25; --cycle-4: #5A4A73;
   /* Ancien nom, gardé le temps que les écrans soient repris (D-02 à D-09). */
   --surface-haute: var(--surface-creuse);
   /* Formes */
@@ -149,13 +160,12 @@ button.ligne::after { content: ''; position: absolute; right: 6px; top: 50%; wid
 .semaine { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; margin: 0; padding: 0; list-style: none; }
 .jour { min-height: 52px; border: 1px solid var(--filet-fort); border-radius: var(--rayon-controle); background: var(--surface); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; }
 .jour b { font-family: var(--police-fixe); font-size: 14px; font-weight: 700; letter-spacing: 0.04em; }
-.jour.fait { background: var(--accent-doux); }
 .jour.aujourdhui { border: 2px solid var(--accent); box-shadow: inset 0 -4px 0 var(--accent); }
 .jour.repos { background: var(--surface-creuse); border-style: dashed; color: var(--texte-3); }
+.jour .pastille-seance { width: 14px; height: 14px; }
+.jour.aujourdhui { padding-bottom: 4px; }
 .marque { display: block; }
-.marque.coche { width: 12px; height: 7px; border-left: 2.5px solid var(--texte); border-bottom: 2.5px solid var(--texte); transform: rotate(-45deg) translateY(-2px); }
 .marque.point { width: 12px; height: 12px; background: var(--accent); border-radius: 2px; }
-.marque.carre { width: 12px; height: 12px; border: 2px solid var(--texte); border-radius: 2px; }
 .marque.tiret { width: 12px; height: 2px; background: var(--texte-3); }
 
 /* Fiche de la séance du jour : en-tête et aperçu des étapes */
@@ -393,9 +403,6 @@ form.pile-large { gap: 24px; }
 /* Plan sur large : vue 12 semaines (D-14), bande S1 à S12 et fenêtre « Nouveau cycle ». */
 .plan-vue { display: flex; flex-direction: column; gap: var(--espace-5); }
 .plan-entete-ligne { display: flex; align-items: center; flex-wrap: wrap; gap: var(--espace-3); }
-.plan-nom { flex: 1; min-width: 240px; min-height: 56px; padding: 0 var(--espace-2); border: 0; border-bottom: 2px dashed var(--filet-fort); background: transparent; color: var(--texte); font-family: var(--police-titre); font-size: 44px; font-weight: 800; line-height: 1; }
-.plan-nom:focus-visible { border-bottom-color: var(--accent); }
-.plan-entete-grille { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--espace-5); align-items: start; }
 .plan-objectif { grid-column: 1 / -1; }
 .plan-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: var(--espace-3); }
 .plan-actions .bouton-second { flex: none; width: auto; padding: 0 var(--espace-4); }
@@ -405,16 +412,33 @@ form.pile-large { gap: 24px; }
 .choix button:disabled { background: var(--surface-creuse); color: var(--texte-3); border-style: dashed; cursor: default; }
 .annotation { font-family: var(--police-main); font-size: 20px; line-height: 1.2; color: var(--annotation); }
 
-/* Bande des semaines : cases de 30 px, faite = vert doux, ouverte = encre + trait résine, allégée = hachures. */
-.bande-semaines { display: flex; gap: var(--espace-1); margin: 0; padding: 0; list-style: none; }
-.case-semaine { width: 30px; min-height: 48px; border: 1px solid var(--filet-fort); border-radius: var(--rayon-controle); background: var(--surface); color: var(--texte); font-family: var(--police-fixe); font-size: 13px; font-weight: 700; }
-.case-semaine.faite { background: var(--accent-doux); }
-.case-semaine.allegee { background: repeating-linear-gradient(-45deg, var(--surface-creuse) 0 3px, var(--filet-fort) 3px 4px); }
-.case-semaine.ouverte { background: var(--texte); color: var(--fond); border-color: var(--texte); box-shadow: inset 0 -4px 0 var(--accent); }
-.case-semaine[aria-current='date'] { border: 2px solid var(--accent); box-shadow: inset 0 -4px 0 var(--accent); }
+/* Couleur d'une séance : la classe choisit la variable, l'élément l'emploie (`classeSeance`). */
+.seance-technique { --seance: var(--seance-technique); }
+.seance-doigts { --seance: var(--seance-doigts); }
+.seance-traction { --seance: var(--seance-traction); }
+.seance-puissance { --seance: var(--seance-puissance); }
+.seance-resistance { --seance: var(--seance-resistance); }
+.seance-endurance { --seance: var(--seance-endurance); }
+.seance-mobilite { --seance: var(--seance-mobilite); }
+.cycle-1 { --cycle: var(--cycle-1); }
+.cycle-2 { --cycle: var(--cycle-2); }
+.cycle-3 { --cycle: var(--cycle-3); }
+.cycle-4 { --cycle: var(--cycle-4); }
 
-/* Colonnes de phases */
-.plan-phases { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--espace-4); align-items: start; }
+/* La case d'une séance, dans la frise et partout ailleurs : pleine = faite, claire = à venir,
+   contour = pas faite ou sautée (rien à rattraper), moitié = remplacée par une séance libre. */
+.pastille-seance { display: inline-block; flex: none; width: 16px; height: 16px; border-radius: 3px; }
+.etiquette.avec-pastille { display: inline-flex; align-items: center; gap: 6px; }
+.etiquette .pastille-seance { width: 12px; height: 12px; border-radius: 2px; }
+/* Dans une ligne de liste : la case devant le texte, qui reste aligné quand la séance n'a pas de type. */
+.avec-case { position: relative; padding-left: 26px; }
+.avec-case .pastille-seance { position: absolute; left: 0; top: 0.2em; }
+.pastille-seance, .frise-case { --seance-claire: color-mix(in oklab, var(--seance) 38%, var(--surface)); }
+.pastille-seance.case-faite, .frise-case.case-faite::before { background: var(--seance); }
+.pastille-seance.case-aujourdhui, .pastille-seance.case-a_venir, .frise-case.case-aujourdhui::before, .frise-case.case-a_venir::before { background: var(--seance-claire); }
+.pastille-seance.case-manquee, .pastille-seance.case-sautee, .frise-case.case-manquee::before, .frise-case.case-sautee::before { background: var(--surface); box-shadow: inset 0 0 0 2px var(--seance); }
+.pastille-seance.case-remplacee, .frise-case.case-remplacee::before { background: linear-gradient(135deg, var(--seance) 50%, var(--seance-claire) 50.5%); }
+
 .phase-colonne { min-width: 0; }
 .plan-semaines { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; }
 .semaine-ligne { display: flex; flex-direction: column; gap: var(--espace-2); padding: var(--espace-3) 0; border-top: 1px solid var(--filet); }
@@ -427,7 +451,6 @@ form.pile-large { gap: 24px; }
 .barre-charge span { display: block; height: 100%; background: var(--texte); }
 .semaine-type select { min-height: 48px; font-size: 15px; font-weight: 400; }
 .semaine-type { font-size: 14px; }
-@media (max-width: 1199px) { .plan-phases { grid-template-columns: 1fr; } .plan-entete-grille { grid-template-columns: 1fr; } }
 
 /* Fenêtres larges (Nouveau cycle, objectifs d'une phase) : défilent si elles dépassent l'écran. */
 .confirmation.fenetre-large { max-width: 560px; max-height: calc(100% - 32px); overflow-y: auto; }
@@ -703,7 +726,6 @@ body.glisse-en-cours, body.glisse-en-cours * { user-select: none; -webkit-user-s
 .recommandation { font-family: var(--police-titre); font-size: 22px; font-weight: 700; line-height: 1.2; }
 .jour.manque, .jour.remplace, .jour.saute { color: var(--texte-3); }
 .jour.manque { border-style: dashed; }
-.marque.pointille { width: 12px; height: 12px; border: 2px dashed var(--texte-3); border-radius: 2px; }
 .bouton-discret.retour { align-self: flex-start; padding-left: 0; }
 .semaine-jours .jour-ligne .pile .bouton { min-height: 64px; }
 
@@ -738,7 +760,7 @@ body.glisse-en-cours, body.glisse-en-cours * { user-select: none; -webkit-user-s
 .repli-zone[hidden] { display: none !important; }
 /* Sur large, la zone ne compte pas comme une boîte : ses enfants gardent l'espacement de la section. */
 .repli-contenu-large { display: contents; }
-.repli h2, .repli h3 { font-size: inherit; font-weight: inherit; }
+.repli h2, .repli h3 { font-family: inherit; font-size: inherit; font-weight: inherit; letter-spacing: inherit; }
 
 /* Feuille : collée en bas sous 600 px, fenêtre centrée de 560 px au-dessus. */
 .feuille { position: fixed; inset: auto 0 0 0; margin: 0; width: 100%; max-width: none; max-height: 85dvh; padding: 0; border: 0; border-top: 2px solid var(--texte); border-radius: var(--rayon-carte) var(--rayon-carte) 0 0; background: var(--surface); color: var(--texte); overscroll-behavior: contain; }

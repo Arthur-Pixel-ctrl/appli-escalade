@@ -44,7 +44,9 @@ describe('VueCycle, avec des signaux d’arrêt', () => {
     expect(html).not.toContain('Doigts douloureux')
   })
   it('le compte, la phrase et « Ouvrir la semaine 1 » (la semaine du jour porte un arrêt)', () => {
-    expect(texte).toContain('3 signaux d’arrêt, 1 information')
+    expect(texte).toContain('3 signaux d’arrêt Les signaux')
+    // L'information, elle, attend dans un repli qui dit son compte (RU-05).
+    expect(texte).toContain('À savoir 1 information')
     expect(texte).toContain('Les signaux d’arrêt se lisent en entier dans leur semaine et sur leur séance.')
     expect(horsFenetres).toContain('>Ouvrir la semaine 1</button>')
   })

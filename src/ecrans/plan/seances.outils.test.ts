@@ -3,7 +3,7 @@ import { EXEMPLE_CYCLE, EXEMPLE_PHASES, EXEMPLE_SEANCE_PLANIFIEE } from '../../d
 import type { SeanceRealisee } from '../../donnees/modele.ts'
 import { fichesDeLaBibliotheque } from '../../regles/index.ts'
 import {
-  ETIQUETTES_STATUT, PHRASES_STATUT_SEMAINE, casesDeLaBande, contenuDeLaSeance, etatTableau, prochaineSeance, semaineAffichee,
+  ETIQUETTES_STATUT, PHRASES_STATUT_SEMAINE, contenuDeLaSeance, etatTableau, prochaineSeance, semaineAffichee,
   marqueDeSeance, phraseRemplacee, seancesDeLaSemaine,
 } from './seances.outils.ts'
 
@@ -25,15 +25,6 @@ describe('semaineAffichee', () => {
   it('donne la semaine du jour, ou la semaine 1 avant le début', () => {
     expect(semaineAffichee(EXEMPLE_CYCLE, '2026-12-16')).toMatchObject({ numero: 5, phase: 2, semaine: 1, commence: true })
     expect(semaineAffichee(EXEMPLE_CYCLE, '2026-11-01')).toMatchObject({ numero: 1, commence: false })
-  })
-})
-
-describe('casesDeLaBande', () => {
-  it('marque faite une semaine entièrement passée', () => {
-    const cases = casesDeLaBande(EXEMPLE_CYCLE, EXEMPLE_PHASES, '2026-11-25')
-    expect(cases).toHaveLength(12)
-    expect(cases[0]?.faite).toBe(true)
-    expect(cases[1]?.faite).toBe(false)
   })
 })
 

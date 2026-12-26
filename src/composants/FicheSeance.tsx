@@ -7,6 +7,8 @@ import { Confirmation } from './Confirmation.tsx'
 import { Feuille } from './Feuille.tsx'
 import { Repli } from './Repli.tsx'
 import { ChoixGuidage } from './ChoixGuidage.tsx'
+import { PastilleSeance } from './PastilleSeance.tsx'
+import { classeSeance } from './couleursSeance.ts'
 import { ProfilSeance } from './ProfilSeance.tsx'
 import { ChoixExercice, EditeurResume } from './EditeurResume.tsx'
 import {
@@ -332,8 +334,8 @@ function NomEditable({ nom, onChanger }: { nom: string; onChanger: (nom: string)
 function ResumeEtProfil({ seance, fiches }: { seance: SeancePlanifiee; fiches: Record<string, FicheVerif> }) {
   const resume = resumeDeSeance(seance, fiches)
   return (
-    <div className="pile">
-      <p className="donnee">{ligneDureeExercices(resume)}</p>
+    <div className={`pile ${classeSeance(seance.qualite)}`}>
+      <p className="donnee"><PastilleSeance qualite={seance.qualite} /> {ligneDureeExercices(resume)}</p>
       <ProfilSeance parties={resume.parties} compact />
     </div>
   )

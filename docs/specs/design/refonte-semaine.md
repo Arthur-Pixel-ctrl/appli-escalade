@@ -60,7 +60,7 @@ export interface ResumeSeance { dureeMin: number; nbExercices: number; parties: 
 
 `src/composants/ProfilSeance.tsx` : une rangée de barres, une par partie, **largeur proportionnelle à la durée**, hauteur
 selon l'intensité (1 → 30 %, 2 → 50 %, 3 → 70 %, 4 → 100 %). Couleurs (variables de `index.css` seulement, RU-18) :
-Effort principal `--texte` ; Technique, Antagonistes, Complément `--filet-fort` ; Échauffement, Retour au calme `--filet`.
+Effort principal : la couleur de la séance (`--seance`, H25), l'encre à défaut ; Technique, Antagonistes, Complément `--filet-fort` ; Échauffement, Retour au calme `--filet`.
 `role="img"` et un `aria-label` qui dit chaque partie et sa durée (« Profil : échauffement 35 min, effort principal
 60 min, complément 10 min »). Taille : `compact` (34 px, carte de la semaine) ou normale (56 px, page de séance). Sans
 partie, rien n'est rendu. Une ligne « Lire le profil » (légende, trois pastilles, « Largeur = durée, hauteur =
@@ -72,14 +72,14 @@ intensité. » en annotation sépia) se place au pied de la vue Semaine.
 1. **En-tête** (un bloc) : mention « {cycle} · Phase {n} · {accent} » (+ BROUILLON) ; titre « Semaine {n} » et « sur
    {nbSemaines} » ; « {lundi} au {dimanche} · semaine de {charge|allégée…} » ; trois chiffres : **séances**, **au total**
    (durée), **faites** (« 1/3 »). Le compte des séances dures disparaît : chaque carte le dit.
-2. **Bande des 12 semaines** et « Semaine précédente » / « Semaine suivante » (un bloc, inchangés).
+2. **La frise du plan** (H25, à la place de la bande des 12 semaines) et « Semaine précédente » / « Semaine suivante » (un bloc).
 3. Signaux d'arrêt en entier, puis le repli « Avertissements de la semaine » (inchangés, RU-04, RU-05).
 4. **Les jours.** Pour chaque jour, son nom et sa date au-dessus (aujourd'hui en résine, « Lundi 14 · Aujourd’hui »).
    - **Séance à venir ou du jour** : une carte-bouton qui ouvre la page de séance : étiquettes qualité et dureté (pleine
      pour dure, contour pour légère), repère d'avertissements s'il y en a, nom en titre, « 1 h 45 · 4 exercices » en
      chasse fixe, profil compact. Aujourd'hui : bord résine.
-   - **Séance faite, sautée, pas faite ou remplacée** : carte réduite à une ligne (fond `--accent-doux` et coche à
-     l'encre pour « Faite » ; fond papier sinon), nom en gras et « {Statut} · {qualité} · {dureté} ». Le statut n'est
+   - **Séance faite, sautée, pas faite ou remplacée** : carte réduite à une ligne (fond papier, avec la case de la
+     séance dessinée comme dans la frise, H25), nom en gras et « {Statut} · {qualité} · {dureté} ». Le statut n'est
      jamais caché (RU-04).
    - **Jour de repos** : « Repos » ; aujourd'hui ou à venir, un bouton « + » de 48 px (`aria-label` « Ajouter une
      séance, {jour} ») qui ouvre une **feuille** (RU-10) « Ajouter une séance, {jour} » avec « Ajouter une séance type »

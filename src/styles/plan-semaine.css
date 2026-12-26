@@ -2,8 +2,6 @@
    Variables de index.css uniquement. */
 
 /* La bande des 12 semaines sous 1 024 px : deux rangées de 6, pour garder des cases de 48 px au moins. */
-.bande-etroite .bande-semaines { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: var(--espace-1); }
-.bande-etroite .case-semaine { width: 100%; }
 
 /* En-tête de la semaine : « sur 12 » plus petit à côté du titre, puis trois chiffres encadrés. */
 .semaine-entete .titre { margin: 0; }
@@ -35,11 +33,9 @@
 
 /* Une séance faite, sautée, pas faite ou remplacée : une ligne ; fond doux et coche pour « Faite ». */
 .carte-reduite { display: flex; align-items: center; gap: var(--espace-3); width: 100%; min-height: 56px; padding: var(--espace-3) var(--espace-4); text-align: left; background: var(--surface); color: var(--texte); border: 1px solid var(--filet-fort); border-radius: var(--rayon-carte); overflow-wrap: anywhere; }
-.carte-reduite.faite { background: var(--accent-doux); border-color: var(--accent); }
 .carte-reduite-texte { display: flex; flex-direction: column; gap: 2px; min-width: 0; margin-right: auto; }
 .carte-reduite-texte strong { font-size: 17px; font-weight: 700; }
 .carte-reduite-texte span { font-size: 14px; color: var(--texte-2); }
-.carte-coche { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; border-radius: 50%; background: var(--texte); color: var(--surface); }
 
 /* Les actions d'une séance : à la suite sur la page, côte à côte (et à la ligne) au pied d'une fiche large. */
 .actions-seance { display: flex; flex-direction: column; gap: var(--espace-3); }

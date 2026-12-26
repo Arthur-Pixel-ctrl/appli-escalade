@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest'
-import type { Cycle, PhaseCycle } from '../../donnees/modele.ts'
+import type { Cycle } from '../../donnees/modele.ts'
 import {
-  chargeRelative, cycleAMontrer, cycleDuPlan, estUnLundi, libelleCaseSemaine, lundiSuivant, nouveauCycleVide,
-  phraseAutreCycle, phraseNiveau, resumePhase, resumeReglagesCycle, semaineDesArrets, semaineDuJour, seancesAvecNiveauPropre, semainesAPlat, vueParDefaut,
+  chargeRelative, cycleAMontrer, cycleDuPlan, estUnLundi, lundiSuivant, nouveauCycleVide,
+  phraseAutreCycle, phraseNiveau, resumePhase, resumeReglagesCycle, semaineDesArrets, semaineDuJour, seancesAvecNiveauPropre, semaineParDefaut,
 } from './Plan.outils.ts'
 
 let compteur = 0
@@ -75,19 +75,9 @@ describe('lecture du plan', () => {
     expect(semaineDuJour(cycle, '2027-02-21')).toEqual({ phase: 3, semaine: 4, numero: 12 })
     expect(semaineDuJour(cycle, '2027-02-22')).toBeNull()
   })
-  it('met les semaines à plat', () => {
-    const { phases } = nouveauCycleVide({ nom: 'a', debut: '2026-11-30', seancesParSemaine: 3, accents: [null, null, null], niveauDetail: 'detaille' }, 'm', id)
-    const plat = semainesAPlat(phases as PhaseCycle[])
-    expect(plat).toHaveLength(12)
-    expect(plat[11]).toMatchObject({ numero: 12, phase: 3, semaine: 4, type: 'allegee' })
-  })
   it('borne la charge relative', () => {
     expect(chargeRelative(60, 120)).toBe(0.5)
     expect(chargeRelative(10, 0)).toBe(0)
-  })
-  it('écrit « Semaine 4, allégée »', () => {
-    expect(libelleCaseSemaine(4, 'allegee', false)).toBe('Semaine 4, allégée')
-    expect(libelleCaseSemaine(2, 'charge', true)).toBe('Semaine 2, en cours')
   })
   it('montre le cycle le plus récent non abandonné', () => {
     const a = { id: 'a', modifieLe: '2026-11-01' } as Cycle
@@ -150,19 +140,16 @@ describe('cycleDuPlan', () => {
   })
 })
 
-describe('vueParDefaut', () => {
-  it('ouvre la semaine du jour quand le cycle couvre aujourd’hui, validé ou brouillon', () => {
-    expect(vueParDefaut(unCycle({}), AUJOURDHUI)).toEqual({ vue: 'semaine', numero: 1 })
-    expect(vueParDefaut(unCycle({ etat: 'brouillon' }), '2026-12-28')).toEqual({ vue: 'semaine', numero: 5 })
+describe('semaineParDefaut', () => {
+  it('la semaine du jour quand le cycle couvre aujourd’hui, premier et dernier jour compris', () => {
+    expect(semaineParDefaut(unCycle({}), AUJOURDHUI)).toBe(1)
+    expect(semaineParDefaut(unCycle({ etat: 'brouillon' }), '2026-12-28')).toBe(5)
+    expect(semaineParDefaut(unCycle({}), '2026-11-30')).toBe(1)
+    expect(semaineParDefaut(unCycle({}), '2027-02-21')).toBe(12)
   })
-  it('couvre aussi le premier et le dernier jour', () => {
-    expect(vueParDefaut(unCycle({}), '2026-11-30')).toEqual({ vue: 'semaine', numero: 1 })
-    expect(vueParDefaut(unCycle({}), '2027-02-21')).toEqual({ vue: 'semaine', numero: 12 })
-  })
-  it('ouvre la vue Cycle avant le début et après la fin', () => {
-    expect(vueParDefaut(unCycle({}), '2026-11-29')).toEqual({ vue: 'cycle' })
-    expect(vueParDefaut(unCycle({}), '2027-02-22')).toEqual({ vue: 'cycle' })
-    expect(vueParDefaut(unCycle({ etat: 'brouillon', debut: '2027-02-22' }), AUJOURDHUI)).toEqual({ vue: 'cycle' })
+  it('la première avant le début, la dernière après la fin', () => {
+    expect(semaineParDefaut(unCycle({}), '2026-11-29')).toBe(1)
+    expect(semaineParDefaut(unCycle({}), '2027-02-22')).toBe(12)
   })
 })
 

@@ -61,7 +61,7 @@ describe('SemaineEtroite', () => {
 
   it('la séance du jour : carte au bord résine, qualité, dureté, durée, exercices et profil', () => {
     const carte = html.match(/<button[^>]*data-seance="mer"[\s\S]*?<\/button>/)?.[0] ?? ''
-    expect(carte).toContain('carte-seance du-jour')
+    expect(carte).toContain('seance-doigts du-jour')
     expect(carte).toContain('Force des doigts')
     expect(carte).toContain('Dure')
     expect(carte).toContain('1 h 50 · 5 exercices')
@@ -77,7 +77,7 @@ describe('SemaineEtroite', () => {
 
   it('faite, pas faite et sautée : une carte réduite qui dit toujours son statut (RU-04)', () => {
     const reduite = (id: string) => html.match(new RegExp(`<button[^>]*data-seance="${id}"[\\s\\S]*?</button>`))?.[0] ?? ''
-    expect(reduite('lun')).toContain('carte-reduite faite')
+    expect(reduite('lun')).toContain('case-faite seance-doigts')
     expect(reduite('lun')).toContain('Faite · Force des doigts · dure')
     expect(reduite('mar')).toContain('Pas faite · Force des doigts · dure')
     expect(reduite('mar')).not.toContain('faite"')

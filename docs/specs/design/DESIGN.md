@@ -22,7 +22,7 @@ colors:
   filet-fort: "#8C8980"      # bord des champs et des contrôles (contraste 3:1 au moins)
   accent: "#0F5A54"          # résine : action principale, en cours, aujourd'hui, focus
   accent-presse: "#0B4540"   # bouton principal appuyé ou survolé
-  accent-doux: "#D5E6E2"     # fond d'un élément fait, ou d'une zone de dépôt pendant un glisser
+  accent-doux: "#D5E6E2"     # zone de dépôt valable pendant un glisser
   sur-accent: "#FFFFFF"      # texte sur la résine
   relief: "#1D1C19"          # ombre dure des éléments en relief (= encre)
   annotation: "#7A4420"      # sépia : notes manuscrites, trait de topo
@@ -301,6 +301,9 @@ components:
     border: 1px solid {colors.filet-fort}
     rounded: "{rounded.controle}"
     minHeight: 72px
+  frise-case:                # un jour de la frise du plan ; la couleur vient du type de séance (§ 2)
+    rounded: 3px
+    width: 22px              # jusqu'à 32px quand la place le permet
 ---
 
 # Topo, le système de design de Get me to 9a
@@ -362,7 +365,7 @@ Chaque couleur a **un seul rôle**. Une couleur n'est jamais le seul moyen de co
 | Filet fort | `--filet-fort` | `#8C8980` | Bord des champs et choix | 3,0:1 sur fond ; 3,4:1 sur surface (seuil 3:1 des contrôles) |
 | **Action** | `--accent` | `#0F5A54` | Bouton principal (un par écran), étape en cours, jour d'aujourd'hui, anneau de focus | blanc dessus 8,0:1 ; sur fond 7,0:1 ; sur surface 7,7:1 |
 | Action appuyée | `--accent-presse` | `#0B4540` | Bouton principal appuyé ou survolé | 9,4:1 sur fond |
-| Action douce | `--accent-doux` | `#D5E6E2` | Fond d'un élément fait ; zone de dépôt valable pendant un glisser | texte dessus 13,2:1 ; résine dessus 6,2:1 |
+| Action douce | `--accent-doux` | `#D5E6E2` | Zone de dépôt valable pendant un glisser | texte dessus 13,2:1 ; résine dessus 6,2:1 |
 | **Relief** | `--relief` | `#1D1C19` | Ombre dure des boutons et fiches | — |
 | **Annotation** | `--annotation` | `#7A4420` | Notes manuscrites, trait de topo, voix de l'entraîneur virtuel | 6,8:1 sur fond ; 7,5:1 sur surface |
 | **Avertissement** | `--avertissement` / `--avertissement-fond` | `#8A5200` / `#FBEFD5` | Avertissement de sécurité non bloquant | ambre sur son fond 5,6:1 ; texte sur ce fond 14,9:1 |
@@ -375,10 +378,31 @@ Chaque couleur a **un seul rôle**. Une couleur n'est jamais le seul moyen de co
 détail, semaine affichée) passe **en encre pleine** (fond `--texte`, texte `--fond`, 14,8:1). La résine reste réservée à
 l'action, à « en cours » et au focus : multipliée, elle ne fait plus ressortir l'action principale.
 
-**État** : il n'y a pas de couleur « succès » à part. Une chose **faite** prend l'encre pleine (jauge) ou le fond
-`--accent-doux` avec une coche ; une chose **en cours** prend la résine ; une chose **passée** prend des hachures
+**État** : il n'y a pas de couleur « succès » à part. Une chose **faite** prend l'encre pleine (jauge) ou la couleur pleine
+de sa séance (ci-dessous) ; une chose **en cours** prend la résine ; une chose **passée** prend des hachures
 sur `--surface-creuse`. Un vert « succès » se confondrait avec les prises vertes (un vert lichen mesuré à ΔE 21 du vert
 de prise).
+
+### Couleurs de séance et de cycle (H25, 26/12)
+
+Chaque type de séance a une couleur sourde, **la même partout** : frise du plan, étiquettes, listes, profil, Progression.
+
+| Famille (légende) | Variable | Valeur | Qualités |
+|---|---|---|---|
+| Technique | `--seance-technique` | `#3F6F94` | technique, mental |
+| Doigts | `--seance-doigts` | `#C4713A` | doigts |
+| Traction | `--seance-traction` | `#6E9365` | traction et gainage, antagonistes |
+| Puissance | `--seance-puissance` | `#94476A` | puissance |
+| Résistance et endurance | `--seance-resistance`, `--seance-endurance` | `#D0A53C`, `#8C7423` | une famille, deux nuances d'ocre : claire pour la résistance, foncée pour l'endurance |
+| Mobilité | `--seance-mobilite` | `#7E8A8C` | mobilité, échauffement |
+
+- `classeSeance(qualite)` (`src/composants/couleursSeance.ts`) pose la variable `--seance` ; le CSS de l'élément l'emploie.
+- **Le dessin dit le statut**, sans autre couleur : pleine = faite, claire (38 %) = à venir, contour = pas faite ou sautée,
+  moitié = remplacée. Hors d'un calendrier, une case pleine sans statut dit seulement le type de séance.
+- **Jamais la couleur seule** : le nom de la séance ou de la qualité est écrit à côté, et chaque case de la frise a un nom
+  accessible complet (« jeudi 24 décembre, Suspensions, faite »). L'ocre clair n'a que 2:1 sur le fond : il ne porte pas de texte.
+- **Cycles** : quatre couleurs à tour de rôle (`--cycle-1` à `--cycle-4`), choisies d'après la date du cycle
+  (`couleurDuCycle`) : un cycle garde sa couleur d'un écran à l'autre, et ses voisins en ont une autre.
 
 ### Les couleurs de prises ne sont pas des couleurs d'interface
 
@@ -559,7 +583,8 @@ Profil (OU § 4.2). Aucun bouton « Assistant ».
 Une ligne de 56 px (filet en haut) : à gauche le libellé de ce qui est caché, en `texte-fort`, suivi de son résumé
 chiffré en `donnee` (« Réglages du cycle · 4 séances par semaine ») ; à droite un chevron vers le bas qui se retourne
 quand c'est ouvert. Bouton `aria-expanded` (composant `Repli`). Un seul niveau (le « Pourquoi ? » d'un avertissement
-est le seul second niveau). En structure large, la ligne devient le titre d'une section ouverte. Jamais pour un signal
+est le seul second niveau). En structure large, la ligne devient le titre d'une section ouverte, sauf `pliablePartout`
+(réglages et phases d'un cycle : la frise passe d'abord). Jamais pour un signal
 d'arrêt, « Stop, ça fait mal », un statut de séance ou « BROUILLON » (RU-04).
 
 ### Feuille
@@ -601,11 +626,16 @@ avec la même rubalise qu'ailleurs. Détail : `parcours-et-ecrans.md` (O-10).
 
 ### Calendrier de plan
 Mise en page des vues selon la largeur : OU § 7.4 à 7.6.
-- **Bande des 12 semaines** (`BandeSemaines`) : cases de 30 px de large et 48 px de haut ; faite = `--accent-doux`,
-  ouverte = encre avec un trait résine en bas, allégée = hachures, semaine en cours bordée de résine (`aria-current`).
-- **Vue Cycle** (O-03), structure large : 3 colonnes de phases (à partir de 1 200 px), chacune avec ses 4 lignes de
-  semaine ; la semaine allégée est hachurée et porte l'étiquette « ALLÉGÉE ». Chaque semaine montre ses séances en
-  petites étiquettes et sa barre de charge.
+- **Frise du plan** (`Frise`, H25) : tout le calendrier sur une ligne qui défile, une colonne par semaine et une case par
+  jour, sur tous les écrans du Plan et dans « Mon plan » sur large. De haut en bas : les mois ; les numéros de semaine (en
+  cours = trait résine, ouverte = encre pleine, signal d'arrêt = brique souligné) ; les 7 jours ; les phases (trait de 3 px dans la
+  couleur de l'accent, hachuré sur une semaine allégée) ; les cycles (nom, puis trait de 2 px jusqu'à la fin).
+  Les mois se distinguent par le fond des jours de repos, un peu plus foncé un mois sur deux, sans trait. Aujourd'hui =
+  contour résine ; case ouverte = contour encre. Une colonne fait 22 à 32 px selon la place.
+- **Légende** (`LegendeSeances`) : un bouton par famille présente, qui la montre seule. « Légende » explique le reste.
+- **Fenêtre d'une séance** (`ApercuSeance`) : feuille à l'étroit, panneau de 440 px à droite sur large.
+- **Vue Cycle** (O-03) : la frise, la séance du jour, puis les réglages et les phases en replis ; dans une phase, 4 lignes de
+  semaine avec leurs nombres et leur barre de charge ; la semaine allégée est hachurée et porte l'étiquette « ALLÉGÉE ».
 - **Vue Phase** (O-04), structure large : tableau de 4 semaines × 7 jours, une étiquette compacte par séance.
 - **Vue Semaine** (O-05) : 7 lignes de jours, jour et date à gauche ; aujourd'hui marqué en résine. Jour de repos : bande
   creuse « Repos ». Jour avec séance : fiche de séance (structure large) ou bouton de séance (structure étroite).
@@ -684,7 +714,7 @@ respecté en haut et en bas. Le zoom n'est jamais bloqué.
 - Vérifier chaque nouveau couple de couleurs à 4,5:1 (texte) ou 3:1 (bords, icônes, grands titres).
 
 **À éviter**
-- Une deuxième couleur vive. Le jaune, le vert vif, le bleu, le violet, le rouge vif, l'orange et le rose appartiennent aux prises.
+- Une deuxième couleur vive. Les couleurs de séance sont sourdes et ne servent qu'à dire un type de séance, jamais une action. Le jaune, le vert vif, le bleu, le violet, le rouge vif, l'orange et le rose appartiennent aux prises.
 - Des cartes qui penchent, du ruban adhésif, des numéros dans des cercles, des flèches manuscrites bleues, un bouton vert
   à bord orange : ce sont les signes de notre inspiration, pas les nôtres.
 - Des ombres floues ou diagonales, des dégradés.

@@ -1,5 +1,6 @@
 // « Ma progression » de l'accueil carrefour (OU § 5.1, bloc 7) : le résumé de la semaine et le chemin vers Progression.
 // Sur large, les 3 dernières séances s'y ajoutent (mêmes données, aucune action en plus : RU-07, exception b).
+import { PastilleSeance } from '../composants/PastilleSeance.tsx'
 import type { SeanceRealisee } from '../donnees/modele.ts'
 import type { Demande } from '../miseEnPage/navigation.ts'
 import { dernieresSeances } from './accueil.outils.ts'
@@ -38,7 +39,7 @@ export function BlocMaProgression({ large, realisees, aujourdhui, onAller, onOuv
             {dernieres.map((r) => (
               <li key={r.id}>
                 <button type="button" className="ligne haute" onClick={() => onOuvrirSeance(r.id)}>
-                  <span>{r.nom}<small>{enJour(r.date)}</small></span>
+                  <span className="avec-case">{r.qualite && <PastilleSeance qualite={r.qualite} />}{r.nom}<small>{enJour(r.date)}</small></span>
                   <span className="donnee">{r.dureeMin} min</span>
                 </button>
               </li>

@@ -7,6 +7,7 @@ import { changerNiveau } from '../../composants/EditeurResume.outils.ts'
 import { EtiquettesSeance } from '../../composants/EtiquettesSeance.tsx'
 import { ProfilSeance } from '../../composants/ProfilSeance.tsx'
 import { teinteDeFamille } from '../../composants/ProfilSeance.outils.ts'
+import { classeSeance } from '../../composants/couleursSeance.ts'
 import { EnTetePage } from '../../composants/EnTetePage.tsx'
 import { AvertissementDuMoteur, type AvertissementsFiche } from '../../composants/FicheSeance.tsx'
 import { Icone } from '../../composants/Icone.tsx'
@@ -33,7 +34,7 @@ import { ActionsSeance, type RetourSeance } from './ActionsSeance.tsx'
 // montre les mêmes actions : la page n'y existe pas (RU-07, exception c). « Modifier la séance » ouvre l'éditeur en page ; sur large,
 // la fiche de la semaine est déjà éditable.
 export function PageSeance({
-  seance, statut, marque, cycle, phases, numeroSemaine, niveau, fiches, avertissements, aujourdhui, habituel, compteLie, realiseeId, retour,
+  seance, statut, marque, cycle, phases, origine, niveau, fiches, avertissements, aujourdhui, habituel, compteLie, realiseeId, retour,
   onRetour, onLancer, onRevoirDebrief, onRenseigner, onDeplacer, onSauter, onAnnulerSaut, onModifier, onChangerSeance, onDecaler, onGarder,
 }: {
   seance: SeancePlanifiee
@@ -42,7 +43,8 @@ export function PageSeance({
   marque: MarqueStatut | null
   cycle: Cycle
   phases: PhaseCycle[]
-  numeroSemaine: number
+  /** L'écran où ramène « ← » : « Semaine 3 », ou « Plan » quand on vient de la frise. */
+  origine: string
   niveau: NiveauDetail
   fiches: Record<string, FicheVerif>
   avertissements: AvertissementsDuPlan
@@ -113,7 +115,7 @@ export function PageSeance({
   return (
     <>
       <EnTetePage
-        origine={`Semaine ${numeroSemaine}`}
+        origine={origine}
         onRetour={onRetour}
         mention={`${majuscule(nomDuJour(seance.date))} ${dateCourte(seance.date)} · ${ETIQUETTES_STATUT[statut]}`}
         titre={seance.solo.nom}
@@ -137,7 +139,7 @@ export function PageSeance({
 
       <p><EtiquettesSeance seance={seance} /></p>
 
-      <section className="pile seance-resume" aria-label="Résumé de la séance">
+      <section className={`pile seance-resume ${classeSeance(seance.qualite)}`} aria-label="Résumé de la séance">
         <ChiffresEncadres chiffres={[
           { valeur: formaterDuree(resume.dureeMin), libelle: 'durée' },
           ...(resume.nbExercices > 0 ? [{ valeur: String(resume.nbExercices), libelle: resume.nbExercices > 1 ? 'exercices' : 'exercice' }] : []),
@@ -150,7 +152,7 @@ export function PageSeance({
         <h2 className="titre moyen" id="titre-au-programme">Au programme</h2>
         {resume.parties.length === 0 && <p className="texte-2">Cette séance n’a pas encore d’exercices.</p>}
         {resume.parties.map((p, i) => (
-          <div key={i} className="partie-seance">
+          <div key={i} className={`partie-seance ${classeSeance(seance.qualite)}`}>
             <div className="partie-seance-tete">
               <span className={`pastille-profil ${teinteDeFamille(p.famille)}`} aria-hidden="true" />
               <span className="partie-seance-numero">{i + 1}</span>

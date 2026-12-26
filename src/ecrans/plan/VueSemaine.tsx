@@ -1,5 +1,4 @@
 import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react'
-import { BandeSemaines } from '../../composants/BandeSemaines.tsx'
 import { Confirmation } from '../../composants/Confirmation.tsx'
 import { AvertissementDuMoteur, FicheSeance, type AvertissementsFiche, type GlisseFiche } from '../../composants/FicheSeance.tsx'
 import { idZone, lireZone, reordonnerEtapes, type ListeEtapesNom } from '../../composants/glisser.ts'
@@ -22,7 +21,7 @@ import { decalerAuLendemain } from './avertissementsPlan.ts'
 import { FicheDetail, type DonneesFiche } from '../exercices/FicheDetail.tsx'
 import { ChiffresSemaine } from './ChiffresSemaine.tsx'
 import { marqueDeSeance } from './seances.outils.ts'
-import { ETIQUETTES_ACCENT, ETIQUETTES_TYPE_SEMAINE, dateCourte, resumeSemaine, semaineDuJour, semainesAPlat } from './Plan.outils.ts'
+import { ETIQUETTES_ACCENT, ETIQUETTES_TYPE_SEMAINE, dateCourte, resumeSemaine } from './Plan.outils.ts'
 import { JOURS_LONGS, dateDeLaCase, nouvelleSeanceVide, seancesDeLaCase } from './VuePhase.outils.ts'
 import type { ChangementSeances } from './VuePhase.tsx'
 import { ActionsSeance, type ActionsDeLaSemaine } from './ActionsSeance.tsx'
@@ -185,7 +184,6 @@ export function VueSemaine({ cycle, phases, seances, realisees, aujourdhui, nume
   if (!phase || !contexte) return <div className="plan-vue"><div className="chargement-forme"><div className="silhouette titre-silhouette" /></div></div>
 
   const couleurs = salleEffective(contexte.salleId, contexte.sallesPerso).couleurs
-  const position = semaineDuJour(cycle, aujourdhui)
   const lundi = debutSemaine(cycle, phase, semaine)
   const typeSemaine = phase.semaines.find((s) => s.numero === semaine)?.type ?? 'charge'
   const resume = resumeSemaine(seances, phase.id, semaine)
@@ -346,15 +344,6 @@ export function VueSemaine({ cycle, phases, seances, realisees, aujourdhui, nume
       )}
 
       <div className="plan-selecteur pile">{selecteurVue}</div>
-
-      <BandeSemaines
-        semaines={semainesAPlat(phases).map((s) => ({
-          numero: s.numero, type: s.type, faite: ajouterJours(debutSemaine(cycle, { ordre: s.phase }, s.semaine), 6) < aujourdhui,
-        }))}
-        numeroEnCours={position?.numero ?? null}
-        numeroOuvert={numero}
-        onChoisir={onChoisirSemaine}
-      />
 
       <div className="semaine-corps">
         <RailBibliotheque entrees={entrees} contexte={contexte.filtre} remplacementDe={nomARemplacer}

@@ -3,7 +3,8 @@
 .profil-seance { display: flex; align-items: flex-end; gap: 2px; height: 56px; }
 .profil-seance.compact { height: 34px; }
 .profil-barre { flex-basis: 0; min-width: 4px; border-radius: 1px; }
-.profil-barre.effort, .pastille-profil.effort { background: var(--texte); }
+/* L'effort principal prend la couleur de la séance, posée par un parent (`classeSeance`) ; sans elle, l'encre. */
+.profil-barre.effort, .pastille-profil.effort { background: var(--seance, var(--texte)); }
 .profil-barre.milieu, .pastille-profil.milieu { background: var(--filet-fort); }
 .profil-barre.doux, .pastille-profil.doux { background: var(--filet); }
 

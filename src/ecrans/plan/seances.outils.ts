@@ -4,7 +4,7 @@ import type {
   Cycle, DateISO, NiveauDetail, ObjectifSpecifique, PartieSeance, PhaseCycle, SeancePlanifiee, SeanceRealisee,
 } from '../../donnees/modele.ts'
 import { niveauAffiche } from '../../donnees/niveaux.ts'
-import { ajouterJours, cycleTermine, debutSemaine, remplacements, statutSeance, type StatutSeance } from '../../donnees/plan.ts'
+import { cycleTermine, remplacements, statutSeance, type StatutSeance } from '../../donnees/plan.ts'
 import { partiesAffichees, recommandationAffichee, type FicheVerif, type ResumeSeance } from '../../regles/index.ts'
 import { formaterDuree } from '../Aujourdhui.outils.ts'
 import { nomDuJour } from './avertissementsPlan.ts'
@@ -32,14 +32,6 @@ export function semaineAffichee(cycle: Cycle, aujourdhui: DateISO): SemaineAffic
   const position = semaineDuJour(cycle, aujourdhui)
   if (position) return { numero: position.numero, phase: position.phase, semaine: position.semaine, commence: true }
   return { numero: 1, phase: 1, semaine: 1, commence: false }
-}
-
-/** Les cases de la bande S1 à S12 : « faite » quand la semaine est entièrement passée. */
-export function casesDeLaBande(cycle: Cycle, phases: PhaseCycle[], aujourdhui: DateISO) {
-  return phases.flatMap((p) => p.semaines.map((s) => {
-    const lundi = debutSemaine(cycle, p, s.numero)
-    return { numero: (p.ordre - 1) * 4 + s.numero, type: s.type, faite: ajouterJours(lundi, 6) < aujourdhui }
-  }))
 }
 
 export interface LigneJour {
