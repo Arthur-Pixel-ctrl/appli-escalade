@@ -66,7 +66,7 @@ describe('etatAccueil : sans plan en cours', () => {
 describe('jourMois et textes', () => {
   it('le jour local, sans décalage de fuseau', () => {
     expect(jourMois('2026-12-03')).toBe('3 décembre')
-    expect(jourMois('2027-01-01')).toBe('1 janvier')
+    expect(jourMois('2027-01-01')).toBe('1er janvier')
   })
   it('les textes datés reprennent OU § 5.4', () => {
     expect(TEXTES_ACCUEIL.aVenir.titre('20 novembre')).toBe('Ton cycle commence le 20 novembre')

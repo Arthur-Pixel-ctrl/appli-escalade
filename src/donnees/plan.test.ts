@@ -350,14 +350,18 @@ describe('petits ajustements faits sur un appareil (B11)', () => {
   afterEach(() => { vi.useRealTimers() })
 
   describe('joursPossibles', () => {
-    it('les jours restants de la semaine, sauf le jour de la séance', () => {
-      expect(joursPossibles(seance, '2026-11-16')).toEqual(['2026-11-16', '2026-11-18', '2026-11-19', '2026-11-20', '2026-11-21', '2026-11-22'])
-      expect(joursPossibles(seance, '2026-11-17')).toEqual(['2026-11-18', '2026-11-19', '2026-11-20', '2026-11-21', '2026-11-22'])
+    // Le 17/11/2026 est en semaine 1 : la phase va du lundi 16/11 au dimanche 13/12.
+    it('les jours restants de la phase, sauf le jour de la séance', () => {
+      const jours = joursPossibles(seance, '2026-11-16')
+      expect(jours).toHaveLength(27)
+      expect(jours.slice(0, 2)).toEqual(['2026-11-16', '2026-11-18'])
+      expect(jours.at(-1)).toBe('2026-12-13')
     })
-    it('jamais un jour passé', () => {
-      expect(joursPossibles({ ...seance, date: '2026-11-21' }, '2026-11-21')).toEqual(['2026-11-22'])
-      expect(joursPossibles({ ...seance, date: '2026-11-22' }, '2026-11-21')).toEqual(['2026-11-21'])
-      expect(joursPossibles({ ...seance, date: '2026-11-22' }, '2026-11-22')).toEqual([])
+    it('jamais un jour passé ; une semaine d’avant dans la phase reste possible', () => {
+      const troisieme = { ...seance, date: '2026-12-01', semaine: 3 as const }
+      expect(joursPossibles(troisieme, '2026-11-27')[0]).toBe('2026-11-27')
+      expect(joursPossibles(troisieme, '2026-11-27').at(-1)).toBe('2026-12-13')
+      expect(joursPossibles({ ...seance, date: '2026-12-13', semaine: 4 }, '2026-12-13')).toEqual([])
     })
     it('une séance manquée ou sautée n’a aucun jour : pas de rattrapage', () => {
       expect(joursPossibles(seance, '2026-11-18')).toEqual([])
@@ -374,9 +378,12 @@ describe('petits ajustements faits sur un appareil (B11)', () => {
       expect(deplacee).toEqual({ ...seance, date: '2026-11-19' })
       expect(seance.date).toBe('2026-11-17')
     })
-    it('avecDate refuse un jour passé, d’une autre semaine ou une séance manquée', () => {
+    it('avecDate : le numéro de semaine suit le nouveau jour', () => {
+      expect(avecDate(seance, '2026-12-01', '2026-11-16')).toEqual({ ...seance, date: '2026-12-01', semaine: 3 })
+    })
+    it('avecDate refuse un jour passé, d’une autre phase ou une séance manquée', () => {
       expect(() => avecDate(seance, '2026-11-15', '2026-11-16')).toThrow('Ce jour n’est pas possible')
-      expect(() => avecDate(seance, '2026-11-23', '2026-11-16')).toThrow('Ce jour n’est pas possible')
+      expect(() => avecDate(seance, '2026-12-14', '2026-11-16')).toThrow('Ce jour n’est pas possible')
       expect(() => avecDate(seance, '2026-11-20', '2026-11-18')).toThrow('Ce jour n’est pas possible')
     })
     it('avecSaut pose l’instant du choix ; sansSaut retire le champ', () => {
@@ -407,11 +414,11 @@ describe('petits ajustements faits sur un appareil (B11)', () => {
       expect(apres.modifieLe > avant.modifieLe).toBe(true)
       expect(apres.aEnvoyer).toBe(1)
     })
-    it('refuse un jour passé ou d’une autre semaine : rien n’est écrit', async () => {
+    it('refuse un jour passé ou d’une autre phase : rien n’est écrit', async () => {
       await enregistrerSeancePlanifiee(seance)
       const avant = await base.seancesPlanifiees.get(seance.id)
       await expect(deplacerSeance(seance.id, '2026-11-15', '2026-11-16')).rejects.toThrow('Ce jour n’est pas possible')
-      await expect(deplacerSeance(seance.id, '2026-11-23', '2026-11-16')).rejects.toThrow('Ce jour n’est pas possible')
+      await expect(deplacerSeance(seance.id, '2026-12-14', '2026-11-16')).rejects.toThrow('Ce jour n’est pas possible')
       expect(await base.seancesPlanifiees.get(seance.id)).toEqual(avant)
     })
     it('refuse une séance manquée', async () => {
@@ -473,5 +480,19 @@ describe('petits ajustements faits sur un appareil (B11)', () => {
       expect((await base.seancesPlanifiees.get(seance.id))!.date).toBe('2026-11-19')
       expect(serveur.lignes.get(`seancesPlanifiees/${seance.id}`)?.contenu.date).toBe('2026-11-19')
     })
+  })
+})
+
+describe('un bilan ne remplace pas une séance du plan', () => {
+  const faite = (nom: string, mode: 'libre' | 'solo'): SeanceRealisee => ({
+    id: 'r', versionFormat: 1, creeLe: '2026-11-17T18:00:00.000Z', modifieLe: 'x', date: '2026-11-17', mode, nom, durete: 'dure',
+    dureeMin: 40, effortPercu: 6, peau: 3, douleur: false, etapes: [], objectifs: [], blocs: [],
+  })
+  it.each(['Bilan de départ', 'Bilan de fin de cycle'])('« %s »', (nom) => {
+    expect(remplacements([seance], [faite(nom, 'libre')], '2026-11-17').size).toBe(0)
+    expect(statutSeance(seance, [faite(nom, 'libre')], '2026-11-17')).toBe('aujourdhui')
+  })
+  it('une séance libre ordinaire remplace toujours', () => {
+    expect(remplacements([seance], [faite('Bloc entre amis', 'solo')], '2026-11-17').size).toBe(1)
   })
 })

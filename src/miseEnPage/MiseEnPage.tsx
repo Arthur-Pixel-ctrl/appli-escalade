@@ -25,6 +25,8 @@ export interface ActionsEcrans {
   onLancer: (demande: DemandeLancement) => void
   /** Ouvrir un autre espace, à un endroit précis (une demande). */
   onAller: (demande: Demande) => void
+  /** La demande a été suivie : elle ne doit pas resservir. */
+  onDemandeConsommee: () => void
   onOuvrirSeance: (seanceId: string) => void
   onEnregistrerProfil: (p: TypeProfil) => Promise<void>
   onMisesEnGarde: () => void
@@ -50,7 +52,7 @@ interface Props extends ActionsEcrans {
 // Une seule mise en page à toutes les largeurs : la barre (en bas ou en haut selon la largeur, voir le CSS),
 // les bandeaux, puis l'espace ouvert. La largeur ne décide que de la disposition (H1).
 export function MiseEnPage({
-  espace, onChoisirEspace, demande, avecCompte, profil, majPrete,
+  espace, onChoisirEspace, demande, onDemandeConsommee, avecCompte, profil, majPrete,
   onLancer, onAller, onOuvrirSeance, onEnregistrerProfil, onMisesEnGarde, onOuvrirBilan, onCompte, onDonneesImportees,
   seanceGardee, onTerminerSeanceGardee, onReprendreSeanceGardee, onAbandonnerSeanceGardee, reprisePerdue,
 }: Props) {
@@ -97,6 +99,7 @@ export function MiseEnPage({
                 profil={profil}
                 onOuvrir={onOuvrirSeance}
                 renseigner={demande?.espace === 'Progression' ? demande.renseigner : undefined}
+                onDemandeConsommee={onDemandeConsommee}
               />
             </div>
           )}

@@ -9,7 +9,8 @@ import { PROFIL_VIDE } from '../../donnees/profil.ts'
 import { lireTous } from '../../donnees/stockage.ts'
 import { profilVersVerif, type DouleurVerif, type ZoneDouleur } from '../../regles/index.ts'
 import { nomDuJour } from './avertissementsPlan.ts'
-import { dateCourte } from './Plan.outils.ts'
+import { dateCourte, en1er } from './Plan.outils.ts'
+import { lundiDe } from '../../donnees/debrief.ts'
 import { seancesDeLaSemaine, type LigneJour } from './seances.outils.ts'
 import { positionDeLaSemaine } from './VueSemaine.outils.ts'
 
@@ -45,7 +46,7 @@ export const PHRASES_TYPE_SEMAINE: Record<'charge' | 'allegee' | 'affutage' | 't
 /** « 14 au 20 déc. » : le mois n'est dit qu'une fois quand la semaine ne change pas de mois. */
 export function intervalleDeLaSemaine(lundi: DateISO): string {
   const dimanche = ajouterJours(lundi, 6)
-  const debut = lundi.slice(5, 7) === dimanche.slice(5, 7) ? String(Number(lundi.slice(8, 10))) : dateCourte(lundi)
+  const debut = lundi.slice(5, 7) === dimanche.slice(5, 7) ? en1er(String(Number(lundi.slice(8, 10)))) : dateCourte(lundi)
   return `${debut} au ${dateCourte(dimanche)}`
 }
 
@@ -60,20 +61,20 @@ export interface ActionsPossibles {
 
 /**
  * Ce qu'on propose pour une séance selon son statut (organisation-par-usage.md § 7.7), à toutes les largeurs.
- * Une séance pas faite ou remplacée ne se déplace ni ne se saute jamais : rien à rattraper (A3-6). Elle se renseigne
+ * Une séance passée (pas faite, remplacée) ne se déplace ni ne se saute : rien à rattraper (A3-6). Elle se renseigne
  * si elle a été faite sans l'app (une séance remplacée aussi : la séance libre a pu être autre chose).
- * Remplacée le jour même, elle peut encore être lancée : on a le droit de faire les deux.
+ * Remplacée le jour même, elle reste à venir : on peut la faire, la déplacer ou la sauter.
  */
 export function actionsDeSeance(statut: StatutSeance, s: SeancePlanifiee, aujourdhui: DateISO, brouillon = false): ActionsPossibles {
-  // Le dernier jour de la semaine n'a plus de jour libre : « Déplacer » disparaît plutôt que d'ouvrir une feuille vide.
+  // Le dernier jour de la phase n'a plus de jour libre : « Déplacer » disparaît plutôt que d'ouvrir une feuille vide.
   const deplacable = joursPossibles(s, aujourdhui).length > 0
-  const aVenir = statut === 'aujourdhui' || statut === 'a_venir'
+  const aVenir = statut === 'aujourdhui' || statut === 'a_venir' || (statut === 'remplacee' && s.date === aujourdhui)
   // (consolidation 02/12, audit phase 4 bis, M-4) une séance de brouillon se prépare (on peut la déplacer), elle ne se fait pas.
   if (brouillon) {
     return { lancer: false, deplacer: aVenir && deplacable, sauter: false, annulerSaut: false, revoirDebrief: statut === 'faite', renseigner: false }
   }
   return {
-    lancer: aVenir || (statut === 'remplacee' && s.date === aujourdhui),
+    lancer: aVenir,
     deplacer: aVenir && deplacable,
     sauter: aVenir,
     annulerSaut: statut === 'sautee' && s.date >= aujourdhui,
@@ -94,10 +95,15 @@ export const peutAjouterCeJour = (date: DateISO, aujourdhui: DateISO): boolean =
 
 // ——— Les mots des actions (mêmes à toutes les largeurs) ———
 
-/** « jeudi 4 » : le jour d'un bouton de la feuille « Déplacer ». */
-export const libelleDuJour = (date: DateISO) => `${nomDuJour(date)} ${Number(date.slice(8, 10))}`
+/** « jeudi 4 », « vendredi 1er » : un jour de la semaine en cours. */
+export const libelleDuJour = (date: DateISO) => en1er(`${nomDuJour(date)} ${Number(date.slice(8, 10))}`)
 
-export const phraseSeanceDeplacee = (date: DateISO) => `Séance déplacée à ${libelleDuJour(date)}.`
+/** « lun. 4 janv. » : un jour d’une autre semaine, le mois est dit. */
+export const libelleDuJourLoin = (date: DateISO) => `${nomDuJour(date).slice(0, 3)}. ${dateCourte(date)}`
+
+/** Le mois n’est dit que si la séance sort de sa semaine. */
+export const phraseSeanceDeplacee = (date: DateISO, avant: DateISO) =>
+  finDePhrase(`Séance déplacée à ${lundiDe(date) === lundiDe(avant) ? libelleDuJour(date) : libelleDuJourLoin(date)}`)
 
 // ——— Ajouter une séance (mêmes phrases dans la vue large et dans la liste étroite) ———
 

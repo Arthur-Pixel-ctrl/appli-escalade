@@ -1,12 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
 import { Avertissement } from '../../composants/Avertissement.tsx'
 import { Confirmation } from '../../composants/Confirmation.tsx'
-import { Feuille } from '../../composants/Feuille.tsx'
 import type { DateISO, NiveauDetail, SeancePlanifiee } from '../../donnees/modele.ts'
-import { joursPossibles, type StatutSeance } from '../../donnees/plan.ts'
+import type { StatutSeance } from '../../donnees/plan.ts'
 import { sousTitreSolo } from '../Aujourdhui.outils.ts'
 import type { DemandeLancement } from '../lancement.ts'
-import { actionsDeSeance, libelleDuJour, PHRASE_SEANCE_BROUILLON } from './semaine.outils.ts'
+import { actionsDeSeance, PHRASE_SEANCE_BROUILLON } from './semaine.outils.ts'
 
 /** Ce qui est arrivé après une action : un message neutre, ou l'échec d'un enregistrement. */
 export interface RetourSeance { type: 'ok' | 'echec'; texte: string }
@@ -33,16 +32,14 @@ export function ActionsSeance({
   onSeanceLibre: () => void
   onRevoirDebrief: (realiseeId: string) => void
   onRenseigner: () => void
-  onDeplacer: (jour: DateISO) => void
+  onDeplacer: () => void
   onSauter: () => void
   onAnnulerSaut: () => void
   retour?: RetourSeance | null
 }) {
-  const [choixDuJour, setChoixDuJour] = useState(false)
   const [confirmerSaut, setConfirmerSaut] = useState(false)
   const zoneRetour = useRef<HTMLParagraphElement>(null)
   const possibles = actionsDeSeance(statut, seance, aujourdhui, brouillon)
-  const jours = joursPossibles(seance, aujourdhui)
 
   // Après une action, le bouton touché a souvent disparu : le focus va sur le message pour ne pas perdre le clavier.
   useEffect(() => { if (retour?.type === 'ok') zoneRetour.current?.focus() }, [retour])
@@ -82,7 +79,7 @@ export function ActionsSeance({
 
       {(possibles.deplacer || possibles.sauter || possibles.annulerSaut) && (
         <div className="actions-seance-ajuster">
-          {possibles.deplacer && <button type="button" className="bouton-second" onClick={() => setChoixDuJour(true)}>Déplacer</button>}
+          {possibles.deplacer && <button type="button" className="bouton-second" onClick={onDeplacer}>Déplacer</button>}
           {possibles.sauter && <button type="button" className="bouton-second" onClick={() => setConfirmerSaut(true)}>Sauter cette séance</button>}
           {possibles.annulerSaut && <button type="button" className="bouton-second" onClick={onAnnulerSaut}>Annuler le saut</button>}
         </div>
@@ -90,18 +87,6 @@ export function ActionsSeance({
 
       {possibles.renseigner && (
         <button type="button" className="bouton-second" onClick={onRenseigner}>Je l’ai faite : la renseigner</button>
-      )}
-
-      {choixDuJour && (
-        <Feuille titre={`Déplacer « ${seance.solo.nom} » au…`} onFermer={() => setChoixDuJour(false)}>
-          <div className="pile" role="group" aria-label="Jours possibles">
-            {jours.map((jour) => (
-              <button key={jour} type="button" className="bouton-second" onClick={() => { setChoixDuJour(false); onDeplacer(jour) }}>
-                {libelleDuJour(jour)}
-              </button>
-            ))}
-          </div>
-        </Feuille>
       )}
 
       {possibles.sauter && (

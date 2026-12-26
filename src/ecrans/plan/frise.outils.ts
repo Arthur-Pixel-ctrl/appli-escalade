@@ -3,6 +3,7 @@
 import type { Cycle, DateISO, PhaseCycle, SeancePlanifiee, SeanceRealisee } from '../../donnees/modele.ts'
 import { ajouterJours, finCycle, remplacements, statutSeance } from '../../donnees/plan.ts'
 import { joursEntre } from '../../regles/base.ts'
+import { en1er } from './Plan.outils.ts'
 import { ETIQUETTES_STATUT, type LigneJour } from './seances.outils.ts'
 
 /** Un cycle avec son contenu, tel que la frise le montre. */
@@ -135,7 +136,7 @@ export function voisines(parJour: Map<DateISO, LigneJour[]>, ouverture: Ouvertur
 const jourLong = new Intl.DateTimeFormat('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' })
 export function jourEnLettres(date: DateISO): string {
   const [a, m, j] = date.split('-').map(Number)
-  return jourLong.format(new Date(a, m - 1, j))
+  return en1er(jourLong.format(new Date(a, m - 1, j)))
 }
 
 /** Ce qu'un lecteur d'écran dit d'une case : la couleur seule ne lui dirait rien. */

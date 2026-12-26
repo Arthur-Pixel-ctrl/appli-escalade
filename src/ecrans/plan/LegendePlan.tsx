@@ -29,10 +29,14 @@ function PastilleFamille({ famille }: { famille: FamilleSeance }) {
   return <PastilleSeance qualite={FAMILLES.find((f) => f.id === famille)!.qualites[0]} />
 }
 
+/** Dite sous la frise jusqu’à la première fenêtre ouverte, puis en tête de « Légende ». */
+export const PHRASE_TOUCHER_LA_FRISE = 'Touche un jour, une semaine ou une phase pour l’ouvrir.'
+
 // « Légende » : comment lire une case, et ce qu'on peut toucher. Une feuille, ouverte à la demande.
 export function LireLeCalendrier({ onFermer }: { onFermer: () => void }) {
   return (
-    <Feuille titre="Lire le calendrier" onFermer={onFermer}>
+    <Feuille titre="Légende" onFermer={onFermer}>
+      <p>{PHRASE_TOUCHER_LA_FRISE}</p>
       <ul className="legende-plan">
         <li><PastilleSeance qualite="technique" statut="faite" /><span><strong>Pleine</strong> : séance faite.</span></li>
         <li><PastilleSeance qualite="technique" statut="a_venir" /><span><strong>Claire</strong> : séance à venir.</span></li>
@@ -43,7 +47,6 @@ export function LireLeCalendrier({ onFermer }: { onFermer: () => void }) {
         <li><span className="legende-hachures" aria-hidden="true" /><span><strong>Trait hachuré</strong> : semaine allégée.</span></li>
       </ul>
       <p className="texte-3">Une colonne est une semaine, du lundi au dimanche. Le fond change un peu d’un mois à l’autre.</p>
-      <p className="texte-3">Touche un jour, un numéro de semaine, une phase ou le nom d’un cycle pour l’ouvrir.</p>
     </Feuille>
   )
 }

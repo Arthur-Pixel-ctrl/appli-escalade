@@ -23,6 +23,12 @@ describe('ApercuSeance', () => {
     expect(html).toContain('Remplacer par une séance libre')
     expect(html).toContain('Déplacer')
   })
+  it('remplacée aujourd’hui : le débrief d’abord, la séance prévue en second', () => {
+    const html = rendre('remplacee', { libreId: 'libre' })
+    expect(html.match(/bouton[^"]*principal/g)).toHaveLength(1)
+    expect(html).toMatch(/principal centre"><strong>Revoir le débrief.*class="bouton-second">Faire quand même la séance prévue/)
+    expect(html).not.toContain('Commencer la séance')
+  })
   it('à venir : on la regarde ou on la déplace', () => {
     const html = rendre('a_venir')
     expect(html).not.toContain('Commencer la séance')

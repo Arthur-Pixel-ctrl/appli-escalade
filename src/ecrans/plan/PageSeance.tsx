@@ -20,7 +20,9 @@ import type { StatutSeance } from '../../donnees/plan.ts'
 import { resumeDeSeance, type FicheVerif } from '../../regles/index.ts'
 import { formaterDuree, majuscule } from '../Aujourdhui.outils.ts'
 import { FicheDetail, type DonneesFiche } from '../exercices/FicheDetail.tsx'
-import { arretsEnPremier, decalerAuLendemain, nomDuJour, scinderMessage, type AvertissementsDuPlan } from './avertissementsPlan.ts'
+import {
+  decalerAuLendemain, enumerer, lignesASavoir, nomDuJour, scinderMessage, sourceAffichee, type AvertissementsDuPlan, type EntreeAvertissement,
+} from './avertissementsPlan.ts'
 import { dateCourte } from './Plan.outils.ts'
 import { ETIQUETTES_STATUT, type MarqueStatut } from './seances.outils.ts'
 import { ChiffresEncadres } from './ChiffresSemaine.tsx'
@@ -32,7 +34,7 @@ import { ActionsSeance, type RetourSeance } from './ActionsSeance.tsx'
 // Page de séance du plan (U-03, refonte-frise.md § 3), à toutes les largeurs, en une colonne de 720 px au plus
 // (refonte-semaine.md § 4 ; actions : organisation-par-usage.md § 7.7). « Modifier la séance » ouvre l'éditeur en page.
 export function PageSeance({
-  seance, statut, marque, cycle, phases, origine, niveau, fiches, avertissements, aujourdhui, compteLie, realiseeId, retour,
+  seance, statut, marque, cycle, phases, origine, niveau, fiches, avertissements, conseils = [], aujourdhui, compteLie, realiseeId, retour,
   onRetour, onLancer, onSeanceLibre, onCopier, onRevoirDebrief, onRenseigner, onDeplacer, onSauter, onAnnulerSaut, onModifier, onChangerSeance, onDecaler,
 }: {
   seance: SeancePlanifiee
@@ -46,6 +48,8 @@ export function PageSeance({
   niveau: NiveauDetail
   fiches: Record<string, FicheVerif>
   avertissements: AvertissementsDuPlan
+  /** Les conseils du jour : seulement pour la séance d’aujourd’hui. */
+  conseils?: EntreeAvertissement[]
   aujourdhui: DateISO
   compteLie: boolean
   realiseeId?: string
@@ -58,7 +62,8 @@ export function PageSeance({
   onCopier?: () => void
   onRevoirDebrief: (realiseeId: string) => void
   onRenseigner: () => void
-  onDeplacer: (jour: DateISO) => void
+  /** « Déplacer » : le choix du jour se fait sur la frise, comme « Copier ». */
+  onDeplacer: () => void
   onSauter: () => void
   onAnnulerSaut: () => void
   /** « Modifier la séance » : ouvre l'éditeur de séance. */
@@ -100,9 +105,9 @@ export function PageSeance({
 
   // Ce que le moteur dit de cette séance (et d'une voisine qui la cite, W-01) : à lire si on veut, dans « À savoir »,
   // tout au même niveau. Plus rien d'alarmant ni à refermer (refonte-frise.md § 2).
-  const vus = new Set<string>()
-  const aSavoir = arretsEnPremier([...(avertissements.parSeance.get(seance.id) ?? []), ...(avertissements.lieesParSeance.get(seance.id) ?? [])])
-    .filter((e) => (vus.has(e.cle) ? false : (vus.add(e.cle), true)))
+  const aSavoir = lignesASavoir([
+    ...(avertissements.parSeance.get(seance.id) ?? []), ...(avertissements.lieesParSeance.get(seance.id) ?? []), ...conseils,
+  ])
   const peutDecaler = decalerAuLendemain(seance, cycle, phases) !== null
 
   const objectifs = seance.groupe?.objectifs ?? []
@@ -194,13 +199,15 @@ export function PageSeance({
       {aSavoir.length > 0 && (
         <Repli titre="À savoir" pliablePartout>
           <ul className="a-savoir">
-            {aSavoir.map((e) => {
+            {aSavoir.map(({ entree: e, aussi, entrees }) => {
               const { titre, suite } = scinderMessage(e.avertissement.message)
+              const source = sourceAffichee(e.avertissement.source)
               return (
                 <li key={e.cle}>
                   <p><strong>{titre}</strong>{suite !== '' && <> {suite}</>}</p>
-                  <p className="texte-3">Source : {e.avertissement.source}</p>
-                  {e.avertissement.code === 'W-01' && e.seanceId === seance.id && peutDecaler && (
+                  {aussi.length > 0 && <p>Même chose pour {enumerer(aussi.map((n) => `« ${n} »`))}.</p>}
+                  {source !== null && <p className="texte-3">Source : {source}</p>}
+                  {peutDecaler && entrees.some((x) => x.avertissement.code === 'W-01' && x.seanceId === seance.id) && (
                     <button type="button" className="bouton-discret" onClick={() => { onDecaler() }}>Décaler au lendemain</button>
                   )}
                 </li>

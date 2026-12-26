@@ -1,8 +1,8 @@
-import { useLayoutEffect, useMemo, useRef, type KeyboardEvent } from 'react'
+import { useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react'
 import '../styles/frise.css'
 import type { DateISO, SemainePlan, SeanceRealisee } from '../donnees/modele.ts'
-import { ajouterJours, finCycle } from '../donnees/plan.ts'
-import { ETIQUETTES_ACCENT } from '../ecrans/plan/Plan.outils.ts'
+import { ajouterJours, debutPhase, finCycle } from '../donnees/plan.ts'
+import { en1er, ETIQUETTES_ACCENT } from '../ecrans/plan/Plan.outils.ts'
 import { colonnesDeLaFrise, couleurDuCycle, libelleCase, ligneDeLaCase, moisDeLaFrise, moisFonce, seancesLibresParJour, seancesParJour, type PlanDeCycle } from '../ecrans/plan/frise.outils.ts'
 import { joursEntre } from '../regles/base.ts'
 import { classeSeance, familleDe, type FamilleSeance } from './couleursSeance.ts'
@@ -76,6 +76,27 @@ export function Frise({ plans, realisees, aujourdhui, jourOuvert, semaineOuverte
     e.currentTarget.querySelector<HTMLElement>(`[data-date="${ajouterJours(date, pas)}"]`)?.focus()
   }
 
+  // Les semaines, les phases et les cycles : chaque rangée est un seul arrêt de tabulation, comme les jours.
+  // `clavier` retient le dernier élément atteint ; sinon, celui du jour, sinon le premier.
+  const [clavier, setClavier] = useState<{ semaine?: string; phase?: string; cycle?: string }>({})
+  const arret = (rangee: 'semaine' | 'phase' | 'cycle', cles: string[], duJour: string | undefined) =>
+    [clavier[rangee], duJour].find((c) => c !== undefined && cles.includes(c)) ?? cles[0]
+  const semaines = colonnes.filter((c) => c.cycleId !== undefined)
+  const semaineAuClavier = arret('semaine', semaines.map((c) => c.lundi), semaines.find((c) => c.lundi <= aujourdhui && aujourdhui <= ajouterJours(c.lundi, 6))?.lundi)
+  const phaseAuClavier = arret('phase', plans.flatMap((p) => p.phases.map((x) => x.id)), plans.flatMap(({ cycle, phases }) => phases.filter((x) => {
+    const debutDeLaPhase = debutPhase(cycle, x)
+    return debutDeLaPhase <= aujourdhui && aujourdhui <= ajouterJours(debutDeLaPhase, 27)
+  }))[0]?.id)
+  const cycleAuClavier = arret('cycle', plans.map((p) => p.cycle.id), plans.find((p) => p.cycle.debut <= aujourdhui && aujourdhui <= finCycle(p.cycle))?.cycle.id)
+
+  const dansLaRangee = (e: KeyboardEvent<HTMLElement>) => {
+    const pas = { ArrowLeft: -1, ArrowRight: 1 }[e.key]
+    if (pas === undefined) return
+    e.preventDefault()
+    const boutons = [...e.currentTarget.querySelectorAll('button')]
+    boutons[boutons.indexOf(e.target as HTMLButtonElement) + pas]?.focus()
+  }
+
   return (
     <div className={`frise${joursPossibles ? ' deplacement' : ''}`} role="group" aria-label="Calendrier du plan">
       <div className="frise-taille" style={{ ['--nb-semaines' as string]: colonnes.length }}>
@@ -88,7 +109,7 @@ export function Frise({ plans, realisees, aujourdhui, jourOuvert, semaineOuverte
               {mois.map((m) => <span key={m.colonne} className="mention" style={{ gridColumnStart: m.colonne + 1 }}>{m.nom}</span>)}
             </div>
 
-            <div className="frise-semaines">
+            <div className="frise-semaines" onKeyDown={dansLaRangee}>
               {colonnes.map(({ lundi, cycleId, numero }) => {
                 if (cycleId === undefined || numero === undefined) return <span key={lundi} />
                 const enCours = lundi <= aujourdhui && aujourdhui <= ajouterJours(lundi, 6)
@@ -106,6 +127,7 @@ export function Frise({ plans, realisees, aujourdhui, jourOuvert, semaineOuverte
                 }
                 return (
                   <button key={lundi} type="button" className={classes} aria-current={enCours ? 'date' : undefined} aria-label={nom}
+                    tabIndex={lundi === semaineAuClavier ? 0 : -1} onFocus={() => setClavier((c) => ({ ...c, semaine: lundi }))}
                     onClick={() => onSemaine(cycleId, numero)}>
                     <span>{numero}</span>
                   </button>
@@ -145,7 +167,7 @@ export function Frise({ plans, realisees, aujourdhui, jourOuvert, semaineOuverte
                 {colonnes.map(({ lundi, numero }) => {
                   const valeur = charges.get(lundi) ?? 0
                   if (valeur === 0) return <span key={lundi} />
-                  const semaine = numero ?? `du ${jourMois.format(new Date(`${lundi}T12:00:00`))}`
+                  const semaine = numero ?? `du ${en1er(jourMois.format(new Date(`${lundi}T12:00:00`)))}`
                   return (
                     <span key={lundi} role="img" aria-label={`Semaine ${semaine} : charge ${charge.format(valeur)}`}
                       className={lundi <= aujourdhui && aujourdhui <= ajouterJours(lundi, 6) ? 'en-cours' : undefined}>
@@ -156,7 +178,7 @@ export function Frise({ plans, realisees, aujourdhui, jourOuvert, semaineOuverte
               </div>
             )}
 
-            <div className="frise-phases">
+            <div className="frise-phases" onKeyDown={dansLaRangee}>
               {plans.flatMap(({ cycle, phases }) => phases.map((phase) => {
                 const classes = `frise-phase ${phase.accent ? classeSeance(phase.accent) : ''}${phaseOuverte?.cycleId === cycle.id && phaseOuverte.ordre === phase.ordre ? ' ouverte' : ''}`
                 const style = { gridColumn: `${colonneDe(cycle.debut) + (phase.ordre - 1) * 4 + 1} / span 4` }
@@ -171,21 +193,23 @@ export function Frise({ plans, realisees, aujourdhui, jourOuvert, semaineOuverte
                   </>
                 )
                 return onPhase ? (
-                  <button key={phase.id} type="button" className={classes} style={style} aria-label={nom} onClick={() => onPhase(cycle.id, phase.ordre)}>{dessin}</button>
+                  <button key={phase.id} type="button" className={classes} style={style} aria-label={nom} tabIndex={phase.id === phaseAuClavier ? 0 : -1}
+                    onFocus={() => setClavier((c) => ({ ...c, phase: phase.id }))} onClick={() => onPhase(cycle.id, phase.ordre)}>{dessin}</button>
                 ) : (
                   <span key={phase.id} className={classes} style={style}>{dessin}<span className="pour-lecteur">{nom}</span></span>
                 )
               }))}
             </div>
 
-            <div className="frise-cycles">
+            <div className="frise-cycles" onKeyDown={dansLaRangee}>
               {plans.map(({ cycle }) => {
                 const nom = `${cycle.nom}${cycle.etat === 'brouillon' ? ', brouillon' : ''}`
                 return (
                   <p key={cycle.id} className={`frise-cycle cycle-${couleurDuCycle(cycle)}${onCycle ? ' touchable' : ''}`}
                     style={{ gridColumn: `${colonneDe(cycle.debut) + 1} / span ${colonneDe(finCycle(cycle)) - colonneDe(cycle.debut) + 1}` }}>
                     {onCycle ? (
-                      <button type="button" className="frise-cycle-nom" aria-label={`Cycle ${nom}`} onClick={() => onCycle(cycle.id)}>
+                      <button type="button" className="frise-cycle-nom" aria-label={`Cycle ${nom}`} tabIndex={cycle.id === cycleAuClavier ? 0 : -1}
+                        onFocus={() => setClavier((c) => ({ ...c, cycle: cycle.id }))} onClick={() => onCycle(cycle.id)}>
                         <span>{nom}</span><Icone nom="suivant" taille={12} />
                       </button>
                     ) : <span className="frise-cycle-nom"><span>{nom}</span></span>}
