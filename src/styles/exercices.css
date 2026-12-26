@@ -1,35 +1,100 @@
-/* Exercices, fiche d'exercice et exercice perso sous 1 024 px (PIV-11, R-10).
-   Variables de index.css uniquement. À 1 024 px et plus, rien ne change, sauf « Trier par » (16 px, RU-11). */
+/* La page Exercices (la carte), la fiche d'un exercice et l'exercice perso (PIV-11, R-10). Variables de index.css uniquement. */
 
-/* « Trier par » : 16 px dans le champ, sinon Safari agrandit la page au toucher (RU-11). */
-.biblio-tri { font-size: 16px; }
+/* ——— En-tête ——— */
+.carte-entete { position: relative; display: flex; flex-direction: column; gap: var(--espace-2); }
+.carte-compte { margin: 0; }
+.carte-chercher { position: absolute; right: 0; top: 0; display: inline-flex; align-items: center; gap: var(--espace-2); }
+.carte-recherche { display: flex; align-items: center; gap: var(--espace-3); max-width: 560px; }
+.carte-recherche input { flex: 1; min-width: 0; min-height: 48px; padding: 0 var(--espace-3); border: 2px solid var(--filet-fort); border-radius: var(--rayon-controle); background: var(--surface); color: var(--texte); font: inherit; font-size: 16px; }
+
+/* ——— La carte : une ligne par type, une colonne par durée, une case par exercice ———
+   `--nb` et `--nb-longs` : cases par ligne dans les deux premières colonnes, puis dans les deux dernières, moins remplies. */
+.carte-exercices { --etiquette: 80px; --ecart: 6px; --nb: 3; --nb-longs: 2; --colonnes: minmax(0, 3fr) minmax(0, 3fr) minmax(0, 2fr) minmax(0, 2fr); }
+.carte-ligne { display: grid; grid-template-columns: var(--etiquette) var(--colonnes); column-gap: var(--ecart); }
+.carte-ligne + .carte-ligne { border-top: 1px solid var(--filet); }
+.carte-durees { align-items: center; }
+.carte-durees button { min-width: 0; min-height: 48px; padding: 0; text-align: left; font-family: var(--police-fixe); font-size: 13px; font-weight: 600; letter-spacing: -0.03em; white-space: nowrap; color: var(--texte-3); }
+.carte-type { display: flex; align-items: flex-start; gap: 1px; min-width: 0; min-height: 48px; padding: 9px 0 0; text-align: left; font-size: 14px; font-weight: 600; line-height: 1.3; }
+.carte-type svg { flex: none; margin-top: 3px; }
+.carte-durees .ouverte, .carte-type.ouverte { color: var(--texte); text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 4px; }
+.carte-cases { display: grid; grid-template-columns: repeat(var(--nb), minmax(0, 32px)); align-content: start; min-width: 0; padding: 5px 0; }
+.carte-cases:nth-child(n + 4) { grid-template-columns: repeat(var(--nb-longs), minmax(0, 32px)); }
+/* Le bouton remplit sa place ; le dessin, plus petit, laisse le même écart que sur la frise. */
+.carte-case { position: relative; min-width: 0; aspect-ratio: 1; padding: 0; }
+.carte-case .pastille-seance { position: absolute; inset: 2px; width: auto; height: auto; }
+.pastille-seance.case-prevue { outline: 2px solid var(--accent); outline-offset: 1px; }
+.carte-case.en-retrait { opacity: 0.16; }
+.carte-case.ouverte { z-index: 1; opacity: 1; }
+.carte-case.ouverte .pastille-seance { outline: 2.5px solid var(--texte); outline-offset: 1px; }
+.carte-case:focus-visible { z-index: 2; outline-offset: -1px; }
+@media (hover: hover) {
+  .carte-case:hover .pastille-seance { filter: brightness(0.93); }
+  .carte-durees button:hover, .carte-type:hover { text-decoration: underline; text-underline-offset: 3px; }
+}
+@media (forced-colors: active) { .carte-case .pastille-seance { border: 1px solid; } }
+
+.carte-aide { display: flex; align-items: center; justify-content: space-between; gap: var(--espace-3); border-top: 1px solid var(--filet); }
+.carte-aide p { margin: 0; }
+.carte-filtres { display: flex; gap: var(--espace-2); margin: 0 -20px; padding: 3px 20px; overflow-x: auto; scrollbar-width: none; }
+.carte-filtres::-webkit-scrollbar { display: none; }
+.carte-filtres button { flex: none; min-height: 48px; padding: 0 var(--espace-3); border: 2px solid var(--filet-fort); border-radius: var(--rayon-controle); background: var(--surface); font-size: 15px; font-weight: 600; }
+.carte-filtres .donnee { margin-left: 3px; font-size: 14px; color: var(--texte-3); }
+.carte-filtres [aria-pressed='true'] { border-color: var(--texte); background: var(--texte); color: var(--fond); }
+.carte-filtres [aria-pressed='true'] .donnee { color: inherit; }
+
+/* ——— Les noms, sous la carte ou à sa droite ——— */
+.carte-corps, .carte-gauche, .carte-droite { display: flex; flex-direction: column; gap: var(--espace-4); min-width: 0; }
+.carte-gauche { gap: var(--espace-1); }
+.carte-liste-tete { display: flex; align-items: center; justify-content: space-between; gap: var(--espace-3); min-height: 48px; }
+.carte-liste-tete h2 { margin: 0; text-transform: none; letter-spacing: 0.005em; scroll-margin-top: 16px; }
+.ligne-bout { flex: none; font-size: 14px; color: var(--texte-3); }
+.liste-groupe .mention { margin: var(--espace-3) 0 var(--espace-2); }
+.carte-outils { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--espace-3); padding-bottom: 4px; }
+.carte-outils .bouton-second { min-height: 48px; padding: 0 var(--espace-2); }
+.carte-outils .bouton-second:nth-child(1):nth-last-child(3) { grid-column: 1 / -1; }
+
+@media (min-width: 600px) {
+  .carte-exercices { --etiquette: 120px; --ecart: 16px; --nb: 5; --nb-longs: 4; --colonnes: minmax(0, 5fr) minmax(0, 5fr) minmax(0, 4fr) minmax(0, 4fr); }
+  .carte-durees button { font-size: 14px; }
+  .carte-type { font-size: 16px; }
+}
+@media (min-width: 1024px) {
+  .carte-corps { display: grid; grid-template-columns: minmax(0, 1fr) 440px; gap: var(--espace-7); align-items: start; }
+  .carte-corps.en-recherche { grid-template-columns: minmax(0, 720px); }
+  .carte-exercices { --nb: 4; --colonnes: repeat(4, minmax(0, 1fr)); }
+  .carte-filtres { flex-wrap: wrap; margin: 0; padding: 0; overflow: visible; }
+}
+
+/* ——— La fiche d'un exercice ——— */
+.fiche-detail-etapes { display: grid; gap: var(--espace-1); margin: 0; padding-left: 20px; }
+.carte-message { display: flex; align-items: center; justify-content: space-between; gap: var(--espace-3); min-height: 48px; padding: 0 var(--espace-3); border-left: 4px solid var(--accent); background: var(--surface-creuse); }
+.panneau-tete .fenetre-tete { flex: 1; padding-right: var(--espace-3); }
+.panneau-tete .mention { margin: 0; }
 
 @media (max-width: 1023px) {
-  /* En-tête : le titre, puis « Créer un exercice » juste dessous (RU-01) ; le bouton prend la largeur utile. */
-  .biblio-entete { flex-direction: column; align-items: stretch; gap: var(--espace-4); }
-  .biblio-creer { width: 100%; max-width: 28rem; min-width: 0; }
-
-  /* Une colonne : la recherche et « Filtres (n) », puis les résultats. */
-  .biblio-corps { grid-template-columns: minmax(0, 1fr); gap: var(--espace-4); }
-  .biblio-outils { display: flex; flex-direction: column; gap: var(--espace-3); min-width: 0; }
-  .biblio-ouvrir-filtres { flex: none; width: 100%; max-width: 28rem; }
-
-  /* Les choix d'un groupe (dans la feuille) se coupent au lieu de déborder. */
-  .biblio-groupe .choix.libre button { max-width: 100%; overflow-wrap: anywhere; }
-
-  /* La fiche d'exercice prend tout l'écran, aussi quand elle s'ouvre depuis le Plan.
+  /* La fiche d'exercice prend tout l'écran quand elle s'ouvre depuis une séance.
      La tête et le pied laissent la place à l'encoche et à l'indicateur d'accueil (RU-13). */
   .panneau { width: 100%; border-left: 0; box-shadow: none; }
   .panneau-tete { padding-top: calc(var(--espace-3) + env(safe-area-inset-top)); }
   .panneau-pied { padding-bottom: calc(var(--espace-5) + env(safe-area-inset-bottom)); }
 }
-
-/* Une colonne de fiches sous 600 px ; deux de 600 à 1 023 px (le thème en met deux partout). */
-@media (max-width: 599px) {
-  .biblio-grille { grid-template-columns: minmax(0, 1fr); }
+/* Depuis la carte : une feuille du bas, puis le même panneau de droite que les fenêtres de la frise. */
+@media (max-width: 1023px) {
+  .panneau.bas { inset: auto 0 0; background: var(--surface); margin: 0 auto; max-width: 560px; height: auto; max-height: max(64dvh, min(480px, 90dvh)); border-top: 2px solid var(--texte); border-radius: var(--rayon-carte) var(--rayon-carte) 0 0; }
+  .panneau.bas[open] { display: flex; flex-direction: column; }
+  .panneau.bas .panneau-contenu { flex: 1; height: auto; min-height: 0; }
+  .panneau.bas .panneau-tete { padding-top: var(--espace-3); }
+  .panneau.bas .panneau-pied { flex-flow: row wrap; gap: var(--espace-2); padding: var(--espace-3) var(--espace-4) calc(var(--espace-4) + env(safe-area-inset-bottom)); }
+  .panneau.bas .panneau-pied > * { flex: 1 1 auto; width: auto; min-height: 52px; padding: 0 var(--espace-2); text-align: center; white-space: nowrap; }
+  .panneau.bas .panneau-pied > .bouton { font-size: 16px; }
+  .panneau.bas::backdrop { background: color-mix(in oklab, var(--texte) 24%, transparent); }
+}
+@media (min-width: 600px) and (max-width: 1023px) { .panneau.bas { border: 2px solid var(--texte); border-bottom: 0; } }
+@media (min-width: 1024px) {
+  .panneau.bas { width: 440px; background: var(--surface); box-shadow: none; }
+  .panneau.bas::backdrop { background: color-mix(in oklab, var(--texte) 12%, transparent); }
 }
 
-/* Exercice perso : les champs en nombre se rangent en une colonne sur un petit écran. */
-@media (max-width: 479px) {
-  .perso-grille-nombres { grid-template-columns: minmax(0, 1fr); }
-}
+/* ——— Exercice perso : l'en-tête en colonne, les champs en nombre l'un sous l'autre sur un petit écran ——— */
+@media (max-width: 1023px) { .biblio-entete { flex-direction: column; align-items: stretch; gap: var(--espace-4); } }
+@media (max-width: 479px) { .perso-grille-nombres { grid-template-columns: minmax(0, 1fr); } }

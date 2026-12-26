@@ -1,24 +1,32 @@
-import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react'
-import { FicheProtocole } from '../../composants/FicheProtocole.tsx'
-import { Icone } from '../../composants/Icone.tsx'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Avertissement } from '../../composants/Avertissement.tsx'
+import { familleDe, type FamilleSeance } from '../../composants/couleursSeance.ts'
 import { EnTetePage } from '../../composants/EnTetePage.tsx'
-import { Feuille } from '../../composants/Feuille.tsx'
-import { useEcranLarge } from '../../miseEnPage/useEcranLarge.ts'
-import { FicheDetail, type DonneesFiche } from './FicheDetail.tsx'
-import { ExercicePerso as FormulaireExercicePerso } from './ExercicePerso.tsx'
-import { BIBLIOTHEQUE } from '../../donnees/bibliotheque/index.ts'
-import {
-  DUREES, FILTRES_VIDES, PREUVES, QUALITES, TERRAINS, convient, entreesDepuis, etatDe, filtresActifs, filtresDepuisRecherche, filtrer,
-  nomQualite, phraseCompteur, rechercheDepuisFiltres, type ContexteFiltre, type Filtres,
-} from '../../donnees/bibliotheque/filtres.ts'
+import { Icone } from '../../composants/Icone.tsx'
 import { jourLocal, lireProfil } from '../../donnees/base.ts'
-import type { DouleurDeclaree, ExercicePerso } from '../../donnees/modele.ts'
+import { entreesDepuis, type ContexteFiltre } from '../../donnees/bibliotheque/filtres.ts'
+import { BIBLIOTHEQUE } from '../../donnees/bibliotheque/index.ts'
+import type { DateISO, DouleurDeclaree, ExercicePerso, SeancePlanifiee, SeanceRealisee } from '../../donnees/modele.ts'
 import { lireExercicesPerso } from '../../donnees/plan.ts'
 import { PROFIL_VIDE } from '../../donnees/profil.ts'
 import { lireTous, surDonneesChangees } from '../../donnees/stockage.ts'
 import { profilVersVerif } from '../../regles/passerelles.ts'
 import type { DouleurVerif } from '../../regles/types.ts'
+import { OuAjouter } from '../plan/AjouterExercice.tsx'
+import { jourEnLettres } from '../plan/frise.outils.ts'
+import { libelleDuJourLoin } from '../plan/semaine.outils.ts'
+import type { ChangementSeances } from '../plan/usePlan.ts'
+import { etapeDepuisFiche } from '../plan/VueSemaine.outils.ts'
+import {
+  FILTRES, adresseDepuisVue, basculerFiltre, casesDepuis, chercher, colonneDe, compterAvec, exercicesDeLaCarte, exercicesFaits, exercicesPrevus,
+  nombreExercices, parFamille, passeFiltres, phraseCarte, poserExercice, retirerExercice, seancesAVenir, situationDe, vueDepuisAdresse,
+  type CaseExercice, type IdFiltre,
+} from './carte.outils.ts'
+import { CarteExercices } from './CarteExercices.tsx'
+import { ExercicePerso as FormulaireExercicePerso } from './ExercicePerso.tsx'
+import { ChoisirSeance, FenetreDuree, FenetreFamille, FenetreTests, LegendeCarte } from './FenetresCarte.tsx'
+import { FicheDetail, type DonneesFiche } from './FicheDetail.tsx'
+import { ListeExercices, ListeRangee } from './ListeExercices.tsx'
 import '../../styles/exercices.css'
 
 interface Donnees { persos: ExercicePerso[]; contexte: ContexteFiltre }
@@ -32,38 +40,48 @@ async function lireDonnees(): Promise<Donnees> {
   return { persos, contexte: { profil: profilVersVerif(profil ?? PROFIL_VIDE), douleurs: vues, aujourdhui: jourLocal() } }
 }
 
-// Un groupe de choix : plusieurs réponses possibles (qualité, terrain, preuve) ou une seule (durée, prérequis, origine).
-function Groupe({ titre, children }: { titre: string; children: React.ReactNode }) {
-  return (
-    <fieldset className="biblio-groupe">
-      <legend className="surtitre">{titre}</legend>
-      <div className="choix libre">{children}</div>
-    </fieldset>
-  )
-}
+// La fenêtre ouverte : une seule à la fois (RU-10). `suite` : les exercices que ‹ › parcourent, dans l'ordre où on les voyait.
+type Fenetre =
+  | { type: 'exercice'; id: string; suite: string[] }
+  | { type: 'seance'; id: string; suite: string[] }
+  | { type: 'ou'; id: string; suite: string[]; seanceId: string }
+  | { type: 'famille'; famille: FamilleSeance }
+  | { type: 'duree'; colonne: number }
+  | { type: 'tests' }
+  | { type: 'legende' }
 
-function Choix({ actif, onClic, children }: { actif: boolean; onClic: () => void; children: React.ReactNode }) {
-  return <button type="button" aria-pressed={actif} onClick={onClic}>{children}</button>
-}
+/** Ce qui vient d'être ajouté : dit dans la fiche, avec « Annuler ». */
+interface Ajout { exerciceId: string; seanceId: string; etapeId: string; ou: 'solo' | 'minibloc'; texte: string }
 
-const bascule = <T,>(liste: T[], v: T): T[] => (liste.includes(v) ? liste.filter((x) => x !== v) : [...liste, v])
+const idsDe = (cases: CaseExercice[]) => cases.map((c) => c.entree.id)
 
-// Écran O-06 : la banque d'exercices, page de l'espace Plan ; le plan, puis l'entraîneur virtuel, y piochent.
-// Les filtres vivent dans l'adresse (?qualite=doigts&duree=20) pour retrouver la même vue.
-// `onRetour` : ouverte depuis le Plan, la page a son « ← Plan » (RU-09) ; sans lui, rien ne change.
-// Sous 1 024 px, les filtres quittent la colonne et s'ouvrent dans une feuille ; les mêmes groupes, les mêmes mots (RU-07).
-export function Bibliotheque({ onRetour, ficheInitialeId }: { onRetour?: () => void; ficheInitialeId?: string } = {}) {
+// Écran O-06 : les exercices, page de l'espace Plan. Une carte sur le modèle de la frise (`CarteExercices`), des filtres
+// d'un toucher, puis des noms. Toucher la carte ouvre une fenêtre, d'où l'exercice s'ajoute à une séance.
+// Les filtres et la recherche vivent dans l'adresse (?montrer=pour_toi,poutre) pour retrouver la même vue.
+export function Bibliotheque({ seances, realisees, aujourdhui, onChangerSeances, onRetour, ficheInitialeId }: {
+  seances: SeancePlanifiee[]
+  realisees: SeanceRealisee[]
+  aujourdhui: DateISO
+  onChangerSeances: (c: ChangementSeances) => void
+  onRetour: () => void
+  ficheInitialeId?: string
+}) {
   const [donnees, setDonnees] = useState<Donnees | undefined>(undefined)
   const [echec, setEchec] = useState(false)
-  const [filtres, setFiltres] = useState<Filtres>(() => filtresDepuisRecherche(window.location.search))
-  const [ouverteId, setOuverteId] = useState<string | undefined>(ficheInitialeId)
-  const [creation, setCreation] = useState(false) // écran O-08 affiché à la place de la bibliothèque
+  const [vueInitiale] = useState(() => vueDepuisAdresse(window.location.search))
+  const [actifs, setActifs] = useState<IdFiltre[]>(vueInitiale.actifs)
+  const [texte, setTexte] = useState(vueInitiale.texte)
+  const [recherche, setRecherche] = useState(vueInitiale.texte !== '') // le champ est ouvert
+  const [toutVoir, setToutVoir] = useState(false)
+  const [fenetre, setFenetre] = useState<Fenetre | null>(ficheInitialeId !== undefined ? { type: 'exercice', id: ficheInitialeId, suite: [] } : null)
+  const [ajout, setAjout] = useState<Ajout | null>(null)
+  const [message, setMessage] = useState('')
+  const [creation, setCreation] = useState(false) // écran O-08 affiché à la place de la carte
   const [creeNom, setCreeNom] = useState<string | undefined>(undefined)
-  const large = useEcranLarge()
-  const [feuilleFiltres, setFeuilleFiltres] = useState(false)
   const messageCree = useRef<HTMLParagraphElement>(null)
-  const idRecherche = useId()
-  const idTri = useId()
+  const champ = useRef<HTMLInputElement>(null)
+  const boutonChercher = useRef<HTMLButtonElement>(null)
+  const titreListe = useRef<HTMLHeadingElement>(null)
 
   const lire = useCallback(
     () => lireDonnees().then((d) => { setDonnees(d); setEchec(false) }).catch(() => setEchec(true)),
@@ -77,40 +95,41 @@ export function Bibliotheque({ onRetour, ficheInitialeId }: { onRetour?: () => v
   // Après une création, le focus va au message qui confirme : le clavier ne se perd pas.
   useEffect(() => { if (!creation && creeNom !== undefined) messageCree.current?.focus() }, [creation, creeNom])
 
-  // L'adresse suit les filtres, sans ajouter d'entrée à l'historique.
-  // Fermer une feuille ou la fiche défait une entrée d'historique, qui rend l'ancienne adresse : on remet alors celle des filtres.
+  // L'adresse suit la vue, sans ajouter d'entrée à l'historique.
+  // Fermer une fenêtre défait une entrée d'historique, qui rend l'ancienne adresse : on remet alors celle de la vue.
   useEffect(() => {
     const ecrire = () => {
-      const url = `${window.location.pathname}${rechercheDepuisFiltres(filtres)}${window.location.hash}`
+      const url = `${window.location.pathname}${adresseDepuisVue(actifs, texte)}${window.location.hash}`
       window.history.replaceState(window.history.state, '', url)
     }
     ecrire()
     window.addEventListener('popstate', ecrire)
     return () => window.removeEventListener('popstate', ecrire)
-  }, [filtres])
+  }, [actifs, texte])
 
   const entrees = useMemo(() => entreesDepuis(BIBLIOTHEQUE, donnees?.persos ?? []), [donnees])
-  const resultats = useMemo(() => (donnees ? filtrer(entrees, filtres, donnees.contexte) : []), [entrees, filtres, donnees])
-  const etats = useMemo(() => new Map(resultats.map((e) => [e.id, donnees ? etatDe(e, donnees.contexte) : { manques: [], contreIndications: [] }])), [resultats, donnees])
+  const aVenir = useMemo(() => seancesAVenir(seances, realisees, aujourdhui), [seances, realisees, aujourdhui])
+  const { carte, tests } = useMemo(() => {
+    if (!donnees) return { carte: [], tests: [] }
+    const cases = (liste: typeof entrees) => casesDepuis(liste, donnees.contexte, exercicesFaits(realisees), exercicesPrevus(aVenir))
+    return { carte: cases(exercicesDeLaCarte(entrees)), tests: cases(entrees.filter((e) => e.fiche.estTest)) }
+  }, [donnees, entrees, realisees, aVenir])
 
-  // La fiche ouverte dans le panneau : retrouvée par son identifiant, avec de quoi la jouer et la comparer au profil.
-  const ficheOuverte = useMemo((): DonneesFiche | undefined => {
-    if (!donnees || ouverteId === undefined) return undefined
-    const entree = entrees.find((e) => e.id === ouverteId)
-    const source = BIBLIOTHEQUE.find((p) => p.id === ouverteId) ?? donnees.persos.find((p) => p.id === ouverteId)
-    if (!entree || !source) return undefined
-    return {
-      entree, etat: etatDe(entree, donnees.contexte), forme: source, contexte: donnees.contexte,
-      ...('reference' in source && source.reference !== undefined ? { reference: source.reference } : {}),
-    }
-  }, [donnees, entrees, ouverteId])
+  // Sur un petit écran, la fenêtre couvre le bas : la case ouverte reste visible au-dessus.
+  const exerciceOuvert = fenetre?.type === 'exercice' ? fenetre.id : undefined
+  useEffect(() => {
+    if (exerciceOuvert === undefined || window.innerWidth >= 1024) return
+    const place = document.querySelector(`[data-exercice="${CSS.escape(exerciceOuvert)}"]`)?.getBoundingClientRect()
+    const haut = document.querySelector('.panneau.bas')?.getBoundingClientRect().top ?? window.innerHeight
+    if (place && (place.bottom > haut - 8 || place.top < 64)) document.querySelector('.zone-contenu')?.scrollBy({ top: place.top - haut / 2 })
+  }, [exerciceOuvert])
 
   if (donnees === undefined) {
     return (
       <main className="ecran chargement biblio" aria-busy={!echec}>
         {echec
           ? <Avertissement niveau="avertissement" titre="Les exercices ne se sont pas chargés">Recharge la page pour réessayer.</Avertissement>
-          : <div className="biblio-grille" aria-hidden="true">{Array.from({ length: 6 }, (_, i) => <div key={i} className="silhouette grande" />)}</div>}
+          : <div className="silhouette grande" aria-hidden="true" />}
       </main>
     )
   }
@@ -128,158 +147,211 @@ export function Bibliotheque({ onRetour, ficheInitialeId }: { onRetour?: () => v
     )
   }
 
-  const maj = (partiel: Partial<Filtres>) => setFiltres((f) => ({ ...f, ...partiel }))
-  const actifs = filtresActifs(filtres)
-  const quiConviennent = resultats.filter((e) => convient(e, donnees.contexte)).length
-  const aDesPersos = entrees.some((e) => e.origine === 'perso')
-  const persosVides = filtres.origine === 'perso' && !aDesPersos
+  // ——— Ce qu'on voit ———
+  const trouver = (id: string) => [...carte, ...tests].find((c) => c.entree.id === id)
+  const enRecherche = recherche && texte.trim() !== ''
+  const gardees = carte.filter((c) => passeFiltres(c, actifs))
+  const trouvees = chercher([...carte, ...tests], texte)
+  // Une fenêtre de type ou de durée ouverte met ses cases en avant, comme un filtre.
+  const visible = (c: CaseExercice) => passeFiltres(c, actifs)
+    && (fenetre?.type !== 'famille' || familleDe(c.entree.qualite) === fenetre.famille)
+    && (fenetre?.type !== 'duree' || colonneDe(c.entree.dureeMin) === fenetre.colonne)
+  const prevues = aVenir.flatMap((s) => carte.filter((c) => c.prevuLe === s.date)).filter((c, i, liste) => liste.indexOf(c) === i)
 
-  const recherche = (
-    <label className="champ" htmlFor={idRecherche}>
-      Recherche
-      <input id={idRecherche} type="search" value={filtres.texte} placeholder="Nom, consigne, auteur" autoComplete="off"
-        onChange={(e) => maj({ texte: e.target.value })} />
-    </label>
-  )
+  const ouvrirExercice = (id: string, liste: CaseExercice[]) => { setAjout(null); setMessage(''); setFenetre({ type: 'exercice', id, suite: idsDe(liste) }) }
+  const fermer = () => { setAjout(null); setMessage(''); setFenetre(null) }
+  // Une case estompée s'ouvre aussi : ‹ › parcourent alors toute la carte.
+  const depuisLaCarte = (id: string) => ouvrirExercice(id, gardees.some((c) => c.entree.id === id) ? gardees : carte)
 
-  // Les mêmes groupes dans la colonne (large) et dans la feuille (étroit).
-  const groupes = (
-    <>
-      <Groupe titre="Qualité">
-        {QUALITES.map((q) => <Choix key={q} actif={filtres.qualites.includes(q)} onClic={() => maj({ qualites: bascule(filtres.qualites, q) })}>{nomQualite(q)}</Choix>)}
-      </Groupe>
-      <Groupe titre="Matériel ou terrain">
-        {TERRAINS.map((t) => <Choix key={t.valeur} actif={filtres.terrains.includes(t.valeur)} onClic={() => maj({ terrains: bascule(filtres.terrains, t.valeur) })}>{t.nom}</Choix>)}
-      </Groupe>
-      <Groupe titre="Durée">
-        {DUREES.map((d) => <Choix key={d.valeur} actif={filtres.duree === d.valeur} onClic={() => maj({ duree: filtres.duree === d.valeur ? null : d.valeur })}>{d.nom}</Choix>)}
-      </Groupe>
-      <Groupe titre="Prérequis">
-        <Choix actif={filtres.prerequis === 'tous'} onClic={() => maj({ prerequis: 'tous' })}>Tous</Choix>
-        <Choix actif={filtres.prerequis === 'conviennent'} onClic={() => maj({ prerequis: 'conviennent' })}>Seulement ceux qui me conviennent</Choix>
-        <Choix actif={filtres.prerequis === 'pas_encore'} onClic={() => maj({ prerequis: 'pas_encore' })}>Ceux qui ne me conviennent pas encore</Choix>
-      </Groupe>
-      <Groupe titre="Preuve">
-        {PREUVES.map((p) => <Choix key={p} actif={filtres.preuves.includes(p)} onClic={() => maj({ preuves: bascule(filtres.preuves, p) })}>{p}</Choix>)}
-      </Groupe>
-      <Groupe titre="Avec d’autres">
-        <Choix actif={filtres.groupe} onClic={() => maj({ groupe: !filtres.groupe })}>Se prête au groupe</Choix>
-        <Choix actif={filtres.partenaire} onClic={() => maj({ partenaire: !filtres.partenaire })}>Partenaire nécessaire</Choix>
-      </Groupe>
-      <Groupe titre="Origine">
-        <Choix actif={filtres.origine === 'toutes'} onClic={() => maj({ origine: 'toutes' })}>Toutes</Choix>
-        <Choix actif={filtres.origine === 'bibliotheque'} onClic={() => maj({ origine: 'bibliotheque' })}>De l’app</Choix>
-        <Choix actif={filtres.origine === 'perso'} onClic={() => maj({ origine: 'perso' })}>Mes exercices</Choix>
-      </Groupe>
-    </>
-  )
+  const fermerRecherche = () => { setRecherche(false); setTexte(''); requestAnimationFrame(() => boutonChercher.current?.focus()) }
+  const voirTout = () => {
+    setToutVoir(true)
+    requestAnimationFrame(() => { titreListe.current?.focus({ preventScroll: true }); titreListe.current?.scrollIntoView({ block: 'start' }) })
+  }
 
-  const barre = (
-    <div className="biblio-barre">
-      <p className="biblio-compteur donnee" aria-live="polite" aria-atomic="true">{phraseCompteur(resultats.length, quiConviennent)}</p>
-      <label className="champ biblio-tri" htmlFor={idTri}>
-        Trier par
-        <select id={idTri} value={filtres.tri} onChange={(e) => maj({ tri: e.target.value as Filtres['tri'] })}>
-          <option value="qualite">Qualité</option>
-          <option value="duree">Durée</option>
-          <option value="nom">Nom</option>
-        </select>
-      </label>
-    </div>
-  )
+  // ——— Ajouter à une séance ———
+  const ajouter = (id: string, suite: string[], seance: SeancePlanifiee, ou: 'solo' | 'minibloc') => {
+    const c = trouver(id)
+    const etape = etapeDepuisFiche(id, donnees.persos, seance.solo.etapes)
+    const retour: Fenetre = { type: 'exercice', id, suite }
+    if (!c || !etape) { setMessage('Cet exercice n’a pas pu être ajouté.'); setFenetre(retour); return }
+    const pose = poserExercice(seance, etape, ou)
+    onChangerSeances({ ecrites: [pose.seance], retirees: [] })
+    const jour = seance.date === aujourdhui ? 'd’aujourd’hui' : `du ${jourEnLettres(seance.date)}`
+    setAjout({ exerciceId: id, seanceId: seance.id, etapeId: pose.etapeId, ou, texte: `Ajouté à ta séance ${jour}.` })
+    setMessage('')
+    setFenetre(retour)
+  }
+  const annulerAjout = () => {
+    const seance = seances.find((s) => s.id === ajout?.seanceId)
+    if (seance && ajout) onChangerSeances({ ecrites: [retirerExercice(seance, ajout.etapeId, ajout.ou)], retirees: [] })
+    setAjout(null)
+    setMessage('Ajout annulé.')
+  }
 
-  const puces = actifs.length > 0 && (
-    <ul className="biblio-actifs" aria-label="Filtres actifs">
-      {actifs.map((a) => (
-        <li key={a.cle}>
-          <button type="button" className="bouton-second" onClick={() => setFiltres(a.sans)} aria-label={`Retirer le filtre ${a.libelle}`}>
-            <Icone nom="fermer" taille={16} /> {a.libelle}
-          </button>
-        </li>
-      ))}
-      <li><button type="button" className="bouton-texte" onClick={() => setFiltres({ ...FILTRES_VIDES, tri: filtres.tri })}>Tout retirer</button></li>
-    </ul>
-  )
+  // ——— La liste sous la carte (à droite sur large) ———
+  const ouvrirDepuis = (liste: CaseExercice[]) => (id: string) => ouvrirExercice(id, liste)
+  const liste = () => {
+    if (enRecherche) {
+      return {
+        titre: nombreExercices(trouvees.length),
+        contenu: trouvees.length > 0
+          ? <ListeExercices cases={trouvees} onExercice={ouvrirDepuis(trouvees)} />
+          : <p className="texte-2">Essaie un autre mot, par exemple « gainage » ou « poutre ».</p>,
+      }
+    }
+    if (actifs.length > 0) {
+      return {
+        titre: nombreExercices(gardees.length),
+        action: <button type="button" className="bouton-discret" onClick={() => setActifs([])}>Tout retirer</button>,
+        contenu: gardees.length > 0
+          ? <ListeRangee groupes={parFamille(gardees)} onExercice={ouvrirDepuis(gardees)} />
+          : <p className="texte-2">Retire un filtre pour en voir d’autres.</p>,
+      }
+    }
+    if (toutVoir) {
+      return {
+        titre: 'Tous les exercices',
+        action: <button type="button" className="bouton-discret" onClick={() => setToutVoir(false)}>Replier</button>,
+        contenu: <ListeRangee groupes={parFamille(carte)} onExercice={ouvrirDepuis(carte)} />,
+      }
+    }
+    if (prevues.length === 0) return undefined
+    return {
+      titre: 'Dans tes prochaines séances',
+      contenu: <ListeExercices cases={prevues} bout={(c) => (c.prevuLe === aujourdhui ? 'auj.' : libelleDuJourLoin(c.prevuLe!))} onExercice={ouvrirDepuis(prevues)} />,
+    }
+  }
+  const sousLaCarte = liste()
+
+  // ——— La fenêtre ———
+  const contenuFenetre = () => {
+    if (!fenetre) return null
+    const filtree = actifs.length > 0
+    switch (fenetre.type) {
+      case 'legende': return <LegendeCarte onFermer={fermer} />
+      case 'tests': return <FenetreTests cases={tests} onFermer={fermer} onExercice={ouvrirDepuis(tests)} />
+      case 'famille': {
+        const cases = carte.filter(visible)
+        return <FenetreFamille famille={fenetre.famille} cases={cases} filtree={filtree} onFermer={fermer} onExercice={ouvrirDepuis(cases)} />
+      }
+      case 'duree': {
+        const cases = carte.filter(visible)
+        return <FenetreDuree colonne={fenetre.colonne} cases={cases} filtree={filtree} onFermer={fermer} onExercice={ouvrirDepuis(cases)} />
+      }
+      default: return fenetreExercice(fenetre)
+    }
+  }
+  const fenetreExercice = (f: Extract<Fenetre, { id: string }>) => {
+    const { id, suite } = f
+    const c = trouver(id)
+    const forme = BIBLIOTHEQUE.find((p) => p.id === id) ?? donnees.persos.find((p) => p.id === id)
+    if (!c || !forme) return null
+    const revenir = () => setFenetre({ type: 'exercice', id, suite })
+    if (f.type === 'seance') {
+      return (
+        <ChoisirSeance entree={c.entree} seances={aVenir} aujourdhui={aujourdhui} onFermer={revenir}
+          onChoisir={(s) => (s.groupe?.miniBloc !== undefined ? setFenetre({ type: 'ou', id, suite, seanceId: s.id }) : ajouter(id, suite, s, 'solo'))} />
+      )
+    }
+    if (f.type === 'ou') {
+      const seance = seances.find((s) => s.id === f.seanceId)
+      return seance ? <OuAjouter nom={c.entree.nom} onFermer={revenir} onChoisir={(ou) => ajouter(id, suite, seance, ou)} /> : null
+    }
+    const rang = suite.indexOf(id)
+    const aller = (cible: string | undefined) => (cible === undefined ? undefined : () => { setAjout(null); setMessage(''); setFenetre({ type: 'exercice', id: cible, suite }) })
+    const fiche: DonneesFiche = {
+      entree: c.entree, etat: c.etat, forme, contexte: donnees.contexte,
+      ...('reference' in forme && forme.reference !== undefined ? { reference: forme.reference } : {}),
+    }
+    const ajoute = ajout?.exerciceId === id ? ajout : null
+    return (
+      <FicheDetail
+        donnees={fiche} onFermer={fermer}
+        // Sans séance à venir, le bouton n'existe pas : il ne ferait rien (H2).
+        {...(aVenir.length > 0 ? { onAjouter: () => setFenetre({ type: 'seance', id, suite }) } : {})}
+        carte={{
+          situation: `${situationDe(c)}${c.prevuLe !== undefined ? `, prévu ${c.prevuLe === aujourdhui ? 'aujourd’hui' : jourEnLettres(c.prevuLe)}` : ''}`,
+          ...(rang !== -1 && suite.length > 1 ? { position: { rang: rang + 1, total: suite.length, precedent: aller(suite[rang - 1]), suivant: aller(suite[rang + 1]) } } : {}),
+          message: (ajoute || message !== '') && (
+            <div className="carte-message" role="status">
+              <p>{ajoute ? ajoute.texte : message}</p>
+              {ajoute && <button type="button" className="bouton-discret" onClick={annulerAjout}>Annuler</button>}
+            </div>
+          ),
+        }}
+      />
+    )
+  }
 
   return (
     <main className="ecran biblio">
-      <header className="biblio-entete">
-        <div className="pile">
-          {onRetour ? <EnTetePage origine="Plan" onRetour={onRetour} titre="Les exercices" /> : (
-            <>
-              <p className="surtitre">Exercices</p>
-              <h1 className="titre">Les exercices</h1>
-            </>
-          )}
-          <p className="texte-2">La banque dans laquelle ton plan pioche.</p>
-        </div>
-        {/* Seule action en résine de l'écran. */}
-        <button type="button" className="bouton principal biblio-creer" onClick={() => { setCreeNom(undefined); setCreation(true) }}>
-          <strong>Créer un exercice</strong>
-        </button>
+      <header className="carte-entete">
+        <EnTetePage origine="Plan" onRetour={onRetour} titre="Les exercices" />
+        {recherche ? (
+          <div className="carte-recherche">
+            <input ref={champ} type="search" value={texte} placeholder="Nom, consigne, auteur" aria-label="Chercher un exercice" autoComplete="off"
+              onChange={(e) => setTexte(e.target.value)} />
+            <button type="button" className="bouton-discret" onClick={fermerRecherche}>Annuler</button>
+          </div>
+        ) : (
+          <button ref={boutonChercher} type="button" className="bouton-discret carte-chercher"
+            onClick={() => { setRecherche(true); requestAnimationFrame(() => champ.current?.focus()) }}>
+            <Icone nom="recherche" taille={20} /> Chercher
+          </button>
+        )}
+        <p className="texte-2 carte-compte">{phraseCarte(carte)}</p>
       </header>
 
       {creeNom !== undefined && (
-        <p className="texte-2 biblio-cree" role="status" tabIndex={-1} ref={messageCree}>
-          « {creeNom} » est ajouté à tes exercices, avec l’étiquette Perso. Filtre « Mes exercices » pour le retrouver.
-        </p>
+        <p className="texte-2 biblio-cree" role="status" tabIndex={-1} ref={messageCree}>« {creeNom} » a sa case sur la carte. « Les miens » montre tous tes exercices.</p>
       )}
 
-      <div className="biblio-corps">
-        {large ? (
-          <aside className="biblio-filtres" aria-label="Filtres">
-            {recherche}
-            {groupes}
-          </aside>
-        ) : (
-          // Étroit : la recherche reste sous la main ; les groupes sont dans la feuille.
-          <div className="biblio-outils">
-            {recherche}
-            <button type="button" className="bouton-second biblio-ouvrir-filtres" aria-haspopup="dialog" onClick={() => setFeuilleFiltres(true)}>
-              Filtres ({actifs.length})
-            </button>
+      <div className={`carte-corps${enRecherche ? ' en-recherche' : ''}`}>
+        {!enRecherche && (
+          <div className="carte-gauche">
+            <CarteExercices
+              cases={carte} visible={visible} onExercice={depuisLaCarte}
+              {...(exerciceOuvert !== undefined ? { exerciceOuvert } : {})}
+              {...(fenetre?.type === 'famille' ? { familleOuverte: fenetre.famille } : {})}
+              {...(fenetre?.type === 'duree' ? { colonneOuverte: fenetre.colonne } : {})}
+              onFamille={(famille) => setFenetre({ type: 'famille', famille })} onColonne={(colonne) => setFenetre({ type: 'duree', colonne })}
+            />
+            <div className="carte-aide">
+              <p className="texte-3">Touche une case, un type ou une durée.</p>
+              <button type="button" className="bouton-discret" aria-haspopup="dialog" onClick={() => setFenetre({ type: 'legende' })}>Légende</button>
+            </div>
+            <div className="carte-filtres" role="group" aria-label="Filtrer les exercices">
+              {FILTRES.filter((f) => f.id !== 'les_miens' || carte.some(f.garde)).map((f) => (
+                <button key={f.id} type="button" aria-pressed={actifs.includes(f.id)} onClick={() => { setToutVoir(false); setActifs(basculerFiltre(actifs, f.id)) }}>
+                  {f.nom} <span className="donnee">{compterAvec(carte, actifs, f.id)}</span>
+                </button>
+              ))}
+            </div>
           </div>
         )}
 
-        <section className="biblio-resultats" aria-label="Résultats">
-          {/* Étroit : les filtres actifs viennent juste sous le bouton qui les règle, avant le compteur. */}
-          {large ? <>{barre}{puces}</> : <>{puces}{barre}</>}
-
-          {resultats.length === 0 ? (
-            <div className="pile">
-              {persosVides ? (
-                <>
-                  <p className="texte-2">Tu n’as pas encore d’exercice personnel. Ajoute ceux de tes livres avec leur page.</p>
-                  <p className="annotation" aria-hidden="true">tes livres, ta page</p>
-                </>
-              ) : (
-                <p className="texte-2">Aucun exercice ne correspond. Retire un filtre.</p>
-              )}
-            </div>
-          ) : (
-            <div className="biblio-grille">
-              {resultats.map((e) => <FicheProtocole key={e.id} entree={e} etat={etats.get(e.id) ?? { manques: [], contreIndications: [] }} onOuvrir={() => setOuverteId(e.id)} />)}
-            </div>
+        <div className="carte-droite">
+          {sousLaCarte && (
+            <section aria-labelledby="titre-liste-exercices">
+              <div className="carte-liste-tete">
+                <h2 id="titre-liste-exercices" className="sous-titre" tabIndex={-1} ref={titreListe} aria-live="polite">{sousLaCarte.titre}</h2>
+                {sousLaCarte.action}
+              </div>
+              {sousLaCarte.contenu}
+            </section>
           )}
-        </section>
+          <div className="carte-outils">
+            {!toutVoir && actifs.length === 0 && !enRecherche && (
+              <button type="button" className="bouton-second" onClick={voirTout}>Voir les {carte.length} par leur nom</button>
+            )}
+            <button type="button" className="bouton-second" aria-haspopup="dialog" onClick={() => setFenetre({ type: 'tests' })}>Tests ({tests.length})</button>
+            <button type="button" className="bouton-second" onClick={() => { setCreeNom(undefined); setCreation(true) }}>Créer un exercice</button>
+          </div>
+        </div>
       </div>
 
-      {/* La feuille n'existe que sous 1 024 px ; élargie, elle disparaît d'elle-même. */}
-      {!large && feuilleFiltres && (
-        <Feuille
-          titre="Filtres"
-          onFermer={() => setFeuilleFiltres(false)}
-          // Le pied reste visible : on voit le nombre d'exercices bouger pendant qu'on choisit.
-          pied={(
-            <button type="button" className="bouton principal" onClick={() => setFeuilleFiltres(false)}>
-              <strong>{resultats.length === 0 ? 'Aucun exercice : voir la liste' : resultats.length === 1 ? 'Voir l’exercice' : `Voir les ${resultats.length} exercices`}</strong>
-            </button>
-          )}
-        >
-          <div className="pile-large">{groupes}</div>
-        </Feuille>
-      )}
-      {ficheOuverte && <FicheDetail donnees={ficheOuverte} onFermer={() => setOuverteId(undefined)} />}
+      {contenuFenetre()}
     </main>
   )
 }

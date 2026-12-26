@@ -76,6 +76,7 @@ Phases 0 à 4 faites (fondations, construire son plan, suivre le plan). Phase **
 | FRISE | Plan en calendrier sur une ligne (`src/composants/Frise.tsx`, `src/ecrans/plan/frise.outils.ts`, décision H25) : une case par jour, une couleur par type de séance et par cycle, légende qui filtre, fenêtre de séance avec « Déplacer » sur la frise ; mêmes couleurs dans Aujourd’hui, la semaine, la phase et Progression ; remplace la bande des 12 semaines | Fait |
 | REFONTE-FRISE | Toute l’app autour de la frise (décisions H26 à H30, `docs/specs/design/refonte-frise.md`) : une page Plan au lieu d’« Aujourd’hui » et des vues Cycle, Phase et Semaine ; une fenêtre par jour, semaine, phase et cycle, avec la méthode de chaque phase ; « Remplacer par une séance libre » ; plus aucun panneau d’arrêt, une ligne « À savoir » ; frise et charge dans Progression ; audit et 36 corrections, dont une modification du plan qui pouvait se perdre | Fait |
 | FRISE-MARGE | Avec un seul cycle, la frise garde la marge de la page à droite (retour d’Arthur) : collée au bord, elle semblait coupée | Fait |
+| CARTE-EXERCICES | Les exercices en carte, sur le modèle de la frise (décision H31, `docs/specs/design/organisation-par-usage.md` § 7.10) : une ligne par type, une colonne par durée, une case par exercice (pleine = déjà fait, claire = à essayer, contour = pas pour toi en ce moment, cerclée = prévu) ; filtres d’un toucher, recherche, et « Ajouter à une séance » depuis la fiche. Code : `src/ecrans/exercices/` | Fait |
 
 ## Ouvrir l'app
 

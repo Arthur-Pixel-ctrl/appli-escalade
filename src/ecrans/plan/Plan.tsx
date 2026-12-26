@@ -391,7 +391,15 @@ export function Plan({
   }
 
   if (page === 'exercices') {
-    return <Bibliotheque onRetour={() => setPage('plan')} {...(ficheOuverteId !== undefined ? { ficheInitialeId: ficheOuverteId } : {})} />
+    // Le cycle en cours n'est pas toujours sur la frise montrée : ses séances comptent aussi.
+    const enCoursHorsFrise = donnees?.enCours && !plans.some((p) => p.cycle.id === donnees.enCours!.cycle.id) ? donnees.enCours.seances : []
+    return (
+      <Bibliotheque
+        seances={[...toutes, ...enCoursHorsFrise]} realisees={moteur?.realisees ?? []} aujourdhui={aujourdhui} onChangerSeances={changerSeances}
+        onRetour={() => { setFicheOuverteId(undefined); setPage('plan') }}
+        {...(ficheOuverteId !== undefined ? { ficheInitialeId: ficheOuverteId } : {})}
+      />
+    )
   }
 
   if (page === 'preparer') {
