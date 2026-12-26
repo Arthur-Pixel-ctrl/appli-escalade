@@ -15,6 +15,7 @@ import { useRetourSysteme } from '../miseEnPage/retour.ts'
 
 const jourLong = new Intl.DateTimeFormat('fr-FR', { weekday: 'long', day: 'numeric' })
 const jourCourt = new Intl.DateTimeFormat('fr-FR', { weekday: 'short', day: 'numeric' })
+const jourMois = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'short' })
 const dateCourte = new Intl.DateTimeFormat('fr-FR', { weekday: 'short', day: 'numeric', month: 'short' })
 // À midi : une date « 2026-11-17 » lue en heure universelle tomberait la veille à Paris.
 const enDate = (jour: DateISO) => new Date(`${jour}T12:00:00`)
@@ -144,8 +145,12 @@ export function RenseignerSeance({ profil, candidates, statuts, demandeeId, fich
     )
   }
 
-  const jours = datesPossibles(aujourdhui)
-  const libelleJour = (j: DateISO, i: number) => (i === 0 ? 'Aujourd’hui' : i === 1 ? 'Hier' : jourCourt.format(enDate(j)))
+  // Une séance plus ancienne, touchée sur la frise, garde sa date : elle est ajoutée aux jours proposés, avec son mois.
+  const recents = datesPossibles(aujourdhui)
+  const jours = [...recents, ...new Set(candidates.map((s) => s.date).filter((d) => d < recents[recents.length - 1]))]
+  const libelleJour = (j: DateISO, i: number) => (
+    i === 0 ? 'Aujourd’hui' : i === 1 ? 'Hier' : (i < recents.length ? jourCourt : jourMois).format(enDate(j))
+  )
   const groupeDispo = seance === null || seance.groupe !== null
 
   return (
@@ -158,7 +163,7 @@ export function RenseignerSeance({ profil, candidates, statuts, demandeeId, fich
         <div className="choix choix-seances">
           {candidates.map((s) => (
             <button key={s.id} aria-pressed={seance?.id === s.id} onClick={() => choisirSeance(s)}>
-              {majuscule(jourLong.format(enDate(s.date)))} · {s.solo.nom} · {ETIQUETTES_STATUT[statuts.get(s.id) ?? 'manquee']}
+              {majuscule((s.date < recents[recents.length - 1] ? dateCourte : jourLong).format(enDate(s.date)))} · {s.solo.nom} · {ETIQUETTES_STATUT[statuts.get(s.id) ?? 'manquee']}
             </button>
           ))}
           <button aria-pressed={seance === null} onClick={() => choisirSeance(null)}>Une séance hors plan</button>

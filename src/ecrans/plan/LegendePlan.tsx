@@ -29,7 +29,7 @@ function PastilleFamille({ famille }: { famille: FamilleSeance }) {
   return <PastilleSeance qualite={FAMILLES.find((f) => f.id === famille)!.qualites[0]} />
 }
 
-// « Légende » : comment lire une case, une semaine, un mois. Une feuille, ouverte à la demande.
+// « Légende » : comment lire une case, et ce qu'on peut toucher. Une feuille, ouverte à la demande.
 export function LireLeCalendrier({ onFermer }: { onFermer: () => void }) {
   return (
     <Feuille titre="Lire le calendrier" onFermer={onFermer}>
@@ -38,11 +38,12 @@ export function LireLeCalendrier({ onFermer }: { onFermer: () => void }) {
         <li><PastilleSeance qualite="technique" statut="a_venir" /><span><strong>Claire</strong> : séance à venir.</span></li>
         <li><PastilleSeance qualite="technique" statut="manquee" /><span><strong>Contour</strong> : pas faite ou sautée. Rien à rattraper.</span></li>
         <li><PastilleSeance qualite="technique" statut="remplacee" /><span><strong>Moitié</strong> : remplacée par une séance libre.</span></li>
+        <li><span className="pastille-seance case-libre" aria-hidden="true" /><span><strong>Couleur encre</strong> : séance libre, un jour où rien n’était prévu.</span></li>
         <li><PastilleFamille famille="endurance" /><span><strong>Deux nuances</strong> : la claire pour la résistance (efforts durs, de 20 secondes à 3 minutes), la foncée pour l’endurance (efforts longs et faciles).</span></li>
         <li><span className="legende-hachures" aria-hidden="true" /><span><strong>Trait hachuré</strong> : semaine allégée.</span></li>
-        <li><span className="numero-arret" aria-hidden="true">7</span><span><strong>Numéro souligné</strong> : la semaine porte un signal d’arrêt.</span></li>
       </ul>
       <p className="texte-3">Une colonne est une semaine, du lundi au dimanche. Le fond change un peu d’un mois à l’autre.</p>
+      <p className="texte-3">Touche un jour, un numéro de semaine, une phase ou le nom d’un cycle pour l’ouvrir.</p>
     </Feuille>
   )
 }

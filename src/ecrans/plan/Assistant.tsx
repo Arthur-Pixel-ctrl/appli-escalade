@@ -4,14 +4,13 @@ import type { CibleElement } from '../../assistant/elements.ts'
 import { PROMPT_SYSTEME } from '../../assistant/promptSysteme.ts'
 import { lireDemandeEnAttente, effacerDemandeEnAttente } from '../../assistant/demandeEnAttente.ts'
 import { Avertissement } from '../../composants/Avertissement.tsx'
-import { ElementProposition } from '../../composants/ElementProposition.tsx'
+import { ASavoir, ElementProposition } from '../../composants/ElementProposition.tsx'
 import { Icone } from '../../composants/Icone.tsx'
 import { jourLocal } from '../../donnees/base.ts'
 import type { NiveauDetail, PhilosophieCycle } from '../../donnees/modele.ts'
 import { ETIQUETTES_NIVEAU, EXEMPLES_NIVEAU } from '../../donnees/niveaux.ts'
 import { useEnLigne } from '../../compte/useEnLigne.ts'
 import { useRetourSysteme } from '../../miseEnPage/retour.ts'
-import { formeAffichage } from '../../regles/passerelles.ts'
 import {
   COURT_PHILOSOPHIE, ETIQUETTES_PHILOSOPHIE, PHILOSOPHIES,
 } from '../philosophieChoix.ts'
@@ -454,7 +453,7 @@ function MessageReponse({
       {reponse.questions && reponse.questions.length > 0 && (
         <ul className="liste-simple">{reponse.questions.map((q) => <li key={q}>{q}</li>)}</ul>
       )}
-      {reponse.miseEnGarde && <Avertissement niveau="avertissement" titre="À savoir">{reponse.miseEnGarde}</Avertissement>}
+      {reponse.miseEnGarde && <Avertissement niveau="avertissement" titre="Mise en garde">{reponse.miseEnGarde}</Avertissement>}
 
       {m.niveau && (
         // L’entraîneur ne choisit jamais le niveau : il se choisit ici, présélectionné d’après les accents (F6).
@@ -495,9 +494,7 @@ function MessageReponse({
           ))}
         </ul>
       )}
-      {reste.map((a, i) => (
-        <Avertissement key={`${a.code}-${i}`} niveau={formeAffichage(a)} titre={`${a.code} · ${a.message}`}>{a.source}</Avertissement>
-      ))}
+      <ASavoir avertissements={reste} />
       {m.informations.map((i) => <p key={i} className="texte-3">{i}</p>)}
 
       {reponse.justification.length > 0 && aDesElements && (

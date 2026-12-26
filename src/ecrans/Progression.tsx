@@ -1,14 +1,20 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { jourLocal, lireSeances, type SeanceRealisee } from '../donnees/base.ts'
+import type { FamilleSeance } from '../composants/couleursSeance.ts'
+import { Frise } from '../composants/Frise.tsx'
 import { chargeSeance } from '../donnees/debrief.ts'
 import { PastilleSeance } from '../composants/PastilleSeance.tsx'
-import type { ExercicePerso, SeancePlanifiee } from '../donnees/modele.ts'
+import type { DateISO, ExercicePerso, SeancePlanifiee } from '../donnees/modele.ts'
 import { lireExercicesPerso, lirePlanEnCours } from '../donnees/plan.ts'
 import type { Profil } from '../donnees/profil.ts'
 import { surDonneesChangees, surEcriture } from '../donnees/stockage.ts'
 import { toutesLesFiches } from '../regles/index.ts'
 import { MisesEnGarde } from './MisesEnGarde.tsx'
-import { groupesParSemaine, libelleMode, phraseRegularite, phraseResume, resumeDeLaSemaine } from './Progression.outils.ts'
+import { jourEnLettres, type PlanDeCycle } from './plan/frise.outils.ts'
+import { lirePlansDeLaFrise } from './plan/frise.donnees.ts'
+import { LegendeSeances } from './plan/LegendePlan.tsx'
+import { majuscule } from './Aujourdhui.outils.ts'
+import { actionsDesJours, chargesParSemaine, groupesParSemaine, libelleMode, phraseRegularite, phraseResume, resumeDeLaSemaine } from './Progression.outils.ts'
 import { RenseignerSeance } from './RenseignerSeance.tsx'
 import { seancesARenseigner, statutsDesSeances } from './RenseignerSeance.outils.ts'
 import { useRetourSysteme } from '../miseEnPage/retour.ts'
@@ -26,10 +32,11 @@ interface Donnees {
   seances: SeanceRealisee[]
   planifiees: SeancePlanifiee[] | null // null = pas de cycle en cours
   exercicesPerso: ExercicePerso[]
+  plans: PlanDeCycle[] // les cycles de la frise ; vide = pas de frise
 }
 
-// Espace Progression : le résumé de la semaine, les séances rangées par date de séance, et « Renseigner une séance » (U-02).
-// Toucher une séance rouvre son débrief.
+// Espace Progression : la frise et la charge de chaque semaine, le résumé, « Renseigner une séance » (U-02), puis les
+// séances rangées par date. Toucher une séance, ou sa case sur la frise, rouvre son débrief.
 // `renseigner` : une demande venue d'un autre écran ouvre U-02 déjà préremplie.
 export function Progression({ profil, onOuvrir, renseigner }: {
   profil: Profil
@@ -45,11 +52,13 @@ export function Progression({ profil, onOuvrir, renseigner }: {
   // Séance qui vient d'être enregistrée avec une douleur : les mises en garde passent avant le débrief.
   const [apresDouleur, setApresDouleur] = useState<string | null>(null)
   const boutonRenseigner = useRef<HTMLButtonElement>(null)
-  const retourAuBouton = useRef(false)
+  // D'où la page U-02 a été ouverte : le bouton, ou une case de la frise (sa date).
+  const origine = useRef<'bouton' | DateISO | null>(null)
+  const [famille, setFamille] = useState<FamilleSeance | null>(null)
 
   const lire = useCallback(() => {
-    return Promise.all([lireSeances(), lirePlanEnCours(aujourdhui), lireExercicesPerso()])
-      .then(([seances, plan, exercicesPerso]) => { setDonnees({ seances, planifiees: plan?.seances ?? null, exercicesPerso }); setEchec(false) })
+    return Promise.all([lireSeances(), lirePlanEnCours(aujourdhui), lireExercicesPerso(), lirePlansDeLaFrise(aujourdhui)])
+      .then(([seances, plan, exercicesPerso, plans]) => { setDonnees({ seances, planifiees: plan?.seances ?? null, exercicesPerso, plans }); setEchec(false) })
   }, [aujourdhui])
   useEffect(() => { lire().catch(() => setEchec(true)) }, [lire])
   // Des séances arrivées d'un autre appareil, ou écrites ici : on relit.
@@ -66,9 +75,12 @@ export function Progression({ profil, onOuvrir, renseigner }: {
     setDemandeVue(renseigner)
     if (renseigner) setSaisie(renseigner)
   }
-  // Après la fermeture de la page, le focus revient au bouton qui l'avait ouverte (RU-14).
+  // Après la fermeture de la page, le focus revient à ce qui l'avait ouverte (RU-14).
   useEffect(() => {
-    if (saisie === null && retourAuBouton.current) { retourAuBouton.current = false; boutonRenseigner.current?.focus() }
+    if (saisie !== null || origine.current === null) return
+    if (origine.current === 'bouton') boutonRenseigner.current?.focus()
+    else document.querySelector<HTMLElement>(`[data-date="${origine.current}"]`)?.focus()
+    origine.current = null
   }, [saisie])
 
   // Les mises en garde sont une page : le retour du système fait comme « Voir le débrief ».
@@ -81,15 +93,20 @@ export function Progression({ profil, onOuvrir, renseigner }: {
 
   if (saisie !== null && donnees) {
     const candidates = donnees.planifiees ? seancesARenseigner(donnees.planifiees, donnees.seances, aujourdhui) : []
+    // La frise remonte plus loin que les 7 jours proposés : la séance touchée est ajoutée à la liste.
+    const toutes = donnees.plans.flatMap((p) => p.seances)
+    const demandee = toutes.find((s) => s.id === saisie.seancePlanifieeId)
+    if (demandee && demandee.date <= aujourdhui && !candidates.some((s) => s.id === demandee.id)
+      && !donnees.seances.some((r) => !r.supprimeLe && r.seancePlanifieeId === demandee.id)) candidates.push(demandee)
     return (
       <RenseignerSeance
         profil={profil}
         candidates={candidates}
-        statuts={donnees.planifiees ? statutsDesSeances(candidates, donnees.planifiees, donnees.seances, aujourdhui) : new Map()}
+        statuts={statutsDesSeances(candidates, toutes, donnees.seances, aujourdhui)}
         demandeeId={saisie.seancePlanifieeId}
         fiches={toutesLesFiches(donnees.exercicesPerso)}
         aujourdhui={aujourdhui}
-        onAnnuler={() => { retourAuBouton.current = true; setSaisie(null) }}
+        onAnnuler={() => { origine.current ??= 'bouton'; setSaisie(null) }}
         onEnregistree={(id, douleur) => {
           setSaisie(null)
           if (douleur) setApresDouleur(id)
@@ -106,54 +123,76 @@ export function Progression({ profil, onOuvrir, renseigner }: {
   const resume = donnees === null ? null : resumeDeLaSemaine(donnees.seances, aujourdhui)
   const regularite = resume === null ? null : phraseRegularite(resume)
   const vide = donnees !== null && groupes.length === 0
-  const bouton = (
-    <button ref={boutonRenseigner} className="bouton principal centre" onClick={() => setSaisie({})}>
-      <strong>Renseigner une séance</strong>
-    </button>
-  )
+  const plans = donnees?.plans ?? []
+  const actions = donnees ? actionsDesJours(plans, donnees.seances, aujourdhui) : new Map()
+  const toucherJour = (date: DateISO) => {
+    const action = actions.get(date)
+    if (!action) return
+    if ('debrief' in action) onOuvrir(action.debrief)
+    else { origine.current = date; setSaisie({ seancePlanifieeId: action.renseigner }) }
+  }
 
   return (
-    <main className="ecran progression" aria-busy={donnees === null && !echec}>
-      <div className="pile">
-        <h1 className="titre">Progression</h1>
-        {echec ? (
-          <p className="texte-2">Les séances n’ont pas pu être lues. Ferme complètement l’app puis rouvre-la.</p>
-        ) : donnees === null ? (
-          <>
-            <p className="pour-lecteur" role="status">Chargement…</p>
-            <div className="silhouette ligne-silhouette" />
-            <div className="silhouette ligne-silhouette" />
-            <div className="silhouette ligne-silhouette" />
-          </>
-        ) : (
-          <>
-            <div className="resume-semaine">
-              <p className="texte-2">{resume && phraseResume(resume)}</p>
-              {regularite && <p className="texte-3">{regularite}</p>}
+    <main className={`ecran serre progression${plans.length > 0 ? ' avec-frise' : ''}`} aria-busy={donnees === null && !echec}>
+      <header className="entete-page">
+        <p className="mention">{majuscule(jourEnLettres(aujourdhui))}</p>
+        <h1 className="titre moyen">Progression</h1>
+      </header>
+      {echec ? (
+        <p className="texte-2">Les séances n’ont pas pu être lues. Ferme complètement l’app puis rouvre-la.</p>
+      ) : donnees === null ? (
+        <div className="pile">
+          <p className="pour-lecteur" role="status">Chargement…</p>
+          <div className="silhouette ligne-silhouette" />
+          <div className="silhouette ligne-silhouette" />
+          <div className="silhouette ligne-silhouette" />
+        </div>
+      ) : (
+        <>
+          {plans.length > 0 && (
+            <div className="progression-frise">
+              <Frise
+                plans={plans} realisees={donnees.seances} aujourdhui={aujourdhui} famille={famille}
+                joursActifs={new Set(actions.keys())} charges={chargesParSemaine(donnees.seances)} onJour={toucherJour}
+              />
+              <p className="texte-3">Sous les jours, la charge de chaque semaine.</p>
+              <LegendeSeances plans={plans} famille={famille} onFamille={setFamille} />
             </div>
-            {/* L'action vient juste après le résumé : la liste dessous peut être longue (RU-01). */}
-            {bouton}
-            {vide && <p className="texte-2">Aucune séance enregistrée pour l’instant. Termine une séance, ou renseigne une séance faite sans l’app.</p>}
-          </>
-        )}
-      </div>
-      {visibles.map((groupe) => (
-        <section key={groupe.lundi} className="pile">
-          <h2 className="mention">Semaine du {jourMois.format(enDate(groupe.lundi))} · charge {nombre.format(groupe.charge)}</h2>
-          <div>
-            {groupe.seances.map((s) => (
-              <button key={s.id} className="ligne haute" onClick={() => onOuvrir(s.id)}>
-                <span className="avec-case">{s.qualite && <PastilleSeance qualite={s.qualite} />}{s.nom}<small>{dateCourte.format(enDate(s.date))} · {libelleMode(s)}</small></span>
-                <span className="chiffres">charge {nombre.format(chargeSeance(s))}</span>
+          )}
+          <div className="progression-corps">
+            <div className="pile">
+              <div className="resume-semaine">
+                <p className="texte-2">{resume && phraseResume(resume)}</p>
+                {regularite && <p className="texte-3">{regularite}</p>}
+              </div>
+              {/* L'action vient juste après le résumé : la liste dessous peut être longue (RU-01). */}
+              <button ref={boutonRenseigner} className="bouton principal centre" onClick={() => setSaisie({})}>
+                <strong>Renseigner une séance</strong>
               </button>
-            ))}
+              {vide && <p className="texte-2">Aucune séance enregistrée pour l’instant. Termine une séance, ou renseigne une séance faite sans l’app.</p>}
+            </div>
+            <div className="progression-liste">
+              {visibles.map((groupe) => (
+                <section key={groupe.lundi} className="pile">
+                  <h2 className="mention">Semaine du {jourMois.format(enDate(groupe.lundi))} · charge {nombre.format(groupe.charge)}</h2>
+                  <div>
+                    {groupe.seances.map((s) => (
+                      <button key={s.id} className="ligne haute" onClick={() => onOuvrir(s.id)}>
+                        <span className="avec-case">{s.qualite && <PastilleSeance qualite={s.qualite} />}{s.nom}<small>{dateCourte.format(enDate(s.date))} · {libelleMode(s)}</small></span>
+                        <span className="chiffres">charge {nombre.format(chargeSeance(s))}</span>
+                      </button>
+                    ))}
+                  </div>
+                </section>
+              ))}
+              {restantes > 0 && (
+                <button className="bouton-second" onClick={() => setSemainesAffichees(groupes.length)}>
+                  {restantes > 1 ? `Voir les ${restantes} semaines précédentes` : 'Voir la semaine précédente'}
+                </button>
+              )}
+            </div>
           </div>
-        </section>
-      ))}
-      {restantes > 0 && (
-        <button className="bouton-second" onClick={() => setSemainesAffichees(groupes.length)}>
-          {restantes > 1 ? `Voir les ${restantes} semaines précédentes` : 'Voir la semaine précédente'}
-        </button>
+        </>
       )}
     </main>
   )

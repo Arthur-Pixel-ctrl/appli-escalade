@@ -94,9 +94,11 @@ export function Profil({ profil, onEnregistrer, onMisesEnGarde, onDonneesImporte
 
   const resume = resumeProfil(profil)
   return (
-    <main className="ecran profil">
-      <h1 className="titre moyen">Profil</h1>
-      {resume && <p className="texte-2">{resume}</p>}
+    <main className="ecran serre profil">
+      <header className="entete-page">
+        {resume && <p className="mention">{resume}</p>}
+        <h1 className="titre moyen">Profil</h1>
+      </header>
       <div className="profil-corps">
         <div className="profil-principal" id="section-profil">
           <Repli titre="Mon profil" resume={resumeChampsACompleter(champsACompleter(profil))}>
@@ -105,12 +107,12 @@ export function Profil({ profil, onEnregistrer, onMisesEnGarde, onDonneesImporte
         </div>
         <div className="profil-sections">
 
-          {/* Jamais repliée (RU-04) : une douleur déclarée change les avertissements du plan. */}
+          {/* Jamais repliée (RU-04) : une douleur déclarée compte quand l'app propose un plan. */}
           {/* (UX-01, 13/12) Sans douleur, une seule ligne ; avec des douleurs ouvertes, la liste entière et son explication. */}
           <section className={douleurs && douleurs.length > 0 ? 'pile-large' : 'profil-douleurs-vide'} id="section-douleurs" aria-labelledby="titre-douleurs">
             <h2 id="titre-douleurs" className="sous-titre">Douleurs</h2>
             {douleurs && douleurs.length > 0 && (
-              <p className="texte-3">Tant qu’elle n’est pas marquée comme résolue, une douleur déclarée compte dans les avertissements de ton plan et du jour.</p>
+              <p className="texte-3">Tant qu’elle n’est pas marquée comme résolue, une douleur déclarée compte quand l’app te propose un plan et dans les conseils « À savoir » de tes séances.</p>
             )}
             {douleurs && douleurs.length === 0 && <p className="texte-2">Aucune en ce moment.</p>}
             {douleurs?.map((d) => (
