@@ -338,6 +338,7 @@ Les deux tâches touchent des fichiers distincts et peuvent tourner en parallèl
 ## Vague 6.2
 
 #### D-24 · Bilans dans Progression
+- **Fait en partie le 27/12 (H46)** : l'étape 2 (« Qualités ») est remplacée par « Tes tests » et « Tes blocs », sur la page elle-même, sans vues. Restent l'étape 3 (comparaison des phases) et l'étape 4 (repère de traction).
 - **Modèle** : Sonnet · **Dépend de** : C-08.
 - **Objectif** : les écrans O-11 et T-13, dans l'espace **Progression**, à toutes les largeurs.
 - **Lire** : `docs/specs/design/parcours-et-ecrans.md` (O-11, T-13, P6) ; `docs/specs/design/organisation-par-usage.md` (§ 2.1, § 4.4, § 8.1, § 11.1, § 13) ; `docs/architecture-v2.md` § 3.2 (`ResultatTest`, `Profil.repereTraction`) et § 3.4 (`resultatsTests`) ; `docs/specs/design/DESIGN.md`.

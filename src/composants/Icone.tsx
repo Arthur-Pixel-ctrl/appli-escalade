@@ -1,6 +1,6 @@
 import type { ReactElement } from 'react'
 import {
-  BookOpen, Books, CalendarBlank, CaretDown, CaretRight, ChartLineUp, Check, ChatCircleText, CloudCheck, CloudSlash,
+  BookOpen, Books, CalendarBlank, CaretDown, CaretLeft, CaretRight, ChartLineUp, Check, ChatCircleText, CloudCheck, CloudSlash,
   DotsSixVertical, DotsThree, Funnel, HandPalm, Info, Key, Lightning, MagnifyingGlass, Plus, Timer, User, UserCircle,
   UsersThree, Warning, X,
 } from '@phosphor-icons/react'
@@ -8,7 +8,7 @@ import {
 export type NomIcone =
   | 'programme' | 'bilans' | 'profil' | 'bibliotheque' | 'assistant' | 'chrono'
   | 'avertissement' | 'arret' | 'information' | 'hors-ligne' | 'synchronise' | 'glisser' | 'ajouter'
-  | 'fermer' | 'source' | 'groupe' | 'solo' | 'filtre' | 'recherche' | 'cle' | 'suivant'
+  | 'fermer' | 'source' | 'groupe' | 'solo' | 'filtre' | 'recherche' | 'cle' | 'suivant' | 'precedent'
   | 'prise' | 'poutre' | 'vis' | 'deplier' | 'menu' | 'coche' | 'flash'
 
 // Icônes maison : même trait que Phosphor (2 px, bouts arrondis, couleur du texte autour).
@@ -38,7 +38,7 @@ const iconesPhosphor = {
   assistant: ChatCircleText, chrono: Timer, avertissement: Warning, arret: HandPalm, information: Info,
   'hors-ligne': CloudSlash, synchronise: CloudCheck, glisser: DotsSixVertical, ajouter: Plus, fermer: X,
   source: BookOpen, groupe: UsersThree, solo: UserCircle, filtre: Funnel, recherche: MagnifyingGlass,
-  cle: Key, suivant: CaretRight, deplier: CaretDown, menu: DotsThree, coche: Check, flash: Lightning,
+  cle: Key, suivant: CaretRight, precedent: CaretLeft, deplier: CaretDown, menu: DotsThree, coche: Check, flash: Lightning,
 } as const
 
 // Sans libellé l'icône est décorative (cachée aux lecteurs d'écran) ; avec libellé elle porte un sens.

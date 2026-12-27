@@ -48,9 +48,10 @@ type Fenetre =
   | { type: 'bilan'; colonne: number }
   | { type: 'legende' }
 
-export function MesTests({ profil, demande, onQuitter, onTerminer, onProfil }: {
+export function MesTests({ profil, demande, origine, onQuitter, onTerminer, onProfil }: {
   profil: Profil
   demande?: BilanDeCycle // ouvert depuis le rappel du jour
+  origine: string // l’espace d’où l’on vient, et où l’on revient : Plan ou Progression
   onQuitter: () => void
   onTerminer: (brouillon: Brouillon) => void
   onProfil?: (p: Profil) => Promise<void> // le test des tractions met à jour le prérequis du profil (UX-01)
@@ -249,7 +250,7 @@ export function MesTests({ profil, demande, onQuitter, onTerminer, onProfil }: {
   return (
     <main className="ecran mes-tests">
       <div className="tests-entete">
-        <EnTetePage origine="Plan" onRetour={onQuitter} titre="Mes tests" />
+        <EnTetePage origine={origine} onRetour={onQuitter} titre="Mes tests" />
         {colonnes.length > 0 && <button type="button" className="bouton-discret" aria-haspopup="dialog" onClick={() => ouvrir({ type: 'legende' })}>Légende</button>}
         {colonnes.length > 0 && <p className="texte-2" role="status">{sousTitre}</p>}
       </div>

@@ -624,7 +624,10 @@ textes ci-dessous disent « l’entraîneur » (alignés à la livraison de D-23
   - *hors ligne* (mode clé seulement ; en copier-coller l’app n’a pas besoin du réseau) : champ désactivé, « L’entraîneur a besoin du réseau. Ton plan reste modifiable à la main. » ;
   - *proposition sur un plan qui a changé depuis* : éléments devenus impossibles grisés avec « Ne s’applique plus ».
 
-### O-11 Bilans (prévu, phase 6)
+### O-11 Bilans (en partie fait, H46)
+**Fait le 27/12 (H46)**, sur la page Progression elle-même, sans vues séparées : « Tes tests » et « Tes blocs » (`DESIGN.md` § 5).
+« Tes tests » remplace la vue « Qualités » ci-dessous. Reste prévue la comparaison des phases.
+
 Dans l’espace **Progression**, à toutes les largeurs (D-24, `organisation-par-usage.md` § 13). Aujourd’hui, la vue
 « Séances » est l’écran du § 8.1 de `organisation-par-usage.md`.
 - **But** : voir sa progression et comparer les phases.

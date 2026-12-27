@@ -483,6 +483,7 @@ export default function App() {
     return (
       <MesTests
         profil={profil} {...(vue.demande ? { demande: vue.demande } : {})}
+        origine={espace}
         onQuitter={accueil}
         onTerminer={(brouillon) => { commencee.current = null; setVue({ nom: 'questions', brouillon }) }}
         onProfil={async (p) => { await enregistrerProfil(p); setProfil(p) }}

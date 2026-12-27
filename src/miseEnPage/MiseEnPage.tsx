@@ -102,6 +102,7 @@ export function MiseEnPage({
                 onOuvrir={onOuvrirSeance}
                 renseigner={demande?.espace === 'Progression' ? demande.renseigner : undefined}
                 onDemandeConsommee={onDemandeConsommee}
+                onOuvrirTests={() => onOuvrirTests()}
               />
             </div>
           )}

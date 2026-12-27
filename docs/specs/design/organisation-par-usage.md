@@ -169,7 +169,7 @@ Décisions liées :
 | Ordre | Libellé | Icône (`Icone`) | Ce qu’on y trouve | Action principale |
 |---|---|---|---|---|
 | 1 | **Plan** | `programme` (calendrier) | La frise, la séance du jour, la semaine ; page de séance ; page **Exercices** (la banque) ; entraîneur | Selon l’état (`refonte-frise.md` § 3) |
-| 2 | **Progression** | `bilans` (courbe) | La même frise avec la charge de chaque semaine, séances faites, « Renseigner une séance » ; courbes en phase 6 | « Renseigner une séance » |
+| 2 | **Progression** | `bilans` (courbe) | La même frise avec la charge de chaque semaine, étendue à tout l’historique et à la suite (H46), séances faites, « Renseigner une séance », graphiques des tests et des blocs | « Renseigner une séance » |
 | 3 | **Profil** | `profil` | Toi, douleurs déclarées, règles, entraîneur virtuel, compte, données | « Enregistrer le profil » (section ouverte) |
 
 - **Une seule page au lieu d’« Aujourd’hui » et « Plan »** (H26) : les deux montraient la même séance et le même
@@ -567,7 +567,7 @@ commencée dans l’app et interrompue se termine plutôt depuis « Séance pas 
 
 ### 8.4 Ce que Suivre n’a pas
 
-Prévu, phase 6 : les courbes, les tests repères et la comparaison des phases (D-24, § 13). Pas de filtre « Toutes / Solo
+Les graphiques des tests et des blocs sont faits (H46). Prévu, phase 6 : la comparaison des phases (D-24, § 13). Pas de filtre « Toutes / Solo
 / Groupe » (H2 : moins à la fois).
 
 ---

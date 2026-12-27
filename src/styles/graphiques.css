@@ -1,0 +1,69 @@
+/* Les graphiques de Progression (H46) : « Tes tests » et « Tes blocs ». Variables de index.css uniquement (R-10). */
+.graphique { display: flex; flex-direction: column; gap: var(--espace-3); min-width: 0; }
+.graphique p, .graphique ul { margin: 0; }
+.graphique ul { padding: 0; list-style: none; }
+.legende-graphique { display: flex; flex-wrap: wrap; gap: var(--espace-1) var(--espace-4); font-size: 14px; font-weight: 600; }
+.legende-graphique > * { display: inline-flex; align-items: center; gap: var(--espace-2); }
+
+/* ——— Tes tests : deux barres par test, avant en gris, après en résine ——— */
+.barre-avant { background: var(--filet-fort); }
+.barre-apres { background: var(--accent); }
+.legende-graphique .barre-avant, .legende-graphique .barre-apres { width: 18px; height: 10px; border-radius: 2px; }
+.barres-tests > li { border-top: 1px solid var(--filet); }
+.barres-tests > li:last-child { border-bottom: 1px solid var(--filet); }
+.ligne-test { width: 100%; min-height: 56px; padding: var(--espace-2) 0; display: grid; grid-template-columns: 116px minmax(0, 1fr) auto; align-items: center; gap: var(--espace-3); text-align: left; }
+.ligne-test-nom { font-size: 15px; font-weight: 600; line-height: 1.2; overflow-wrap: anywhere; }
+.ligne-test-nom small { display: block; margin-top: 2px; font-size: 13px; font-weight: 400; color: var(--texte-3); }
+.ligne-test-barres { display: grid; gap: 2px; min-width: 0; }
+.barre-test { display: flex; align-items: center; gap: 6px; min-width: 0; height: 17px; font-family: var(--police-fixe); font-size: 14px; line-height: 1; }
+.barre-test i { flex: none; height: 11px; min-width: 2px; border-radius: 0 3px 3px 0; transition: width var(--duree-panneau) var(--courbe); }
+.barre-test b { font-weight: 500; }
+.barre-test:last-child b { font-weight: 700; }
+.barre-test small { font-family: var(--police); font-size: 13px; white-space: nowrap; color: var(--texte-3); }
+.ligne-test-ecart { min-width: 62px; display: flex; align-items: center; justify-content: flex-end; gap: var(--espace-1); font-family: var(--police-fixe); font-size: 14px; font-weight: 700; }
+.ligne-test-ecart svg { flex: none; color: var(--texte-3); transition: transform var(--duree-etat); }
+.ligne-test[aria-expanded='true'] .ligne-test-ecart svg { transform: rotate(180deg); }
+@media (hover: hover) { .ligne-test:hover { background: var(--surface-creuse); } }
+.lien-tests { align-self: flex-start; padding: 0; }
+
+.courbe-seule { padding-bottom: var(--espace-3); }
+.courbe-test { padding: 28px 26px var(--espace-3); }
+.courbe-dessin { position: relative; height: 84px; }
+.courbe-dessin svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.courbe-dessin polyline { fill: none; stroke: var(--texte); stroke-width: 2; stroke-linejoin: round; }
+.courbe-dessin .point { position: absolute; width: 10px; height: 10px; margin: 0 0 -5px -5px; border-radius: 50%; background: var(--texte); box-shadow: 0 0 0 2px var(--fond); }
+.courbe-dessin .dernier { background: var(--accent); }
+.courbe-dessin b { position: absolute; left: 50%; bottom: 12px; transform: translateX(-50%); font-family: var(--police-fixe); font-size: 14px; font-weight: 700; line-height: 1; }
+.courbe-dates { position: relative; height: 18px; margin-top: 14px; border-top: 1px solid var(--filet); font-size: 13px; color: var(--texte-3); }
+.courbe-dates span { position: absolute; top: 4px; transform: translateX(-50%); white-space: nowrap; }
+
+/* ——— Tes blocs : une ligne par couleur, une colonne par semaine ou par mois ——— */
+.graphique-choix { display: flex; flex-wrap: wrap; gap: var(--espace-3); }
+.graphique-choix .deux { flex: 0 1 240px; }
+.graphique-choix .choix button { min-height: 48px; padding: 0 var(--espace-3); }
+.periode-lue { font-size: 16px; font-weight: 700; }
+.periode-lue small { display: block; font-size: 14px; font-weight: 400; color: var(--texte-3); }
+.histogrammes { container-type: inline-size; }
+.histogrammes { display: grid; grid-template-columns: 104px minmax(0, 1fr); }
+.histogrammes-couleurs { padding-top: 22px !important; }
+.histogrammes-couleurs li { display: flex; align-items: center; gap: var(--espace-2); height: calc(var(--hauteur) + 8px); font-size: 15px; font-weight: 600; line-height: 1.15; border-bottom: 1px solid var(--filet); }
+.histogrammes-couleurs small { display: block; font-size: 13px; font-weight: 400; color: var(--texte-2); }
+.histogrammes-zone { overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; scrollbar-width: none; }
+.histogrammes-zone::-webkit-scrollbar { display: none; }
+.histogrammes-corps { --colonne: clamp(var(--mini), (100cqi - 104px) / var(--nb), var(--maxi)); display: grid; grid-template-columns: repeat(var(--nb), var(--colonne)); width: max-content; }
+.par-semaine { --mini: 24px; --maxi: 44px; }
+.par-mois { --mini: 48px; --maxi: 64px; } /* « févr. » doit tenir */
+.colonne-blocs { display: block; min-width: 0; }
+.colonne-blocs:focus-visible { outline-offset: -3px; }
+.colonne-blocs .mention { display: block; width: 0; height: 22px; padding-left: 3px; line-height: 20px; white-space: nowrap; letter-spacing: 0; color: var(--texte); }
+.case-blocs { display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 1px; height: calc(var(--hauteur) + 8px); border-bottom: 1px solid var(--filet); }
+.colonne-blocs.lue .case-blocs { background: var(--surface-creuse); }
+/* Le bord en encre : sans lui, le jaune ne se verrait pas sur le fond. */
+.case-blocs i { flex: none; width: 14px; min-height: 4px; border: 1.5px solid var(--texte); border-radius: 2px 2px 0 0; background: var(--surface); }
+.par-mois .case-blocs i { width: 22px; }
+.case-blocs.non-note::after { content: ''; width: 12px; margin-bottom: 5px; border-top: 2px dotted var(--texte-3); }
+@media (hover: hover) { .colonne-blocs:not(.lue):hover .case-blocs { background: color-mix(in oklab, var(--surface-creuse) 50%, var(--fond)); } }
+.legende-graphique .carre { width: 12px; height: 12px; border: 1.5px solid var(--texte); border-radius: 2px; background: var(--surface); }
+.legende-graphique .carre.plein { background: var(--bloc-violet); }
+.legende-graphique .pointille { width: 12px; border-top: 2px dotted var(--texte-3); }
+@media (prefers-reduced-motion: reduce) { .barre-test i { transition: none; } }

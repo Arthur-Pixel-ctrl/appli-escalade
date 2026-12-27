@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import type { SeanceRealisee } from '../donnees/modele.ts'
 import { nouveauCycleVide } from './plan/Plan.outils.ts'
 import { nouvelleSeanceVide } from './plan/VuePhase.outils.ts'
-import { actionsDesJours, chargesParSemaine, groupesParSemaine, libelleMode, phraseRegularite, phraseResume, resumeDeLaSemaine, semainesDAffilee } from './Progression.outils.ts'
+import { actionsDesJours, chargesParSemaine, etendueDeLaFrise, groupesParSemaine, libelleMode, phraseRegularite, phraseResume, resumeDeLaSemaine, semainesDAffilee } from './Progression.outils.ts'
 
 // Semaine du lundi 2026-11-16 au dimanche 2026-11-22.
 const faite = (id: string, date: string, extra: Partial<SeanceRealisee> = {}): SeanceRealisee => ({
@@ -117,5 +117,22 @@ describe('libelleMode', () => {
     expect(libelleMode({ mode: 'solo' })).toBe('seul')
     expect(libelleMode({ mode: 'groupe' })).toBe('en groupe')
     expect(libelleMode({ mode: 'libre' })).toBe('seul')
+  })
+})
+
+describe('etendueDeLaFrise (H46)', () => {
+  const { cycle, phases } = nouveauCycleVide(
+    { nom: 'Hiver', debut: '2026-12-14', seancesParSemaine: 3, accents: ['doigts', null, null], niveauDetail: 'detaille' }, 'm', () => 'id')
+  const plans = [{ cycle, phases, seances: [] }]
+  it('de la première séance faite à six semaines après le dernier cycle', () => {
+    expect(etendueDeLaFrise(plans, [faite('a', '2026-10-07')], '2026-12-27')).toEqual({ du: '2026-10-05', au: '2027-04-18' })
+  })
+  it('sans séance avant, le cycle est le début ; sans cycle, aujourd’hui est la fin', () => {
+    expect(etendueDeLaFrise(plans, [], '2026-12-27')?.du).toBe('2026-12-14')
+    expect(etendueDeLaFrise([], [faite('a', '2026-12-22')], '2026-12-27')).toEqual({ du: '2026-12-21', au: '2027-02-07' })
+  })
+  it('deux ans au plus en arrière ; rien sans cycle ni séance', () => {
+    expect(etendueDeLaFrise(plans, [faite('a', '2020-01-01')], '2026-12-27')?.du).toBe('2026-12-14')
+    expect(etendueDeLaFrise([], [], '2026-12-27')).toBeNull()
   })
 })

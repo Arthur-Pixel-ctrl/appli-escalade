@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { Cycle, SeancePlanifiee, SeanceRealisee } from '../../donnees/modele.ts'
 import {
-  colonnesDeLaFrise, couleurDuCycle, cyclesDeLaFrise, libelleCase, moisDeLaFrise, moisFonce, seancesLibresParJour, seancesParJour, voisines, type PlanDeCycle,
+  colonnesDeLaFrise, couleurDuCycle, cyclesDeLaFrise, cyclesSansChevauchement, libelleCase, moisDeLaFrise, moisFonce, seancesLibresParJour, seancesParJour, voisines, type PlanDeCycle,
 } from './frise.outils.ts'
 import { nouveauCycleVide } from './Plan.outils.ts'
 import { nouvelleSeanceVide } from './VuePhase.outils.ts'
@@ -38,6 +38,10 @@ describe('cyclesDeLaFrise', () => {
   it('deux cycles au plus de chaque côté', () => {
     const suite = ['2026-03-30', '2026-06-22', '2026-09-14', '2026-12-07'].map((d, i) => plan(`C${i}`, d).cycle)
     expect(noms(cyclesDeLaFrise(suite[3], suite))).toEqual(['C1', 'C2', 'C3'])
+  })
+  it('dans Progression, tout l’historique : ni limite de nombre, ni limite de vide (H46)', () => {
+    const suite = ['2025-01-06', '2026-03-30', '2026-06-22', '2026-09-14', '2026-12-07'].map((d, i) => plan(`C${i}`, d).cycle)
+    expect(noms(cyclesSansChevauchement(suite[4], suite))).toEqual(['C0', 'C1', 'C2', 'C3', 'C4'])
   })
 })
 
