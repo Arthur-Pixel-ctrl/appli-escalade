@@ -48,11 +48,10 @@ type Fenetre =
   | { type: 'bilan'; colonne: number }
   | { type: 'legende' }
 
-export function MesTests({ profil, demande, onQuitter, onStop, onTerminer, onProfil }: {
+export function MesTests({ profil, demande, onQuitter, onTerminer, onProfil }: {
   profil: Profil
   demande?: BilanDeCycle // ouvert depuis le rappel du jour
   onQuitter: () => void
-  onStop: (brouillon: Brouillon) => void // « Stop, ça fait mal » : trois questions, douleur déjà cochée
   onTerminer: (brouillon: Brouillon) => void
   onProfil?: (p: Profil) => Promise<void> // le test des tractions met à jour le prérequis du profil (UX-01)
 }) {
@@ -89,18 +88,12 @@ export function MesTests({ profil, demande, onQuitter, onStop, onTerminer, onPro
   const fait = (e: EtapeBilan) => e.mesures.some((m) => etat?.faites.has(m.id))
   const reste = (e: EtapeBilan) => e.mesures.some((m) => !etat?.faites.has(m.id) && !passes.has(m.id))
   // La séance renseignée hors plan qui clôt le bilan : ses étapes, et les marqueurs des tests faits (48 h, quotas).
-  // Hors d'un bilan, elle ne porte que le test ouvert : elle ne doit pas clore le bilan suivant.
   const brouillon = (): Brouillon => {
-    const bilan = enCours === -1 || fenetre?.type === 'hors_bilan' ? null : bilanDeLaColonne(colonnes[enCours], aujourdhui)
-    const ficheOuverte = fenetre?.type === 'hors_bilan' ? protocoleParId(fenetre.ficheId) : undefined
-    const etapes = bilan && etat
-      ? etat.etapes.map((e) => ({ titre: e.titre, refId: e.ficheId, statut: reste(e) ? 'a_faire' as const : fait(e) ? 'faite' as const : 'passee' as const }))
-      : ficheOuverte ? [{ titre: nomDuTest(ficheOuverte), refId: ficheOuverte.id, statut: 'a_faire' as const }] : []
-    const marqueurs = bilan && etat ? [...new Set(etat.etapes.filter(fait).flatMap((e) => protocoleParId(e.ficheId)?.marqueurs ?? []))] as Marqueur[] : []
+    const etapes = etat?.etapes ?? []
     return {
-      mode: 'libre', nom: bilan ? NOM_BILAN[bilan.type] : 'Test', durete: 'dure',
-      dureeMin: dureeDepuis(ouvertA),
-      etapes, objectifs: [], blocs: [], marqueurs,
+      mode: 'libre', nom: NOM_BILAN[bilanDeLaColonne(colonnes[enCours], aujourdhui).type], durete: 'dure', dureeMin: dureeDepuis(ouvertA),
+      etapes: etapes.map((e) => ({ titre: e.titre, refId: e.ficheId, statut: reste(e) ? 'a_faire' as const : fait(e) ? 'faite' as const : 'passee' as const })),
+      objectifs: [], blocs: [], marqueurs: [...new Set(etapes.filter(fait).flatMap((e) => protocoleParId(e.ficheId)?.marqueurs ?? []))] as Marqueur[],
       ...(profil.salleHabituelleId ? { salleId: profil.salleHabituelleId } : {}),
     }
   }
@@ -161,7 +154,7 @@ export function MesTests({ profil, demande, onQuitter, onStop, onTerminer, onPro
       {mot.efface && <button type="button" className="bouton-texte" onClick={() => remettre(mot.efface!)}>Annuler</button>}
     </div>
   )
-  const commun = { aujourdhui, message, erreurEcriture: echec, onStop: () => onStop(brouillon()), onFermer: () => ouvrir(null) }
+  const commun = { aujourdhui, message, erreurEcriture: echec, onFermer: () => ouvrir(null) }
 
   const fenetreDUnTest = (f: Extract<Fenetre, { type: 'test' }>, ligne: LigneTest) => {
     const { test, cases, raison } = ligne

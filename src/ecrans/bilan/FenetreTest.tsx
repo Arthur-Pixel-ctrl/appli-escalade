@@ -19,7 +19,7 @@ export type VueTest =
   | { nom: 'lecture'; phrase: string } // pas encore pour toi, à venir, pas fait
 
 /** La fenêtre d'un test, une seule à la fois : on touche une case, on fait le test, on note, on passe au suivant. */
-export function FenetreTest({ cle, titre, fiche, test, vue, aujourdhui, historique, message, position, erreurEcriture, onSaisir, onEnregistrer, onPasser, onCorriger, onRefaire, onEffacer, onStop, onFermer }: {
+export function FenetreTest({ cle, titre, fiche, test, vue, aujourdhui, historique, message, position, erreurEcriture, onSaisir, onEnregistrer, onPasser, onCorriger, onRefaire, onEffacer, onFermer }: {
   cle: string // change quand la fenêtre montre autre chose : la lecture repart du haut
   titre: string
   fiche: Protocole
@@ -36,7 +36,6 @@ export function FenetreTest({ cle, titre, fiche, test, vue, aujourdhui, historiq
   onCorriger: () => void
   onRefaire?: () => void // un test hors bilan se refait quand on veut
   onEffacer: () => void
-  onStop: () => void
   onFermer: () => void
 }) {
   const idTitre = useId()
@@ -62,14 +61,11 @@ export function FenetreTest({ cle, titre, fiche, test, vue, aujourdhui, historiq
     // Le titre de ce qui s'affiche ensuite est lu ; un second appui sur le même bouton n'enregistre rien.
     requestAnimationFrame(() => document.getElementById(idTitre)?.focus({ preventScroll: true }))
   }
-  // Noter la grille n'est pas un effort : rien à arrêter.
-  const enEffort = enSaisie && !vue.correction && test.id !== GRILLE
 
   const pied = enSaisie ? (
     <>
       {onPasser && !vue.correction && <button type="button" className="bouton-second" onClick={onPasser}>Passer</button>}
       <button type="button" className="bouton principal centre" onClick={enregistrer}><strong>{vue.correction ? 'Corriger' : 'Enregistrer'}</strong></button>
-      {enEffort && <button type="button" className="bouton-second stop-discret" onClick={onStop}>Stop, ça fait mal</button>}
     </>
   ) : undefined
 
@@ -85,7 +81,7 @@ export function FenetreTest({ cle, titre, fiche, test, vue, aujourdhui, historiq
       ) : <div className="fenetre-tete"><p className="mention">Hors bilan</p></div>}
       superposition={chrono && enSaisie ? (
         <ChronoTest
-          titre={titre} onAnnuler={() => setChrono(false)} onStop={onStop}
+          titre={titre} onAnnuler={() => setChrono(false)}
           onArret={(s) => { setChrono(false); setErreur(false); onSaisir({ ...vue.saisie, texte: String(s) }); montrer('.saisie-retour') }}
         />
       ) : undefined}

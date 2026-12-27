@@ -7,11 +7,10 @@ import { garderEcranAllume, signal } from '../../chrono/signaux.ts'
  * On l'arrête quand on lâche ; le temps arrive dans le champ, où il se corrige.
  * L'heure de départ fait foi, pas le nombre de tours de la minuterie : le temps reste juste si l'écran se fige.
  */
-export function ChronoTest({ titre, onArret, onAnnuler, onStop }: {
+export function ChronoTest({ titre, onArret, onAnnuler }: {
   titre: string
   onArret: (secondes: number) => void
   onAnnuler: () => void
-  onStop: () => void
 }) {
   const volet = useRef<HTMLDivElement>(null)
   const [departMs] = useState(() => Date.now() + PREPARATION_S * 1000)
@@ -48,7 +47,6 @@ export function ChronoTest({ titre, onArret, onAnnuler, onStop }: {
             ? <button type="button" className="bouton-chrono" onClick={() => onArret(Math.floor((Date.now() - departMs) / 1000))}>Arrêter</button>
             : <button type="button" className="bouton-chrono" onClick={onAnnuler}>Annuler</button>}
         </div>
-        <button type="button" className="bouton-second stop-discret" onClick={onStop}>Stop, ça fait mal</button>
       </div>
     </div>
   )

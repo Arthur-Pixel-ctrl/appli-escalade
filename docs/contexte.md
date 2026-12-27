@@ -45,7 +45,7 @@ Références : `docs/theorie-entrainement.md`, `docs/specs/entrainement/` (règl
 - **Avertir, jamais bloquer.** Aucun bouton n'est désactivé par un avertissement.
 - Règles du moteur de vérification (S, W, J, P) : 48 h entre deux séances maximales ; 2 séances de poutre intensives et 2 de bloc limite par semaine au plus ; 3 à 5 min entre efforts maximaux ; 1 séance de résistance en voie par semaine en profil bloc.
 - **Douleurs déclarées et datées** : seule source des règles de douleur (S-04 à S-06, J-03, J-05). Depuis le 26/12 (H28), les conseils du moteur, signaux d’arrêt compris, tiennent dans une ligne fermée, « À savoir », sur la page d’une séance ; aucun panneau rouge ni rappel avant de commencer.
-- « Stop, ça fait mal » toujours visible pendant l’effort (64 px, au pied de l’écran, H29). Les contrôles du jour (forme, 48 h, douleurs) sont dans « À savoir » de la séance du jour.
+- « Stop, ça fait mal » toujours visible pendant l’effort d’une séance (64 px, au pied de l’écran, H29), pas dans « Mes tests » (H34). Les contrôles du jour (forme, 48 h, douleurs) sont dans « À savoir » de la séance du jour.
 - Les règles s'appliquent aussi à tout ce que propose l'assistant : il ne peut pas les contourner.
 
 ## 4. La technique

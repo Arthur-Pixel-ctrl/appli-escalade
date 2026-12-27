@@ -76,13 +76,12 @@
 .chrono-test .chrono > * { width: 100%; max-width: 600px; margin-inline: auto; }
 
 @media (max-width: 1023px) {
-  /* Une saisie demande plus de place qu'une fiche à lire ; le pied garde « Stop » sur sa propre ligne. */
+  /* Une saisie demande plus de place qu'une fiche à lire. */
   .panneau.bas:has(.fenetre-test) { max-height: 90dvh; }
 }
 .panneau.bas:has(.fenetre-test) .panneau-pied { display: flex; flex-flow: row wrap; }
 .panneau.bas:has(.fenetre-test) .panneau-pied > * { flex: 1 1 auto; width: auto; min-height: 60px; }
 .panneau.bas:has(.fenetre-test) .panneau-pied > .principal { flex-grow: 3; }
-.panneau.bas:has(.fenetre-test) .panneau-pied > .stop-discret { position: static; z-index: auto; flex-basis: 100%; min-height: 64px; }
 
 @media (min-width: 600px) {
   /* Le tableau tient à l'écran : l'action se pose simplement dessous. */

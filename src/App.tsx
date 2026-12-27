@@ -480,16 +480,11 @@ export default function App() {
 
   if (vue.nom === 'tests') {
     // Le bilan ne se garde pas comme une séance (H10) : chaque résultat est déjà enregistré au fur et à mesure.
-    const versQuestions = (brouillon: Brouillon, douleur: boolean) => {
-      commencee.current = null
-      setVue({ nom: 'questions', brouillon, ...(douleur ? { douleurInitiale: true } : {}) })
-    }
     return (
       <MesTests
         profil={profil} {...(vue.demande ? { demande: vue.demande } : {})}
         onQuitter={accueil}
-        onStop={(b) => versQuestions(b, true)}
-        onTerminer={(b) => versQuestions(b, false)}
+        onTerminer={(brouillon) => { commencee.current = null; setVue({ nom: 'questions', brouillon }) }}
         onProfil={async (p) => { await enregistrerProfil(p); setProfil(p) }}
       />
     )

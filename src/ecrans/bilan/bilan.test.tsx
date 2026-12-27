@@ -29,21 +29,17 @@ describe('FenetreTest', () => {
   const rendre = (id: string, vue: VueTest) => renderToStaticMarkup(
     <FenetreTest
       cle="1" titre="Test" test={testRepere(id)!} fiche={protocoleParId(testRepere(id)!.ficheId)!} vue={vue} aujourdhui="2026-12-27" historique={[]} erreurEcriture={false}
-      onSaisir={rien} onEnregistrer={rien} onPasser={rien} onCorriger={rien} onEffacer={rien} onStop={rien} onFermer={rien}
+      onSaisir={rien} onEnregistrer={rien} onPasser={rien} onCorriger={rien} onEffacer={rien} onFermer={rien}
     />)
-  it('pendant un test : « Stop, ça fait mal » et le résultat d’avant, sans remplir le champ', () => {
+  it('pendant un test : le résultat d’avant est proposé, sans remplir le champ', () => {
     const html = rendre('test-suspension-bras-flechis', { nom: 'saisie', saisie: { texte: '' }, avant: { ...r, testId: 'test-suspension-bras-flechis', date: '2026-09-10', valeur: 28 } })
-    expect(html).toContain('Stop, ça fait mal')
+    expect(html).not.toContain('Stop, ça fait mal') // retiré des tests à la demande d’Arthur (H34)
     expect(html).toContain('Lancer le chrono')
     expect(html).toContain('Même résultat qu’en septembre : 28')
     expect(html).toContain('value=""')
   })
-  it('un résultat relu se corrige, et n’a rien à arrêter', () => {
+  it('un résultat relu se corrige', () => {
     const html = rendre(pied, { nom: 'resultat', resultat: r })
     expect(html).toContain('Corriger ce résultat')
-    expect(html).not.toContain('Stop, ça fait mal')
-  })
-  it('la grille technique se note sans « Stop »', () => {
-    expect(rendre('test-grille-technique', { nom: 'saisie', saisie: { texte: '' } })).not.toContain('Stop, ça fait mal')
   })
 })
