@@ -23,14 +23,7 @@ const VOISINS_MAX = 2
  * Deux cycles sur les mêmes semaines : le validé passe avant le brouillon, puis le plus récemment modifié.
  */
 export function cyclesDeLaFrise(montre: Cycle, tous: Cycle[]): Cycle[] {
-  const retenus = [montre]
-  const candidats = tous
-    .filter((c) => c.id !== montre.id && !c.supprimeLe && !c.abandonneLe)
-    .sort((a, b) => (a.etat !== b.etat ? (a.etat === 'valide' ? -1 : 1) : b.modifieLe.localeCompare(a.modifieLe)))
-  for (const c of candidats) {
-    if (retenus.every((r) => finCycle(c) < r.debut || finCycle(r) < c.debut)) retenus.push(c)
-  }
-  retenus.sort((a, b) => a.debut.localeCompare(b.debut))
+  const retenus = cyclesSansChevauchement(montre, tous)
 
   // On part du cycle montré et on s'arrête au premier trop grand vide, de chaque côté.
   const place = retenus.indexOf(montre)
@@ -42,6 +35,18 @@ export function cyclesDeLaFrise(montre: Cycle, tous: Cycle[]): Cycle[] {
   return retenus.slice(debut, fin + 1)
 }
 
+/** Tous les cycles, sans limite de distance : la frise de Progression remonte tout l'historique (H46). */
+export function cyclesSansChevauchement(montre: Cycle, tous: Cycle[]): Cycle[] {
+  const retenus = [montre]
+  const candidats = tous
+    .filter((c) => c.id !== montre.id && !c.supprimeLe && !c.abandonneLe)
+    .sort((a, b) => (a.etat !== b.etat ? (a.etat === 'valide' ? -1 : 1) : b.modifieLe.localeCompare(a.modifieLe)))
+  for (const c of candidats) {
+    if (retenus.every((r) => finCycle(c) < r.debut || finCycle(r) < c.debut)) retenus.push(c)
+  }
+  return retenus.sort((a, b) => a.debut.localeCompare(b.debut))
+}
+
 /** Une semaine de la frise. Entre deux cycles, `cycleId` et `numero` sont absents : la semaine est hors plan. */
 export interface ColonneFrise {
   lundi: DateISO
@@ -49,11 +54,15 @@ export interface ColonneFrise {
   numero?: number // 1 à 12 dans son cycle
 }
 
-/** Toutes les semaines, du début du premier cycle à la fin du dernier, sans trou : c'est un vrai calendrier. */
-export function colonnesDeLaFrise(cycles: Cycle[]): ColonneFrise[] {
-  if (cycles.length === 0) return []
-  const debut = cycles[0].debut
-  const nb = Math.round((joursEntre(debut, finCycle(cycles[cycles.length - 1])) + 1) / 7)
+/** Du premier lundi montré au dernier dimanche : plus large que les cycles, pour voir l'avant et l'après. */
+export interface Etendue { du: DateISO; au: DateISO }
+
+/** Toutes les semaines, du début du premier cycle à la fin du dernier (ou de l'étendue donnée), sans trou : c'est un vrai calendrier. */
+export function colonnesDeLaFrise(cycles: Cycle[], etendue?: Etendue): ColonneFrise[] {
+  if (cycles.length === 0 && !etendue) return []
+  const debut = etendue?.du ?? cycles[0].debut
+  const fin = etendue?.au ?? finCycle(cycles[cycles.length - 1])
+  const nb = Math.round((joursEntre(debut, fin) + 1) / 7)
   return Array.from({ length: nb }, (_, i) => {
     const lundi = ajouterJours(debut, i * 7)
     const cycle = cycles.find((c) => c.debut <= lundi && lundi <= finCycle(c))

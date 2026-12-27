@@ -20,7 +20,7 @@ Les spécifications (`docs/specs/`, `docs/architecture-v2.md`) ont été réécr
 
 **La frise est le centre de l’app** (H25, H26) : tout le calendrier sur une ligne, une case par jour, une couleur par type de séance et par cycle. On touche un jour, une semaine, une phase ou un cycle, et sa fenêtre s’ouvre.
 
-**Trois destinations, les mêmes partout** : **Plan** (l’app s’ouvre ici : la frise, la séance du jour, la semaine, Exercices, Entraîneur) · **Progression** (la même frise avec la charge de chaque semaine, les séances faites, « Renseigner une séance ») · **Profil** (toi, douleurs déclarées, règles, entraîneur, compte, données). Une séance prend tout l’écran, sans barre.
+**Trois destinations, les mêmes partout** : **Plan** (l’app s’ouvre ici : la frise, la séance du jour, la semaine, Exercices, Entraîneur) · **Progression** (la même frise avec tout l’historique, la suite et la charge de chaque semaine ; « Renseigner une séance » ; les graphiques « Tes tests » et « Tes blocs », H46 ; les séances faites) · **Profil** (toi, douleurs déclarées, règles, entraîneur, compte, données). Une séance prend tout l’écran, sans barre.
 
 **Mise en page** : sous 1 024 px, une colonne, des replis, des pages et des feuilles ; au-dessus, plusieurs colonnes, des fiches et des panneaux. Barre en bas sous 600 px, en haut au-dessus. Sur téléphone, moins d'informations à la fois, le reste replié avec ses nombres.
 
@@ -77,7 +77,7 @@ Référence : `docs/specs/design/DESIGN.md`.
 - **Refonte autour de la frise (26/12)** : codée, auditée et mise en ligne.
 - Les mots d'un plan qui change sans sentiment d'échec (MOT-01, H13) sont en ligne depuis le 08/12.
 - **À faire, dans l'ordre** : la semaine réelle d'Arthur sur le téléphone seul (H9) ; la poutre au choix, la technique en phase 1 et la philosophie du cycle (PHI-01 à PHI-03, faites) ; puis la fin de la **phase 5** (l'entraîneur virtuel, D-23, est en ligne ; reste l'import d'un plan et la mise à jour des outils de développement ; audit de fin de phase).
-- Ensuite : phase 6 (bilans en courbes), phase 7 (mobilité et nutrition), phase 8 (Apple Watch, en option, décision séparée).
+- Ensuite : phase 6 (reste la comparaison des phases ; les graphiques sont faits, H46), phase 7 (mobilité et nutrition), phase 8 (Apple Watch, en option, décision séparée).
 - Reportés : la recette de la phase 2 et la mise en place réelle de Supabase (Arthur la lancera quand il voudra).
 
 Ce qui reste à faire, tâche par tâche : `docs/backlog-v2.md`. Tâches faites : tableau « État » du `README.md`, `docs/archives/backlog-v2-historique.md` et `docs/archives/historique-taches.md`. Feuille de route : `docs/plan-v2.md`. Décisions : `docs/decisions-phase-1.md`.

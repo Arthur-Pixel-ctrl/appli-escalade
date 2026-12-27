@@ -667,6 +667,14 @@ La page Plan et ses fenêtres : `refonte-frise.md` § 3.
   bilan ; pleine = fait, avec le résultat écrit dedans ; claire « à faire » ; cerclée de résine = le prochain ; contour « – » =
   pas encore pour toi ; grise = rien à cette date. Chiffre de 19 px gras, blanc sur le bleu, le rouge et le violet (4,1 : 1 au
   moins), encre sur le vert, le jaune et le gris (4,7 : 1 au moins). Un progrès s’écrit (« en progrès »), il n’a pas de couleur.
+- **Frise de Progression** (H46) : la même, étendue avant et après les cycles. Hors cycle, les jours de repos sont plus légers et une
+  séance libre garde l'encre pleine. « ‹ Aujourd’hui › » (`FlechesTemps`) à droite du titre, seulement si tout ne tient pas.
+- **« Tes tests »** (`GraphiqueTests`, H46) : une ligne par test, deux barres de 11 px, avant en `--filet-fort`, après en résine, la
+  valeur écrite au bout, l'écart à droite. L'échelle est propre à chaque ligne et ne bouge pas d'un bilan à l'autre. La ligne se
+  déplie sur la courbe : trait d'encre, dernier point en résine.
+- **« Tes blocs »** (`GraphiqueBlocs`, H46) : une ligne par couleur de prise, la plus dure en haut, une colonne par semaine ou par
+  mois. Barre pleine à bord d'encre = enchaîné, contour = pas encore, pointillé = pas noté. La colonne touchée passe en pierre et
+  ses nombres se lisent à côté des noms de couleur.
 - **Déplacer, Copier** : les jours possibles sont entourés sur la frise et répétés dessous en boutons de 48 px.
 
 ### Bandeaux

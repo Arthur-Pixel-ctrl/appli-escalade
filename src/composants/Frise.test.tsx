@@ -36,6 +36,13 @@ describe('Frise', () => {
     expect(uneCase(html, '2026-12-26')).toContain('case-a_venir seance-endurance')
     expect(uneCase(html, '2026-12-22')).toContain('case-repos aujourdhui')
   })
+  it('avec une étendue, le calendrier continue avant et après : un jour grimpé hors cycle se voit, la suite vide se dit (H46)', () => {
+    const html = rendre({ etendue: { du: '2026-11-30', au: '2027-03-21' }, realisees: [{ id: 'r', date: '2026-12-05' } as SeanceRealisee] })
+    expect(html.match(/data-date=/g)).toHaveLength(16 * 7)
+    expect(uneCase(html, '2026-12-05')).toContain('case-libre hors-cycle')
+    expect(html).toContain('Rien de prévu après')
+    expect(rendre()).not.toContain('hors-cycle')
+  })
   it('une seule case reçoit la tabulation : celle du jour, ou celle qui est ouverte', () => {
     expect(rendre().match(/data-date="[^"]*" tabindex="0"/g)).toHaveLength(1)
     expect(uneCase(rendre(), '2026-12-22')).toContain('tabindex="0"')

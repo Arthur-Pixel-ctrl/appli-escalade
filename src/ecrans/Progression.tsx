@@ -1,20 +1,22 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { lireSeances, type SeanceRealisee } from '../donnees/base.ts'
 import type { FamilleSeance } from '../composants/couleursSeance.ts'
 import { Frise } from '../composants/Frise.tsx'
 import { chargeSeance } from '../donnees/debrief.ts'
 import { PastilleSeance } from '../composants/PastilleSeance.tsx'
-import type { DateISO, ExercicePerso, SeancePlanifiee } from '../donnees/modele.ts'
-import { lireExercicesPerso, lirePlanEnCours, lireSeancePlanifiee } from '../donnees/plan.ts'
+import type { Cycle, DateISO, ExercicePerso, ResultatTest, SallePerso, SeancePlanifiee } from '../donnees/modele.ts'
+import { lireCycles, lireExercicesPerso, lirePlanEnCours, lireSallesPerso, lireSeancePlanifiee } from '../donnees/plan.ts'
 import type { Profil } from '../donnees/profil.ts'
-import { surDonneesChangees, surEcriture } from '../donnees/stockage.ts'
+import { lireTous, surDonneesChangees, surEcriture } from '../donnees/stockage.ts'
 import { toutesLesFiches } from '../regles/index.ts'
 import { MisesEnGarde } from './MisesEnGarde.tsx'
 import { jourEnLettres, type PlanDeCycle } from './plan/frise.outils.ts'
 import { lirePlansDeLaFrise } from './plan/frise.donnees.ts'
 import { LegendeSeances } from './plan/LegendePlan.tsx'
 import { majuscule } from './Aujourdhui.outils.ts'
-import { actionsDesJours, chargesParSemaine, groupesParSemaine, libelleMode, phraseRegularite, phraseResume, resumeDeLaSemaine } from './Progression.outils.ts'
+import { actionsDesJours, chargesParSemaine, etendueDeLaFrise, groupesParSemaine, libelleMode, phraseRegularite, phraseResume, resumeDeLaSemaine } from './Progression.outils.ts'
+import { GraphiqueBlocs } from './progression/GraphiqueBlocs.tsx'
+import { GraphiqueTests } from './progression/GraphiqueTests.tsx'
 import { RenseignerSeance } from './RenseignerSeance.tsx'
 import { seancesARenseigner, statutsDesSeances } from './RenseignerSeance.outils.ts'
 import { useRetourSysteme } from '../miseEnPage/retour.ts'
@@ -34,18 +36,23 @@ interface Donnees {
   seances: SeanceRealisee[]
   planifiees: SeancePlanifiee[] | null // null = pas de cycle en cours
   exercicesPerso: ExercicePerso[]
-  plans: PlanDeCycle[] // les cycles de la frise ; vide = pas de frise
+  plans: PlanDeCycle[] // tous les cycles, passés et à venir, pour la frise
+  cycles: Cycle[]
+  resultats: ResultatTest[]
+  sallesPerso: SallePerso[]
 }
 
-// Espace Progression : la frise et la charge de chaque semaine, le résumé, « Renseigner une séance » (U-02), puis les
-// séances rangées par date. Toucher une séance, ou sa case sur la frise, rouvre son débrief.
+// Espace Progression (H46) : la frise de tout l'historique et de la suite, avec la charge de chaque semaine ; le résumé et
+// « Renseigner une séance » (U-02) ; les graphiques des tests et des blocs ; puis les séances rangées par date. Toucher une séance, ou sa case sur la frise, rouvre son débrief.
 // `renseigner` : une demande venue d'un autre écran ouvre U-02 déjà préremplie.
-export function Progression({ profil, onOuvrir, renseigner, onDemandeConsommee }: {
+export function Progression({ profil, onOuvrir, renseigner, onDemandeConsommee, onOuvrirTests }: {
   profil: Profil
   onOuvrir: (id: string) => void
   renseigner?: { seancePlanifieeId?: string; date?: DateISO }
   /** La demande est suivie : on l’oublie. */
   onDemandeConsommee?: () => void
+  /** Ouvrir « Mes tests ». */
+  onOuvrirTests: () => void
 }) {
   const aujourdhui = useAujourdhui()
   const [donnees, setDonnees] = useState<Donnees | null>(null)
@@ -60,9 +67,14 @@ export function Progression({ profil, onOuvrir, renseigner, onDemandeConsommee }
   const [famille, setFamille] = useState<FamilleSeance | null>(null)
 
   const lire = useCallback(() => {
-    return Promise.all([lireSeances(), lirePlanEnCours(aujourdhui), lireExercicesPerso(), lirePlansDeLaFrise(aujourdhui)])
-      .then(([seances, plan, exercicesPerso, plans]) => { setDonnees({ seances, planifiees: plan?.seances ?? null, exercicesPerso, plans }); setEchec(false) })
+    return Promise.all([lireSeances(), lirePlanEnCours(aujourdhui), lireExercicesPerso(), lirePlansDeLaFrise(aujourdhui),
+      lireCycles(), lireTous<ResultatTest>('resultatsTests'), lireSallesPerso()])
+      .then(([seances, plan, exercicesPerso, plans, cycles, resultats, sallesPerso]) => {
+        setDonnees({ seances, planifiees: plan?.seances ?? null, exercicesPerso, plans, cycles, resultats, sallesPerso })
+        setEchec(false)
+      })
   }, [aujourdhui])
+  const etendue = useMemo(() => (donnees ? etendueDeLaFrise(donnees.plans, donnees.seances, aujourdhui) : null), [donnees, aujourdhui])
   useEffect(() => { lire().catch(() => setEchec(true)) }, [lire])
   // Des séances arrivées d'un autre appareil, ou écrites ici : on relit.
   useEffect(() => {
@@ -150,7 +162,7 @@ export function Progression({ profil, onOuvrir, renseigner, onDemandeConsommee }
   }
 
   return (
-    <main className={`ecran serre progression${plans.length > 0 ? ' avec-frise' : ''}`} aria-busy={donnees === null && !echec}>
+    <main className={`ecran serre progression${etendue ? ' avec-frise' : ''}`} aria-busy={donnees === null && !echec}>
       <header className="entete-page">
         <p className="mention">{majuscule(jourEnLettres(aujourdhui))}</p>
         <h1 className="titre moyen">Progression</h1>
@@ -166,18 +178,18 @@ export function Progression({ profil, onOuvrir, renseigner, onDemandeConsommee }
         </div>
       ) : (
         <>
-          {plans.length > 0 && (
+          {etendue && (
             <div className="progression-frise">
               <Frise
                 plans={plans} realisees={donnees.seances} aujourdhui={aujourdhui} famille={famille}
-                joursActifs={new Set(actions.keys())} charges={chargesParSemaine(donnees.seances)} onJour={toucherJour}
+                etendue={etendue} titre="Calendrier" joursActifs={new Set(actions.keys())} charges={chargesParSemaine(donnees.seances)} onJour={toucherJour}
               />
               <p className="texte-3">Sous les jours, la charge de chaque semaine : l’effort ressenti multiplié par la durée en minutes.</p>
               <LegendeSeances plans={plans} famille={famille} onFamille={setFamille} />
             </div>
           )}
           <div className="progression-corps">
-            <div className="pile">
+            <div className="pile progression-resume">
               <div className="resume-semaine">
                 <p className="texte-2">{resume && phraseResume(resume)}</p>
                 {regularite && <p className="texte-3">{regularite}</p>}
@@ -188,10 +200,17 @@ export function Progression({ profil, onOuvrir, renseigner, onDemandeConsommee }
               </button>
               {vide && <p className="texte-2">Aucune séance enregistrée pour l’instant. Termine une séance, ou renseigne une séance faite sans l’app.</p>}
             </div>
+            {(!vide || donnees.resultats.length > 0) && (
+              <div className="progression-graphiques">
+                <GraphiqueTests cycles={donnees.cycles} resultats={donnees.resultats} aujourdhui={aujourdhui} onOuvrirTests={onOuvrirTests} />
+                <GraphiqueBlocs seances={donnees.seances} sallesPerso={donnees.sallesPerso} salleHabituelleId={profil.salleHabituelleId} aujourdhui={aujourdhui} />
+              </div>
+            )}
             <div className="progression-liste">
+              {!vide && <h2 className="sous-titre">Tes séances</h2>}
               {visibles.map((groupe) => (
                 <section key={groupe.lundi} className="pile">
-                  <h2 className="mention">Semaine du {en1er(jourMois.format(enDate(groupe.lundi)))} · charge{'\u00a0'}{nombre.format(groupe.charge)}</h2>
+                  <h3 className="mention">Semaine du {en1er(jourMois.format(enDate(groupe.lundi)))} · charge{'\u00a0'}{nombre.format(groupe.charge)}</h3>
                   <div>
                     {groupe.seances.map((s) => (
                       <button key={s.id} className="ligne haute" onClick={() => onOuvrir(s.id)}>

@@ -1,0 +1,10 @@
+/* Se déplacer dans le temps : un titre à gauche, « ‹ Aujourd'hui › » à droite. Sert à la frise de Progression et aux
+   graphiques. Variables de index.css uniquement (R-10). */
+.tete-temps { display: flex; align-items: center; justify-content: space-between; gap: var(--espace-3); min-height: 48px; }
+.tete-temps h2 { min-width: 0; }
+/* La dernière flèche s'aligne sur le bord de la page par son dessin, pas par sa zone tactile. */
+.fleches-temps { margin-right: -14px; display: flex; flex: none; align-items: center; }
+.fleches-temps button { min-width: 48px; min-height: 48px; display: inline-flex; align-items: center; justify-content: center; }
+.fleches-temps .aujourdhui { padding: 0 var(--espace-1); font-size: 14px; font-weight: 600; text-decoration: underline; text-underline-offset: 4px; }
+.fleches-temps [aria-disabled='true'] { color: var(--filet); cursor: default; }
+@media (hover: hover) { .fleches-temps button:not([aria-disabled='true']):hover { background: var(--surface-creuse); border-radius: var(--rayon-controle); } }

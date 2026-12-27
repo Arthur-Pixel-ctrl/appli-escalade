@@ -3,10 +3,12 @@ import '../styles/frise.css'
 import type { DateISO, SemainePlan, SeanceRealisee } from '../donnees/modele.ts'
 import { ajouterJours, debutPhase, finCycle } from '../donnees/plan.ts'
 import { en1er, ETIQUETTES_ACCENT } from '../ecrans/plan/Plan.outils.ts'
-import { colonnesDeLaFrise, couleurDuCycle, libelleCase, ligneDeLaCase, moisDeLaFrise, moisFonce, seancesLibresParJour, seancesParJour, type PlanDeCycle } from '../ecrans/plan/frise.outils.ts'
+import { colonnesDeLaFrise, couleurDuCycle, libelleCase, ligneDeLaCase, moisDeLaFrise, moisFonce, seancesLibresParJour, seancesParJour, type Etendue, type PlanDeCycle } from '../ecrans/plan/frise.outils.ts'
 import { joursEntre } from '../regles/base.ts'
 import { classeSeance, familleDe, type FamilleSeance } from './couleursSeance.ts'
+import { FlechesTemps } from './FlechesTemps.tsx'
 import { Icone } from './Icone.tsx'
+import { useDefilement } from './useDefilement.ts'
 
 const INITIALES = ['L', 'M', 'M', 'J', 'V', 'S', 'D']
 const NOMS_COURTS: Partial<Record<string, string>> = { traction_gainage: 'Traction' }
@@ -17,7 +19,7 @@ const TYPES: Record<SemainePlan['type'], string> = { charge: '', allegee: ', all
 // La frise du plan : tout le calendrier sur une ligne qui défile. En haut les mois et les semaines ; une case par jour,
 // de la couleur de sa séance ; dessous, les phases puis les cycles. Le même composant sert au Plan et à Progression.
 // Elle ne modifie rien : toucher une case, une semaine, une phase ou un cycle prévient l'écran.
-export function Frise({ plans, realisees, aujourdhui, jourOuvert, semaineOuverte, phaseOuverte, famille = null, joursPossibles, joursActifs, charges, onJour, onSemaine, onPhase, onCycle }: {
+export function Frise({ plans, realisees, aujourdhui, jourOuvert, semaineOuverte, phaseOuverte, famille = null, joursPossibles, joursActifs, charges, etendue, titre, onJour, onSemaine, onPhase, onCycle }: {
   plans: PlanDeCycle[] // dans l'ordre des dates (`cyclesDeLaFrise`)
   realisees: SeanceRealisee[]
   aujourdhui: DateISO
@@ -32,13 +34,17 @@ export function Frise({ plans, realisees, aujourdhui, jourOuvert, semaineOuverte
   joursActifs?: ReadonlySet<DateISO>
   /** Lundi → charge de la semaine : une barre sous les cases. */
   charges?: ReadonlyMap<DateISO, number>
+  /** Le calendrier continue avant et après les cycles, avec des flèches pour s'y déplacer (Progression). */
+  etendue?: Etendue
+  /** Le titre à gauche des flèches. */
+  titre?: string
   onJour: (date: DateISO) => void
   /** Sans `onSemaine`, `onPhase` ou `onCycle`, l'élément est du texte et non un bouton. */
   onSemaine?: (cycleId: string, numero: number) => void
   onPhase?: (cycleId: string, ordre: 1 | 2 | 3) => void
   onCycle?: (cycleId: string) => void
 }) {
-  const colonnes = useMemo(() => colonnesDeLaFrise(plans.map((p) => p.cycle)), [plans])
+  const colonnes = useMemo(() => colonnesDeLaFrise(plans.map((p) => p.cycle), etendue), [plans, etendue])
   const mois = useMemo(() => moisDeLaFrise(colonnes), [colonnes])
   const parJour = useMemo(() => seancesParJour(plans, realisees, aujourdhui), [plans, realisees, aujourdhui])
   const libres = useMemo(() => seancesLibresParJour(plans, realisees, aujourdhui), [plans, realisees, aujourdhui])
@@ -48,7 +54,10 @@ export function Frise({ plans, realisees, aujourdhui, jourOuvert, semaineOuverte
   const debut = colonnes[0]?.lundi ?? aujourdhui
   const colonneDe = (date: DateISO) => Math.floor(joursEntre(debut, date) / 7)
   // Une seule case reçoit la tabulation ; les flèches vont d'un jour à l'autre (sinon, 250 arrêts au clavier).
-  const dansLaFrise = (date: DateISO | undefined) => date !== undefined && colonnes[colonneDe(date)]?.cycleId !== undefined
+  const dansLaFrise = (date: DateISO | undefined) => {
+    const colonne = date === undefined ? undefined : colonnes[colonneDe(date)]
+    return colonne !== undefined && (etendue !== undefined || colonne.cycleId !== undefined)
+  }
   const jourAuClavier = [joursPossibles?.[0], jourOuvert, aujourdhui].find(dansLaFrise) ?? debut
 
   // La semaine qui compte (ouverte, ou celle du jour) est visible dès l'affichage, avec un peu de passé à sa gauche.
@@ -67,6 +76,10 @@ export function Frise({ plans, realisees, aujourdhui, jourOuvert, semaineOuverte
     dejaPlacee.current = true
     if (gauche < zone.scrollLeft + pas || gauche > zone.scrollLeft + zone.clientWidth - 3 * pas) zone.scrollLeft = gauche - 3 * pas
   }, [colonneVisee, colonnes.length])
+
+  const { bords, avancer, montrer } = useDefilement(defilement, colonnes.length)
+  const pasDUneSemaine = () => (defilement.current?.scrollWidth ?? 0) / colonnes.length
+  const finDesCycles = plans.length > 0 ? colonneDe(finCycle(plans[plans.length - 1].cycle)) + 1 : 0
 
   const auClavier = (e: KeyboardEvent<HTMLElement>) => {
     const pas = { ArrowUp: -1, ArrowDown: 1, ArrowLeft: -7, ArrowRight: 7 }[e.key]
@@ -100,6 +113,12 @@ export function Frise({ plans, realisees, aujourdhui, jourOuvert, semaineOuverte
   return (
     <div className={`frise${joursPossibles ? ' deplacement' : ''}`} role="group" aria-label="Calendrier du plan"
       style={{ ['--nb-semaines' as string]: colonnes.length }}>
+      {titre && (
+        <div className="tete-temps">
+          <h2 className="sous-titre">{titre}</h2>
+          <FlechesTemps bords={bords} onAvancer={avancer} onAujourdhui={() => montrer((colonneDe(aujourdhui) + 0.5) * pasDUneSemaine())} />
+        </div>
+      )}
       <div className="frise-taille">
         <div className="frise-jours" aria-hidden="true">
           {INITIALES.map((initiale, i) => <span key={i} className={joursEntre(debut, aujourdhui) % 7 === i ? 'aujourdhui' : undefined}>{initiale}</span>)}
@@ -139,13 +158,14 @@ export function Frise({ plans, realisees, aujourdhui, jourOuvert, semaineOuverte
             <div className="frise-cases" onKeyDown={auClavier}>
               {colonnes.flatMap(({ lundi, cycleId }) => INITIALES.map((_, i) => {
                 const date = ajouterJours(lundi, i)
-                if (cycleId === undefined) return <span key={date} />
+                if (cycleId === undefined && !etendue) return <span key={date} />
                 const lignes = parJour.get(date) ?? []
                 const ligne = ligneDeLaCase(lignes)
                 const libre = libres.has(date)
                 const inactive = joursActifs !== undefined && !joursActifs.has(date)
                 const classes = ['frise-case', ligne ? `case-${ligne.statut} ${classeSeance(ligne.seance.qualite)}` : libre ? 'case-libre' : 'case-repos']
                 if (!ligne && !libre && moisFonce(date)) classes.push('mois-fonce')
+                if (cycleId === undefined) classes.push('hors-cycle')
                 if (inactive) classes.push('inactive')
                 if (lignes.length > 1) classes.push('double')
                 if (date === aujourdhui) classes.push('aujourdhui')
@@ -203,6 +223,10 @@ export function Frise({ plans, realisees, aujourdhui, jourOuvert, semaineOuverte
             </div>
 
             <div className="frise-cycles" onKeyDown={dansLaRangee}>
+              {/* La suite est vide : on le dit, plutôt que de laisser croire à un oubli. */}
+              {etendue && finDesCycles > 0 && finDesCycles < colonnes.length && (
+                <p className="frise-suite" style={{ gridColumn: `${finDesCycles + 1} / -1` }}>Rien de prévu après</p>
+              )}
               {plans.map(({ cycle }) => {
                 const nom = `${cycle.nom}${cycle.etat === 'brouillon' ? ', brouillon' : ''}`
                 return (

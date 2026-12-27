@@ -2,13 +2,17 @@
    variables de index.css uniquement. Les sélecteurs commencent par la classe de la page pour l'emporter
    sur les règles `.choix` du thème, quel que soit l'ordre des fichiers CSS. */
 
-/* La frise en tête, puis le résumé avec son bouton et la liste ; côte à côte à partir de 1 024 px. */
+/* La frise en tête, puis le résumé avec son bouton, les graphiques et la liste. À partir de 1 024 px, les graphiques
+   passent à droite, le résumé et la liste restent à gauche. */
 .progression-frise { display: flex; flex-direction: column; gap: var(--espace-2); min-width: 0; }
 .progression-corps { display: flex; flex-direction: column; gap: var(--espace-5); }
 .progression-liste { display: flex; flex-direction: column; gap: var(--espace-5); min-width: 0; }
+.progression-graphiques { display: flex; flex-direction: column; gap: var(--espace-6); min-width: 0; padding: var(--espace-3) 0; }
+.progression h3 { margin: 0; }
 @media (min-width: 1024px) {
   .espace.espace-progression:has(.avec-frise) { max-width: none; }
-  .progression.avec-frise .progression-corps { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: var(--espace-6); align-items: start; }
+  .progression.avec-frise .progression-corps { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); grid-template-rows: auto 1fr; gap: var(--espace-6); align-items: start; }
+  .progression.avec-frise .progression-graphiques { grid-column: 2; grid-row: 1 / span 2; }
 }
 
 /* Résumé de la semaine : un peu d'air avant l'action. */

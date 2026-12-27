@@ -1,8 +1,8 @@
 import type { SeanceRealisee } from '../donnees/base.ts'
 import { chargeSeance, lundiDe } from '../donnees/debrief.ts'
 import type { DateISO } from '../donnees/modele.ts'
-import { ajouterJours, remplacements } from '../donnees/plan.ts'
-import { ligneDeLaCase, seancesLibresParJour, seancesParJour, type PlanDeCycle } from './plan/frise.outils.ts'
+import { ajouterJours, finCycle, remplacements } from '../donnees/plan.ts'
+import { ligneDeLaCase, seancesLibresParJour, seancesParJour, type Etendue, type PlanDeCycle } from './plan/frise.outils.ts'
 
 // Fonctions pures de l'écran Progression : rien n'est stocké, tout se recalcule à l'affichage (R-8).
 
@@ -83,6 +83,24 @@ export function groupesParSemaine(realisees: SeanceRealisee[]): GroupeSemaine[] 
 /** La charge de chaque semaine, par son lundi : les barres sous la frise. */
 export function chargesParSemaine(realisees: SeanceRealisee[]): Map<DateISO, number> {
   return new Map(groupesParSemaine(realisees).map((g) => [g.lundi, g.charge]))
+}
+
+/** L'historique remonte à deux ans au plus : au-delà, la liste des séances suffit. */
+const JOURS_AVANT_MAX = 104 * 7
+/** Après le dernier cycle : assez pour voir que la suite reste à prévoir. */
+const JOURS_APRES = 6 * 7
+
+/**
+ * Ce que montre la frise de Progression (H46) : de la première séance faite (ou du premier cycle) à un peu après le dernier
+ * cycle prévu. `null` quand il n'y a encore ni cycle ni séance.
+ */
+export function etendueDeLaFrise(plans: PlanDeCycle[], realisees: SeanceRealisee[], aujourdhui: DateISO): Etendue | null {
+  const limite = ajouterJours(aujourdhui, -JOURS_AVANT_MAX)
+  const premiere = realisees.filter((s) => !s.supprimeLe && s.date >= limite && s.date <= aujourdhui).map((s) => s.date).sort()[0]
+  if (plans.length === 0 && premiere === undefined) return null
+  const debuts = [...plans.map((p) => p.cycle.debut), ...(premiere ? [premiere] : [])].sort()
+  const fins = [...plans.map((p) => finCycle(p.cycle)), aujourdhui].sort()
+  return { du: lundiDe(debuts[0]), au: ajouterJours(lundiDe(fins[fins.length - 1]), 6 + JOURS_APRES) }
 }
 
 /** Ce que fait une case de la frise dans Progression : revoir un débrief, ou renseigner la séance pas faite. */
