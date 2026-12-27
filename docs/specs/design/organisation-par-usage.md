@@ -169,7 +169,7 @@ Décisions liées :
 | Ordre | Libellé | Icône (`Icone`) | Ce qu’on y trouve | Action principale |
 |---|---|---|---|---|
 | 1 | **Plan** | `programme` (calendrier) | La frise, la séance du jour, la semaine ; page de séance ; page **Exercices** (la banque) ; entraîneur | Selon l’état (`refonte-frise.md` § 3) |
-| 2 | **Progression** | `bilans` (courbe) | La même frise avec la charge de chaque semaine, étendue à tout l’historique et à la suite (H46), séances faites, « Renseigner une séance », graphiques des tests et des blocs | « Renseigner une séance » |
+| 2 | **Progression** | `bilans` (courbe) | La même frise avec la charge de chaque semaine, étendue à tout l’historique et à la suite (H46), graphiques des tests et des blocs, séances faites | Aucune : on y regarde (H48) |
 | 3 | **Profil** | `profil` | Toi, douleurs déclarées, règles, entraîneur virtuel, compte, données | « Enregistrer le profil » (section ouverte) |
 
 - **Une seule page au lieu d’« Aujourd’hui » et « Plan »** (H26) : les deux montraient la même séance et le même
@@ -245,12 +245,9 @@ Un espace peut en ouvrir un autre à un endroit précis (une **demande**, `navig
 
 | Depuis | Demande | Effet |
 |---|---|---|
-| Plan, une séance pas faite | `{ espace: 'Progression', renseigner: { seancePlanifieeId } }` | U-02 prérempli avec cette séance, même d’un cycle ancien |
-| Plan, un jour de repos passé (7 jours au plus) | `{ espace: 'Progression', renseigner: { date } }` | U-02 sur une séance libre, à cette date |
 | Lignes « Compléter mon profil » | `{ espace: 'Profil' }` | Profil |
 
-Une demande sert **une seule fois** : elle est oubliée dès qu’elle a ouvert son écran, sinon le formulaire se rouvrirait au
-retour du débrief. Elle ne modifie jamais de donnée.
+Une demande ne modifie jamais de donnée. « Renseigner une séance » n’en est plus une : la page s’ouvre dans Plan (H48).
 
 ---
 
@@ -272,7 +269,7 @@ séances faites, de la date du jour et de la synchronisation ; rien n’est stoc
 |---|---|
 | Séance pas terminée (R-2) | Séance pas terminée · {nom} · commencée {quand} · Terminer et l’enregistrer · La reprendre · L’abandonner |
 | Abandonner une séance pas terminée | Abandonner cette séance ? · Rien ne sera enregistré. · Abandonner · Rester |
-| Séance gardée illisible | Une séance en cours n’a pas pu être reprise. Tu peux la renseigner dans Progression. |
+| Séance gardée illisible | Une séance en cours n’a pas pu être reprise. Pour la renseigner, touche son jour dans le calendrier, ou « Faire une séance libre ». |
 | Séance pas faite (statut `manquee`) | {Jour}, ta séance n’a pas eu lieu. Rien à rattraper : la suite du plan t’attend. · Je l’ai faite : la renseigner (H13) |
 | Invitation à créer un compte | Crée ton compte pour retrouver ton plan sur tous tes appareils |
 
@@ -294,11 +291,11 @@ O-xx restent valables comme références de contenu (`parcours-et-ecrans.md`).
 | **T-08, T-09, T-10, T-16** Séances | Faire | colonne de 480 px | colonne de 480 px centrée | tout | — | Reprise après fermeture : § 9.1 |
 | **T-11** Trois questions | Faire (fin) ; U-02 | prend la date de la séance pour une douleur précisée ; à partir de 600 px, colonne de 720 px et effort sur une ligne de 10 | titre et effort sur toute la largeur, peau et douleur côte à côte, « Enregistrer et voir le débrief » centré dessous (13/12) | les 3 questions | — | Réutilisé par U-02 |
 | **T-12** Débrief | Faire ; Progression | une séance sans étapes ni blocs n’affiche jamais « 0/0 » ; « Enregistrée sur cet appareil » ; à partir de 600 px, colonne de 720 px | deux colonnes (13/12) : la séance à gauche (chiffres clés, objectifs, étapes, blocs), « Ta semaine », « La suite » et « Terminer » à droite, qui reste à l’écran | chiffres clés, signal de douleur | — | — |
-| **T-13** Bilans | Progression | § 8.1 | § 8.1 | titre, résumé de la semaine, « Renseigner une séance », tests, blocs | séances faites (repliées, H47), puis semaines plus anciennes (« Voir les {n} semaines précédentes ») | = Progression, avec O-11 |
+| **T-13** Bilans | Progression | § 8.1 | § 8.1 | titre, frise, tests, blocs | séances faites (repliées, H47), puis semaines plus anciennes (« Voir les {n} semaines précédentes ») | = Progression, avec O-11 |
 | **T-14** Profil | Profil | § 10 | sommaire à gauche, sections à droite | titre, résumé du profil, douleurs déclarées | Mon profil, Règles, Entraîneur virtuel, Compte, À savoir et données | = Profil, avec O-12 |
 | **T-15** Mises en garde | transverse | page | idem | tout | — | — |
 | **U-01** Page Plan | Plan | une colonne | la frise sur toute la largeur, puis 7 et 5 colonnes | `refonte-frise.md` § 3 | étapes au-delà de 4 | Tient lieu de T-06, T-07, O-02 à O-05 |
-| **U-02** Renseigner une séance | Progression | page en 2 temps (§ 8.2) | idem, colonne de 640 px | temps 1 : séance, date, mode, durée | — | — |
+| **U-02** Renseigner une séance | Plan | page en 2 temps (§ 8.2) | idem, colonne de 640 px | temps 1 : séance, date, mode, durée | — | — |
 | **U-03** Page de séance du plan | Plan | page (§ 7.7) | idem | statut, nom, résumé, « Au programme », actions | « À savoir » ; version en groupe | — |
 | **U-04** Comment préparer ton cycle | Plan | 2 fiches de choix (§ 7.1) | idem, côte à côte | les deux chemins | — | Tient lieu d’état vide du Plan |
 | **U-05** Ajouter un exercice | Plan | feuille (§ 7.9) | idem | la page Exercices : carte, recherche, filtres, noms | — | = O-06, à droite de la séance sur large (H41) |
@@ -394,7 +391,7 @@ Actions (composant `ActionsSeance`, fonction pure `actionsDeSeance`) :
 | Sautée, jour pas passé | — | « Annuler le saut », « Modifier la séance », « Copier » |
 | Faite | « Revoir le débrief » | « Modifier la séance » (« La modifier ne change pas la séance enregistrée. »), « Copier » |
 | Remplacée aujourd’hui | — | « Faire quand même la séance prévue », « Déplacer », « Sauter cette séance », « Modifier la séance » |
-| Pas faite, ou remplacée un jour passé | — | « Je l’ai faite : la renseigner », « Modifier la séance », « Copier ». Jamais « Déplacer » ni « Sauter » (A3-6) |
+| Pas faite, ou remplacée un jour passé | — | « Modifier la séance », « Copier » ; « Je l’ai faite : la renseigner » est dans la fenêtre du jour (H48). Jamais « Déplacer » ni « Sauter » (A3-6) |
 | D’un cycle en brouillon | — | « Modifier », « Déplacer », « Copier », et « Revoir le débrief » si une séance faite la cite. Une séance de brouillon ne se lance pas (§ 7.12) |
 
 **Déplacer et Copier** se font sur la frise : la page revient au calendrier, les jours possibles sont entourés, et les mêmes
@@ -496,24 +493,20 @@ Les jours possibles et l’absence de rattrapage (C-05, A3-6) sont des fonctions
 ### 8.1 Progression (T-13 et O-11)
 
 Visible d’emblée : titre « Progression » ; la frise avec une barre de charge par semaine et ce que « charge » veut dire
-(`refonte-frise.md` § 4) ; résumé « Cette semaine : {f} séances · charge {c} », avec ou sans plan en
-cours, et dessous, si {r} vaut 2 ou plus, « {r} semaines d’affilée avec au moins une séance » (H13) ; action principale **« Renseigner une séance »**
-(sous le résumé, RU-01) ; les graphiques « Tes tests » et « Tes blocs » (H46) ; puis « Tes séances », **repliée à toutes les
+(`refonte-frise.md` § 4)  ;
+les graphiques « Tes tests » et « Tes blocs » (H46) ; puis « Tes séances », **repliée à toutes les
 largeurs** avec leur nombre (H47). Ouverte : les séances des 4 dernières semaines, groupées par semaine avec la charge en tête
 de groupe. Plus bas, s’il y en a : « Voir les {n} semaines précédentes » (« Voir la semaine précédente » s’il n’en reste
 qu’une ; bouton second, qui les ajoute à la suite). Les séances sont rangées **par date de séance**, puis par heure
 d’enregistrement ; chaque ligne montre la date de la séance (pas celle de l’enregistrement) et « seul » ou
 « en groupe ». Toucher une ligne ouvre le débrief. À partir de 1 024 px : la frise sur toute la largeur, puis
-deux colonnes égales, les tests à droite, le résumé, les blocs et la liste repliée à gauche.
+deux colonnes égales, les tests à droite, les blocs et la liste repliée à gauche.
 
-Comptes : « faites » = séances réalisées non supprimées dont la date est dans la semaine en cours (lundi à dimanche),
-avec ou sans plan ; « charge » = somme des charges des séances faites (`chargeSeance`) ; {r} = nombre de semaines
-consécutives (lundi à dimanche) qui ont au moins une séance réalisée, avec ou sans plan, en comptant la semaine en
-cours si elle en a une, sinon en partant de la semaine précédente (une semaine commencée ne casse rien). Calculé, jamais
-stocké (R-8). Aucun écran ne dit qu’une série s’est arrêtée.
+**On n’y fait que regarder (H48)** : ni résumé « Cette semaine » (Plan a déjà la semaine), ni « Renseigner une séance », ni lien
+vers « Mes tests ». Une case faite ouvre son débrief ; une case pas faite ne répond pas, elle se renseigne dans Plan.
+« Charge » = somme des charges des séances faites (`chargeSeance`), calculée, jamais stockée (R-8).
 
-**Pourquoi (H13)** : l’app optimise la régularité, pas l’obéissance au plan. Un ratio « faites sur prévues » fait d’une
-sortie imprévue ou d’une séance en groupe un échec ; le nombre de séances et la régularité montrent ce qui a été fait.
+**Pas de ratio « faites sur prévues » (H13)** : il ferait d’une sortie imprévue ou d’une séance en groupe un échec.
 
 **Statut « Remplacée » (H13)** : une séance du plan non faite et non sautée, dont le jour est passé, est « Remplacée »
 s’il existe une séance réalisée hors plan (sans `seancePlanifieeId`), non supprimée, datée du même jour ou du lendemain.
@@ -524,7 +517,7 @@ compte déjà, H5) et la page Plan ne la signale pas.
 ### 8.2 Renseigner une séance après coup (U-02)
 
 Pour une séance faite sans l’app (oubli, téléphone resté au vestiaire, séance chez soi notée le soir). Page de l’espace
-Progression, « ← Progression », en deux temps.
+Plan, « ← Plan », en deux temps ; « ← » et « Annuler » ramènent là d’où l’on vient (H48).
 
 **Temps 1 : « Quelle séance ? »** (titre `h1` « Renseigner une séance », aide « Pour une séance faite sans l’app. Elle
 compte dans ton plan et ta charge comme les autres. »)
@@ -562,8 +555,9 @@ Abandonner · Rester ».
 
 ### 8.3 Entrées vers U-02
 
-Progression (« Renseigner une séance », ou une case passée pas faite) ; dans Plan, une séance pas faite (« Je l’ai faite : la
-renseigner ») ou un jour de repos des 7 derniers jours (« Tu as grimpé ce jour-là ? »). Une séance du plan se renseigne comme
+Toutes dans **Plan** (H48). La fenêtre du jour : une séance pas faite ou celle du jour (« Je l’ai faite : la renseigner »), un jour de
+repos des 7 derniers jours (« Tu as grimpé ce jour-là ? »). La fenêtre « Séance libre » : « Je l’ai déjà faite : la renseigner ».
+Le rappel « ta séance n’a pas eu lieu », sous la séance du jour, y mène aussi. La page de séance ne le répète pas. Une séance du plan se renseigne comme
 elle était prévue, sans demander « seul ou en groupe » ; la question n’est posée que pour une séance libre. Une séance
 commencée dans l’app et interrompue se termine plutôt depuis « Séance pas terminée » (§ 9.1).
 

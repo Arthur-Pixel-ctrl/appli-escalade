@@ -69,6 +69,8 @@ Restent, sous la fiche et discrets : Forme du jour, rappel du bilan, séance pas
 
 ### La fenêtre « Séance libre »
 
+En bas, « Je l’ai déjà faite : la renseigner » ouvre « Renseigner une séance » à la date du jour (H48).
+
 Trois options au plus, chacune lance la séance en un toucher. La première suit l’habitude notée dans Profil.
 
 - **Seul** : un échauffement, puis tu notes tes blocs.
@@ -92,7 +94,7 @@ Une séance libre faite le jour même remplace **tout de suite** la séance pré
 
 ## 4. Progression et Profil
 
-- **Progression** : la même frise en tête, avec une barre de charge par semaine sous les cases. Une case faite ouvre son débrief, une case passée non faite ouvre « Renseigner », les autres ne répondent pas. Puis le résumé, « Renseigner une séance », la liste.
+- **Progression** : la même frise en tête, avec une barre de charge par semaine sous les cases. Une case faite ouvre son débrief, les autres ne répondent pas (H48). Puis les graphiques et la liste repliée.
 - **Séance libre sur la frise** : un jour sans séance prévue où l’on a grimpé a sa case, pleine, couleur encre. La légende le dit.
 - **Profil** : même en-tête et mêmes espacements que les deux autres pages ; rien d’autre ne change.
 

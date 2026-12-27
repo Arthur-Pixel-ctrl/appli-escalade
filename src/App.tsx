@@ -110,8 +110,6 @@ export default function App() {
   // Une saisie non enregistrée : on demande avant de quitter la page (RU-09).
   const [espaceEnAttente, setEspaceEnAttente] = useState<Espace | null>(null)
   const choisirEspace = (e: Espace) => { if (saisieEnCours()) setEspaceEnAttente(e); else ouvrirEspace(e) }
-  // « Renseigner cette séance » ne sert qu’une fois : sinon le formulaire se rouvrirait au retour du débrief.
-  const oublierDemande = useCallback(() => setDemande(null), [])
   const [vue, setVue] = useState<Vue>({ nom: 'espaces' })
   // undefined = lecture en cours ; null = pas encore de profil (premier lancement)
   const [profil, setProfil] = useState<TypeProfil | null | undefined>(undefined)
@@ -526,7 +524,6 @@ export default function App() {
       majPrete={majPrete}
       onLancer={(demandeLancement) => { if (seanceAProposer) setDemandeEnAttente(demandeLancement); else void lancer(demandeLancement) }}
       onAller={aller}
-      onDemandeConsommee={oublierDemande}
       onOuvrirSeance={(seanceId) => setVue({ nom: 'debrief', seanceId, relecture: true })}
       onEnregistrerProfil={async (p) => { await enregistrerProfil(p); setProfil(p) }}
       onMisesEnGarde={() => setVue({ nom: 'mises_en_garde' })}

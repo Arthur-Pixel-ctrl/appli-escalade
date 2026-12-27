@@ -34,7 +34,7 @@ import { ActionsSeance, type RetourSeance } from './ActionsSeance.tsx'
 // (refonte-semaine.md § 4 ; actions : organisation-par-usage.md § 7.7). « Modifier la séance » ouvre l'éditeur en page.
 export function PageSeance({
   seance, statut, marque, cycle, phases, origine, niveau, fiches, avertissements, conseils = [], aujourdhui, compteLie, realiseeId, retour,
-  onRetour, onLancer, onSeanceLibre, onCopier, onRevoirDebrief, onRenseigner, onDeplacer, onSauter, onAnnulerSaut, onModifier, onChangerSeance, onDecaler,
+  onRetour, onLancer, onSeanceLibre, onCopier, onRevoirDebrief, onDeplacer, onSauter, onAnnulerSaut, onModifier, onChangerSeance, onDecaler,
 }: {
   seance: SeancePlanifiee
   statut: StatutSeance
@@ -60,7 +60,6 @@ export function PageSeance({
   /** « Copier » : absent, le bouton n'existe pas. */
   onCopier?: () => void
   onRevoirDebrief: (realiseeId: string) => void
-  onRenseigner: () => void
   /** « Déplacer » : le choix du jour se fait sur la frise, comme « Copier ». */
   onDeplacer: () => void
   onSauter: () => void
@@ -216,7 +215,7 @@ export function PageSeance({
           seance={seance} statut={statut} niveau={niveau} aujourdhui={aujourdhui} compteLie={compteLie} principal brouillon={cycle.etat === 'brouillon'}
           {...(realiseeId !== undefined ? { realiseeId } : {})}
           retour={retour}
-          onLancer={onLancer} onSeanceLibre={onSeanceLibre} onRevoirDebrief={onRevoirDebrief} onRenseigner={onRenseigner}
+          onLancer={onLancer} onSeanceLibre={onSeanceLibre} onRevoirDebrief={onRevoirDebrief}
           onDeplacer={onDeplacer} onSauter={onSauter} onAnnulerSaut={onAnnulerSaut}
         />
         {/* Pour une séance faite, sa phrase (« La modifier ne change pas la séance enregistrée. ») est déjà en tête de page.

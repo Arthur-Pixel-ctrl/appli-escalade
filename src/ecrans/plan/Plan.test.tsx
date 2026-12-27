@@ -35,7 +35,7 @@ function rendre(cycle: Cycle | null) {
   }
   const rien = () => {}
   return renderToStaticMarkup(
-    <Plan profil={PROFIL_VIDE} onCompte={rien} onLancer={rien} onOuvrirDebrief={rien} onAller={rien} onOuvrirTests={() => {}} />,
+    <Plan profil={PROFIL_VIDE} onCompte={rien} onLancer={rien} onOuvrirDebrief={rien} onOuvrirTests={() => {}} />,
   )
 }
 // Une fenêtre de confirmation fermée est dans la page, mais pas à l'écran.

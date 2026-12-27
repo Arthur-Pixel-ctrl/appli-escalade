@@ -16,11 +16,10 @@ const enDate = (jour: DateISO) => new Date(`${jour}T12:00:00`)
  * les longueurs se comparent dans une ligne, jamais d'une ligne à l'autre. « ‹ › » passe d'un bilan à l'autre ;
  * toucher un test déplie sa courbe depuis le début.
  */
-export function GraphiqueTests({ cycles, resultats, aujourdhui, onOuvrirTests }: {
+export function GraphiqueTests({ cycles, resultats, aujourdhui }: {
   cycles: Cycle[]
   resultats: ResultatTest[]
   aujourdhui: DateISO
-  onOuvrirTests: () => void
 }) {
   const bilans = useMemo(() => bilansFaits(cycles, resultats, aujourdhui), [cycles, resultats, aujourdhui])
   const [choisi, setChoisi] = useState<number | null>(null) // null = le dernier bilan
@@ -60,7 +59,6 @@ export function GraphiqueTests({ cycles, resultats, aujourdhui, onOuvrirTests }:
           </ul>
         </>
       )}
-      <button type="button" className="bouton-discret lien-tests" onClick={onOuvrirTests}>Ouvrir mes tests</button>
     </section>
   )
 }

@@ -86,7 +86,7 @@ export const TEXTES_ACCUEIL = {
     reprendre: 'La reprendre',
     abandonner: 'L’abandonner',
     confirmation: { titre: 'Abandonner cette séance ?', texte: 'Rien ne sera enregistré.', action: 'Abandonner', rester: 'Rester' },
-    illisible: 'Une séance en cours n’a pas pu être reprise. Tu peux la renseigner dans Progression.',
+    illisible: 'Une séance en cours n’a pas pu être reprise. Pour la renseigner, touche son jour dans le calendrier, ou « Faire une séance libre ».',
   },
   boutons: {
     revoirDebrief: 'Revoir le débrief',

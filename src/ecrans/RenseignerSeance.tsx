@@ -113,7 +113,7 @@ export function RenseignerSeance({ profil, candidates, statuts, demandeeId, date
     setValide({ seance, mode, dureeMin: lue, nom, date, blocs: suivi.blocs })
   }
 
-  // Même fenêtre aux deux temps : bouton « ← Progression » ou retour du système.
+  // Même fenêtre aux deux temps : bouton « ← Plan » ou retour du système.
   const fenetreAbandon = (
     <Confirmation
       ouverte={confirmerAbandon}
@@ -164,7 +164,7 @@ export function RenseignerSeance({ profil, candidates, statuts, demandeeId, date
 
   return (
     <main className="ecran serre renseigner">
-      <EnTetePage origine="Progression" titre="Renseigner une séance" onRetour={() => (modifie ? setConfirmerAbandon(true) : onAnnuler())} />
+      <EnTetePage origine="Plan" titre="Renseigner une séance" onRetour={() => (modifie ? setConfirmerAbandon(true) : onAnnuler())} />
       <p className="texte-2">Pour une séance faite sans l’app. Elle compte dans ton plan et ta charge comme les autres.</p>
 
       <fieldset className="question">
