@@ -110,12 +110,14 @@ export const ligneDeLaCase = (lignes: LigneJour[]): LigneJour | undefined =>
 /**
  * Les jours sans séance prévue où l'on a quand même grimpé : une séance réalisée hors plan.
  * Une séance libre qui remplace une séance prévue est déjà montrée par la case « remplacée » : pas deux fois.
+ * Une séance faite pour un cycle supprimé depuis (H37) n'a plus de case : son jour la montre quand même.
  */
 export function seancesLibresParJour(plans: PlanDeCycle[], realisees: SeanceRealisee[], aujourdhui: DateISO): Map<DateISO, SeanceRealisee> {
   const prevus = new Set(plans.flatMap((p) => p.seances.map((s) => s.date)))
+  const idsPrevues = new Set(plans.flatMap((p) => p.seances.map((s) => s.id)))
   const remplacantes = new Set(plans.flatMap((p) => [...remplacements(p.seances, realisees, aujourdhui).values()].map((r) => r.id)))
   return new Map(realisees
-    .filter((r) => !r.supprimeLe && r.seancePlanifieeId === undefined && !prevus.has(r.date) && !remplacantes.has(r.id))
+    .filter((r) => !r.supprimeLe && (r.seancePlanifieeId === undefined || !idsPrevues.has(r.seancePlanifieeId)) && !prevus.has(r.date) && !remplacantes.has(r.id))
     .map((r) => [r.date, r]))
 }
 

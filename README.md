@@ -81,6 +81,9 @@ Phases 0 à 4 faites (fondations, construire son plan, suivre le plan). Phase **
 | COULEURS | Une seule palette (décision H33) : les types de séance et les cycles prennent les couleurs des blocs (`--bloc-*` dans `src/index.css`), traits fins foncés pour que le jaune se voie ; un test garde le thème et `src/donnees/salles.ts` d’accord ; relevé à 390, 768 et 1280 px | Fait |
 | TESTS | « Mes tests » en tableau (décision H34, `docs/specs/design/organisation-par-usage.md` § 7.10) : une ligne par test, une colonne par bilan, le résultat dans la case ; fenêtre d’un test avec consigne, chrono plein écran (5 s pour se placer), « − » et « + », comparaison au bilan d’avant, passage au suivant ; correction et effacement d’un résultat ; résumé avant « Terminer mon bilan » ; tests hors bilan ; le bilan de départ n’est plus proposé plus de 28 jours avant le cycle. Code : `src/ecrans/bilan/` ; relevé à 360, 390, 768 et 1280 px | Fait |
 | SANS-STOP | Bouton « Stop, ça fait mal » retiré du chrono et de toutes les séances (décision H35) : la douleur se déclare aux trois questions de fin, un « oui » ouvre les mises en garde avant le débrief ; une séance gardée par la version d’avant se reprend normalement | Fait |
+| CYCLE-JOURS | Nouveau cycle : on choisit ses jours de séance, un jour sur deux proposé ; la date de la première séance s’affiche (décision H36) | Fait |
+| CYCLE-GERER | « Valider le cycle » en tête de la page Plan, croix rouge pour supprimer tout cycle dans « Mes cycles » (H37) ; « Séance par séance » pour composer un cycle à la main (H38) ; séance de tests physiques proposée en début de cycle (H39) | Fait |
+| EDITEUR-GLISSER | « Modifier la séance » refaite : la page Exercices (carte, recherche, filtres) ouverte à droite sur grand écran, une case ou un nom se glisse dans la séance (H41), « Annuler » après chaque geste, réglages repliés dessous (H40) | Fait |
 
 ## Ouvrir l'app
 

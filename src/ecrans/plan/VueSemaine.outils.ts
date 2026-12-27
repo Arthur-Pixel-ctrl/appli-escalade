@@ -58,14 +58,23 @@ export function remplacerEtape(etapes: EtapeSeance[], index: number, nouvelle: E
   return etapes.map((e, i) => (i === index ? nouvelle : e))
 }
 
-/** Ajoute à la fin des étapes solo, ou au mini-bloc de la version groupe (créé « avant » s'il n'existe pas). */
-export function ajouterEtape(seance: SeancePlanifiee, etape: EtapeSeance, ou: 'solo' | 'minibloc'): SeancePlanifiee {
+/** L'étape `de` reposée à la place `vers`, comptée avant de la prendre (0 = en tête, longueur = à la fin). */
+export function deplacerEtape(etapes: EtapeSeance[], de: number, vers: number): EtapeSeance[] {
+  const reste = retirerDe(etapes, de)
+  return reste.toSpliced(vers > de ? vers - 1 : vers, 0, etapes[de])
+}
+
+/**
+ * Ajoute aux étapes solo, ou au mini-bloc de la version groupe (créé « avant » s'il n'existe pas).
+ * `position` : la place parmi les étapes ; absente, à la fin.
+ */
+export function ajouterEtape(seance: SeancePlanifiee, etape: EtapeSeance, ou: 'solo' | 'minibloc', position = Infinity): SeancePlanifiee {
+  const inserer = (etapes: EtapeSeance[]) => etapes.toSpliced(position, 0, { ...etape, id: idEtapeLibre(etapes, etape.id) })
   if (ou === 'minibloc' && seance.groupe) {
     const mini = seance.groupe.miniBloc ?? { moment: 'avant' as const, etapes: [] }
-    const etapes = [...mini.etapes, { ...etape, id: idEtapeLibre(mini.etapes, etape.id) }]
-    return { ...seance, groupe: { ...seance.groupe, miniBloc: { ...mini, etapes } } }
+    return { ...seance, groupe: { ...seance.groupe, miniBloc: { ...mini, etapes: inserer(mini.etapes) } } }
   }
-  return { ...seance, solo: { ...seance.solo, etapes: [...seance.solo.etapes, { ...etape, id: idEtapeLibre(seance.solo.etapes, etape.id) }] } }
+  return { ...seance, solo: { ...seance.solo, etapes: inserer(seance.solo.etapes) } }
 }
 
 // ——— Valeurs proposées (calculées, jamais stockées) ———

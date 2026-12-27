@@ -15,7 +15,7 @@ import { dureeVersionSolo } from '../donnees/niveaux.ts'
 import type { Profil } from '../donnees/profil.ts'
 import { ecrireAppareil, lireAppareil } from '../donnees/stockage.ts'
 import { itemsRouges, resumeDeSeance, toutesLesFiches } from '../regles/index.ts'
-import { bilanDuMoment, etatDuBilan, type TypeBilan } from './Bilan.outils.ts'
+import { bilanDuMoment, etatDuBilan, type PlacementTests, type TypeBilan } from './Bilan.outils.ts'
 import { etatAccueil, jourMois, TEXTES_ACCUEIL as T, type FicheSeanceGardee } from './accueil.outils.ts'
 import { dateDuPlanConnu, formaterDuree, majuscule, prochaineAVenir, seanceManquee } from './Aujourdhui.outils.ts'
 import { useAujourdhui } from '../miseEnPage/useAujourdhui.ts'
@@ -37,9 +37,15 @@ interface Props {
   onOuvrirDebrief: (realiseeId: string) => void
   /** Ouvre le bilan de départ ou de fin du cycle (H14). Absent : pas de rappel du bilan. */
   onOuvrirBilan?: (type: TypeBilan, cycle: Cycle) => void
+  /** La séance de tests déjà posée pour ce bilan (H39) : le rappel n'a plus rien à dire. */
+  testsPrevus?: (cycle: Cycle, type: TypeBilan) => SeancePlanifiee | undefined
+  /** Où poser les tests de départ, et la séance dont ils prendraient la place ; `null` : impossible. */
+  placerTests?: (cycle: Cycle) => PlacementTests | null
+  onPlacerTests?: (placement: PlacementTests) => void
   onRenseigner: (seancePlanifieeId: string) => void
   onVoirSeance: (seance: SeancePlanifiee) => void
-  onFinirCycle: () => void
+  /** Absent : le brouillon est déjà à l'écran, avec son bouton « Valider le cycle » (H37). */
+  onFinirCycle?: () => void
   /** « Préparer mon cycle » ou « le cycle suivant ». */
   onPreparer: () => void
   /** Ouvre la fenêtre « Séance libre » ; `seance` : la séance prévue qu'elle remplacerait. */
@@ -58,7 +64,7 @@ interface Props {
 // La séance du jour, en tête de la page Plan sous la frise : une fiche et un seul bouton principal
 // (refonte-frise.md § 3). La page porte déjà le titre et la date ; aucun avertissement du moteur ici.
 export function SeanceDuJour({
-  profil, onCompte, onLancer, onOuvrirDebrief, onOuvrirBilan, onRenseigner, onVoirSeance, onFinirCycle, onPreparer, onSeanceLibre,
+  profil, onCompte, onLancer, onOuvrirDebrief, onOuvrirBilan, testsPrevus, placerTests, onPlacerTests, onRenseigner, onVoirSeance, onFinirCycle, onPreparer, onSeanceLibre,
   seanceGardee, onTerminerSeanceGardee, onReprendreSeanceGardee, onAbandonnerSeanceGardee, reprisePerdue, discret = false,
 }: Props) {
   const session = useSession()
@@ -75,6 +81,7 @@ export function SeanceDuJour({
   const [invitationVisible, setInvitationVisible] = useState(!invitationMasquee)
   const [formeOuverte, setFormeOuverte] = useState(false)
   const [confirmeAbandon, setConfirmeAbandon] = useState(false)
+  const [placement, setPlacement] = useState<PlacementTests | null>(null)
   // « Plus tard » sur le rappel du bilan : masqué jusqu'au lendemain.
   const [bilanPlusTard, setBilanPlusTard] = useState<string | undefined>(undefined)
   useEffect(() => { lireAppareil<string>('bilanPlusTard').then(setBilanPlusTard).catch(() => {}) }, [])
@@ -101,11 +108,16 @@ export function SeanceDuJour({
   // Bilan de départ ou de fin (H14) : rappelé sans jamais bloquer.
   const cycleDuBilan = plan?.cycle ?? (etat.type === 'a_venir' || etat.type === 'termine' ? etat.cycle : null)
   const typeBilan = cycleDuBilan && onOuvrirBilan ? bilanDuMoment(cycleDuBilan, aujourdhui) : null
-  const bilanAFaire = cycleDuBilan && typeBilan && bilanPlusTard !== aujourdhui
+  const testsPoses = cycleDuBilan && typeBilan ? testsPrevus?.(cycleDuBilan, typeBilan) : undefined
+  const bilanAFaire = cycleDuBilan && typeBilan && !testsPoses && bilanPlusTard !== aujourdhui
     && !etatDuBilan(profil, cycleDuBilan, typeBilan, donnees.resultatsTests, realisees).termine
     ? { type: typeBilan, cycle: cycleDuBilan } : null
   const plusTard = () => { setBilanPlusTard(aujourdhui); void ecrireAppareil('bilanPlusTard', aujourdhui).catch(() => {}) }
   const ouvrirBilan = () => bilanAFaire && onOuvrirBilan?.(bilanAFaire.type, bilanAFaire.cycle)
+  const placementPossible = bilanAFaire?.type === 'depart' && onPlacerTests ? placerTests?.(bilanAFaire.cycle) ?? null : null
+  const placer = placementPossible && (
+    <button type="button" className="bouton centre" onClick={() => setPlacement(placementPossible)}><strong>{T.bilan.placer}</strong></button>
+  )
   // Avant le cycle, le bilan de départ est l'action principale : pas de second rappel en dessous.
   const bilanEnTete = etat.type === 'a_venir' && bilanAFaire !== null
 
@@ -216,7 +228,7 @@ export function SeanceDuJour({
           corps: (
             <>
               <p className="texte-2">{T.brouillon.phrase}</p>
-              <div className="pile">{principal(T.boutons.finirCycle, onFinirCycle)}{libre(false)}</div>
+              <div className="pile">{onFinirCycle && principal(T.boutons.finirCycle, onFinirCycle)}{libre(false)}</div>
             </>
           ),
         }
@@ -228,12 +240,14 @@ export function SeanceDuJour({
               <p className="texte-2">{T.bilan.avantLeCycle} {T.bilan.enDeuxFois}</p>
               <div className="pile">
                 {principal(T.bilan.faire, ouvrirBilan)}
+                {placer}
                 {libre(false)}
                 <button type="button" className="bouton-texte" onClick={plusTard}>Bilan : {T.bilan.plusTard.toLowerCase()}</button>
               </div>
             </>
           ) : (
             <>
+              {testsPoses && <p className="texte-2">{T.bilan.prevus(libelleDuJour(testsPoses.date))}</p>}
               <p className="texte-2">{T.aVenir.phrase}</p>
               {libre(true)}
             </>
@@ -317,6 +331,7 @@ export function SeanceDuJour({
         <div className="pile">
           <Avertissement niveau="information" titre={T.bilan[bilanAFaire.type].titre}>{T.bilan[bilanAFaire.type].phrase}</Avertissement>
           <button type="button" className="bouton centre" onClick={ouvrirBilan}><strong>{T.bilan.faire}</strong></button>
+          {placer}
           <button type="button" className="bouton-texte" onClick={plusTard}>{T.bilan.plusTard}</button>
         </div>
       )}
@@ -338,6 +353,14 @@ export function SeanceDuJour({
         <p className="mention">Plan à jour au {jourMois(jourLocal(new Date(dateDuPlanConnu(plan.cycle, plan.seances))))}</p>
       )}
 
+      {(placementPossible || placement) && <Confirmation
+        ouverte={placement !== null}
+        titre={T.bilan.confirmation.titre}
+        texte={placement ? T.bilan.confirmation.texte(libelleDuJour(placement.tests.date), placement.remplacee?.solo.nom) : ''}
+        libelleAction={T.bilan.confirmation.action}
+        onRester={() => setPlacement(null)}
+        onAction={() => { if (placement) onPlacerTests?.(placement); setPlacement(null) }}
+      />}
       {formeOuverte && <FormeDuJour date={aujourdhui} {...(formeDuJour ? { initiale: formeDuJour } : {})} onFini={() => setFormeOuverte(false)} />}
     </section>
   )

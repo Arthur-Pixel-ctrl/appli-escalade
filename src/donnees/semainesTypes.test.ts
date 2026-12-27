@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import type { AccentPhase } from './modele.ts'
 import type { JourSemaine } from './profil.ts'
 import { marqueursSeanceType, seanceTypeParId, type SeanceType } from './seancesTypes.ts'
-import { JOURS_CONSEILLES, accentsDeDepart, semaineType, type ChoixSeance } from './semainesTypes.ts'
+import { accentsDeDepart, semaineType, type ChoixSeance } from './semainesTypes.ts'
 
 const ACCENTS: AccentPhase[] = ['doigts', 'traction_gainage', 'puissance', 'resistance', 'endurance', 'technique']
 const NOMBRES = [2, 3, 4, 5] as const
@@ -12,6 +12,15 @@ const stDe = (id: string): SeanceType => {
   const st = seanceTypeParId(id)
   if (st === undefined) throw new Error(`Séance type introuvable : ${id}`)
   return st
+}
+
+// Les jours des semaines types de la synthèse (A.3.4 à A.3.7) : l'ordre des cases y garde 48 h entre deux efforts maximaux.
+// Sur les jours choisis par le grimpeur, c'est le générateur qui espace les séances (generateur.jours.test.ts).
+const JOURS_DE_REFERENCE: Record<2 | 3 | 4 | 5, JourSemaine[]> = {
+  2: ['mardi', 'samedi'],
+  3: ['mardi', 'jeudi', 'samedi'],
+  4: ['lundi', 'mardi', 'jeudi', 'samedi'],
+  5: ['lundi', 'mardi', 'jeudi', 'vendredi', 'samedi'],
 }
 
 const estMaximale = (c: ChoixSeance): boolean =>
@@ -43,11 +52,7 @@ describe('semaines types : nombre de cases', () => {
     }
   })
 
-  it('les jours conseillés comptent autant de jours que de séances', () => {
-    for (const n of NOMBRES) expect(JOURS_CONSEILLES[n]).toHaveLength(n)
-  })
-
-  it('à 5 séances, le vendredi (4e case) est la séance hors grimpe', () => {
+  it('à 5 séances, la 4e case est la séance hors grimpe', () => {
     const cinq = semaineType('doigts', 5)
     expect(cinq).toHaveLength(5)
     expect(cinq[3]).toEqual([{ seanceTypeId: 'ST-HOR-01' }])
@@ -59,7 +64,7 @@ describe('semaines types : espacement des séances maximales', () => {
   it.each(ACCENTS.flatMap((accent) => NOMBRES.map((n) => [accent, n] as const)))(
     '%s à %i séances : 48 h entre deux séances maximales',
     (accent, n) => {
-      const jours = JOURS_CONSEILLES[n]
+      const jours = JOURS_DE_REFERENCE[n]
       const cases = semaineType(accent, n)
       const indices = cases
         .map((cas, i) => ({ index: ORDRE_JOURS.indexOf(jours[i]!), maximale: cas.some(estMaximale) }))
@@ -143,7 +148,7 @@ describe('semaines types sans poutre (H11) et phase technique (H12)', () => {
         for (const poutre of [true, false]) {
           for (const discipline of ['bloc', 'voie'] as const) {
             for (const debutant of [true, false]) {
-              const jours = JOURS_CONSEILLES[n]
+              const jours = JOURS_DE_REFERENCE[n]
               const indices = semaineType(accent, n, { poutre, discipline, debutant })
                 .map((cas, i) => ({ index: ORDRE_JOURS.indexOf(jours[i]!), maximale: cas.some(estMaximale) }))
                 .filter((x) => x.maximale).map((x) => x.index)

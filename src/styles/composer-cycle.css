@@ -1,0 +1,14 @@
+/* « Séance par séance » (H38, R-10). Variables de index.css uniquement. */
+.composer { display: flex; flex-direction: column; gap: var(--espace-5); width: 100%; max-width: 720px; margin-inline: auto; }
+.composer .fenetre-tete h2, .composer .fenetre-tete p { margin: 0; }
+.composer .fenetre-tete h2:focus { outline: none; }
+/* Un jour habituel encore vide : c'est là qu'il reste quelque chose à choisir. */
+.composer .a-choisir .ligne-texte, .composer .a-choisir .ligne-ajouter { color: var(--accent); }
+/* Ce qui vient d'être fait garde sa place : la liste ne saute pas. */
+.composer-fait { display: flex; align-items: center; gap: var(--espace-3); min-height: 48px; margin-block: calc(-1 * var(--espace-3)); }
+.composer-fait p { margin: 0; min-width: 0; overflow-wrap: anywhere; }
+.composer-fait .bouton-texte { flex: none; width: auto; padding: 0 var(--espace-2); }
+/* Le bandeau d'un cycle en brouillon, en tête de la page Plan (H37). */
+.plan-brouillon { display: grid; gap: var(--espace-3); margin-bottom: var(--espace-3); }
+@media (min-width: 600px) { .plan-brouillon { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 640px; } }
+.plan-brouillon .bouton { min-height: 56px; }

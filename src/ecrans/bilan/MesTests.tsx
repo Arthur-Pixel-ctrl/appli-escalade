@@ -5,13 +5,13 @@ import { PastilleSeance } from '../../composants/PastilleSeance.tsx'
 import { jourLocal, type Brouillon } from '../../donnees/base.ts'
 import { protocoleParId } from '../../donnees/bibliotheque/index.ts'
 import type { Marqueur, Protocole } from '../../donnees/bibliotheque/types.ts'
-import type { Cycle, ResultatTest, SeanceRealisee } from '../../donnees/modele.ts'
+import type { Cycle, ResultatTest, SeancePlanifiee, SeanceRealisee } from '../../donnees/modele.ts'
 import { ajouterJours, lireCycles } from '../../donnees/plan.ts'
 import type { Profil } from '../../donnees/profil.ts'
 import { ecrire, lireTous, supprimer, surDonneesChangees, surEcriture } from '../../donnees/stockage.ts'
 import { profilVersVerif } from '../../regles/passerelles.ts'
 import { manquesPrerequis } from '../../regles/verifSeanceProfil.ts'
-import { avecUnite, NOM_BILAN, profilApresTractions, testRepere, type EtapeBilan, type TestRepere } from '../Bilan.outils.ts'
+import { avecUnite, NOM_BILAN, profilApresTractions, testRepere, testsPrevus, type EtapeBilan, type TestRepere } from '../Bilan.outils.ts'
 import { FenetreBilan, LegendeTests } from './FenetresBilan.tsx'
 import { FenetreTest, type VueTest } from './FenetreTest.tsx'
 import { TableauTests } from './TableauTests.tsx'
@@ -26,15 +26,15 @@ import '../../styles/bilan.css'
 // « Terminer mon bilan » mène aux trois questions, comme une séance : le bilan compte alors comme une séance dure
 // renseignée hors plan (H5), et la règle des 48 h voit ses tests maximaux.
 
-interface Donnees { cycles: Cycle[]; resultats: ResultatTest[]; realisees: SeanceRealisee[] }
+interface Donnees { cycles: Cycle[]; resultats: ResultatTest[]; realisees: SeanceRealisee[]; planifiees: SeancePlanifiee[] }
 
 /** Les cycles et les résultats enregistrés, relus après chaque écriture (y compris celles venues du serveur). */
 function useDonnees(): Donnees | undefined {
   const [donnees, setDonnees] = useState<Donnees>()
   useEffect(() => {
     let actif = true
-    const relire = () => void Promise.all([lireCycles(), lireTous<ResultatTest>('resultatsTests'), lireTous<SeanceRealisee>('seancesRealisees')])
-      .then(([cycles, resultats, realisees]) => { if (actif) setDonnees({ cycles, resultats, realisees }) }).catch(() => {})
+    const relire = () => void Promise.all([lireCycles(), lireTous<ResultatTest>('resultatsTests'), lireTous<SeanceRealisee>('seancesRealisees'), lireTous<SeancePlanifiee>('seancesPlanifiees')])
+      .then(([cycles, resultats, realisees, planifiees]) => { if (actif) setDonnees({ cycles, resultats, realisees, planifiees }) }).catch(() => {})
     relire()
     const arrets = [surEcriture(relire), surDonneesChangees(relire)]
     return () => { actif = false; arrets.forEach((a) => a()) }
@@ -90,10 +90,13 @@ export function MesTests({ profil, demande, onQuitter, onTerminer, onProfil }: {
   // La séance renseignée hors plan qui clôt le bilan : ses étapes, et les marqueurs des tests faits (48 h, quotas).
   const brouillon = (): Brouillon => {
     const etapes = etat?.etapes ?? []
+    // Le bilan avait sa séance dans le plan (H39) : elle devient « Faite ».
+    const prevue = colonnes[enCours].bilans.map((b) => testsPrevus(b.cycle, b.type, donnees.planifiees, donnees.realisees, aujourdhui)).find((s) => s !== undefined)
     return {
       mode: 'libre', nom: NOM_BILAN[bilanDeLaColonne(colonnes[enCours], aujourdhui).type], durete: 'dure', dureeMin: dureeDepuis(ouvertA),
       etapes: etapes.map((e) => ({ titre: e.titre, refId: e.ficheId, statut: reste(e) ? 'a_faire' as const : fait(e) ? 'faite' as const : 'passee' as const })),
       objectifs: [], blocs: [], marqueurs: [...new Set(etapes.filter(fait).flatMap((e) => protocoleParId(e.ficheId)?.marqueurs ?? []))] as Marqueur[],
+      ...(prevue ? { seancePlanifieeId: prevue.id, qualite: prevue.qualite } : {}),
       ...(profil.salleHabituelleId ? { salleId: profil.salleHabituelleId } : {}),
     }
   }

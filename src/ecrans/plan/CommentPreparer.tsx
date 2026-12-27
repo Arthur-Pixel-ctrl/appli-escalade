@@ -20,7 +20,7 @@ export function CommentPreparer({ onRetour, onChoisir, onExercices }: {
       <div className="preparer-chemins">
         <button type="button" className="bouton principal" onClick={() => onChoisir('sur_mesure')}>
           <strong>Sur mesure</strong>
-          <span>Tu réponds à quelques questions, puis l’app te propose un plan d’après ton profil. Tu peux aussi partir d’un cycle vide.</span>
+          <span>Tu réponds à quelques questions, puis l’app te propose un plan d’après ton profil. Tu peux aussi choisir tes séances une par une.</span>
         </button>
         <button type="button" id="plan-avec-entraineur" className="bouton" onClick={() => onChoisir('entraineur')}>
           <strong>Avec l’entraîneur</strong>

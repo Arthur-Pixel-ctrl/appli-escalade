@@ -213,8 +213,7 @@ Champ du profil : `Profil.lieux: LieuEntrainement[]`, avec `LieuEntrainement = '
 | Profil (lieux, prérequis, discipline, ancienneté, poutre) | profil enregistré | — |
 | Douleurs | douleurs déclarées | — |
 | Début, nom | fenêtre O-13 | lundi suivant, « Cycle de {mois} » |
-| Séances par semaine | O-13 (2 à 5) | `profil.seancesParSemaine` |
-| Jours | `profil.joursDisponibles` (vide : tous les jours libres) | jours conseillés (§ 2.4) |
+| Jours de séance, donc séances par semaine | O-13 : 2 à 5 jours choisis (H36) | `profil.joursDisponibles`, sinon un jour sur deux (§ 2.4) |
 | Accents des 3 phases | O-13, proposés par `accentsDeDepart(profil)` | tableau A.2 |
 | Niveau de détail | O-13 : le niveau affiché | présélection `niveauPropose(accents)` (§ 1.7) |
 | Semaine allégée et réduction | `Reglages.reglesSecurite` | active, 50 % |
@@ -226,7 +225,7 @@ Hors du générateur (choix de simplicité) : le mode « objectif daté » (l'af
 ### 2.4 Comment il choisit
 
 1. **Accents** (`accentsDeDepart`, A.2) : moins d'un an de pratique → technique, traction_gainage, endurance ; voie → technique, endurance, résistance (technique, doigts, résistance si la poutre est choisie) ; bloc → technique, puissance, résistance (technique, doigts, puissance si la poutre est choisie).
-2. **Jours** : si les jours disponibles contiennent les jours conseillés, on les prend ; sinon les `n` premiers jours disponibles de la semaine. Moins de jours que de séances : le plan en compte autant que de jours, et le dit. Jours conseillés : 2 → mardi, samedi ; 3 → mardi, jeudi, samedi ; 4 → lundi, mardi, jeudi, samedi ; 5 → lundi, mardi, jeudi, vendredi, samedi (A.3.4 à A.3.7).
+2. **Jours** (H36, 27/12) : exactement les jours choisis à la création du cycle. Proposés : ceux du profil, sinon 2 → lundi, jeudi ; 3 → lundi, mercredi, vendredi ; 4 → lundi, mercredi, vendredi, dimanche ; 5 → lundi, mardi, jeudi, vendredi, samedi (`src/donnees/joursSeance.ts`). Quand deux jours choisis se suivent, l'ordre des séances évite deux efforts maximaux de suite si c'est possible. Les jours écrits dans les tableaux ci-dessous donnent l'ordre des séances, plus leur jour.
 3. **Une séance par jour**, prise dans le tableau ci-dessous : pour chaque case, **la première séance type disponible** (§ 2.1) qui respecte les plafonds de la semaine avec les séances déjà choisies : le `maxParSemaine` de chaque fiche, et 1 séance de résistance en voie par semaine en profil bloc (2 en profil voie ; F2). Sinon la liste de secours du rôle de la case ; sinon aucune séance ce jour-là, et le générateur le dit.
 4. **Semaines 1 à 3** : mêmes séances (A1-7, un même protocole toute la phase). **Semaine 4** : allégée par `allegerSeance` si la semaine allégée est active (A4-3, A4-5, A6-9) : séries divisées par deux, minutes × (1 − réduction), blocs et cibles des objectifs de groupe divisés par deux, note « Semaine allégée : niveau flash plutôt que projet. » sur les étapes de bloc limite ; dureté et effort prévu inchangés. Les étapes d'échauffement gardent leur durée (F2, point 6 : échauffement complet avant un effort maximal) ; la semaine allégée reste donc un peu au-dessus de la cible, et W-10 le dit en information.
 5. **Vérification** : `verifierPlan` sur le résultat ; les avertissements sont rendus avec le plan, jamais cachés. Le cycle est créé en **brouillon** : ses séances n'apparaissent pas dans Aujourd'hui avant « Valider le cycle ».

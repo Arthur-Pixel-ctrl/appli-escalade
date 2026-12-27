@@ -38,7 +38,8 @@ function rendre(cycle: Cycle | null) {
     <Plan profil={PROFIL_VIDE} onCompte={rien} onLancer={rien} onOuvrirDebrief={rien} onAller={rien} onOuvrirTests={() => {}} />,
   )
 }
-const principaux = (html: string) => (html.match(/class="bouton principal/g) ?? []).length
+// Une fenêtre de confirmation fermée est dans la page, mais pas à l'écran.
+const principaux = (html: string) => (html.replace(/<dialog[\s\S]*?<\/dialog>/g, '').match(/class="bouton principal/g) ?? []).length
 
 describe('page Plan', () => {
   it('avec un cycle : la semaine en titre, la frise, la séance du jour, cette semaine et les outils', () => {
@@ -54,6 +55,13 @@ describe('page Plan', () => {
   })
   it('un brouillon le dit en tête', () => {
     expect(rendre({ ...EXEMPLE_CYCLE, etat: 'brouillon' })).toMatch(/<h1[^>]*>.*Brouillon.*<\/h1>/)
+  })
+  it('un brouillon se valide sur sa page, sans rien ouvrir (H37)', () => {
+    const html = rendre({ ...EXEMPLE_CYCLE, etat: 'brouillon' })
+    expect(html).toContain('class="bouton principal centre"><strong>Valider le cycle</strong>')
+    expect(html).toContain('Séance par séance')
+    expect(html).not.toContain('Finir mon cycle')
+    expect(rendre(EXEMPLE_CYCLE)).not.toContain('Valider le cycle')
   })
   it('sans cycle : ni frise ni « Réglages du cycle », « Préparer mon cycle » en action', () => {
     const html = rendre(null)

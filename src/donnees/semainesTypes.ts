@@ -1,10 +1,10 @@
 // Les semaines types du générateur : pour chaque accent de phase et chaque nombre de séances,
-// une « case » par jour, dans l'ordre de préférence. Le générateur (G-03) pioche dedans.
+// une « case » par séance, dans l'ordre de la semaine. Le générateur (G-03) pioche dedans.
 // Source : docs/specs/niveaux-de-detail.md, § 2.4 (tableau des choix) ; séances de seances-types.md, C.3.
 // Rien n'est calculé ici : seulement des données.
 
 import type { AccentPhase, PhilosophieCycle } from './modele.ts'
-import { poutreEffective, type JourSemaine, type Profil } from './profil.ts'
+import { poutreEffective, type Profil } from './profil.ts'
 
 /** Une séance type possible pour un jour, avec sa variante éventuelle (« entretien », « lestee »…). */
 export interface ChoixSeance {
@@ -19,15 +19,7 @@ type Case = ChoixSeance[]
 const ch = (seanceTypeId: string, variante?: string): ChoixSeance =>
   variante === undefined ? { seanceTypeId } : { seanceTypeId, variante }
 
-/** Les jours conseillés selon le nombre de séances (A.3.4 à A.3.7). */
-export const JOURS_CONSEILLES: Record<2 | 3 | 4 | 5, JourSemaine[]> = {
-  2: ['mardi', 'samedi'],
-  3: ['mardi', 'jeudi', 'samedi'],
-  4: ['lundi', 'mardi', 'jeudi', 'samedi'],
-  5: ['lundi', 'mardi', 'jeudi', 'vendredi', 'samedi'],
-}
-
-/** Le vendredi à 5 séances : une séance hors grimpe, jamais une séance dure. */
+/** La 4e séance d'une semaine à 5 séances : hors grimpe, jamais dure. */
 export const CASE_HORS_GRIMPE: Case = [ch('ST-HOR-01')]
 
 /** Séance de repli par rôle, quand une case ne peut pas être remplie. */
@@ -54,8 +46,8 @@ const TECHNIQUE_DEBUTANT: Record<2 | 3 | 4, Case[]> = {
   4: [[ch('ST-TRA-01')], [ch('ST-TEC-01')], [ch('ST-END-02')], [ch('ST-END-01')]],
 }
 
-// Recopié du tableau de niveaux-de-detail.md § 2.4. À 2 séances, le samedi peut porter une séance
-// nerveuse (rôle N) : mardi et samedi sont espacés de 4 jours (décision du gérant, 24/11).
+// Recopié du tableau de niveaux-de-detail.md § 2.4. À 2 séances, la seconde peut être nerveuse (rôle N) :
+// le générateur espace les séances dures selon les jours choisis (H36).
 export const SEMAINES_TYPES: Record<AccentPhase, Record<2 | 3 | 4, Case[]>> = {
   doigts: {
     2: [[ch('ST-DOI-02'), ch('ST-DOI-01')], [ch('ST-PUI-04'), ch('ST-END-02')]],
@@ -169,7 +161,7 @@ function sansPoutre(cas: Case): Case {
   return remplaces.filter((c, i) => remplaces.findIndex((x) => x.seanceTypeId === c.seanceTypeId && x.variante === c.variante) === i)
 }
 
-/** Les cases d'une semaine type pour un accent et un nombre de séances (5 : les 4 cases plus le vendredi hors grimpe). */
+/** Les cases d'une semaine type pour un accent et un nombre de séances (5 : les 4 cases plus une séance hors grimpe). */
 export function semaineType(
   accent: AccentPhase, n: 2 | 3 | 4 | 5, options: OptionsSemaine = { poutre: true, discipline: 'bloc' },
 ): Case[] {

@@ -673,6 +673,9 @@ Un seul Profil avec T-14 ; sections, ordre, replis sous 1 024 px et sommaire sur
 
 ### O-13 Nouveau cycle
 Fenêtre plein écran sous 600 px, centrée de 560 px au-dessus (`organisation-par-usage.md` § 7.2).
+- **Depuis le 27/12 (H36, H38, H39)**, les étapes et leurs textes sont dans `organisation-par-usage.md` § 7.2 : les jours de séance
+  remplacent le nombre de séances, les tests physiques peuvent prendre la première séance, « Choisir mes séances moi-même »
+  remplace « Commencer vide ».
 - **But** : poser le cadre du cycle et son niveau de détail, puis le remplir avec le générateur ou à la main.
 - **Ouverture** : les chemins « Avec l’entraîneur » et « Sur mesure » de U-04 (`organisation-par-usage.md` § 7.1) ;
   « Nouveau cycle » dans les réglages du cycle.
@@ -721,16 +724,13 @@ Fenêtre plein écran sous 600 px, centrée de 560 px au-dessus, comme O-13 (mê
   commencent plus tard) ; « Terminés » (validés et finis, ou arrêtés, le plus récent d’abord ; un cycle arrêté porte
   « arrêté le 3 févr. »).
   Une ligne par cycle : nom (lecture), dates « 14 déc. → 7 mars » et organisation (mention), « Affiché » sur le cycle
-  montré dans le Plan ; à droite, « Ouvrir » (bouton en ligne). Une ligne de brouillon a en plus « Supprimer » (bouton en
-  ligne, texte brique). Aucune action en résine dans cette fenêtre.
+  montré dans le Plan ; à droite, « Ouvrir » (bouton en ligne) et une croix rouge qui supprime le cycle (H37). Aucune action en résine dans cette fenêtre.
 - **Ouvrir** : ferme la fenêtre ; le cycle devient le cycle choisi du Plan (§ 7.3 de `organisation-par-usage.md`), dans
   la vue Cycle. Un cycle terminé ou arrêté s’ouvre comme les autres : il se lit et se modifie, rien n’est verrouillé (`cycleDuPlan` montre un cycle arrêté quand il est choisi, jamais de lui-même).
-- **Supprimer un brouillon** : confirmation (R-4, `Confirmation`, `danger`) : titre « Supprimer ce brouillon ? »,
-  texte « « {nom} » et ses séances prévues disparaîtront. Les séances que tu as déjà faites restent dans ton
+- **Supprimer un cycle**, validé ou non (H37) : confirmation (R-4, `Confirmation`, `danger`) : titre « Supprimer ce cycle ? »,
+  texte « « {nom} » et toutes ses séances prévues disparaîtront. Les séances que tu as déjà faites restent dans ton
   historique. » (aucun texte affiché ne nomme un appareil), actions « Supprimer » et « Garder ». Après la suppression, la fenêtre reste ouverte
   sur la liste à jour ; si c’était le cycle montré, le Plan revient à la règle de `cycleDuPlan`.
-- **Ce qui ne se supprime pas ici** : un cycle validé (en cours, à venir ou terminé). Il fait partie de l’historique des
-  bilans ; l’arrêter avant la fin reste une autre tâche.
 - **Données** : la suppression passe par `supprimer()` (suppression douce, synchronisée) pour le cycle, ses phases, ses
   séances planifiées et ses objectifs spécifiques ; les séances réalisées ne sont jamais touchées. Rien de calculable
   n’est stocké : les groupes se recalculent à l’ouverture.

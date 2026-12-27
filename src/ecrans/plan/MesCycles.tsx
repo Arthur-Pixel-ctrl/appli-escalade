@@ -1,16 +1,19 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import { Feuille } from '../../composants/Feuille.tsx'
 import { Confirmation } from '../../composants/Confirmation.tsx'
+import { Icone } from '../../composants/Icone.tsx'
 import type { Cycle, DateISO } from '../../donnees/modele.ts'
 import { COURT_PHILOSOPHIE } from '../philosophieChoix.ts'
 import { philosophieEffective } from '../../donnees/modele.ts'
-import { groupesDeCycles, type GroupeCycles, montreMesCyclesEnTete, phraseDatesCycle, phraseNombreDeCycles, nombreDeCycles } from './MesCycles.outils.ts'
+import {
+  confirmationSuppression, groupesDeCycles, type GroupeCycles, montreMesCyclesEnTete, phraseDatesCycle, phraseNombreDeCycles, nombreDeCycles,
+} from './MesCycles.outils.ts'
 import { phraseAutreCycle } from './Plan.outils.ts'
 import '../../styles/mes-cycles.css'
 
-// Fenêtre O-14 « Mes cycles » (M-3) : atteindre chaque cycle et supprimer un brouillon dont on ne veut plus.
+// Fenêtre O-14 « Mes cycles » (M-3) : atteindre chaque cycle et supprimer ceux dont on ne veut plus (H37).
 // Même forme que les autres fenêtres du plan : feuille avec sa croix (RU-10).
-// Aucune action en résine ici : « Ouvrir » et « Supprimer » sont des boutons en ligne.
+// Aucune action en résine ici : « Ouvrir » et la croix rouge de suppression sont des boutons en ligne.
 export function MesCycles({ cycles, aujourdhui, montreId, onOuvrir, onSupprimer, onFermer }: {
   cycles: Cycle[]
   aujourdhui: DateISO
@@ -30,6 +33,7 @@ export function MesCycles({ cycles, aujourdhui, montreId, onOuvrir, onSupprimer,
   useEffect(() => { if (retourFocus > 0) repere.current?.focus({ preventScroll: true }) }, [retourFocus])
 
   const groupes = groupesDeCycles(cycles, aujourdhui, montreId)
+  const question = aSupprimer && confirmationSuppression(aSupprimer, aujourdhui)
 
   const supprimer = async () => {
     if (!aSupprimer || enCours) return
@@ -52,15 +56,15 @@ export function MesCycles({ cycles, aujourdhui, montreId, onOuvrir, onSupprimer,
       <Feuille cote titre="Mes cycles" onFermer={onFermer}>
         <div className="mes-cycles pile-large">
           <p className="mention" ref={repere} tabIndex={-1}>{phraseNombreDeCycles(nombreDeCycles(cycles))}</p>
-          {echec && <p className="message-erreur" role="alert">Le brouillon n’a pas pu être supprimé. Réessaie.</p>}
+          {echec && <p className="message-erreur" role="alert">Le cycle n’a pas pu être supprimé. Réessaie.</p>}
 
           <ListeDesCycles groupes={groupes} idBase={idBase} onOuvrir={onOuvrir} onSupprimer={setASupprimer} />
         </div>
       </Feuille>
       <Confirmation
         ouverte={aSupprimer !== null}
-        titre="Supprimer ce brouillon ?"
-        texte={`« ${aSupprimer?.nom ?? ''} » et ses séances prévues disparaîtront. Les séances que tu as déjà faites restent dans ton historique.`}
+        titre={question?.titre ?? ''}
+        texte={question?.texte ?? ''}
         libelleAction="Supprimer"
         libelleRester="Garder"
         danger
@@ -118,9 +122,9 @@ export function ListeDesCycles({ groupes, idBase, onOuvrir, onSupprimer }: {
                 </div>
                 <div className="mes-cycles-actions">
                   <button type="button" className="bouton-texte" aria-label={`Ouvrir « ${cycle.nom} »`} onClick={() => onOuvrir(cycle.id)}>Ouvrir</button>
-                  {cycle.etat === 'brouillon' && (
-                    <button type="button" className="bouton-texte texte-danger" aria-label={`Supprimer « ${cycle.nom} »`} onClick={() => onSupprimer(cycle)}>Supprimer</button>
-                  )}
+                  <button type="button" className="croix-supprimer" aria-label={`Supprimer « ${cycle.nom} »`} onClick={() => onSupprimer(cycle)}>
+                    <Icone nom="fermer" taille={24} />
+                  </button>
                 </div>
               </li>
             ))}

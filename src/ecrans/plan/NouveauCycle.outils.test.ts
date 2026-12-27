@@ -1,5 +1,9 @@
 import { describe, expect, it } from 'vitest'
-import { accentsPreselectionnes, accentsSelonPoutre, estPremierCycle, ETAPES_CYCLE, philosophiePreselectionnee, nomPropose, phraseBandeauPlanPropose, rappelJours, rappelLieux, saisieModifiee, type SaisieCycle } from './NouveauCycle.outils.ts'
+import { PROFIL_VIDE } from '../../donnees/profil.ts'
+import {
+  accentsPreselectionnes, accentsSelonPoutre, erreurJours, estPremierCycle, ETAPES_CYCLE, joursPreselectionnes, nomPropose,
+  philosophiePreselectionnee, phraseBandeauPlanPropose, premiereSeance, profilSelonDemande, rappelLieux, saisieModifiee, type SaisieCycle,
+} from './NouveauCycle.outils.ts'
 
 describe('accentsPreselectionnes', () => {
   it('suit accentsDeDepart', () => {
@@ -33,7 +37,7 @@ describe('l’organisation du cycle dans le parcours (H15)', () => {
 
 describe('la poutre dans le parcours (H11)', () => {
   it('la question vient avant les phases, après l’organisation du cycle (H15)', () => {
-    expect(ETAPES_CYCLE).toEqual(['debut', 'seances', 'philosophie', 'poutre', 'phases', 'recap'])
+    expect(ETAPES_CYCLE).toEqual(['debut', 'jours', 'tests', 'philosophie', 'poutre', 'phases', 'recap'])
   })
   it('les phases proposées suivent le choix', () => {
     const bloc = { anneesPratique: 3, disciplinePrincipale: 'bloc' as const }
@@ -43,12 +47,38 @@ describe('la poutre dans le parcours (H11)', () => {
   })
 })
 
-describe('rappels du profil', () => {
-  it('range les jours dans l’ordre de la semaine', () => {
-    expect(rappelJours(['samedi', 'mardi'])).toBe('Jours disponibles : mardi, samedi.')
+describe('les jours de séance (H36)', () => {
+  it('sans jours au profil : un jour sur deux, à partir du lundi', () => {
+    expect(joursPreselectionnes(null)).toEqual(['lundi', 'mercredi', 'vendredi'])
+    expect(joursPreselectionnes({ seancesParSemaine: 4, joursDisponibles: [] })).toEqual(['lundi', 'mercredi', 'vendredi', 'dimanche'])
   })
+  it('les jours du profil sont repris ; s’il y en a trop, les mieux espacés', () => {
+    expect(joursPreselectionnes({ seancesParSemaine: 3, joursDisponibles: ['samedi', 'mardi', 'jeudi'] })).toEqual(['mardi', 'jeudi', 'samedi'])
+    expect(joursPreselectionnes({ seancesParSemaine: 2, joursDisponibles: ['mardi', 'mercredi', 'vendredi'] })).toEqual(['mardi', 'vendredi'])
+  })
+  it('un seul jour au profil ne fait pas un cycle : la proposition revient', () => {
+    expect(joursPreselectionnes({ seancesParSemaine: 3, joursDisponibles: ['mardi'] })).toEqual(['lundi', 'mercredi', 'vendredi'])
+  })
+  it('de 2 à 5 jours', () => {
+    expect(erreurJours(['lundi'])).toContain('au moins 2')
+    expect(erreurJours(['lundi', 'jeudi'])).toBe('')
+    expect(erreurJours(['lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi'])).toContain('5 jours au plus')
+  })
+  it('la première séance tombe le premier jour choisi', () => {
+    expect(premiereSeance('2026-12-28', ['vendredi', 'lundi'])).toEqual({ jour: 'lundi', date: '2026-12-28' })
+    expect(premiereSeance('2026-12-28', ['samedi', 'mardi'])).toEqual({ jour: 'mardi', date: '2026-12-29' })
+  })
+  it('le profil retient les jours et leur nombre, et ne change pas pour rien', () => {
+    const profil = { ...PROFIL_VIDE, seancesParSemaine: 3, joursDisponibles: ['mardi' as const] }
+    const suite = profilSelonDemande(profil, { jours: ['lundi', 'jeudi'] })
+    expect(suite).toEqual({ ...profil, seancesParSemaine: 2, joursDisponibles: ['lundi', 'jeudi'] })
+    expect(profilSelonDemande(suite, { jours: ['jeudi', 'lundi'] })).toBe(suite)
+    expect(profilSelonDemande(profil, {})).toBe(profil)
+  })
+})
+
+describe('rappels du profil', () => {
   it('dit quand rien n’est renseigné', () => {
-    expect(rappelJours([])).toContain('pas renseignés')
     expect(rappelLieux([])).toContain('salle de bloc')
     expect(rappelLieux(['maison', 'salle_voie'])).toBe('Lieux : maison, salle avec des voies.')
   })
@@ -63,7 +93,7 @@ describe('phraseBandeauPlanPropose', () => {
 
 describe('saisieModifiee', () => {
   const depart: SaisieCycle = {
-    nom: '', debut: '2026-12-14', seancesParSemaine: 3, accents: ['doigts', 'endurance', 'puissance'], niveauChoisi: null, poutre: false, philosophie: 'lineaire',
+    nom: '', debut: '2026-12-14', jours: ['lundi', 'mercredi', 'vendredi'], tests: true, accents: ['doigts', 'endurance', 'puissance'], niveauChoisi: null, poutre: false, philosophie: 'lineaire',
   }
   const avec = (changement: Partial<SaisieCycle>): SaisieCycle => ({ ...depart, accents: [...depart.accents], ...changement })
 
@@ -76,10 +106,11 @@ describe('saisieModifiee', () => {
   it('un nom fait seulement d’espaces : faux', () => {
     expect(saisieModifiee(depart, avec({ nom: '   ' }))).toBe(false)
   })
-  it('début, séances par semaine, accent, niveau choisi : chacun est une modification', () => {
+  it('début, jours, accent, niveau choisi : chacun est une modification', () => {
     expect(saisieModifiee(depart, avec({ debut: '2026-12-21' }))).toBe(true)
-    expect(saisieModifiee(depart, avec({ seancesParSemaine: 4 }))).toBe(true)
+    expect(saisieModifiee(depart, avec({ jours: ['lundi', 'mercredi', 'samedi'] }))).toBe(true)
     expect(saisieModifiee(depart, avec({ poutre: true }))).toBe(true)
+    expect(saisieModifiee(depart, avec({ tests: false }))).toBe(true)
     expect(saisieModifiee(depart, avec({ philosophie: 'accent_tournant' }))).toBe(true)
     expect(saisieModifiee(depart, avec({ accents: ['doigts', 'endurance', 'resistance'] }))).toBe(true)
     expect(saisieModifiee(depart, avec({ niveauChoisi: 'detaille' }))).toBe(true)

@@ -1,6 +1,8 @@
 import { useState, type KeyboardEvent } from 'react'
 import { FAMILLES, classeSeance, familleDe, type FamilleSeance } from '../../composants/couleursSeance.ts'
 import { Icone } from '../../composants/Icone.tsx'
+import type { Prise } from '../../composants/useGlisser.ts'
+import type { EntreeBibliotheque } from '../../donnees/bibliotheque/filtres.ts'
 import { jourEnLettres } from '../plan/frise.outils.ts'
 import { COLONNES, colonneDe, dessinDe, nomDeLigne, situationDe, type CaseExercice } from './carte.outils.ts'
 
@@ -11,13 +13,15 @@ export function PastilleExercice({ c }: { c: CaseExercice }) {
 
 // La carte des exercices : la même grammaire que la frise du plan. Une ligne par type, une colonne par durée, une case par
 // exercice. Elle ne modifie rien : toucher une case, un type ou une durée prévient l'écran.
-export function CarteExercices({ cases, visible, exerciceOuvert, familleOuverte, colonneOuverte, onExercice, onFamille, onColonne }: {
+export function CarteExercices({ cases, visible, exerciceOuvert, familleOuverte, colonneOuverte, prise, onExercice, onFamille, onColonne }: {
   cases: CaseExercice[] // dans l'ordre de la carte (`exercicesDeLaCarte`)
   /** Les cases hors du filtre ou de la fenêtre ouverte s'estompent, sans disparaître : la carte ne bouge pas. */
   visible: (c: CaseExercice) => boolean
   exerciceOuvert?: string
   familleOuverte?: FamilleSeance
   colonneOuverte?: number
+  /** À côté d'une séance ouverte (H41) : une case s'y glisse à la souris. Absent : la carte ouvre seulement. */
+  prise?: (entree: EntreeBibliotheque) => Prise
   onExercice: (id: string) => void
   onFamille: (famille: FamilleSeance) => void
   onColonne: (colonne: number) => void
@@ -69,7 +73,7 @@ export function CarteExercices({ cases, visible, exerciceOuvert, familleOuverte,
                 return (
                   <button key={id} type="button" className={classes} data-exercice={id} tabIndex={id === auClavier ? 0 : -1} aria-haspopup="dialog" title={nom}
                     aria-label={`${nom}, ${dureeMin} min, ${situationDe(c)}${c.prevuLe !== undefined ? `, prévu ${jourEnLettres(c.prevuLe)}` : ''}`}
-                    onFocus={() => setClavier(id)} onClick={() => onExercice(id)}>
+                    onFocus={() => setClavier(id)} onClick={() => onExercice(id)} {...prise?.(c.entree)}>
                     <PastilleExercice c={c} />
                   </button>
                 )

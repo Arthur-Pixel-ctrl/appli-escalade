@@ -33,9 +33,9 @@ describe('genererCycle : profil de référence, 3 séances, accent doigts', () =
   const plan = genererCycle(entrees())
   const phase1 = plan.seances.filter((s) => s.phaseId === plan.phases[0].id && s.semaine === 1)
 
-  it('phase 1 = ST-DOI-02, ST-TRA-02, ST-END-02 mardi, jeudi, samedi', () => {
+  it('phase 1 = ST-DOI-02, ST-TRA-02, ST-END-02 lundi, mercredi, vendredi', () => {
     expect(phase1.map((s) => s.seanceTypeId)).toEqual(['ST-DOI-02', 'ST-TRA-02', 'ST-END-02'])
-    expect(phase1.map((s) => jourDe(s.date))).toEqual(['mardi', 'jeudi', 'samedi'])
+    expect(phase1.map((s) => jourDe(s.date))).toEqual(['lundi', 'mercredi', 'vendredi'])
     expect(phase1[0].variante).toBeUndefined()
   })
 
@@ -71,8 +71,8 @@ describe('genererCycle : profil de référence, 3 séances, accent doigts', () =
   })
 
   it('les dates suivent le début du cycle (phase 2 = 28 jours plus tard)', () => {
-    expect(phase1[0].date).toBe('2026-12-01')
-    expect(plan.seances.find((s) => s.phaseId === plan.phases[1].id)!.date).toBe('2026-12-29')
+    expect(phase1[0].date).toBe('2026-11-30')
+    expect(plan.seances.find((s) => s.phaseId === plan.phases[1].id)!.date).toBe('2026-12-28')
   })
 })
 
@@ -186,9 +186,9 @@ describe('genererCycle : jours, niveaux et manques', () => {
     expect(plan.cycle.seancesParSemaine).toBe(2)
   })
 
-  it('jours disponibles sans les jours conseillés : les premiers jours disponibles', () => {
-    const plan = genererCycle(entrees({ profil: { ...PROFIL, joursDisponibles: ['mercredi', 'vendredi', 'dimanche', 'lundi'] } }))
-    expect(plan.seances.slice(0, 3).map((s) => jourDe(s.date))).toEqual(['lundi', 'mercredi', 'vendredi'])
+  it('jours disponibles sans les jours conseillés : les mieux espacés', () => {
+    const plan = genererCycle(entrees({ profil: { ...PROFIL, joursDisponibles: ['mardi', 'mercredi', 'jeudi', 'samedi'] } }))
+    expect(plan.seances.slice(0, 3).map((s) => jourDe(s.date))).toEqual(['mardi', 'jeudi', 'samedi'])
   })
 
   it('un début qui n\'est pas un lundi est repoussé au lundi suivant, et le dit', () => {

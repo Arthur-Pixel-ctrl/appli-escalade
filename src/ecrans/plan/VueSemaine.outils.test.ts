@@ -3,7 +3,7 @@ import type { SeancePlanifiee } from '../../donnees/modele.ts'
 import { SEANCES_TYPES } from '../../donnees/seancesTypes.ts'
 import { fichesDeLaBibliotheque, profilVersVerif } from '../../regles/index.ts'
 import { PROFIL_VIDE } from '../../donnees/profil.ts'
-import { ajouterEtape, choixSeancesTypes, copierSoloVersGroupe, duretePropose, effortParDefaut, etapeDepuisFiche, groupePasRempli, groupeVide, idEtapeLibre, monterOuDescendre, positionDeLaSemaine, qualiteProposee } from './VueSemaine.outils.ts'
+import { ajouterEtape, choixSeancesTypes, copierSoloVersGroupe, deplacerEtape, duretePropose, effortParDefaut, etapeDepuisFiche, groupePasRempli, groupeVide, idEtapeLibre, monterOuDescendre, positionDeLaSemaine, qualiteProposee } from './VueSemaine.outils.ts'
 import { nouvelleSeanceVide } from './VuePhase.outils.ts'
 
 const cycle = { id: 'c', debut: '2026-11-23' } as never
@@ -36,6 +36,20 @@ describe('étapes', () => {
     const e = etapeDepuisFiche('echauffement-general', [], [])!
     const s = ajouterEtape(ajouterEtape(vide(), e, 'solo'), e, 'solo')
     expect(new Set(s.solo.etapes.map((x) => x.id)).size).toBe(2)
+  })
+  it('glisser : l’étape se pose à la place visée, et ailleurs rien ne change (H40)', () => {
+    const e = etapeDepuisFiche('echauffement-general', [], [])!
+    const base = ajouterEtape(vide(), e, 'solo').solo.etapes[0]
+    const etapes = ['a', 'b', 'c'].map((id) => ({ ...base, id }))
+    const ids = (de: number, vers: number) => deplacerEtape(etapes, de, vers).map((e) => e.id).join('')
+    expect(ids(0, 3)).toBe('bca')
+    expect(ids(2, 0)).toBe('cab')
+    expect(ids(0, 2)).toBe('bac')
+    expect(ids(1, 1)).toBe('abc')
+    expect(ids(1, 2)).toBe('abc')
+    const s = { ...vide(), solo: { ...vide().solo, etapes } }
+    expect(ajouterEtape(s, { ...base, id: 'n' }, 'solo', 1).solo.etapes[1].id).not.toBe('b')
+    expect(ajouterEtape(s, { ...base, id: 'n' }, 'solo', 1).solo.etapes.map((e) => e.id).filter((i) => 'abc'.includes(i)).join('')).toBe('abc')
   })
   it('monte et descend sans sortir de la liste', () => {
     expect(monterOuDescendre([1, 2, 3], 0, -1)).toEqual([1, 2, 3])

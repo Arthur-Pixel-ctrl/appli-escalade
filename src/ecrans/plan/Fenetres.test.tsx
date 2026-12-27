@@ -24,7 +24,7 @@ const phase = (ordre: 1 | 2 | 3) => renderToStaticMarkup(
 const fenetreCycle = (etat: 'brouillon' | 'valide', champs: 'test15sSur25mm'[] = []) => renderToStaticMarkup(
   <FenetreCycle cycle={{ ...cycle, etat }} phases={phases} seances={seances} objectifs={[]} aujourdhui="2026-12-02"
     nombreDeCycles={2} champsNonRenseignes={champs} onFermer={rien} onChangerCycle={rien} onNiveau={rien}
-    onPhaseOuverte={rien} onObjectifs={rien} onMesCycles={rien} onNouveauCycle={rien} />)
+    onPhaseOuverte={rien} onSeanceParSeance={rien} onObjectifs={rien} onMesCycles={rien} onNouveauCycle={rien} />)
 
 const flechesMortes = (html: string) => [...html.matchAll(/aria-label="((?:Semaine|Phase) (?:précédente|suivante))" aria-disabled="true"/g)].map((m) => m[1])
 
