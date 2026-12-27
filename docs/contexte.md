@@ -20,7 +20,7 @@ Les spécifications (`docs/specs/`, `docs/architecture-v2.md`) ont été réécr
 
 **La frise est le centre de l’app** (H25, H26) : tout le calendrier sur une ligne, une case par jour, une couleur par type de séance et par cycle. On touche un jour, une semaine, une phase ou un cycle, et sa fenêtre s’ouvre.
 
-**Trois destinations, les mêmes partout** : **Plan** (l’app s’ouvre ici : la frise, la séance du jour, la semaine, Exercices, Entraîneur) · **Progression** (la même frise avec tout l’historique, la suite et la charge de chaque semaine ; « Renseigner une séance » ; les graphiques « Tes tests » et « Tes blocs », H46 ; les séances faites, repliées, H47) · **Profil** (toi, douleurs déclarées, règles, entraîneur, compte, données). Une séance prend tout l’écran, sans barre.
+**Trois destinations, les mêmes partout** : **Plan** (l’app s’ouvre ici : la frise, la séance du jour, la semaine, « Renseigner une séance », Exercices, Entraîneur) · **Progression** (la même frise avec tout l’historique, la suite et la charge de chaque semaine ; on y regarde, on n’y saisit rien, H48 ; les graphiques « Tes tests » et « Tes blocs », H46 ; les séances faites, repliées, H47) · **Profil** (toi, douleurs déclarées, règles, entraîneur, compte, données). Une séance prend tout l’écran, sans barre.
 
 **Mise en page** : sous 1 024 px, une colonne, des replis, des pages et des feuilles ; au-dessus, plusieurs colonnes, des fiches et des panneaux. Barre en bas sous 600 px, en haut au-dessus. Sur téléphone, moins d'informations à la fois, le reste replié avec ses nombres.
 

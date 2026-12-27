@@ -3,7 +3,7 @@ import { EXEMPLE_SEANCE_PLANIFIEE } from '../donnees/exemplesV2.ts'
 import type { SeancePlanifiee, SeanceRealisee } from '../donnees/modele.ts'
 import { marqueursVersionPlanifiee, type FicheVerif } from '../regles/index.ts'
 import {
-  brouillonRenseigne, choixParDefaut, datesPossibles, dureeParDefaut, lireDuree, modeParDefaut, seancesARenseigner,
+  brouillonRenseigne, candidatesAvec, choixParDefaut, datesPossibles, dureeParDefaut, lireDuree, modeParDefaut, seancesARenseigner,
 } from './RenseignerSeance.outils.ts'
 
 // Aujourd'hui : mercredi 2026-11-18.
@@ -37,6 +37,22 @@ describe('seancesARenseigner', () => {
     expect(ids).not.toContain('vieille')
     expect(ids).not.toContain('avenir')
     expect(ids).not.toContain('supprimee')
+  })
+})
+
+describe('candidatesAvec', () => {
+  const recente = prevue('recente', '2026-11-17')
+  const vieille = prevue('vieille', '2026-10-06')
+  const ids = (demandee?: string, faites: SeanceRealisee[] = []) =>
+    candidatesAvec([recente], [recente, vieille, prevue('avenir', '2026-11-19')], faites, AUJOURDHUI, demandee).map((s) => s.id)
+  it('ajoute la séance touchée quand elle a plus de 7 jours, une seule fois', () => {
+    expect(ids('vieille')).toEqual(['recente', 'vieille'])
+    expect(ids('recente')).toEqual(['recente'])
+    expect(ids()).toEqual(['recente'])
+  })
+  it('jamais une séance à venir ou déjà faite', () => {
+    expect(ids('avenir')).toEqual(['recente'])
+    expect(ids('vieille', [realisee('vieille')])).toEqual(['recente'])
   })
 })
 

@@ -28,7 +28,7 @@ function rendre(
     <PageSeance
       seance={seance} statut="aujourdhui" marque={null} cycle={{ ...cycle, etat }} phases={phases} origine="Semaine 1" niveau={niveauAffiche(seance, cycle)}
       fiches={fiches} avertissements={AUCUN_AVERTISSEMENT} {...(extra.avertissements ? { avertissements: extra.avertissements } : {})} aujourdhui="2026-12-02" compteLie={false} retour={null}
-      onRetour={rien} onLancer={rien} onSeanceLibre={rien} {...extra} onRevoirDebrief={rien} onRenseigner={rien} onDeplacer={rien} onSauter={rien} onAnnulerSaut={rien}
+      onRetour={rien} onLancer={rien} onSeanceLibre={rien} {...extra} onRevoirDebrief={rien} onDeplacer={rien} onSauter={rien} onAnnulerSaut={rien}
       onModifier={rien} onChangerSeance={rien} onDecaler={() => false}
     />,
   )

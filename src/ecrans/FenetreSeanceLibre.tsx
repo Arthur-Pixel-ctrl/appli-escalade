@@ -12,10 +12,12 @@ const OPTIONS = {
  * La fenêtre « Séance libre » : chaque option lance la séance en un toucher.
  * `seance` : la séance prévue qu'elle remplace ; absente, il n'y a rien à remplacer.
  */
-export function FenetreSeanceLibre({ seance, habituel, onLancer, onFermer }: {
+export function FenetreSeanceLibre({ seance, habituel, onLancer, onRenseigner, onFermer }: {
   seance?: SeancePlanifiee
   habituel: 'solo' | 'groupe'
   onLancer: (demande: DemandeLancement) => void
+  /** Elle est déjà faite, sans l'app : on la note au lieu de la lancer. */
+  onRenseigner: () => void
   onFermer: () => void
 }) {
   // La fenêtre se ferme avant de lancer : la séance ne doit pas la retrouver ouverte au retour.
@@ -38,7 +40,10 @@ export function FenetreSeanceLibre({ seance, habituel, onLancer, onFermer }: {
             : 'Elle sera notée dans ta progression.'}
         </p>
         {/* La première suit l'habitude notée dans Profil : c'est la seule en résine. */}
-        <div className="pile">{choix.map((c, i) => bouton(c, i === 0))}</div>
+        <div className="pile">
+          {choix.map((c, i) => bouton(c, i === 0))}
+          <button type="button" className="bouton-texte" onClick={() => { onFermer(); onRenseigner() }}>Je l’ai déjà faite : la renseigner</button>
+        </div>
         {/* À part : celle-ci ne remplace rien, la phrase du dessus ne la concerne pas. */}
         {seance?.groupe && (
           <div className="pile">

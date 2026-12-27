@@ -62,7 +62,7 @@ export interface ActionsPossibles {
 /**
  * Ce qu'on propose pour une séance selon son statut (organisation-par-usage.md § 7.7), à toutes les largeurs.
  * Une séance passée (pas faite, remplacée) ne se déplace ni ne se saute : rien à rattraper (A3-6). Elle se renseigne
- * si elle a été faite sans l'app (une séance remplacée aussi : la séance libre a pu être autre chose).
+ * si elle a été faite sans l'app (une séance remplacée aussi : la séance libre a pu être autre chose), comme celle du jour (H48).
  * Remplacée le jour même, elle reste à venir : on peut la faire, la déplacer ou la sauter.
  */
 export function actionsDeSeance(statut: StatutSeance, s: SeancePlanifiee, aujourdhui: DateISO, brouillon = false): ActionsPossibles {
@@ -79,7 +79,7 @@ export function actionsDeSeance(statut: StatutSeance, s: SeancePlanifiee, aujour
     sauter: aVenir,
     annulerSaut: statut === 'sautee' && s.date >= aujourdhui,
     revoirDebrief: statut === 'faite',
-    renseigner: statut === 'manquee' || statut === 'remplacee',
+    renseigner: statut === 'manquee' || statut === 'remplacee' || statut === 'aujourdhui',
   }
 }
 

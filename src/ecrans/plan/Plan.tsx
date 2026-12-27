@@ -46,6 +46,7 @@ import { nombreDeCycles } from './MesCycles.outils.ts'
 import { NouveauCycle } from './NouveauCycle.tsx'
 import { estPremierCycle, joursPreselectionnes } from './NouveauCycle.outils.ts'
 import { PageSeance } from './PageSeance.tsx'
+import { Renseigner, type ARenseigner } from './Renseigner.tsx'
 import { cycleAMontrer, semaineDuJour } from './Plan.outils.ts'
 import { marqueDeSeance } from './seances.outils.ts'
 import { libelleDuJour, phraseSeanceAjoutee, phraseSeanceDeplacee } from './semaine.outils.ts'
@@ -69,7 +70,6 @@ interface Props {
   onLancer: (demande: DemandeLancement) => void
   onOuvrirDebrief: (realiseeId: string) => void
   onOuvrirTests: (demande?: BilanDeCycle) => void
-  onAller: (demande: Demande) => void
   /** Ouvrir la page sur une semaine, une séance ou « Comment préparer » (demande d'un autre écran). */
   demande?: DemandePlan
   seanceGardee?: FicheSeanceGardee
@@ -84,7 +84,7 @@ const caseDuJour = (date: DateISO) => document.querySelector<HTMLElement>(`[data
 // La page Plan (refonte-frise.md § 3) : la frise, la séance du jour, cette semaine, les outils.
 // Toucher la frise ouvre une fenêtre ; une seule à la fois.
 export function Plan({
-  profil, retoursAccueil = 0, onEnregistrerProfil, onOuvrirProfil, onCompte, onLancer, onOuvrirDebrief, onOuvrirTests, onAller, demande,
+  profil, retoursAccueil = 0, onEnregistrerProfil, onOuvrirProfil, onCompte, onLancer, onOuvrirDebrief, onOuvrirTests, demande,
   seanceGardee, onTerminerSeanceGardee, onReprendreSeanceGardee, onAbandonnerSeanceGardee, reprisePerdue,
 }: Props) {
   const large = useEcranLarge()
@@ -111,6 +111,8 @@ export function Plan({
   const [pageSeance, setPageSeance] = useState<{ id: string; editeur: boolean } | null>(null)
   // « Séance par séance » (H38) : le cycle qu'on compose et la semaine montrée. La page Plan reste dessous, cachée.
   const [composition, setComposition] = useState<{ cycleId: string; numero: number } | null>(null)
+  // « Renseigner une séance » (U-02) : une page de plus au-dessus du Plan, qui reste dessous, caché (H48).
+  const [aRenseigner, setARenseigner] = useState<ARenseigner | null>(null)
   const [retour, setRetour] = useState<(RetourSeance & { seanceId: string }) | null>(null)
   const [annonce, setAnnonce] = useState('')
   // « Touche un jour… » : jusqu’à la première fenêtre ouverte sur cet appareil. `undefined` : pas encore lu.
@@ -226,6 +228,28 @@ export function Plan({
       const cible = element?.isConnected && element !== document.body ? element : date !== undefined ? caseDuJour(date) : null
       cible?.focus({ preventScroll: true })
     })
+  }
+  // ——— Renseigner une séance (H48) ———
+  // Depuis une fenêtre, l'endroit d'où l'on vient est déjà noté : c'est la case de la frise.
+  const renseigner = (d: ARenseigner) => {
+    if (fenetre === null && seanceLibre === null) origine.current = { element: document.activeElement as HTMLElement | null, defilement: zone()?.scrollTop ?? 0 }
+    setFenetre(null); setRetour(null); setAnnonce(''); setDeplacement(null); setARenseigner(d)
+    zone()?.scrollTo(0, 0)
+  }
+  const annulerRenseigner = () => {
+    const { element, defilement } = origine.current
+    setARenseigner(null)
+    requestAnimationFrame(() => {
+      zone()?.scrollTo(0, defilement)
+      const cible = element?.isConnected && element !== document.body ? element : document.querySelector<HTMLElement>('main:not([hidden]) h1')
+      cible?.focus({ preventScroll: true })
+    })
+  }
+  const ouvrirSeanceLibre = (seance?: SeancePlanifiee) => {
+    // Depuis une fenêtre ou la page d'une séance, l'endroit d'où l'on vient est déjà noté.
+    if (fenetre === null && pageSeance === null) origine.current = { element: document.activeElement as HTMLElement | null, defilement: zone()?.scrollTop ?? 0 }
+    setFenetre(null)
+    setSeanceLibre(seance ? { seance } : {})
   }
   const fermerApresRetrait = () => {
     setPageSeance(null)
@@ -414,7 +438,7 @@ export function Plan({
     retourFocus.current = undefined
     voirDemande.current = entraineurOuvert
     setPage('plan'); setNouveauCycle(false); setPageSeance(null); setComposition(null); setDeplacement(null)
-    setFenetre(null); setSeanceLibre(null); setRetour(null); setAnnonce(''); setFicheOuverteId(undefined)
+    setFenetre(null); setSeanceLibre(null); setARenseigner(null); setRetour(null); setAnnonce(''); setFicheOuverteId(undefined)
     setEntraineurOuvert(false); setVisee(null)
     void montrer('')
   }, [retoursAccueil, entraineurOuvert, montrer])
@@ -546,9 +570,8 @@ export function Plan({
         avertissements={avertissements} aujourdhui={aujourdhui} compteLie={compteLie}
         {...(realisee ? { realiseeId: realisee.id } : {})}
         retour={retour?.seanceId === seancePage.id ? retour : null}
-        onRetour={fermerPage} onLancer={lancerSeance} onSeanceLibre={() => setSeanceLibre({ seance: seancePage })}
+        onRetour={fermerPage} onLancer={lancerSeance} onSeanceLibre={() => ouvrirSeanceLibre(seancePage)}
         onRevoirDebrief={onOuvrirDebrief}
-        onRenseigner={() => onAller({ espace: 'Progression', renseigner: { seancePlanifieeId: seancePage.id } })}
         onDeplacer={() => surLaFrise('deplacer')} onSauter={() => sauter(seancePage.id)}
         onAnnulerSaut={() => annulerSaut(seancePage.id)}
         {...(copiable ? { onCopier: () => surLaFrise('copier') } : {})}
@@ -588,11 +611,11 @@ export function Plan({
             }}
             // La fenêtre se ferme avant de lancer : on ne doit pas la retrouver au retour.
             onLancer={(d) => { setFenetre(null); lancerSeance(d) }}
-            onSeanceLibre={(seance) => { setFenetre(null); setSeanceLibre({ seance }) }}
+            onSeanceLibre={ouvrirSeanceLibre}
             onRevoirDebrief={onOuvrirDebrief}
-            onRenseigner={(id) => onAller({ espace: 'Progression', renseigner: { seancePlanifieeId: id } })}
+            onRenseigner={(id) => renseigner({ seancePlanifieeId: id })}
             onDeplacer={(id) => { fermer(); setDeplacement({ id, geste: 'deplacer' }) }}
-            onRenseignerLibre={(date) => onAller({ espace: 'Progression', renseigner: { date } })}
+            onRenseignerLibre={(date) => renseigner({ date })}
             onAnnulerSaut={annulerSaut} onVoir={(id) => voirPage(id)}
           />
         )
@@ -659,6 +682,12 @@ export function Plan({
 
   return avecEntraineur(
     <>
+      {aRenseigner && moteur && (
+        <Renseigner
+          demande={aRenseigner} profil={profil} enCours={enCours ?? null} plans={plans} moteur={moteur} aujourdhui={aujourdhui}
+          onAnnuler={annulerRenseigner} onOuvrirDebrief={onOuvrirDebrief}
+        />
+      )}
       {seancePage && <main className="ecran">{alerteEcriture}{contenuSeance()}</main>}
       {compose && !seancePage && moteur && (
         <main className="ecran">
@@ -671,7 +700,7 @@ export function Plan({
           />
         </main>
       )}
-      <main className="ecran serre plan-ecran" hidden={!!seancePage || !!compose}>
+      <main className="ecran serre plan-ecran" hidden={!!seancePage || !!compose || (aRenseigner !== null && !!moteur)}>
         <header className="entete-page">
           <div className="ligne-date">
             <p className="mention">{majuscule(jourEnLettres(aujourdhui))}</p>
@@ -741,7 +770,7 @@ export function Plan({
             <SeanceDuJour
               profil={profil} onCompte={onCompte} onLancer={lancerSeance} onOuvrirDebrief={onOuvrirDebrief}
               onOuvrirBilan={(type, c) => onOuvrirTests({ type, cycle: c })}
-              onRenseigner={(id) => onAller({ espace: 'Progression', renseigner: { seancePlanifieeId: id } })}
+              onRenseigner={(id) => renseigner({ seancePlanifieeId: id })}
               onVoirSeance={ouvrirSeance}
               {...(brouillonDuJour ? {} : {
                 onFinirCycle: () => { const b = cycleAMontrer(donnees?.cycles ?? []); if (b) ouvrirDans(b.id, { type: 'cycle' }) },
@@ -755,7 +784,7 @@ export function Plan({
               }}
               onPlacerTests={({ tests, remplacee }) => changerSeances({ ecrites: [tests], retirees: remplacee ? [remplacee.id] : [] })}
               onPreparer={() => aller('preparer', 'plan-reglages')}
-              onSeanceLibre={(seance) => setSeanceLibre(seance ? { seance } : {})}
+              onSeanceLibre={ouvrirSeanceLibre}
               {...(seanceGardee ? { seanceGardee } : {})}
               {...(onTerminerSeanceGardee ? { onTerminerSeanceGardee } : {})}
               {...(onReprendreSeanceGardee ? { onReprendreSeanceGardee } : {})}
@@ -798,6 +827,7 @@ export function Plan({
           {...(seanceLibre.seance ? { seance: seanceLibre.seance } : {})}
           habituel={profil.grimpeSouventEnGroupe ? 'groupe' : 'solo'}
           onLancer={onLancer} onFermer={() => setSeanceLibre(null)}
+          onRenseigner={() => { setPageSeance(null); renseigner({ date: aujourdhui }) }}
         />
       )}
     </>,

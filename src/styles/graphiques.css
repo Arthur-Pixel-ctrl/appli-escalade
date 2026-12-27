@@ -24,7 +24,6 @@
 .ligne-test-ecart svg { flex: none; color: var(--texte-3); transition: transform var(--duree-etat); }
 .ligne-test[aria-expanded='true'] .ligne-test-ecart svg { transform: rotate(180deg); }
 @media (hover: hover) { .ligne-test:hover { background: var(--surface-creuse); } }
-.lien-tests { align-self: flex-start; padding: 0; }
 
 .courbe-seule { padding-bottom: var(--espace-3); }
 .courbe-test { padding: 28px 26px var(--espace-3); }

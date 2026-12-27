@@ -2,68 +2,12 @@ import { describe, expect, it } from 'vitest'
 import type { SeanceRealisee } from '../donnees/modele.ts'
 import { nouveauCycleVide } from './plan/Plan.outils.ts'
 import { nouvelleSeanceVide } from './plan/VuePhase.outils.ts'
-import { actionsDesJours, chargesParSemaine, etendueDeLaFrise, groupesParSemaine, libelleMode, phraseRegularite, phraseResume, resumeDeLaSemaine, semainesDAffilee } from './Progression.outils.ts'
+import { chargesParSemaine, debriefsDesJours, etendueDeLaFrise, groupesParSemaine, libelleMode } from './Progression.outils.ts'
 
 // Semaine du lundi 2026-11-16 au dimanche 2026-11-22.
 const faite = (id: string, date: string, extra: Partial<SeanceRealisee> = {}): SeanceRealisee => ({
   id, versionFormat: 1, creeLe: `${date}T18:00:00.000Z`, modifieLe: `${date}T18:00:00.000Z`, date, mode: 'solo', nom: 'Séance',
   durete: 'dure', dureeMin: 60, effortPercu: 5, peau: 3, douleur: false, etapes: [], objectifs: [], blocs: [], ...extra,
-})
-
-describe('resumeDeLaSemaine', () => {
-  it('compte les séances faites de la semaine et la charge, sans ratio sur le prévu (H13)', () => {
-    const r = resumeDeLaSemaine([faite('r1', '2026-11-16'), faite('r2', '2026-11-17', { effortPercu: 7, dureeMin: 90 })], '2026-11-18')
-    expect(r).toEqual({ faites: 2, charge: 5 * 60 + 7 * 90, affilee: 1 })
-  })
-  it('ignore une séance de la semaine d’avant ou d’après (le dimanche compte, le lundi suivant non)', () => {
-    const realisees = [faite('avant', '2026-11-15'), faite('dimanche', '2026-11-22'), faite('apres', '2026-11-23')]
-    expect(resumeDeLaSemaine(realisees, '2026-11-18').faites).toBe(1)
-  })
-  it('ignore les séances supprimées', () => {
-    expect(resumeDeLaSemaine([faite('r', '2026-11-17', { supprimeLe: 'x' })], '2026-11-18')).toEqual({ faites: 0, charge: 0, affilee: 0 })
-  })
-  it('compte une séance hors plan', () => {
-    expect(resumeDeLaSemaine([faite('libre', '2026-11-17', { mode: 'libre' })], '2026-11-18')).toMatchObject({ faites: 1, charge: 300 })
-  })
-})
-
-describe('semainesDAffilee', () => {
-  // Semaines du 2, du 9 et du 16 novembre ; on est le mercredi 18.
-  it('compte la semaine en cours et celles d’avant tant qu’elles ont une séance', () => {
-    const rs = [faite('a', '2026-11-03'), faite('b', '2026-11-12'), faite('c', '2026-11-16')]
-    expect(semainesDAffilee(rs, '2026-11-18')).toBe(3)
-  })
-  it('une semaine en cours encore vide ne casse pas la série', () => {
-    expect(semainesDAffilee([faite('a', '2026-11-03'), faite('b', '2026-11-12')], '2026-11-18')).toBe(2)
-  })
-  it('une séance hors plan compte', () => {
-    expect(semainesDAffilee([faite('a', '2026-11-12', { mode: 'libre' }), faite('b', '2026-11-17', { mode: 'libre' })], '2026-11-18')).toBe(2)
-  })
-  it('un trou d’une semaine arrête le compte', () => {
-    expect(semainesDAffilee([faite('a', '2026-11-03'), faite('c', '2026-11-16')], '2026-11-18')).toBe(1)
-  })
-  it('les séances supprimées et les dates futures ne comptent pas', () => {
-    expect(semainesDAffilee([faite('a', '2026-11-12', { supprimeLe: 'x' }), faite('c', '2026-11-16')], '2026-11-18')).toBe(1)
-    expect(semainesDAffilee([faite('f', '2026-11-25')], '2026-11-18')).toBe(0)
-    expect(semainesDAffilee([], '2026-11-18')).toBe(0)
-  })
-})
-
-// Intl met une espace insécable fine dans « 1 240 » : on la remplace par une espace simple pour lire le test.
-const simple = (t: string) => t.replace(/[\u202f\u00a0]/g, ' ')
-
-describe('phraseResume et phraseRegularite', () => {
-  it('pluriel, singulier, aucune séance', () => {
-    expect(simple(phraseResume({ faites: 2, charge: 1240 }))).toBe('Cette semaine : 2 séances · charge 1 240')
-    expect(simple(phraseResume({ faites: 1, charge: 300 }))).toBe('Cette semaine : 1 séance · charge 300')
-    expect(simple(phraseResume({ faites: 0, charge: 0 }))).toBe('Cette semaine : aucune séance')
-  })
-  it('la régularité à partir de 2 semaines, rien en dessous', () => {
-    expect(phraseRegularite({ affilee: 3 })).toBe('3 semaines d’affilée avec au moins une séance')
-    expect(phraseRegularite({ affilee: 2 })).toBe('2 semaines d’affilée avec au moins une séance')
-    expect(phraseRegularite({ affilee: 1 })).toBeNull()
-    expect(phraseRegularite({ affilee: 0 })).toBeNull()
-  })
 })
 
 describe('groupesParSemaine', () => {
@@ -97,18 +41,15 @@ describe('la frise de Progression', () => {
   it('une barre par semaine : la charge de la semaine, par son lundi', () => {
     expect([...chargesParSemaine(realisees)]).toEqual([['2026-11-16', 300], ['2026-11-09', 300]])
   })
-  it('les jours passés avec une séance répondent : débrief si elle est faite, « Renseigner » sinon', () => {
-    const actions = actionsDesJours([{ cycle: { ...cycle, etat: 'valide' }, phases, seances }], realisees, '2026-11-19')
-    expect(Object.fromEntries(actions)).toEqual({
-      '2026-11-16': { debrief: 'ra' }, '2026-11-17': { renseigner: 'b' }, '2026-11-19': { renseigner: 'c' }, '2026-11-13': { debrief: 'libre' },
-    })
+  it('seuls les jours faits répondent, par leur débrief ; une séance pas faite se renseigne dans le Plan (H48)', () => {
+    const debriefs = debriefsDesJours([{ cycle: { ...cycle, etat: 'valide' }, phases, seances }], realisees, '2026-11-19')
+    expect(Object.fromEntries(debriefs)).toEqual({ '2026-11-16': 'ra', '2026-11-13': 'libre' })
   })
-  it('une case remplacée ouvre le débrief de la séance libre ; un brouillon ne demande rien', () => {
+  it('une case remplacée ouvre le débrief de la séance libre', () => {
     const libre = faite('mer', '2026-11-18', { mode: 'libre' })
-    const actions = actionsDesJours([{ cycle: { ...cycle, etat: 'valide' }, phases, seances }], [libre], '2026-11-19')
-    expect(actions.get('2026-11-17')).toEqual({ debrief: 'mer' })
-    expect(actions.has('2026-11-18')).toBe(false)
-    expect(actionsDesJours([{ cycle, phases, seances }], [], '2026-11-19').size).toBe(0)
+    const debriefs = debriefsDesJours([{ cycle: { ...cycle, etat: 'valide' }, phases, seances }], [libre], '2026-11-19')
+    expect(debriefs.get('2026-11-17')).toBe('mer')
+    expect(debriefs.has('2026-11-18')).toBe(false)
   })
 })
 

@@ -28,6 +28,20 @@ export function seancesARenseigner(
     .sort((a, b) => b.date.localeCompare(a.date))
 }
 
+/**
+ * Les séances proposées, avec celle qu'on a touchée. La frise remonte plus loin que 7 jours : une séance plus ancienne
+ * s'ajoute à la liste, sauf si elle est à venir ou déjà faite.
+ */
+export function candidatesAvec(
+  duCycle: SeancePlanifiee[], toutes: SeancePlanifiee[], realisees: SeanceRealisee[], aujourdhui: DateISO, demandeeId?: string,
+): SeancePlanifiee[] {
+  const candidates = seancesARenseigner(duCycle, realisees, aujourdhui)
+  const demandee = toutes.find((s) => s.id === demandeeId)
+  const aAjouter = demandee && demandee.date <= aujourdhui && !candidates.some((s) => s.id === demandee.id)
+    && !realisees.some((r) => !r.supprimeLe && r.seancePlanifieeId === demandee.id)
+  return aAjouter ? [...candidates, demandee] : candidates
+}
+
 /** Le statut de chaque séance proposée, pour le dire à côté de son nom (« Pas faite », « Remplacée »…). */
 export function statutsDesSeances(
   candidates: SeancePlanifiee[], seances: SeancePlanifiee[], realisees: SeanceRealisee[], aujourdhui: DateISO,

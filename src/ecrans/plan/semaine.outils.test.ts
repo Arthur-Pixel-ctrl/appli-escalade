@@ -27,15 +27,15 @@ describe('actionsDeSeance (organisation-par-usage.md § 7.7)', () => {
   }
   const AUCUNE = { lancer: false, deplacer: false, sauter: false, annulerSaut: false, revoirDebrief: false, renseigner: false }
 
-  it('aujourd’hui un mercredi : lancer, déplacer, sauter', () => {
-    expect(sur(mercredi, '2026-11-18')).toEqual({ ...AUCUNE, lancer: true, deplacer: true, sauter: true })
+  it('aujourd’hui un mercredi : lancer, déplacer, sauter, ou la renseigner si elle est déjà faite (H48)', () => {
+    expect(sur(mercredi, '2026-11-18')).toEqual({ ...AUCUNE, lancer: true, deplacer: true, sauter: true, renseigner: true })
   })
-  it('à venir : les mêmes', () => {
+  it('à venir : les mêmes, sans la renseigner', () => {
     expect(sur(mercredi, '2026-11-16')).toEqual({ ...AUCUNE, lancer: true, deplacer: true, sauter: true })
   })
   it('le dernier jour de la phase : pas de déplacer, car aucun jour ne reste', () => {
     const dernier = { ...mercredi, date: '2026-12-13', semaine: 4 as const }
-    expect(sur(dernier, '2026-12-13')).toEqual({ ...AUCUNE, lancer: true, sauter: true })
+    expect(sur(dernier, '2026-12-13')).toEqual({ ...AUCUNE, lancer: true, sauter: true, renseigner: true })
   })
   it('manquée : seulement la renseigner, jamais déplacer ni sauter', () => {
     expect(sur(mercredi, '2026-11-20')).toEqual({ ...AUCUNE, renseigner: true })

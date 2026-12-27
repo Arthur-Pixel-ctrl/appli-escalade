@@ -288,10 +288,10 @@ après une action). Ce qui n’est décrit qu’ici (C-05) :
 - **Action principale** : « Terminer ».
 
 ### T-13 Bilans
-Remplacé, avec O-11, par l’espace **Progression** (`organisation-par-usage.md` § 8.1 : résumé de la semaine,
-« Renseigner une séance », séances rangées par date de séance, sans filtre). Ce qui n’est décrit qu’ici :
-- **États** : vide → « Aucune séance enregistrée pour l’instant. Termine une séance, ou renseigne une séance faite sans
-  l’app. » ; erreur de lecture → message, avec « Réessayer ».
+Remplacé, avec O-11, par l’espace **Progression** (`organisation-par-usage.md` § 8.1 : séances rangées par
+date de séance, sans filtre). Ce qui n’est décrit qu’ici :
+- **États** : vide → « Aucune séance enregistrée pour l’instant. Tes séances et tes progrès
+  s’afficheront ici. » ; erreur de lecture → message, avec « Réessayer ».
 
 ### T-14 Profil
 Remplacé, avec O-12, par un seul **Profil** à toutes les largeurs (`organisation-par-usage.md` § 10 : sections, ordre,
@@ -633,8 +633,7 @@ Dans l’espace **Progression**, à toutes les largeurs (D-24, `organisation-par
 - **But** : voir sa progression et comparer les phases.
 - **Vues** (choix encre, état dans l’adresse), dans cet ordre partout : « Séances » (par défaut), « Qualités »,
   « Phases ».
-  - **Séances** : l’historique (date, nom, mode, durée, effort, charge, prévue ou libre) ; ligne → débrief. Action
-    principale : « Renseigner une séance ».
+  - **Séances** : l’historique (date, nom, mode, durée, effort, charge, prévue ou libre) ; ligne → débrief.
   - **Qualités** : un petit graphique par qualité (doigts, traction et gainage, puissance, résistance, endurance), même
     échelle de temps ; points des tests repères reliés ; séparation verticale à chaque fin de phase ; valeur actuelle en
     `chiffre-cle` au-dessus. Une seule couleur par graphique (encre), la dernière valeur en résine ; jamais un graphique

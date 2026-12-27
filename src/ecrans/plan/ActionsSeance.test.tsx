@@ -11,7 +11,7 @@ function rendre(statut: StatutSeance, principal: boolean, extra: Partial<Paramet
   const html = renderToStaticMarkup(
     <ActionsSeance
       seance={mercredi} statut={statut} niveau="detaille" aujourdhui="2026-11-18" compteLie={false} principal={principal}
-      onLancer={rien} onSeanceLibre={rien} onRevoirDebrief={rien} onRenseigner={rien} onDeplacer={rien} onSauter={rien} onAnnulerSaut={rien} {...extra}
+      onLancer={rien} onSeanceLibre={rien} onRevoirDebrief={rien} onDeplacer={rien} onSauter={rien} onAnnulerSaut={rien} {...extra}
     />,
   )
   // Les fenêtres fermées (confirmation) ne comptent pas : elles ne sont pas à l'écran.
@@ -40,9 +40,9 @@ describe('ActionsSeance', () => {
     expect(html).toContain('Faire quand même la séance prévue')
     expect(html).not.toContain('Remplacer par une séance libre')
   })
-  it('manquée : la renseigner, ni « Déplacer » ni « Sauter cette séance »', () => {
+  it('manquée : ni « Déplacer » ni « Sauter cette séance » ; la renseigner se fait dans la fenêtre du jour (H48)', () => {
     const html = rendre('manquee', true)
-    expect(html).toContain('Je l’ai faite : la renseigner')
+    expect(html).not.toContain('Je l’ai faite : la renseigner')
     expect(html).not.toContain('Déplacer')
     expect(html).not.toContain('Sauter cette séance')
     expect(principaux(html)).toBe(0)
@@ -51,7 +51,7 @@ describe('ActionsSeance', () => {
     expect(rendre('sautee', false)).toContain('Annuler le saut')
     const passee = renderToStaticMarkup(
       <ActionsSeance seance={{ ...mercredi, date: '2026-11-16' }} statut="sautee" niveau="detaille" aujourdhui="2026-11-18"
-        compteLie={false} principal onLancer={rien} onSeanceLibre={rien} onRevoirDebrief={rien} onRenseigner={rien} onDeplacer={rien} onSauter={rien} onAnnulerSaut={rien} />,
+        compteLie={false} principal onLancer={rien} onSeanceLibre={rien} onRevoirDebrief={rien} onDeplacer={rien} onSauter={rien} onAnnulerSaut={rien} />,
     )
     expect(passee).not.toContain('Annuler le saut')
   })

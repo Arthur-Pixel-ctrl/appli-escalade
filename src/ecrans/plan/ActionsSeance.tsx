@@ -12,10 +12,11 @@ export interface RetourSeance { type: 'ok' | 'echec'; texte: string }
 
 // Les actions d'une séance du plan selon son statut (organisation-par-usage.md § 7.7), les mêmes à toutes les largeurs :
 // en bas de la page de séance sous 1 024 px (`principal`), au pied de chaque fiche au-dessus (tout en boutons seconds).
+// « Je l’ai faite : la renseigner » n'est que dans la fenêtre du jour (H48), d'où l'on arrive ici.
 // Le composant ne lit ni n'écrit rien : le Plan reçoit les demandes et les passe à sa file d'écriture (§ 7.14).
 export function ActionsSeance({
   seance, statut, niveau, aujourdhui, compteLie, principal, brouillon = false, realiseeId, retour,
-  onLancer, onSeanceLibre, onRevoirDebrief, onRenseigner, onDeplacer, onSauter, onAnnulerSaut,
+  onLancer, onSeanceLibre, onRevoirDebrief, onDeplacer, onSauter, onAnnulerSaut,
 }: {
   seance: SeancePlanifiee
   statut: StatutSeance
@@ -31,7 +32,6 @@ export function ActionsSeance({
   /** Ouvre la fenêtre « Séance libre » qui remplace cette séance du jour. */
   onSeanceLibre: () => void
   onRevoirDebrief: (realiseeId: string) => void
-  onRenseigner: () => void
   onDeplacer: () => void
   onSauter: () => void
   onAnnulerSaut: () => void
@@ -87,10 +87,6 @@ export function ActionsSeance({
           {possibles.sauter && <button type="button" className="bouton-second" onClick={() => setConfirmerSaut(true)}>Sauter cette séance</button>}
           {possibles.annulerSaut && <button type="button" className="bouton-second" onClick={onAnnulerSaut}>Annuler le saut</button>}
         </div>
-      )}
-
-      {possibles.renseigner && (
-        <button type="button" className="bouton-second" onClick={onRenseigner}>Je l’ai faite : la renseigner</button>
       )}
 
       {possibles.sauter && (

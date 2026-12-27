@@ -92,7 +92,7 @@ describe('SeanceDuJour', () => {
 
 describe('FenetreSeanceLibre', () => {
   const fenetre = (habituel: 'solo' | 'groupe', s?: SeancePlanifiee) => renderToStaticMarkup(
-    <FenetreSeanceLibre {...(s ? { seance: s } : {})} habituel={habituel} onLancer={() => {}} onFermer={() => {}} />)
+    <FenetreSeanceLibre {...(s ? { seance: s } : {})} habituel={habituel} onLancer={() => {}} onRenseigner={() => {}} onFermer={() => {}} />)
   const titres = (html: string) => [...html.matchAll(/<strong>([^<]*)<\/strong>/g)].map((m) => m[1])
 
   it('sans séance prévue : « Séance libre », l’habitude d’abord', () => {
@@ -100,6 +100,7 @@ describe('FenetreSeanceLibre', () => {
     expect(html).toContain('>Séance libre</h2>')
     expect(titres(html)).toEqual(['En groupe', 'Seul'])
     expect(principaux(html)).toBe(1)
+    expect(html).toContain('Je l’ai déjà faite : la renseigner')
   })
   it('avec une séance qui a une version en groupe : trois options', () => {
     const html = fenetre('solo', seance)
