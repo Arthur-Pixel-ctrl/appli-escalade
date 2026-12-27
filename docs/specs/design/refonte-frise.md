@@ -71,9 +71,22 @@ Restent, sous la fiche et discrets : Forme du jour, rappel du bilan, séance pas
 
 Trois options au plus, chacune lance la séance en un toucher. La première suit l’habitude notée dans Profil.
 
-- **Seul** : échauffement, puis essais.
+- **Seul** : un échauffement, puis tu notes tes blocs.
 - **En groupe** : tu notes tes blocs.
 - **En groupe, avec les objectifs du jour** : seulement si la séance du jour a une version en groupe ; elle compte comme la séance prévue.
+
+### L’écran d’une séance libre (H32, 27/12)
+
+Le même seul et en groupe (`SeanceBlocs`), et pour les objectifs de groupe d’une séance prévue :
+
+- **En tête** : « Seul » ou « En groupe », « Séance libre », les minutes et le nombre de blocs.
+- **Échauffement** (seul) : ouvert au départ, « C’est fait » ou « Passer » ; ensuite une ligne, qui le rouvre au toucher.
+- **Tes blocs** (`SaisieBlocs`, `CarteBlocs`) : une ligne par couleur de la salle, une case par bloc. Case pleine = enchaîné, contour = pas encore ; le chiffre dit les essais, l’éclair le flash. Les cases sont en encre : la couleur de prise reste dans sa pastille.
+- **« + »** ouvre la fenêtre « Bloc bleu » : les essais, puis « Pas encore » ou « Flashé » / « Enchaîné ». **Toucher une case** rouvre la même fenêtre pour ajouter des essais, corriger, ou « Retirer ce bloc ».
+- **« Lancer un repos »** (3 min seul, 4 min en groupe), « Terminer la séance », « Stop, ça fait mal » (pas pendant l’échauffement, sauf si un bloc est déjà noté).
+- Avec un objectif, sa couleur conseillée porte le mot « Conseillée » ; au-delà de ses essais, la fenêtre prévient sans bloquer.
+
+« Renseigner une séance » montre la même carte pour une séance libre (facultatif), et le débrief la montre en lecture, avec « enchaînés / tentés » par couleur.
 
 Une séance libre faite le jour même remplace **tout de suite** la séance prévue (avant, il fallait attendre le lendemain). S’il y a le choix, elle remplace celle du jour avant celle de la veille. Un bilan ne remplace rien. Remplacée aujourd’hui, la séance prévue peut encore être faite, déplacée ou sautée.
 

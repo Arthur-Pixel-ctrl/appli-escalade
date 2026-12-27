@@ -26,21 +26,6 @@ export function chiffresBlocs(s: Pick<SeanceRealisee, 'blocs'>) {
   }
 }
 
-export interface LigneCouleur { couleur: string; tentes: number; flashs: number; enchaines: number }
-
-/** Regroupe les blocs par couleur, de la plus dure à la plus facile selon l'ordre de la salle. */
-export function parCouleur(s: Pick<SeanceRealisee, 'blocs'>, ordreFacileVersDur: string[]): LigneCouleur[] {
-  const lignes = new Map<string, LigneCouleur>()
-  for (const b of s.blocs) {
-    const l = lignes.get(b.couleur) ?? { couleur: b.couleur, tentes: 0, flashs: 0, enchaines: 0 }
-    l.tentes += 1
-    if (b.resultat === 'flash') l.flashs += 1
-    if (b.resultat !== 'non_enchaine') l.enchaines += 1
-    lignes.set(b.couleur, l)
-  }
-  return [...lignes.values()].sort((x, y) => ordreFacileVersDur.indexOf(y.couleur) - ordreFacileVersDur.indexOf(x.couleur))
-}
-
 /** Les séances de la même semaine (du lundi au dimanche) que la séance donnée. */
 export function seancesDeLaSemaine(s: SeanceRealisee, toutes: SeanceRealisee[]): SeanceRealisee[] {
   const lundi = lundiDe(s.date)

@@ -628,6 +628,7 @@ export type SeanceEnCours = Commun & (
   | { vue: 'seance_en_bref'; lancement: LancementEnBref; etat: EtatSeanceEnBref } // chrono libre compris
   | { vue: 'mini_bloc'; lancement: LancementGroupe; temps: 'avant' | 'apres'; blocs?: BlocGrimpe[]; minutesGroupe?: number; etat: EtatSeanceSolo }
   | { vue: 'seance_groupe'; lancement: LancementGroupe; miniAvant?: { statuts: StatutEtape[]; minutes: number }; etat: EtatSeanceGroupe }
+  | { vue: 'seance_libre'; lancement: LancementLibre; etat: EtatSeanceGroupe } // libre seul (H32) ; `etat.echauffement` dit où en est l'échauffement
   // Séance finie, trois questions pas encore répondues : les réponses ne sont pas gardées.
   | { vue: 'questions'; brouillon: Brouillon; douleurInitiale?: boolean }
 )
@@ -635,7 +636,7 @@ export type SeanceEnCours = Commun & (
 
 Le `Lancement` (`src/ecrans/lancement.ts`) est un instantané autonome : il ne relit jamais le plan. Le `Brouillon` (`src/donnees/base.ts`) est la séance réalisée avant les trois questions. Ne sont **pas** gardés, exprès :
 - un chrono d'intervalles en cours (`Chrono`, `useChrono`) : à la reprise, l'étape est toujours « en cours », chrono fermé, et on le relance. Raison de sécurité : des suspensions « faites » pendant que l'app était fermée n'ont pas été faites ; reprendre un chrono au milieu, sans signaux, serait trompeur ;
-- les minuteurs de repos (`useRepos`), le compteur d'essais d'une étape « essais », la couleur et le nombre d'essais en cours de saisie dans « Noter un bloc », les fiches dépliées : rien de cela n'entre dans la séance réalisée ;
+- les minuteurs de repos (`useRepos`), le compteur d'essais d'une étape « essais », le nombre d'essais en cours de saisie dans la fenêtre d'un bloc, les fiches dépliées : rien de cela n'entre dans la séance réalisée ;
 - les réponses aux trois questions ;
 - les `fiches` et `exercicesPerso` d'une séance en bref : relus à la reprise comme au lancement.
 
@@ -645,7 +646,7 @@ Décisions techniques :
 - **D-3. Le temps fermé.** `aReprendre(s, maintenant)` rend `'rouvrir'` si `maintenant − dernierGesteLeMs < 3 h` et que le jour local de `commenceeLeMs` est aujourd'hui, sinon `'proposer'` (fiche « Séance pas terminée » au carrefour). Une séance commencée la veille à 23 h 50 n'est donc pas rouverte d'office à 0 h 10. À la reprise, le temps où l'app était fermée compte **jusqu'à 15 min** (une veille, un appel) ; au-delà, l'excédent est retiré : `decalerApresInterruption` avance `debutMs` (pour une séance en bref, `ouvertLeMs` et le `departMs` d'un chrono libre en marche) de `(maintenant − dernierGesteLeMs) − 15 min`. « Terminer et l’enregistrer » arrête la durée au dernier geste (`dureeArreteeAuDernierGeste`). Fonctions pures, testées.
 - **D-4. La date.** La séance réalisée est datée du **jour local de `commenceeLeMs`** (`dateDeLaSeance`, passé à `enregistrerSeance(brouillon, reponses, date)`), pas du jour de l'enregistrement. Sans cela, une séance de la veille terminée le matin fausserait la règle des 48 h et les quotas.
 - **D-5. Lecture prudente.** Au démarrage, après la lecture du profil, `lireSeanceEnCours()` rend la séance, `undefined`, ou `'illisible'` : un document que cette version ne sait pas reprendre (`versionFormat` inconnu, champ manquant, vue inconnue) est effacé, et le carrefour affiche une fois l'information « Une séance en cours n’a pas pu être reprise. Tu peux la renseigner dans Progression. » (RU-04 : une phrase qui dit qu'une donnée n'est pas enregistrée ne se replie pas). Si la base elle-même ne répond pas, rien n'est effacé : mieux vaut ne pas reprendre que détruire. Une mise à jour de l'app ne casse rien tant que `versionFormat` vaut 1.
-- **D-6. Les écrans de séance** (`SeanceSolo`, `SeanceEnBref`, `SeanceGroupe`) ont des props facultatives : `etatInitial` (l'état du moteur à reprendre ; absent = démarrage comme d'habitude), `onChangement(etat, douleurSignalee)` (appelée à chaque changement de l'état du moteur et à l'ouverture ou la fermeture des mises en garde après « Stop »), `douleurInitiale` (rouvrir les mises en garde, R-4) et `repriseAnnoncee` (l'annotation de R-1). Sans elles, rien ne change. Le moteur (`src/moteur/`) ne change pas : ses états sont déjà de simples données, sans fonction.
+- **D-6. Les écrans de séance** (`SeanceSolo`, `SeanceEnBref`, `SeanceBlocs`) ont des props facultatives : `etatInitial` (l'état du moteur à reprendre ; absent = démarrage comme d'habitude), `onChangement(etat, douleurSignalee)` (appelée à chaque changement de l'état du moteur et à l'ouverture ou la fermeture des mises en garde après « Stop »), `douleurInitiale` (rouvrir les mises en garde, R-4) et `repriseAnnoncee` (l'annotation de R-1). Sans elles, rien ne change. Le moteur (`src/moteur/`) ne change pas : ses états sont déjà de simples données, sans fonction.
 - **D-7. Retour du système et contrôles du jour** : inchangés. Une séance rouverte reprend son entrée d'historique comme une séance lancée (« Précédent » → « Quitter la séance ? »). « Avant de commencer » ne se rejoue pas : il a été vu au lancement.
 - **D-8. Deux onglets** : la dernière écriture gagne ; cas rare, accepté, rien de plus.
 

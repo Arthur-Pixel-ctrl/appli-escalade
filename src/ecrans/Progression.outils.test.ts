@@ -113,9 +113,9 @@ describe('la frise de Progression', () => {
 })
 
 describe('libelleMode', () => {
-  it('seul, en groupe, libre', () => {
+  it('seul ou en groupe', () => {
     expect(libelleMode({ mode: 'solo' })).toBe('seul')
     expect(libelleMode({ mode: 'groupe' })).toBe('en groupe')
-    expect(libelleMode({ mode: 'libre' })).toBe('libre')
+    expect(libelleMode({ mode: 'libre' })).toBe('seul')
   })
 })

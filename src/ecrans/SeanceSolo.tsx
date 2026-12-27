@@ -16,9 +16,10 @@ export function AnnonceReprise() {
   const [visible, setVisible] = useState(true)
   useEffect(() => {
     const masquer = () => setVisible(false)
-    document.addEventListener('pointerdown', masquer, { once: true })
+    // Au clic, pas à l'appui : sinon l'écran remonte sous le doigt et le geste tombe à côté du bouton visé.
+    document.addEventListener('click', masquer, { once: true })
     document.addEventListener('keydown', masquer, { once: true })
-    return () => { document.removeEventListener('pointerdown', masquer); document.removeEventListener('keydown', masquer) }
+    return () => { document.removeEventListener('click', masquer); document.removeEventListener('keydown', masquer) }
   }, [])
   return visible ? <p className="annotation" role="status">Séance reprise là où tu l’avais laissée.</p> : null
 }

@@ -12,7 +12,7 @@ import { Debrief } from './ecrans/Debrief.tsx'
 import { Bilan } from './ecrans/Bilan.tsx'
 import type { TypeBilan } from './ecrans/Bilan.outils.ts'
 import {
-  brouillonDeSeanceEnCours, brouillonEnBref, brouillonGroupe, brouillonSolo, lancementDepuisPlan, lancementLibre, rappelBlocPour,
+  avecDureteReelle, brouillonDeSeanceEnCours, brouillonEnBref, brouillonGroupe, brouillonLibre, brouillonSolo, lancementDepuisPlan, lancementLibre, rappelBlocPour,
   type DemandeLancement, type Lancement,
 } from './ecrans/lancement.ts'
 import { ficheSeanceGardee } from './ecrans/accueil.outils.ts'
@@ -31,7 +31,7 @@ import { synchroniser } from './synchro/synchro.ts'
 import { Confirmation } from './composants/Confirmation.tsx'
 import { Questions } from './ecrans/Questions.tsx'
 import { SeanceEnBref } from './ecrans/SeanceEnBref.tsx'
-import { SeanceGroupe } from './ecrans/SeanceGroupe.tsx'
+import { SeanceBlocs } from './ecrans/SeanceBlocs.tsx'
 import { SeanceSolo, type StatutEtape } from './ecrans/SeanceSolo.tsx'
 import type { BlocGrimpe } from './moteur/types.ts'
 import type { EtatSeanceEnBref } from './moteur/seanceEnBref.ts'
@@ -49,6 +49,7 @@ type Reprise<E> = { etatInitial: E; douleurInitiale: boolean; repriseAnnoncee: b
 type Vue =
   | { nom: 'espaces' }
   | { nom: 'seance_solo'; lancement: Extract<Lancement, { mode: 'solo' }>; reprise?: Reprise<EtatSeanceSolo> }
+  | { nom: 'seance_libre'; lancement: Extract<Lancement, { mode: 'libre' }>; reprise?: Reprise<EtatSeanceGroupe> }
   // `miniAvant` : ce qu'a donné le mini-bloc joué avant le groupe (statuts de ses étapes, minutes).
   | { nom: 'seance_groupe'; lancement: Extract<Lancement, { mode: 'groupe' }>; miniAvant?: { statuts: StatutEtape[]; minutes: number }; reprise?: Reprise<EtatSeanceGroupe> }
   // Le mini-bloc d'une séance en groupe. Après le groupe, on garde les blocs notés et les minutes du groupe.
@@ -71,6 +72,7 @@ async function vueDepuisSeanceGardee(s: SeanceEnCours): Promise<Vue> {
   const base = { douleurInitiale: s.douleurSignalee, repriseAnnoncee: true }
   switch (s.vue) {
     case 'seance_solo': return { nom: 'seance_solo', lancement: s.lancement, reprise: { ...base, etatInitial: s.etat } }
+    case 'seance_libre': return { nom: 'seance_libre', lancement: s.lancement, reprise: { ...base, etatInitial: s.etat } }
     case 'seance_groupe':
       return { nom: 'seance_groupe', lancement: s.lancement, ...(s.miniAvant ? { miniAvant: s.miniAvant } : {}), reprise: { ...base, etatInitial: s.etat } }
     case 'mini_bloc':
@@ -227,6 +229,7 @@ export default function App() {
     commencee.current = Date.now()
     if (lancement.mode === 'en_bref') setVue({ nom: 'seance_en_bref', lancement, fiches, exercicesPerso })
     else if (lancement.mode === 'solo') setVue({ nom: 'seance_solo', lancement })
+    else if (lancement.mode === 'libre') setVue({ nom: 'seance_libre', lancement })
     // Un mini-bloc « avant » se joue d'abord ; « après », le groupe commence et le mini-bloc suit.
     else if (lancement.miniBloc?.moment === 'avant') setVue({ nom: 'mini_bloc', lancement, temps: 'avant' })
     else setVue({ nom: 'seance_groupe', lancement })
@@ -252,7 +255,7 @@ export default function App() {
 
   // Le retour du système ne quitte jamais une séance sans confirmation (RU-09).
   // Une seule entrée d'historique couvre toute la séance (chrono, questions), jusqu'au retour à l'accueil.
-  const vueDeSeance = ['seance_solo', 'seance_en_bref', 'mini_bloc', 'seance_groupe'].includes(vue.nom)
+  const vueDeSeance = ['seance_solo', 'seance_libre', 'seance_en_bref', 'mini_bloc', 'seance_groupe'].includes(vue.nom)
   useRetourSysteme(() => {
     if (vueDeSeance) {
       // Un second retour, fenêtre ouverte, vaut « Rester ». Dans les deux cas la séance reste affichée, intacte.
@@ -307,6 +310,31 @@ export default function App() {
               nom: 'questions',
               douleurInitiale: douleur,
               brouillon: brouillonSolo(lancement, statuts, dureeMin, profil.salleHabituelleId),
+            })
+          }
+        />
+        {fenetreQuitter}
+      </div>
+    )
+  }
+
+  if (vue.nom === 'seance_libre') {
+    const { lancement } = vue
+    return (
+      <div className="app">
+        <SeanceBlocs
+          seance={lancement.seance}
+          salle={salle}
+          seul
+          echauffement={lancement.echauffement}
+          {...vue.reprise}
+          onChangement={(etat, douleurSignalee) => garder(douleurSignalee, { vue: 'seance_libre', lancement, etat })}
+          onQuitter={quitter}
+          onTerminer={(blocs, dureeMin, douleur, echauffement = 'a_faire') =>
+            setVue({
+              nom: 'questions',
+              douleurInitiale: douleur,
+              brouillon: brouillonLibre(lancement, blocs, echauffement, dureeMin, profil.salleHabituelleId),
             })
           }
         />
@@ -378,7 +406,7 @@ export default function App() {
     const { lancement, miniAvant } = vue
     return (
       <div className="app">
-        <SeanceGroupe
+        <SeanceBlocs
           seance={lancement.seance}
           salle={salle}
           rappelBloc={rappelBlocPour(lancement)}
@@ -419,7 +447,7 @@ export default function App() {
             let seanceId: string
             try {
               // D-4 : la séance est datée du jour où elle a commencé, pas du jour où on l'enregistre.
-              seanceId = await enregistrerSeance(brouillon, reponses, commencee.current !== null ? jourLocal(new Date(commencee.current)) : undefined)
+              seanceId = await enregistrerSeance(avecDureteReelle(brouillon, reponses.effortPercu), reponses, commencee.current !== null ? jourLocal(new Date(commencee.current)) : undefined)
             } catch {
               setErreurEnregistrement('La séance n’a pas pu être enregistrée. Tes réponses sont gardées : réessaie.')
               return

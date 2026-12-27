@@ -107,7 +107,7 @@ h1[tabindex="-1"]:focus-visible, h2[tabindex="-1"]:focus-visible { outline: none
 .titre.moyen { font-size: 28px; line-height: 1.05; }
 .sous-titre { font-family: var(--police-titre); font-size: 22px; font-weight: 800; line-height: 1.1; text-transform: uppercase; letter-spacing: 0.03em; }
 /* Mention : petite étiquette de repérage en chasse fixe */
-.surtitre, .mention, .tableau thead th { font-family: var(--police-fixe); font-size: 13px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: var(--texte-3); }
+.surtitre, .mention { font-family: var(--police-fixe); font-size: 13px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: var(--texte-3); }
 .donnee { font-family: var(--police-fixe); font-size: 15px; font-weight: 500; font-variant-numeric: tabular-nums; }
 .texte-2 { font-size: 15px; color: var(--texte-2); }
 .texte-3 { font-size: 14px; color: var(--texte-3); }
@@ -262,7 +262,6 @@ button.ligne::after { content: ''; position: absolute; right: 6px; top: 50%; wid
 
 /* Séance en groupe */
 .titre-fiche { padding: 0 14px; }
-.couleurs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
 .choix button { min-height: 52px; border: 2px solid var(--filet-fort); border-radius: var(--rayon-controle); background: var(--surface); color: var(--texte); font-size: 15px; font-weight: 600; text-align: center; }
 /* Sélectionné = encre pleine (la résine est réservée à l'action principale) */
 .choix button[aria-pressed='true'] { background: var(--texte); color: var(--fond); border-color: var(--texte); font-weight: 700; }
@@ -290,13 +289,6 @@ button.ligne::after { content: ''; position: absolute; right: 6px; top: 50%; wid
 .chiffres-cles span { display: block; margin-top: 4px; font-family: var(--police); font-size: 14px; color: var(--texte-3); }
 /* Petit écran : « 12/12 » doit tenir dans sa colonne. */
 @media (max-width: 360px) { .chiffres-cles { gap: 8px; } .chiffres-cles b { font-size: 26px; } }
-.tableau { width: 100%; border-collapse: collapse; font-size: 15px; }
-.tableau th, .tableau td { padding: 12px 0; text-align: right; border-top: 1px solid var(--filet); font-weight: 400; }
-.tableau thead th { padding: 0 0 8px; border-top: 0; }
-.tableau th:first-child { text-align: left; font-weight: 500; }
-.tableau tbody tr:last-child > * { border-bottom: 1px solid var(--filet); }
-.tableau td, .tableau thead th + th { padding-left: 20px; }
-.tableau .prise { margin-right: 8px; vertical-align: middle; }
 
 /* Formulaires */
 .champ { display: flex; flex-direction: column; gap: 8px; font-size: 16px; font-weight: 600; min-width: 0; }
@@ -341,12 +333,6 @@ form.pile-large { gap: 24px; }
 .prise.petite { width: 20px; height: 16px; }
 .prise.petite::after { width: 4px; height: 4px; margin: -2px 0 0 -2px; }
 
-/* Choix de couleur : sélection = bord encre épais et coin encre à coche, jamais un changement de la pastille */
-.choix-couleur { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; min-height: 68px; padding: 6px 4px; border: 2px solid var(--filet-fort); border-radius: var(--rayon-controle); background: var(--surface); color: var(--texte); font-size: 15px; font-weight: 600; text-align: center; }
-/* Pastille au-dessus du nom : le nom reste entier même à 320 px de large ou avec un nom de couleur long. */
-.choix-couleur[aria-pressed='true'] { border: 3px solid var(--texte); padding: 5px 3px; }
-.choix-couleur[aria-pressed='true']::after { content: ''; position: absolute; top: -3px; right: -3px; width: 18px; height: 18px; background: var(--texte); border-radius: 0 var(--rayon-controle) 0 var(--rayon-controle); }
-.choix-couleur[aria-pressed='true']::before { content: ''; position: absolute; z-index: 1; top: 3px; right: 6px; width: 4px; height: 8px; border: solid var(--fond); border-width: 0 2px 2px 0; transform: rotate(45deg); }
 
 /* Bandeaux : mise à jour (résine) et hors ligne (encre) */
 .bandeau { width: 100%; min-height: 48px; padding: calc(8px + env(safe-area-inset-top)) 20px 8px; background: var(--accent); color: var(--sur-accent); font-size: 14px; font-weight: 500; text-align: center; }

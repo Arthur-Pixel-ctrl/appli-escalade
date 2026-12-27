@@ -6,8 +6,8 @@ import { surDonneesChangees } from '../donnees/stockage.ts'
 import { surEtatSynchro } from '../synchro/automatique.ts'
 import { nomDuJour } from './plan/avertissementsPlan.ts'
 import { useCompteLie } from './donneesDuJour.ts'
-import { chargeSeance, chiffresBlocs, parCouleur, precedente, prochaineSeanceDurePossible, resume, seancesDeLaSemaine } from '../donnees/debrief.ts'
-import { PastillePrise } from '../composants/PastillePrise.tsx'
+import { chargeSeance, chiffresBlocs, precedente, prochaineSeanceDurePossible, resume, seancesDeLaSemaine } from '../donnees/debrief.ts'
+import { CarteBlocs, LegendeBlocs } from '../composants/CarteBlocs.tsx'
 import { MisesEnGarde } from './MisesEnGarde.tsx'
 import type { Salle } from '../donnees/salles.ts'
 import '../styles/fin-seance.css'
@@ -29,6 +29,9 @@ function mentionEnvoi(s: SeanceRealisee, compteLie: boolean): string {
 
 // Une séance renseignée après coup (U-02) n'a ni étapes ni blocs : on n'affiche alors ni « 0/0 » ni liste vide.
 const sansDetail = (s: Pick<SeanceRealisee, 'etapes' | 'blocs'>) => s.etapes.length === 0 && s.blocs.length === 0
+
+// En groupe, et en séance libre dès qu'un bloc est noté : les chiffres parlent de blocs, sinon d'étapes.
+const noteDesBlocs = (s: Pick<SeanceRealisee, 'mode' | 'blocs'>) => s.mode === 'groupe' || s.blocs.length > 0
 
 // Fin de séance, second temps : le débrief complet. Tout est calculé à partir des séances enregistrées.
 export function Debrief({ seanceId, salle, relecture = false, onFermer }: {
@@ -103,8 +106,6 @@ export function Debrief({ seanceId, salle, relecture = false, onFermer }: {
   const avant = precedente(s, toutes)
   const etapesFaites = s.etapes.filter((e) => e.statut === 'faite').length
   const renseignee = sansDetail(s)
-  const couleurs = parCouleur(s, salle.couleurs.map((c) => c.nom))
-  const hex = (nom: string) => salle.couleurs.find((c) => c.nom === nom)?.hex
 
   // Grand écran : la séance à gauche, la semaine et la suite à droite ; une seule colonne en dessous de 1 024 px.
   return (
@@ -128,7 +129,7 @@ export function Debrief({ seanceId, salle, relecture = false, onFermer }: {
         <div className="chiffres-cles chiffres">
           {renseignee
             ? <><div><b>{s.dureeMin}</b><span>minutes</span></div></>
-            : s.mode === 'groupe'
+            : noteDesBlocs(s)
               ? <><div><b className="accent">{blocs.enchaines}/{blocs.tentes}</b><span>blocs enchaînés</span></div>
                   <div><b>{blocs.essais}</b><span>essais</span></div></>
               : <><div><b className="accent">{etapesFaites}/{s.etapes.length}</b><span>étapes faites</span></div>
@@ -153,7 +154,7 @@ export function Debrief({ seanceId, salle, relecture = false, onFermer }: {
           </section>
         )}
 
-        {!renseignee && (s.mode !== 'groupe' || s.etapes.length > 0) && (
+        {s.etapes.length > 0 && (
           <section className="pile">
             <h2 className="sous-titre">Étapes</h2>
             <div>
@@ -164,20 +165,11 @@ export function Debrief({ seanceId, salle, relecture = false, onFermer }: {
           </section>
         )}
 
-        {couleurs.length > 0 && (
+        {s.blocs.length > 0 && (
           <section className="pile">
-            <h2 className="sous-titre">Blocs par couleur</h2>
-            <table className="tableau chiffres">
-              <thead><tr><th scope="col">Couleur</th><th scope="col">Tentés</th><th scope="col">Flash</th><th scope="col">Enchaînés</th></tr></thead>
-              <tbody>
-                {couleurs.map((l) => (
-                  <tr key={l.couleur}>
-                    <th scope="row"><PastillePrise taille="petite" couleur={hex(l.couleur) ?? 'var(--surface-creuse)'} nom={l.couleur} />{l.couleur}</th>
-                    <td>{l.tentes}</td><td>{l.flashs}</td><td>{l.enchaines}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+            <h2 className="sous-titre">Tes blocs</h2>
+            <CarteBlocs salle={salle} blocs={s.blocs} />
+            <LegendeBlocs />
           </section>
         )}
       </div>
@@ -192,10 +184,11 @@ export function Debrief({ seanceId, salle, relecture = false, onFermer }: {
           </div>
           <p className="texte-3">
             {avant
-              ? sansDetail(avant)
+              // Des blocs et des étapes ne se comparent pas : il reste la charge.
+              ? sansDetail(avant) || noteDesBlocs(s) !== noteDesBlocs(avant)
                 ? `Séance précédente : charge ${nombre.format(chargeSeance(avant))}.`
-                : s.mode === 'groupe'
-                  ? `Séance en groupe précédente : ${chiffresBlocs(avant).enchaines} blocs enchaînés sur ${chiffresBlocs(avant).tentes}, ${chiffresBlocs(avant).essais} essais, charge ${nombre.format(chargeSeance(avant))}.`
+                : noteDesBlocs(s)
+                  ? `Séance ${s.mode === 'groupe' ? 'en groupe' : 'solo'} précédente : ${chiffresBlocs(avant).enchaines} blocs enchaînés sur ${chiffresBlocs(avant).tentes}, ${chiffresBlocs(avant).essais} essais, charge ${nombre.format(chargeSeance(avant))}.`
                   : `Séance solo précédente : ${avant.etapes.filter((e) => e.statut === 'faite').length} étapes faites sur ${avant.etapes.length}, charge ${nombre.format(chargeSeance(avant))}.`
               : 'Première séance de ce type : la comparaison apparaîtra dès la prochaine.'}
             {' '}La charge est l’effort ressenti multiplié par la durée en minutes.
