@@ -20,6 +20,7 @@ import { etatAccueil, jourMois, TEXTES_ACCUEIL as T, type FicheSeanceGardee } fr
 import { dateDuPlanConnu, formaterDuree, majuscule, prochaineAVenir, seanceManquee } from './Aujourdhui.outils.ts'
 import { useAujourdhui } from '../miseEnPage/useAujourdhui.ts'
 import { useDonneesDuJour, useSynchroEnCours } from './donneesDuJour.ts'
+import { motARelire } from './Debrief.outils.ts'
 import { FormeDuJour } from './FormeDuJour.tsx'
 import type { DemandeLancement } from './lancement.ts'
 import { libelleDuJour } from './plan/semaine.outils.ts'
@@ -197,6 +198,7 @@ export function SeanceDuJour({
         const { cycle } = plan!
         const fiches = toutesLesFiches(donnees.exercicesPerso)
         const { dureeMin: duree, cases } = resumeDeSeance(seance, fiches)
+        const mot = motARelire(realisees, seance.qualite, aujourdhui)
         // Une séance « simple » tient dans sa phrase ; sans exercice, c'est aussi tout ce qu'il y a à lire.
         const enUnePhrase = niveauAffiche(seance, cycle) === 'simple' || cases.length === 0
         return {
@@ -211,6 +213,7 @@ export function SeanceDuJour({
                 <RangeeSeance cases={cases} onCase={() => onVoirSeance(seance)} />
                 {/* Avant le contenu : sous la frise, le bouton doit se voir sans faire défiler. */}
                 {principal(T.boutons.commencer, () => onLancer({ type: 'plan', seance, mode: 'solo' }))}
+                {mot && <p className="mot-a-relire"><span className="mention">La dernière fois, tu as noté</span>{mot}</p>}
                 {enUnePhrase
                   ? <p className="recommandation">{recommandationAffichee(seance.solo, seance.qualite, seance.solo.durete, fiches)}</p>
                   : <NomsSeance cases={cases} />}

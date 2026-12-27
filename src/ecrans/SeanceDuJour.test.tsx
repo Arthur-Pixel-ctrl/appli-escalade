@@ -42,6 +42,12 @@ const sansPlan = (cycles: Cycle[]) => rendre({ cycles, plan: null })
 describe('SeanceDuJour', () => {
   beforeEach(() => { jeu.synchro = false })
 
+  it('rappelle le mot noté au débrief de la dernière séance du même type (H49)', () => {
+    expect(rendre()).not.toContain('tu as noté')
+    const faite = realisee({ date: '2026-11-10', qualite: seance.qualite, aRetenir: 'Pousser sur les pieds' })
+    expect(rendre({ realisees: [faite] })).toContain('Pousser sur les pieds')
+  })
+
   it('séance prévue : « Commencer la séance », la séance libre en second, « Voir la séance »', () => {
     const html = rendre()
     expect(principaux(html)).toBe(1)

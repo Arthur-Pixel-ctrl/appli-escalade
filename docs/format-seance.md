@@ -306,6 +306,7 @@ Exemple complet : `docs/format-seance/seance-realisee.json`.
 | `salleId` | texte, facultatif | Salle utilisée. |
 | `qualite` | texte, facultatif | Qualité dominante (mêmes valeurs qu'en § 4.1). |
 | `marqueurs` | liste, facultatif | Instantané des marqueurs de la version exécutée. **Facultatif pour une app native** : ne pas l'écrire si on ne le connaît pas ; l'ordinateur sait le recalculer. |
+| `aRetenir` | texte, facultatif | Un mot à soi-même écrit au débrief, 140 caractères au plus. À garder tel quel si on réécrit la séance. |
 
 ### Écrire une séance réalisée
 

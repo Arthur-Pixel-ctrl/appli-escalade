@@ -104,6 +104,15 @@ export async function enregistrerSeance(
   return seance.id
 }
 
+/** Le mot « à retenir » du débrief ; vide, il est retiré. Rien n'est écrit s'il n'a pas changé. */
+export async function noterARetenir(seanceId: string, texte: string): Promise<void> {
+  const seance = await lireUn<SeanceRealisee>('seancesRealisees', seanceId)
+  const mot = texte.trim()
+  if (!seance || (seance.aRetenir ?? '') === mot) return
+  const { aRetenir: _ancien, ...reste } = seance
+  await ecrire('seancesRealisees', mot === '' ? reste : { ...reste, aRetenir: mot })
+}
+
 /**
  * Lance une opération sur la base, et la retente une fois si elle échoue.
  * Sur iPhone, quand l'app revient après des heures en arrière-plan, Safari perd parfois

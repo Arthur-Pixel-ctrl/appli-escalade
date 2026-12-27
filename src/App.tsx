@@ -490,7 +490,7 @@ export default function App() {
   }
 
   if (vue.nom === 'debrief') {
-    return <div className="app fin-seance"><Debrief seanceId={vue.seanceId} salle={salle} relecture={vue.relecture} onFermer={accueil} /></div>
+    return <div className="app fin-seance"><Debrief seanceId={vue.seanceId} salleHabituelleId={profil.salleHabituelleId} relecture={vue.relecture} onFermer={accueil} /></div>
   }
 
   // Une séance n'est pas terminée (R-2) : lancer une autre demande confirmation, avertir sans bloquer (R-5).

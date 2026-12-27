@@ -414,6 +414,7 @@ export interface SeanceRealisee extends Document {
   salleId?: string
   qualite?: Qualite
   marqueurs?: Marqueur[]            // instantané des marqueurs de la version exécutée : servent aux quotas et aux 48 h
+  aRetenir?: string                 // un mot à soi-même, écrit au débrief (H49), 140 caractères au plus
 }
 
 // ——— Bibliothèque personnelle ———
@@ -669,7 +670,7 @@ Décisions techniques :
 | Prérequis remplis pour un protocole | `manquesPrerequis` (E-03) sur le profil converti (C-01) ; `null` compte comme non rempli |
 | Avertissements de sécurité d'un plan | Recalculés à chaque affichage par le moteur de vérification ; seules les clés des avertissements **gardés** (« Je garde ce choix ») sont enregistrées, dans `Cycle.avertissementsGardes` |
 | État d'envoi d'une séance réalisée | `aEnvoyer` local : 1 = « envoi au retour du réseau », 0 = « envoyée » |
-| Débrief, avancement d'un objectif de groupe | `src/donnees/debrief.ts`, `avancement` |
+| Débrief, avancement d'un objectif de groupe | `src/ecrans/Debrief.outils.ts`, `src/donnees/debrief.ts`, `avancement` |
 | Salle effective | Salle personnelle non supprimée de même id si elle existe, sinon préréglage (`salleEffective`) |
 | Niveau affiché d'une séance | Niveau choisi (`seance.niveauDetail ?? cycle.niveauDetail ?? 'detaille'`), ramené au niveau disponible : étapes → détaillé ; sinon parties → grandes lignes ; sinon simple (N-01) |
 | Parties d'une séance qui a des étapes | `partiesDepuisEtapes` : familles du gabarit de séance, étapes consécutives fusionnées (C-01) |

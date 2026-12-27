@@ -137,7 +137,7 @@ export function dureeVersion(v: VersionVerif, fiches: Fiches): number {
 }
 
 /** Effort prévu (1 à 10) ; sans valeur : 7 pour une version dure, 4 pour une légère (décision B17). */
-export function effortPrevu(v: VersionVerif): number {
+export function effortPrevu(v: Pick<VersionVerif, 'effortPrevu' | 'durete'>): number {
   return v.effortPrevu ?? EFFORT_PREVU_PAR_DEFAUT[v.durete]
 }
 
