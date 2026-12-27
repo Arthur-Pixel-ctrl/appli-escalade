@@ -16,13 +16,18 @@ export interface Prise { onPointerDown: (e: PointerReact<HTMLElement>) => void }
 export interface Glisser<T> {
   /** Ce qu'on tient, et où il se poserait ; `null` quand rien ne glisse. */
   enCours: { objet: T; nom: string; depot: Depot | null } | null
-  /** À étaler sur l'élément à prendre. Au doigt, seule sa poignée (`data-poignee`) le prend : ailleurs, la page défile. */
+  /**
+   * À étaler sur l'élément à prendre. Au doigt, un appui long le prend (H43) ; un geste plus court fait défiler la page.
+   * Sa poignée (`data-poignee`) le prend tout de suite, ou seulement de côté si elle vaut « cote ».
+   */
   prise: (objet: T, nom: string) => Prise
   /** Le petit rappel qui suit le pointeur : il bouge sans redessiner la page. */
   refApercu: (element: HTMLElement | null) => void
 }
 
 const SEUIL_PX = 6 // en dessous, c'est un toucher, pas un glisser
+const APPUI_LONG_MS = 350 // assez long pour ne pas gêner le défilement, assez court pour ne pas attendre
+const TREMBLEMENT_PX = 10 // un doigt posé bouge toujours un peu
 const MARGE_DEPOT_PX = 40 // on peut lâcher un peu à côté de la liste
 const BORD_INSERTION = 0.22 // la part de chaque bord d'un carré qui insère au lieu de remplacer
 const BORD_DEFILEMENT_PX = 72
@@ -49,13 +54,20 @@ export function placeDansRangee(carres: Cadre[], x: number, y: number, remplacab
   return { position }
 }
 
+/** Le doigt a bougé avant la fin de l'appui long : on prend l'élément, on attend encore, ou on laisse la page défiler. */
+export function gesteAuDoigt(dx: number, dy: number, poignee: string | undefined): 'prendre' | 'attendre' | 'defiler' {
+  const distance = Math.hypot(dx, dy)
+  if (distance >= SEUIL_PX && (poignee === 'true' || (poignee === 'cote' && Math.abs(dx) > Math.abs(dy)))) return 'prendre'
+  return distance > TREMBLEMENT_PX ? 'defiler' : 'attendre'
+}
+
 function depotSous(x: number, y: number, remplacable: (liste: string) => boolean): Depot | null {
   const zones = [...document.querySelectorAll<HTMLElement>('main:not([hidden]) [data-depot]')]
   // Une zone juste sous le pointeur passe avant une zone voisine, qu'on n'attrape que par sa marge.
   for (const marge of [0, MARGE_DEPOT_PX]) {
     for (const zone of zones) {
       const cadre = zone.getBoundingClientRect()
-      if (x < cadre.left || x > cadre.right || y < cadre.top - marge || y > cadre.bottom + marge) continue
+      if (x < cadre.left - marge || x > cadre.right + marge || y < cadre.top - marge || y > cadre.bottom + marge) continue
       const liste = zone.dataset.depot!
       const lignes = [...zone.querySelectorAll('[data-ligne]')].map((l) => l.getBoundingClientRect())
       if (zone.dataset.rangee !== undefined) return { liste, ...placeDansRangee(lignes, x, y, remplacable(liste)) }
@@ -78,13 +90,33 @@ export function useGlisser<T>(
   const apercu = useRef<HTMLElement | null>(null)
   const pointeur = useRef({ x: 0, y: 0 })
   const arreter = useRef<() => void>(() => {})
+  const tenuAuDoigt = useRef(false)
+  const auDoigt = useRef(false)
   // Le geste dure plusieurs rendus : il lit toujours les dernières fonctions.
   const rappels = useRef({ onPoser, peutPoser, peutRemplacer })
   useEffect(() => { rappels.current = { onPoser, peutPoser, peutRemplacer } })
   useEffect(() => () => arreter.current(), [])
+  // Une fois l'élément pris au doigt, la page ne défile plus et le doigt levé ne touche rien. Safari n'écoute que ce qui était
+  // branché avant le toucher : ces écoutes restent donc en place.
+  useEffect(() => {
+    const retenir = (e: TouchEvent) => { if (tenuAuDoigt.current && e.cancelable) e.preventDefault() }
+    const relacher = (e: TouchEvent) => { retenir(e); if (e.touches.length === 0) tenuAuDoigt.current = false }
+    window.addEventListener('touchmove', retenir, { passive: false })
+    window.addEventListener('touchend', relacher, { passive: false })
+    window.addEventListener('touchcancel', relacher)
+    return () => {
+      window.removeEventListener('touchmove', retenir)
+      window.removeEventListener('touchend', relacher)
+      window.removeEventListener('touchcancel', relacher)
+    }
+  }, [])
 
   const placerApercu = () => {
-    if (apercu.current) apercu.current.style.transform = `translate(${pointeur.current.x + 14}px, ${pointeur.current.y + 10}px)`
+    if (!apercu.current) return
+    // Au doigt, le nom se tient au-dessus : dessous, la main le cacherait. Il reste toujours dans l'écran.
+    const [dx, dy] = auDoigt.current ? [-24, -72] : [14, 10]
+    const x = Math.max(8, Math.min(pointeur.current.x + dx, window.innerWidth - apercu.current.offsetWidth - 8))
+    apercu.current.style.transform = `translate(${x}px, ${Math.max(8, pointeur.current.y + dy)}px)`
   }
   const refApercu = useCallback((element: HTMLElement | null) => { apercu.current = element; placerApercu() }, [])
 
@@ -92,13 +124,17 @@ export function useGlisser<T>(
     onPointerDown: (e: PointerReact<HTMLElement>) => {
       const cible = e.target as HTMLElement
       if (e.button !== 0 || cible.closest('input, select, textarea')) return
-      if (e.pointerType !== 'mouse' && !cible.closest('[data-poignee]')) return
+      if (!e.isPrimary) return
       arreter.current()
+      const souris = e.pointerType === 'mouse'
+      const poignee = cible.closest<HTMLElement>('[data-poignee]')?.dataset.poignee
+      auDoigt.current = !souris
       const depart = { x: e.clientX, y: e.clientY }
       pointeur.current = depart
       let actif = false
       let depot: Depot | null = null
       let image = 0
+      let appui = 0
 
       const viser = () => {
         const { x, y } = pointeur.current
@@ -119,26 +155,35 @@ export function useGlisser<T>(
         }
         image = requestAnimationFrame(defiler)
       }
+      const prendre = () => {
+        window.clearTimeout(appui)
+        actif = true
+        tenuAuDoigt.current = !souris
+        document.body.classList.add('glisser-en-cours')
+        window.getSelection()?.removeAllRanges()
+        setEnCours({ objet, nom, depot: null })
+        image = requestAnimationFrame(defiler)
+      }
       const bouger = (ev: PointerEvent) => {
         if (ev.pointerId !== e.pointerId) return
         pointeur.current = { x: ev.clientX, y: ev.clientY }
         if (!actif) {
-          if (Math.hypot(ev.clientX - depart.x, ev.clientY - depart.y) < SEUIL_PX) return
-          actif = true
-          document.body.classList.add('glisser-en-cours')
-          window.getSelection()?.removeAllRanges()
-          setEnCours({ objet, nom, depot: null })
-          image = requestAnimationFrame(defiler)
+          const geste = gesteAuDoigt(ev.clientX - depart.x, ev.clientY - depart.y, souris ? 'true' : poignee)
+          if (geste === 'defiler') finir()
+          if (geste !== 'prendre') return
+          prendre()
         }
         placerApercu()
         viser()
       }
       const finir = () => {
         cancelAnimationFrame(image)
+        window.clearTimeout(appui)
         window.removeEventListener('pointermove', bouger)
         window.removeEventListener('pointerup', lacher)
         window.removeEventListener('pointercancel', finir)
         window.removeEventListener('keydown', echapper, true)
+        window.removeEventListener('contextmenu', sansMenu)
         document.body.classList.remove('glisser-en-cours')
         arreter.current = () => {}
         if (actif) setEnCours(null)
@@ -161,6 +206,10 @@ export function useGlisser<T>(
         ev.stopPropagation()
         finir()
       }
+      // Au doigt, l'appui long ouvrirait le menu du navigateur.
+      const sansMenu = (ev: Event) => { if (!souris) ev.preventDefault() }
+      if (!souris) appui = window.setTimeout(prendre, APPUI_LONG_MS)
+      window.addEventListener('contextmenu', sansMenu)
       window.addEventListener('pointermove', bouger)
       window.addEventListener('pointerup', lacher)
       window.addEventListener('pointercancel', finir)

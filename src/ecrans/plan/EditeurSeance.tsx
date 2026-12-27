@@ -172,7 +172,7 @@ export function EditeurSeance({
     // Pendant qu'on remplace, toucher un autre carré change celui qu'on remplace ; le retoucher arrête.
     if (remplacer !== null) setRemplacer(id === undefined ? null : etapes.findIndex((e) => e.id === id))
   }
-  const consigne = choisie === undefined && etapes.length > 0 ? 'Touche un exercice pour le remplacer, le déplacer ou le retirer.' : ''
+  const consigne = choisie === undefined && etapes.length > 0 ? 'Touche un exercice pour le changer. Garde l’appui et glisse pour le déplacer.' : ''
   const ligneMessage = (
     <div className={`editeur-message${message === '' && consigne === '' ? ' vide' : ''}`}>
       <p role="status" aria-live="polite">{message}</p>

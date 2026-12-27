@@ -81,8 +81,10 @@
   flex: none; width: 48px; height: 48px; padding: 0; display: inline-flex; align-items: center; justify-content: center;
   border: 0; background: transparent; color: var(--texte-3); cursor: grab; touch-action: none; user-select: none;
 }
-/* Au doigt, un carré se prend de côté ; de haut en bas, la page défile. */
-.etapes-seance .rangee-case { cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+/* Au doigt, un carré se prend de côté ou d'un appui long ; de haut en bas, la page défile. */
+.etapes-seance .rangee-case { cursor: grab; touch-action: pan-y; }
+/* L'appui long prend l'exercice (H43) : il ne doit ni sélectionner le texte, ni ouvrir la loupe ou le menu du navigateur. */
+.etapes-seance .rangee-case, .etapes-liste li, .glissable .ligne-a-ajouter, .glissable .carte-case { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
 .etape-ligne, .glissable .ligne-a-ajouter, .glissable .ligne-bouton, .glissable .carte-case { cursor: grab; }
 .etapes-liste li { position: relative; }
 @media (hover: hover) {

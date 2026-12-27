@@ -452,7 +452,10 @@ Sur la frise, il n’existe plus depuis le 26/12 : « Déplacer » et « Copier 
 Il existe **dans l’éditeur de séance** (H40, `src/composants/useGlisser.ts`) : une case ou un nom de la page Exercices vers la séance, ou
 une étape à une autre place. Lâché au cœur d’un carré, l’exercice le remplace, et le carré visé se cerne de résine ; entre deux carrés, ou
 dans la liste des noms, il s’ajoute (H42). L’étape prise passe à 40 %, son nom suit le pointeur, un trait résine de 4 px montre où
-elle se posera, une séance vide se teinte en `--accent-doux`. Une fois posée, l’étape se teinte un instant. Échap annule ; près des bords, la page défile. Au doigt, un carré se prend de côté ; de haut en bas, la page défile.
+elle se posera, une séance vide se teinte en `--accent-doux`. Une fois posée, l’étape se teinte un
+instant. Échap annule ; près des bords, la page défile. Au doigt (H43), un appui long d’un tiers de seconde prend un carré, un nom ou
+un exercice du panneau, et le nom tenu se lit au-dessus du doigt ; un geste plus court fait défiler la page. Un carré se prend aussi
+tout de suite, de côté.
 
 ### 7.12 Brouillon et validation
 
