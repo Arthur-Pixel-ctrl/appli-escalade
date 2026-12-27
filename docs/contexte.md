@@ -34,6 +34,7 @@ Référence : `docs/specs/design/organisation-par-usage.md` (navigation, largeur
 - **Banque d'exercices** : le générateur de plan, puis l'assistant, y piochent selon les objectifs, les séances par semaine, les prérequis, les lieux et les douleurs. Chaque fiche porte un statut de preuve, ses prérequis, ses contre-indications et des valeurs par défaut prudentes. Exercices personnels possibles, avec une référence « livre, page ». À l'écran, une carte sur le modèle de la frise : un type par ligne, une durée par colonne, une case par exercice (H31).
 - **Trois niveaux de détail** d'une séance : Simple (type et une recommandation), Grandes lignes (3 ou 4 parties avec l'exercice principal), Détaillé (chaque étape avec chrono, séries, repos). Le niveau se choisit à la création du cycle, proposé selon les accents, et se change séance par séance. **Depuis le 13/12 (H21)**, dans le plan une séance se lit toujours de la même façon (qualité, dureté, durée, nombre d'exercices, profil d'intensité, puis ses parties et leurs exercices) ; sur la séance, le niveau devient « Pendant la séance : pas à pas, avec le chrono » ou « en bref, par parties ». Rien ne s'efface.
 - **Séance libre** : seul (échauffement, puis blocs) ou en groupe ; les blocs se notent sur une carte, une ligne par couleur, une case par bloc (H32).
+- **Tests** : un bilan au départ et à la fin de chaque cycle, présenté en tableau, un test par ligne, un bilan par colonne (H14, H34).
 - **Séances en groupe** : 1 à 3 objectifs globaux cohérents avec l'accent de la phase ; saisie d'un bloc en trois gestes (couleur, essais, résultat) ; mini-bloc avant ou après.
 - **Objectifs spécifiques** (bidoigts, arqués, traction à un bras, front lever, hanches, peur de la chute, prévention) : deux au plus par phase, filtrés par le profil.
 
@@ -44,7 +45,7 @@ Références : `docs/theorie-entrainement.md`, `docs/specs/entrainement/` (règl
 - **Avertir, jamais bloquer.** Aucun bouton n'est désactivé par un avertissement.
 - Règles du moteur de vérification (S, W, J, P) : 48 h entre deux séances maximales ; 2 séances de poutre intensives et 2 de bloc limite par semaine au plus ; 3 à 5 min entre efforts maximaux ; 1 séance de résistance en voie par semaine en profil bloc.
 - **Douleurs déclarées et datées** : seule source des règles de douleur (S-04 à S-06, J-03, J-05). Depuis le 26/12 (H28), les conseils du moteur, signaux d’arrêt compris, tiennent dans une ligne fermée, « À savoir », sur la page d’une séance ; aucun panneau rouge ni rappel avant de commencer.
-- « Stop, ça fait mal » toujours visible pendant l’effort (64 px, au pied de l’écran, H29). Les contrôles du jour (forme, 48 h, douleurs) sont dans « À savoir » de la séance du jour.
+- « Stop, ça fait mal » toujours visible pendant l’effort d’une séance (64 px, au pied de l’écran, H29), pas dans « Mes tests » (H34). Les contrôles du jour (forme, 48 h, douleurs) sont dans « À savoir » de la séance du jour.
 - Les règles s'appliquent aussi à tout ce que propose l'assistant : il ne peut pas les contourner.
 
 ## 4. La technique

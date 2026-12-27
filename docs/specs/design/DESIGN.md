@@ -656,6 +656,10 @@ La page Plan et ses fenêtres : `refonte-frise.md` § 3.
   contour = pas pour toi en ce moment (prérequis manquant ou douleur déclarée) ; contour résine = dans les trois prochaines
   séances ; contour encre = ouverte. Un filtre estompe les autres cases, la carte ne bouge pas. Chaque exercice se retrouve
   aussi par son nom, dans une ligne de 56 px. Au clavier : un seul arrêt, puis les flèches.
+- **Tableau des tests** (`TableauTests`, H34) : la même grammaire pour « Mes tests ». Une ligne par test, une colonne par
+  bilan ; pleine = fait, avec le résultat écrit dedans ; claire « à faire » ; cerclée de résine = le prochain ; contour « – » =
+  pas encore pour toi ; grise = rien à cette date. Chiffre de 19 px gras, blanc sur le bleu, le rouge et le violet (4,1 : 1 au
+  moins), encre sur le vert, le jaune et le gris (4,7 : 1 au moins). Un progrès s’écrit (« en progrès »), il n’a pas de couleur.
 - **Déplacer, Copier** : les jours possibles sont entourés sur la frise et répétés dessous en boutons de 48 px.
 
 ### Bandeaux

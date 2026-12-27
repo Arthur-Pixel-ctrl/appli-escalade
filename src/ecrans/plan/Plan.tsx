@@ -3,7 +3,7 @@ import { Avertissement } from '../../composants/Avertissement.tsx'
 import { Frise } from '../../composants/Frise.tsx'
 import { Icone } from '../../composants/Icone.tsx'
 import type { FamilleSeance } from '../../composants/couleursSeance.ts'
-import type { Cycle, DateISO, ObjectifSpecifique, SeancePlanifiee } from '../../donnees/modele.ts'
+import type { DateISO, ObjectifSpecifique, SeancePlanifiee } from '../../donnees/modele.ts'
 import { niveauAffiche, niveauChoisi } from '../../donnees/niveaux.ts'
 import { avecDate, avecSaut, joursPossibles, lireSeancePlanifiee, sansSaut, statutSeance } from '../../donnees/plan.ts'
 import type { Profil } from '../../donnees/profil.ts'
@@ -14,7 +14,7 @@ import type { Demande } from '../../miseEnPage/navigation.ts'
 import { useAujourdhui } from '../../miseEnPage/useAujourdhui.ts'
 import { useEcranLarge } from '../../miseEnPage/useEcranLarge.ts'
 import { majuscule } from '../Aujourdhui.outils.ts'
-import type { TypeBilan } from '../Bilan.outils.ts'
+import type { BilanDeCycle } from '../bilan/tableau.outils.ts'
 import { CetteSemaine } from '../CetteSemaine.tsx'
 import { useCompteLie, useMentionSynchro } from '../donneesDuJour.ts'
 import { Bibliotheque } from '../exercices/Bibliotheque.tsx'
@@ -61,7 +61,7 @@ interface Props {
   onCompte: () => void
   onLancer: (demande: DemandeLancement) => void
   onOuvrirDebrief: (realiseeId: string) => void
-  onOuvrirBilan?: (type: TypeBilan, cycle: Cycle) => void
+  onOuvrirTests: (demande?: BilanDeCycle) => void
   onAller: (demande: Demande) => void
   /** Ouvrir la page sur une semaine, une séance ou « Comment préparer » (demande d'un autre écran). */
   demande?: DemandePlan
@@ -77,7 +77,7 @@ const caseDuJour = (date: DateISO) => document.querySelector<HTMLElement>(`[data
 // La page Plan (refonte-frise.md § 3) : la frise, la séance du jour, cette semaine, les outils.
 // Toucher la frise ouvre une fenêtre ; une seule à la fois.
 export function Plan({
-  profil, onEnregistrerProfil, onOuvrirProfil, onCompte, onLancer, onOuvrirDebrief, onOuvrirBilan, onAller, demande,
+  profil, onEnregistrerProfil, onOuvrirProfil, onCompte, onLancer, onOuvrirDebrief, onOuvrirTests, onAller, demande,
   seanceGardee, onTerminerSeanceGardee, onReprendreSeanceGardee, onAbandonnerSeanceGardee, reprisePerdue,
 }: Props) {
   const large = useEcranLarge()
@@ -653,7 +653,7 @@ export function Plan({
           <div className="plan-colonne-jour">
             <SeanceDuJour
               profil={profil} onCompte={onCompte} onLancer={onLancer} onOuvrirDebrief={onOuvrirDebrief}
-              {...(onOuvrirBilan ? { onOuvrirBilan } : {})}
+              onOuvrirBilan={(type, c) => onOuvrirTests({ type, cycle: c })}
               onRenseigner={(id) => onAller({ espace: 'Progression', renseigner: { seancePlanifieeId: id } })}
               onVoirSeance={ouvrirSeance}
               onFinirCycle={() => { const b = cycleAMontrer(donnees?.cycles ?? []); if (b) ouvrirDans(b.id, { type: 'cycle' }) }}
@@ -677,6 +677,9 @@ export function Plan({
             <div className="plan-outils">
               <button type="button" id="plan-exercices" className="bouton-second" onClick={() => aller('exercices', 'plan-exercices')}>
                 <Icone nom="bibliotheque" taille={20} /> Exercices
+              </button>
+              <button type="button" id="plan-tests" className="bouton-second" onClick={() => onOuvrirTests()}>
+                <Icone nom="bilans" taille={20} /> Mes tests
               </button>
               <button type="button" id="plan-entraineur" className="bouton-second" aria-expanded={entraineurOuvert}
                 onClick={() => (entraineurOuvert ? fermerEntraineur() : ouvrirEntraineur('plan-entraineur'))}>

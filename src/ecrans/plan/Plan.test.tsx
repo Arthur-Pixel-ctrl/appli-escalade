@@ -35,7 +35,7 @@ function rendre(cycle: Cycle | null) {
   }
   const rien = () => {}
   return renderToStaticMarkup(
-    <Plan profil={PROFIL_VIDE} onCompte={rien} onLancer={rien} onOuvrirDebrief={rien} onAller={rien} />,
+    <Plan profil={PROFIL_VIDE} onCompte={rien} onLancer={rien} onOuvrirDebrief={rien} onAller={rien} onOuvrirTests={() => {}} />,
   )
 }
 const principaux = (html: string) => (html.match(/class="bouton principal/g) ?? []).length

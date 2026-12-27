@@ -1,47 +1,98 @@
-/* Bilan de départ et de fin (H14) : une colonne de 720 px au plus jusqu'à 1 023 px, deux colonnes au-delà. */
-/* La page entière défile (pas de cadre .app ici) : sans « overflow: visible », « Stop » ne resterait pas collé en bas. */
-.ecran.bilan { width: 100%; max-width: 720px; margin: 0 auto; gap: 20px; overflow: visible; }
-.bilan-tete, .bilan-pied { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
-.bilan-liste { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 16px; }
-.bilan-liste .fiche { display: flex; flex-direction: column; gap: 10px; }
-.bilan-liste .fiche-tete { margin-bottom: 0; }
-.bilan-fait { background: var(--accent-doux); }
-.bilan-ouvert { outline: 3px solid var(--accent); outline-offset: 3px; }
-.bilan-coche { font-size: 14px; font-weight: 700; color: var(--accent); }
-.bilan-progres { color: var(--accent); }
-.bilan-nom { font-family: var(--police-titre); font-size: 22px; font-weight: 800; line-height: 1.1; letter-spacing: 0.03em; text-transform: uppercase; }
-.bilan-jauge { height: 10px; border: 2px solid var(--texte); border-radius: var(--rayon-etiquette); background: var(--surface-creuse); }
-.bilan-jauge span { display: block; height: 100%; background: var(--accent); }
-.bilan-saisie { display: flex; align-items: center; gap: 8px; }
-.bilan-saisie input { max-width: 140px; font-family: var(--police-fixe); font-size: 22px; font-weight: 700; }
-.bilan-chiffre { font-family: var(--police-fixe); font-size: 32px; font-weight: 700; line-height: 1; color: var(--accent); }
-.bilan-chrono-nombre { font-family: var(--police-titre); font-size: 72px; font-weight: 900; line-height: 1; text-align: center; }
-.bilan-liste .bouton-discret { align-self: flex-start; }
-.bilan-liste .fiche-tete .donnee { white-space: nowrap; }
-/* Les repères d'une fiche en liste (montée de pied, écart) et les 10 points de la grille technique. */
-.bilan-etapes { margin: 0; padding-left: 22px; display: flex; flex-direction: column; gap: 6px; }
-.bilan-grille-points { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 18px; }
-.bilan-grille .question legend { margin-bottom: 6px; }
+/* « Mes tests » (H34) : le tableau des bilans et ses fenêtres. Variables de index.css uniquement (R-10). */
+
+/* La page entière défile (pas de cadre .app ici) : sans « overflow: visible », l'action ne resterait pas collée en bas. */
+.ecran.mes-tests { width: 100%; max-width: 720px; margin: 0 auto; gap: var(--espace-4); padding-top: calc(20px + env(safe-area-inset-top)); overflow: visible; }
+.tests-entete { position: relative; display: flex; flex-direction: column; gap: var(--espace-1); }
+.tests-entete p { margin: 0; }
+.tests-entete > .bouton-discret { position: absolute; right: 0; top: 0; }
+.tests-corps { display: flex; flex-direction: column; gap: var(--espace-6); min-width: 0; }
+.tests-principal { min-width: 0; }
+
+/* ——— Le tableau : une ligne par test, une colonne par bilan ——— */
+.tableau-tests { width: 100%; table-layout: fixed; border-collapse: collapse; }
+.tableau-tests th, .tableau-tests td { padding: 0; font-weight: inherit; text-align: left; }
+.tableau-tests thead th { width: 68px; padding-left: 6px; }
+.tableau-tests thead button { width: 100%; min-height: 48px; text-align: center; font-family: var(--police-fixe); font-size: 14px; font-weight: 600; letter-spacing: -0.03em; color: var(--texte-3); }
+/* Le bilan ouvert : souligné en résine, comme « aujourd'hui » sur la frise. */
+.tableau-tests thead [aria-current] button { color: var(--accent); font-weight: 700; box-shadow: inset 0 -3px 0 var(--accent); }
+.tableau-tests tbody tr { border-top: 1px solid var(--filet); }
+.tableau-tests tbody th button { width: 100%; min-height: 48px; padding: var(--espace-1) 0; text-align: left; font-size: 15px; font-weight: 600; line-height: 1.2; overflow-wrap: anywhere; }
+.tableau-tests tbody small { display: block; margin-top: 2px; font-size: 13px; font-weight: 400; color: var(--texte-3); }
+.tableau-tests td { padding-left: 6px; }
+
+/* Le bouton remplit sa place (48 px) ; le dessin, plus petit, laisse le même écart que sur la frise. */
+.case-test { display: block; width: 100%; padding: var(--espace-1) 0; color: var(--texte); }
+.case-test > span { display: grid; place-items: center; height: 40px; border-radius: 3px; font-family: var(--police-fixe); font-size: 19px; font-weight: 700; letter-spacing: -0.04em; }
+/* Le chiffre se lit sur la couleur du type : clair sur les teintes sombres, encre sur les claires (vert, jaune, gris). */
+.case-test.fait > span { background: var(--seance); color: var(--seance-chiffre, var(--texte)); }
+.seance-technique, .seance-doigts, .seance-puissance, .seance-endurance { --seance-chiffre: var(--sur-accent); }
+.case-test.a_faire > span { background: color-mix(in oklab, var(--seance) 38%, var(--surface)); font-size: 13px; font-weight: 600; }
+.case-test.pas_encore > span { background: var(--surface); box-shadow: inset 0 0 0 2px color-mix(in oklab, var(--seance) 75%, var(--texte)); }
+.case-test.a_venir > span, .case-test.vide > span { background: var(--surface-creuse); }
+.case-test.prochain > span { outline: 2px solid var(--accent); outline-offset: 1px; }
+.case-test.ouverte > span { outline: 2.5px solid var(--texte); outline-offset: 1px; }
+.case-test:focus-visible { outline-offset: -1px; }
+@media (hover: hover) {
+  button.case-test:hover > span { filter: brightness(0.94); }
+  .tableau-tests th button:hover { text-decoration: underline; text-underline-offset: 3px; }
+}
+@media (forced-colors: active) { .case-test > span { border: 1px solid; } }
+.legende-plan.legende-tests li { grid-template-columns: 62px minmax(0, 1fr); }
+.legende-tests .case-test { flex: none; width: 62px; padding: 0; }
+.legende-tests .case-test > span { height: 34px; }
+
+/* L'action du bilan reste sous le pouce, même quand le tableau dépasse l'écran. */
+.tests-actions { position: sticky; bottom: 0; z-index: 1; display: flex; flex-direction: column; gap: var(--espace-1); margin: 0 -20px; padding: var(--espace-3) 20px calc(var(--espace-2) + env(safe-area-inset-bottom)); border-top: 1px solid var(--filet); background: var(--fond); }
+.tests-actions .bouton-texte { align-self: center; }
+
+/* ——— La fenêtre d'un test ——— */
+.fenetre-test { display: flex; flex-direction: column; gap: var(--espace-4); }
+.fenetre-test p, .fenetre-bilan p { margin: 0; }
+.fenetre-test > [role='status']:empty { display: none; }
+.fenetre-test .carte-message { padding-block: var(--espace-1); }
+.fenetre-test .carte-message .bouton-texte { flex: none; width: auto; }
+.avec-pastille { display: flex; align-items: center; gap: var(--espace-2); }
+.consigne-test ol { display: grid; gap: var(--espace-2); margin: 0; padding-left: 22px; }
+.lancer-chrono { min-height: 64px; font-size: 18px; }
+.saisie-nombre { display: grid; grid-template-columns: 64px minmax(0, 1fr) 64px; gap: var(--espace-3); }
+.saisie-nombre .bouton-second { min-height: 64px; padding: 0; font-size: 28px; font-weight: 500; }
+.saisie-nombre label { display: flex; align-items: center; justify-content: center; gap: var(--espace-2); min-width: 0; padding: 0 var(--espace-2); border: 2px solid var(--filet-fort); border-radius: var(--rayon-controle); background: var(--surface); color: var(--texte-3); font-size: 14px; }
+.saisie-nombre label:focus-within { outline: 3px solid var(--accent); outline-offset: 2px; }
+.saisie-nombre label:has([aria-invalid]) { border-color: var(--arret); }
+.saisie-nombre input { width: 4ch; min-width: 0; min-height: 56px; padding: 0; border: 0; outline: none; background: none; text-align: right; font-family: var(--police-fixe); font-size: 32px; font-weight: 700; letter-spacing: -0.04em; color: var(--texte); }
+/* Une hauteur gardée : la comparaison qui apparaît ne pousse pas les boutons. */
+.saisie-retour { display: grid; place-items: center; min-height: 48px; text-align: center; }
+.grille-points { display: flex; flex-direction: column; gap: 18px; margin: 0; padding: 0; list-style: none; }
+.grille-points legend { margin-bottom: 6px; }
+
+.resultat-test { display: flex; flex-direction: column; gap: var(--espace-1); }
+.resultat-test b, .bilan-chiffre b { font-family: var(--police-titre); font-size: 60px; font-weight: 900; line-height: 1; }
+.historique-test { display: grid; gap: var(--espace-2); margin: 0; padding: 0; list-style: none; }
+.historique-test li { display: grid; grid-template-columns: 9ch minmax(0, 1fr) auto; align-items: center; gap: var(--espace-3); }
+.historique-test .donnee { white-space: nowrap; }
+.historique-piste span { display: block; min-width: 4px; height: 20px; border-radius: 3px; background: var(--seance); }
+
+.chrono-test .chrono { max-width: none; }
+.chrono-test .chrono > * { width: 100%; max-width: 600px; margin-inline: auto; }
+
+@media (max-width: 1023px) {
+  /* Une saisie demande plus de place qu'une fiche à lire. */
+  .panneau.bas:has(.fenetre-test) { max-height: 90dvh; }
+}
+.panneau.bas:has(.fenetre-test) .panneau-pied { display: flex; flex-flow: row wrap; }
+.panneau.bas:has(.fenetre-test) .panneau-pied > * { flex: 1 1 auto; width: auto; min-height: 60px; }
+.panneau.bas:has(.fenetre-test) .panneau-pied > .principal { flex-grow: 3; }
 
 @media (min-width: 600px) {
-  /* Les 10 points de la grille sur deux colonnes : moins de défilement. */
-  .bilan-grille-points { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 24px; }
+  /* Le tableau tient à l'écran : l'action se pose simplement dessous. */
+  .tests-actions { position: static; margin: 0; padding-inline: 0; border: 0; background: none; }
+  .tableau-tests thead th { width: 100px; padding-left: 10px; }
+  .tableau-tests td { padding-left: 10px; }
+  .tableau-tests tbody th button { font-size: 16px; }
+  .tableau-tests tbody small, .case-test.a_faire > span { font-size: 14px; }
 }
-
-/* Grand écran : à gauche l'en-tête, l'avancée, ce qui n'est pas proposé, « Terminer mon bilan » et « Stop » ;
-   à droite, la liste des tests. « Stop, ça fait mal » reste collé en bas, comme sur téléphone. */
+/* Grand écran : le tableau à gauche, les tests hors bilan à droite, là où s'ouvre la fenêtre. */
 @media (min-width: 1024px) {
-  .ecran.bilan {
-    max-width: 1200px; padding: var(--espace-7) var(--espace-6) var(--espace-6);
-    display: grid; grid-template-columns: minmax(300px, 380px) minmax(0, 1fr);
-    grid-template-areas: 'tete liste' 'pied liste'; grid-template-rows: auto 1fr;
-    column-gap: var(--espace-7); row-gap: 20px; align-items: start;
-  }
-  /* Toute la hauteur de la colonne de gauche : il peut ainsi rester collé pendant qu'on défile les tests. */
-  .ecran.bilan > .stop-discret { grid-column: 1; grid-row: 1 / -1; align-self: end; }
-  .bilan-tete { grid-area: tete; }
-  .bilan-liste { grid-area: liste; }
-  .bilan-pied { grid-area: pied; }
-  .bilan-pied .bas { margin-top: 0; }
-  .bilan-pied { padding-bottom: 80px; }
+  .ecran.mes-tests { max-width: 1200px; padding: var(--espace-6) var(--espace-6) var(--espace-6); }
+  .tests-corps { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: var(--espace-7); align-items: start; }
 }

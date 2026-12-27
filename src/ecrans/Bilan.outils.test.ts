@@ -27,7 +27,7 @@ describe('bilan de départ et de fin (H14)', () => {
   it('sans poutre choisie : pas de suspension maximale, et la ligne dit pourquoi (H11)', () => {
     const { etapes, nonProposees } = etapesDuBilan(profil, 'depart')
     expect(etapes.map((e) => e.ficheId)).not.toContain('test-suspension-max-7s-20mm')
-    expect(nonProposees).toContainEqual({ titre: 'Suspension maximale lestée', raison: 'la poutre ne fait pas partie de tes objectifs' })
+    expect(nonProposees).toContainEqual(expect.objectContaining({ titre: 'Suspension maximale lestée', raison: 'la poutre ne fait pas partie de tes objectifs' }))
   })
 
   it('H11 : le choix écrit de la poutre l’emporte sur l’expérience, dans le bilan comme ailleurs', () => {
@@ -123,6 +123,7 @@ describe('bilan de départ et de fin (H14)', () => {
   })
 
   it('quel bilan proposer : départ jusqu’à la fin de la semaine 1, fin en dernière semaine, rien entre les deux', () => {
+    expect(bilanDuMoment(cycle, '2026-11-15')).toBeNull() // plus de 28 jours avant : le résultat ne compterait pas
     expect(bilanDuMoment(cycle, '2026-12-09')).toBe('depart')
     expect(bilanDuMoment(cycle, '2026-12-20')).toBe('depart')
     expect(bilanDuMoment(cycle, '2027-01-15')).toBeNull()
