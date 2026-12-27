@@ -4,7 +4,10 @@ import {
 } from '../moteur/seanceSolo.ts'
 import type { EtapeSeance, SeanceGuidee } from '../moteur/types.ts'
 import { useRepos } from '../chrono/useRepos.ts'
+import { RangeeSeance } from '../composants/RangeeSeance.tsx'
 import { RappelSecuriteBloc } from '../composants/RappelSecuriteBloc.tsx'
+import { lireExercicesPerso } from '../donnees/plan.ts'
+import { casesDepuisEtapes, toutesLesFiches } from '../regles/index.ts'
 import { Chrono } from './Chrono.tsx'
 import { useSignalerChangement } from './useSignalerChangement.ts'
 
@@ -45,6 +48,9 @@ export function SeanceSolo({
   const [etat, setEtat] = useState(() => etatInitial ?? demarrerSeanceSolo(seance, Date.now()))
   const [chronoOuvert, setChronoOuvert] = useState(false)
   useSignalerChangement(onChangement, etat)
+  // Les fiches donnent leur couleur aux carrés ; celles des exercices perso arrivent un instant après.
+  const [fiches, setFiches] = useState(() => toutesLesFiches([]))
+  useEffect(() => { lireExercicesPerso().then((persos) => setFiches(toutesLesFiches(persos))).catch(() => {}) }, [])
   // L'heure est un état : elle se met à jour toutes les 30 s, donc la durée affichée aussi.
   const [maintenant, setMaintenant] = useState(() => Date.now())
   useEffect(() => {
@@ -85,10 +91,10 @@ export function SeanceSolo({
           </span>
         </div>
         <h1 className="titre moyen">{seance.nom}</h1>
-        <div className="jauge" role="img" aria-label={`${statuts.filter((s) => s !== 'a_faire').length} étapes traitées sur ${statuts.length}`}>
-          {statuts.map((s, i) => (
-            <span key={i} className={i === enCours ? 'actif' : s === 'passee' ? 'passe' : s === 'faite' ? 'fait' : ''} />
-          ))}
+        {/* La même rangée que dans le plan (H42) : elle se remplit au fil de la séance. */}
+        <div role="img" className="rangee-en-seance" aria-label={`${statuts.filter((s) => s !== 'a_faire').length} étapes traitées sur ${statuts.length}`}>
+          <RangeeSeance cases={casesDepuisEtapes(seance.etapes, 'echauffement', fiches)}
+            etatDe={(i) => (i === enCours ? 'encours' : statuts[i] === 'a_faire' ? 'a_venir' : statuts[i])} />
         </div>
       </div>
 

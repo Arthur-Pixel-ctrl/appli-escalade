@@ -84,6 +84,7 @@ Phases 0 à 4 faites (fondations, construire son plan, suivre le plan). Phase **
 | CYCLE-JOURS | Nouveau cycle : on choisit ses jours de séance, un jour sur deux proposé ; la date de la première séance s’affiche (décision H36) | Fait |
 | CYCLE-GERER | « Valider le cycle » en tête de la page Plan, croix rouge pour supprimer tout cycle dans « Mes cycles » (H37) ; « Séance par séance » pour composer un cycle à la main (H38) ; séance de tests physiques proposée en début de cycle (H39) | Fait |
 | EDITEUR-GLISSER | « Modifier la séance » refaite : la page Exercices (carte, recherche, filtres) ouverte à droite sur grand écran, une case ou un nom se glisse dans la séance (H41), « Annuler » après chaque geste, réglages repliés dessous (H40) | Fait |
+| SEANCE-CARRES | Une séance se lit en petits carrés, un par exercice, avec les noms dessous : séance du jour, fenêtre du jour, page de la séance, et pendant la séance où ils se remplissent ; dans l’éditeur, on touche un carré pour le remplacer, le déplacer ou le retirer, ou on glisse un exercice dessus (H42) | Fait |
 
 ## Ouvrir l'app
 

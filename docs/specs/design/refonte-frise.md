@@ -41,7 +41,7 @@ Une fenêtre à la fois (RU-10). Même contenu à toutes les largeurs : feuille 
 
 | On touche | La fenêtre montre |
 |---|---|
-| Une séance | L’essentiel, le profil, ‹ ›, et ses actions : voir, déplacer, revoir le débrief, renseigner |
+| Une séance | L’essentiel, un carré par exercice et leurs noms (H42), ‹ ›, et ses actions : voir, déplacer, revoir le débrief, renseigner |
 | Un jour de repos | « Repos », et « Ajouter une séance » si le jour n’est pas passé ; un des 7 derniers jours : « Tu as grimpé ce jour-là ? » |
 | Un numéro de semaine | Dates, type, chiffres, les 7 jours, ‹ ›, réglage du type et de la réduction |
 | Une phase | La méthode : pourquoi cet accent, ses 4 semaines et leur charge, ce qui vient ensuite, changer l’accent, recopier sa première semaine. Les numéros sont ceux du cycle (5 à 8 pour la phase 2) |

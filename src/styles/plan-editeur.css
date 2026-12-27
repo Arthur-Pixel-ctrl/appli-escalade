@@ -5,8 +5,6 @@
 .actions-page .bouton-second { min-height: 64px; }
 
 /* Éditeur : les champs d'un objectif de groupe se rangent en une colonne sur un petit écran. */
-/* La colonne de la séance dit sa largeur à ses étapes : elle est étroite sur un petit écran, ou à côté des exercices. */
-.editeur-seance { container: seance / inline-size; }
 .editeur-seance .fiche-seance { min-width: 0; }
 /* Le nom prend sa propre ligne, entre la dureté et la bascule SOLO | GROUPE : il se lit en entier. */
 .editeur-seance .fiche-seance-nom { order: 3; flex: 1 1 100%; min-width: 0; }
@@ -14,7 +12,6 @@
 .editeur-page { display: flex; flex-direction: column; gap: 28px; width: 100%; max-width: 720px; margin-inline: auto; }
 .editeur-seance .fiche-seance-version { order: 4; }
 .editeur-seance .fiche-seance-version { width: 100%; max-width: 280px; }
-.editeur-seance .etape-ligne { min-width: 0; }
 @media (max-width: 479px) {
   .editeur-seance .objectif-grille { grid-template-columns: minmax(0, 1fr); }
 }
@@ -48,27 +45,32 @@
 .exercices-tete { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: var(--espace-3); }
 .exercices-tete h2 { margin: 0; overflow-wrap: anywhere; }
 .exercices-tete h2:focus { outline: none; }
-.exercices-fermer, .etape-retirer {
+.exercices-fermer {
   flex: none; width: 48px; height: 48px; padding: 0; display: inline-flex; align-items: center; justify-content: center;
   border: 0; border-radius: var(--rayon-controle); background: transparent; color: var(--texte-2);
 }
-@media (hover: hover) { .exercices-fermer:hover, .etape-retirer:hover { background: var(--surface-creuse); color: var(--texte); } }
-.etape-actions { display: flex; align-items: center; }
-/* Sur petit écran, la durée passe sous le nom, qui garde la largeur. */
-@container seance (max-width: 599px) {
-  .etape-retirer { display: none; }
-  .editeur-seance .etape-ligne { grid-template-columns: auto minmax(0, 1fr) auto; row-gap: 0; }
-  .etape-ligne > .donnee { grid-column: 2; grid-row: 2; }
-  .etape-tete, .etape-actions { grid-row: 1 / span 2; }
-  .etape-actions { grid-column: 3; }
-  .etape-tete .poignee { margin-left: calc(-1 * var(--espace-3)); }
-}
+@media (hover: hover) { .exercices-fermer:hover { background: var(--surface-creuse); color: var(--texte); } }
 
-/* Le message et « Annuler » gardent leur ligne : la séance ne saute pas quand ils arrivent. */
+/* ——— Les étapes en petits carrés (H42) ——— */
+.etapes-seance { display: flex; flex-direction: column; gap: var(--espace-3); }
+.etapes-seance:focus { outline: none; }
+.rangee-plus { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 48px; aspect-ratio: 1; padding: 0; border: 2px dashed var(--filet-fort); border-radius: 5px; background: var(--surface); }
+.etape-choisie { display: flex; flex-direction: column; gap: var(--espace-3); }
+.etape-choisie-tete { display: flex; align-items: center; justify-content: space-between; gap: var(--espace-3); }
+.etape-choisie-tete .bouton-discret { flex: none; }
+.etape-choisie p { margin: 0; overflow-wrap: anywhere; }
+.etape-boutons { display: grid; grid-template-columns: repeat(auto-fit, minmax(104px, 1fr)); gap: var(--espace-3) var(--espace-2); }
+.etape-boutons .bouton-second { min-height: 48px; }
+.etape-boutons .etape-retirer { color: var(--arret); }
+.etape-ligne[aria-pressed='true'] { background: var(--surface-creuse); }
+@media (hover: hover) { .rangee-plus:hover, .etape-ligne:hover { background: var(--surface-creuse); } }
+
 .editeur-pied { display: flex; flex-direction: column; gap: var(--espace-3); }
 .editeur-pied > p { margin: 0; }
 .editeur-message { display: flex; align-items: center; gap: var(--espace-3); min-height: 48px; }
+.editeur-message.vide { min-height: 0; }
 .editeur-message p { margin: 0; min-width: 0; overflow-wrap: anywhere; }
+.editeur-message p:empty { margin-right: calc(-1 * var(--espace-3)); }
 .editeur-message .bouton-texte { flex: none; width: auto; }
 .ajout-pied { display: flex; flex-direction: column; gap: var(--espace-2); width: 100%; }
 .ajout-pied p { margin: 0; }
@@ -79,24 +81,31 @@
   flex: none; width: 48px; height: 48px; padding: 0; display: inline-flex; align-items: center; justify-content: center;
   border: 0; background: transparent; color: var(--texte-3); cursor: grab; touch-action: none; user-select: none;
 }
+/* Au doigt, un carré se prend de côté ; de haut en bas, la page défile. */
+.etapes-seance .rangee-case { cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
 .etape-ligne, .glissable .ligne-a-ajouter, .glissable .ligne-bouton, .glissable .carte-case { cursor: grab; }
-.etape-ligne { position: relative; }
+.etapes-liste li { position: relative; }
 @media (hover: hover) {
-  .etape-ligne:hover .poignee, .ligne-a-ajouter:hover .poignee { color: var(--texte); }
+  .ligne-a-ajouter:hover .poignee { color: var(--texte); }
 }
 .glisser-en-cours, .glisser-en-cours * { cursor: grabbing !important; user-select: none; }
 .glisser-apercu {
   position: fixed; top: 0; left: 0; z-index: 60; max-width: 300px; padding: var(--espace-2) var(--espace-3); pointer-events: none;
   background: var(--surface); border: 2px solid var(--texte); border-radius: var(--rayon-carte); box-shadow: var(--ombre-flottante); font-weight: 700;
 }
-.etape-ligne.tenue { opacity: 0.4; }
+.etapes-seance .tenue { opacity: 0.4; }
+/* Sur un carré : l'exercice prendra sa place. */
+.depot-sur .rangee-case { background: var(--accent-doux); outline: 3px solid var(--accent); outline-offset: 1px; }
 /* L'endroit où l'exercice se posera : un trait résine. */
 .depot-avant::before, .depot-apres::after { content: ''; position: absolute; left: 0; right: 0; height: 4px; border-radius: var(--rayon-etiquette); background: var(--accent); }
 .depot-avant::before { top: -3px; }
 .depot-apres::after { bottom: -3px; }
+.rangee-seance .depot-avant::before, .rangee-seance .depot-apres::after { top: -4px; bottom: -4px; right: auto; width: 4px; height: auto; }
+.rangee-seance .depot-avant::before { left: -5px; }
+.rangee-seance .depot-apres::after { left: auto; right: -5px; }
 .depot-vide { margin: 0; padding: var(--espace-5) var(--espace-4); border: 2px dashed var(--filet-fort); border-radius: var(--rayon-carte); text-align: center; }
 .depot-vide p { margin: 0; }
 .depot-vide .bouton-second { width: auto; margin-top: var(--espace-3); padding: 0 var(--espace-4); }
 .glisser-en-cours .depot-vide, .depot-vide.vise { border-color: var(--accent); background: var(--accent-doux); }
 @keyframes etape-posee { from { background: var(--accent-doux); } to { background: transparent; } }
-.etape-ligne.nouvelle { animation: etape-posee 900ms ease-out; }
+.etapes-liste .nouvelle { animation: etape-posee 900ms ease-out; }

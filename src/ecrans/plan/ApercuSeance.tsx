@@ -1,19 +1,18 @@
 import { useEffect, useRef } from 'react'
 import { Avertissement } from '../../composants/Avertissement.tsx'
 import { Icone } from '../../composants/Icone.tsx'
-import { ProfilSeance } from '../../composants/ProfilSeance.tsx'
-import { Repli } from '../../composants/Repli.tsx'
+import { NomsSeance, RangeeSeance } from '../../composants/RangeeSeance.tsx'
 import { classeSeance } from '../../composants/couleursSeance.ts'
 import type { DateISO, NiveauDetail, SeancePlanifiee } from '../../donnees/modele.ts'
 import { resumeDeSeance, type FicheVerif } from '../../regles/index.ts'
-import { formaterDuree, sousTitreSolo } from '../Aujourdhui.outils.ts'
+import { sousTitreSolo } from '../Aujourdhui.outils.ts'
 import type { DemandeLancement } from '../lancement.ts'
 import type { RetourSeance } from './ActionsSeance.tsx'
 import { actionsDeSeance, PHRASE_SEANCE_BROUILLON } from './semaine.outils.ts'
 import { ETIQUETTES_STATUT, ligneDureeExercices, type LigneJour, type MarqueStatut } from './seances.outils.ts'
 
 // Ce que la fenêtre dit d'une case de la frise : l'essentiel de la séance et ses actions (§ 7.4). Le reste
-// (exercices détaillés, guidage, modification) est derrière « Voir la séance ».
+// (détail des exercices, guidage, modification) est derrière « Voir la séance ».
 // Sous 1 024 px elle est dans une feuille ; sur large, dans un panneau à droite. Même contenu (RU-07).
 export function ApercuSeance({
   ligne, marque, aujourdhui, brouillon, niveau, compteLie, fiches, realiseeId, libreId, retour,
@@ -62,7 +61,10 @@ export function ApercuSeance({
         <h3 className="titre moyen">{seance.solo.nom}</h3>
         <p className="texte-2"><strong>{ETIQUETTES_STATUT[statut]}</strong> · {ligneDureeExercices(resume)}</p>
       </div>
-      <ProfilSeance parties={resume.parties} compact />
+      <div className="pile">
+        <RangeeSeance cases={resume.cases} etatDe={() => (statut === 'faite' ? 'faite' : 'a_venir')} onCase={onVoir} />
+        <NomsSeance cases={resume.cases} />
+      </div>
       {/* La phrase d'une séance faite parle de la modifier : elle n'a de sens que sur sa page. */}
       {marque && marque.statut !== 'faite' && <p className="texte-2">{marque.phrase}</p>}
 
@@ -87,19 +89,6 @@ export function ApercuSeance({
         {!remplaceeCeJour && libreId !== undefined && <button type="button" className="bouton-second" onClick={() => onRevoirDebrief(libreId)}>Revoir le débrief de la séance libre</button>}
         {possibles.renseigner && <button type="button" className="bouton-second" onClick={onRenseigner}>Je l’ai faite : la renseigner</button>}
       </div>
-
-      {resume.parties.length > 0 && (
-        <Repli titre="Au programme" resume={ligneDureeExercices(resume)} niveau={3} pliablePartout>
-          <ul className="apercu-parties">
-            {resume.parties.map((p, i) => (
-              <li key={i}>
-                <p className="mention"><span>{p.titre}</span><span>{formaterDuree(p.dureeMin)}</span></p>
-                {p.exercices.map((e, j) => <p key={j}>{e.titre}{e.detail !== undefined && <span className="texte-3"> · {e.detail}</span>}</p>)}
-              </li>
-            ))}
-          </ul>
-        </Repli>
-      )}
     </div>
   )
 }

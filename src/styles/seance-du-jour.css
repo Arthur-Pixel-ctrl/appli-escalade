@@ -8,8 +8,7 @@
 /* La fiche reste compacte : la frise prend déjà le haut de la page. */
 .fiche-du-jour { display: flex; flex-direction: column; gap: var(--espace-3); padding: var(--espace-3) var(--espace-4); border-top: 6px solid var(--seance); }
 .fiche-du-jour-tete { display: flex; justify-content: space-between; align-items: center; gap: var(--espace-3); }
-.fiche-du-jour .profil-seance.compact { height: 32px; }
-.fiche-du-jour .etapes-apercu li { min-height: 32px; }
+.fiche-du-jour .noms-seance li { min-height: 32px; }
 .fiche-du-jour .recommandation { margin: 0; }
 .fiche-du-jour .bouton { min-height: 56px; }
 

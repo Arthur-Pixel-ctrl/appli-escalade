@@ -2,8 +2,14 @@
 // Rien n'en dépend : chaque geste a son bouton et ses touches (RU-06).
 import { useCallback, useEffect, useRef, useState, type PointerEvent as PointerReact } from 'react'
 
-/** Où l'élément se poserait : la liste (`data-depot`) et la place parmi ses lignes (`data-ligne`), 0 = en tête. */
-export interface Depot { liste: string; position: number }
+/**
+ * Où l'élément se poserait : la liste (`data-depot`) et la place parmi ses lignes (`data-ligne`), 0 = en tête.
+ * `sur` : pas entre deux carrés mais sur celui de cette place, pour le remplacer (H42).
+ */
+export interface Depot { liste: string; position: number; sur?: true }
+
+/** Ce qu'on lit de la place d'un carré à l'écran. */
+export interface Cadre { left: number; right: number; top: number; bottom: number }
 
 export interface Prise { onPointerDown: (e: PointerReact<HTMLElement>) => void }
 
@@ -18,31 +24,63 @@ export interface Glisser<T> {
 
 const SEUIL_PX = 6 // en dessous, c'est un toucher, pas un glisser
 const MARGE_DEPOT_PX = 40 // on peut lâcher un peu à côté de la liste
+const BORD_INSERTION = 0.22 // la part de chaque bord d'un carré qui insère au lieu de remplacer
 const BORD_DEFILEMENT_PX = 72
 const VITESSE_DEFILEMENT_PX = 10
 
 /** La place parmi des lignes, d'après leur milieu : au-dessus du premier milieu, en tête ; sous le dernier, à la fin. */
 export const placeParmi = (milieux: number[], y: number): number => milieux.filter((m) => y > m).length
 
-function depotSous(x: number, y: number): Depot | null {
-  for (const zone of document.querySelectorAll<HTMLElement>('main:not([hidden]) [data-depot]')) {
-    const cadre = zone.getBoundingClientRect()
-    if (x < cadre.left || x > cadre.right || y < cadre.top - MARGE_DEPOT_PX || y > cadre.bottom + MARGE_DEPOT_PX) continue
-    const milieux = [...zone.querySelectorAll('[data-ligne]')].map((l) => { const c = l.getBoundingClientRect(); return c.top + c.height / 2 })
-    return { liste: zone.dataset.depot!, position: placeParmi(milieux, y) }
+/**
+ * La place dans une rangée de carrés, qui peut passer à la ligne : on vise la ligne la plus proche, puis de gauche à droite.
+ * Si l'on peut remplacer, le cœur d'un carré le remplace et ses bords insèrent ; sinon, chaque moitié insère de son côté.
+ */
+export function placeDansRangee(carres: Cadre[], x: number, y: number, remplacable: boolean): Omit<Depot, 'liste'> {
+  const ecart = (c: Cadre) => Math.max(c.top - y, y - c.bottom, 0)
+  const plusProche = Math.min(...carres.map(ecart))
+  let position = 0
+  for (const [i, c] of carres.entries()) {
+    if (ecart(c) !== plusProche) continue
+    const bord = (c.right - c.left) * (remplacable ? BORD_INSERTION : 0.5)
+    if (x < c.left + bord) return { position: i }
+    if (remplacable && x <= c.right - bord) return { position: i, sur: true }
+    position = i + 1
+  }
+  return { position }
+}
+
+function depotSous(x: number, y: number, remplacable: (liste: string) => boolean): Depot | null {
+  const zones = [...document.querySelectorAll<HTMLElement>('main:not([hidden]) [data-depot]')]
+  // Une zone juste sous le pointeur passe avant une zone voisine, qu'on n'attrape que par sa marge.
+  for (const marge of [0, MARGE_DEPOT_PX]) {
+    for (const zone of zones) {
+      const cadre = zone.getBoundingClientRect()
+      if (x < cadre.left || x > cadre.right || y < cadre.top - marge || y > cadre.bottom + marge) continue
+      const liste = zone.dataset.depot!
+      const lignes = [...zone.querySelectorAll('[data-ligne]')].map((l) => l.getBoundingClientRect())
+      if (zone.dataset.rangee !== undefined) return { liste, ...placeDansRangee(lignes, x, y, remplacable(liste)) }
+      return { liste, position: placeParmi(lignes.map((c) => c.top + c.height / 2), y) }
+    }
   }
   return null
 }
 
-/** `peutPoser` : faux quand lâcher là ne changerait rien ; aucun repère ne s'affiche alors. */
-export function useGlisser<T>(onPoser: (objet: T, depot: Depot) => void, peutPoser: (objet: T, depot: Depot) => boolean = () => true): Glisser<T> {
+/**
+ * `peutPoser` : faux quand lâcher là ne changerait rien ; aucun repère ne s'affiche alors.
+ * `peutRemplacer` : vrai si l'objet peut prendre la place d'un carré de cette liste.
+ */
+export function useGlisser<T>(
+  onPoser: (objet: T, depot: Depot) => void,
+  peutPoser: (objet: T, depot: Depot) => boolean = () => true,
+  peutRemplacer: (objet: T, liste: string) => boolean = () => false,
+): Glisser<T> {
   const [enCours, setEnCours] = useState<Glisser<T>['enCours']>(null)
   const apercu = useRef<HTMLElement | null>(null)
   const pointeur = useRef({ x: 0, y: 0 })
   const arreter = useRef<() => void>(() => {})
   // Le geste dure plusieurs rendus : il lit toujours les dernières fonctions.
-  const rappels = useRef({ onPoser, peutPoser })
-  useEffect(() => { rappels.current = { onPoser, peutPoser } })
+  const rappels = useRef({ onPoser, peutPoser, peutRemplacer })
+  useEffect(() => { rappels.current = { onPoser, peutPoser, peutRemplacer } })
   useEffect(() => () => arreter.current(), [])
 
   const placerApercu = () => {
@@ -64,9 +102,9 @@ export function useGlisser<T>(onPoser: (objet: T, depot: Depot) => void, peutPos
 
       const viser = () => {
         const { x, y } = pointeur.current
-        const trouve = depotSous(x, y)
+        const trouve = depotSous(x, y, (liste) => rappels.current.peutRemplacer(objet, liste))
         const suivant = trouve && rappels.current.peutPoser(objet, trouve) ? trouve : null
-        if (suivant?.liste === depot?.liste && suivant?.position === depot?.position) return
+        if (suivant?.liste === depot?.liste && suivant?.position === depot?.position && suivant?.sur === depot?.sur) return
         depot = suivant
         setEnCours({ objet, nom, depot })
       }

@@ -14,7 +14,6 @@ type Fiches = Record<string, FicheVerif>
 /** Les familles de parties, dans l'ordre du gabarit d'une séance (A3-7). */
 export type FamillePartie = 'Échauffement' | 'Effort principal' | 'Technique' | 'Antagonistes' | 'Retour au calme' | 'Complément'
 type Famille = FamillePartie
-const FAMILLES: Famille[] = ['Échauffement', 'Effort principal', 'Technique', 'Antagonistes', 'Retour au calme', 'Complément']
 
 /** Une phrase tient en une ligne : on coupe proprement si elle dépasse. */
 function enUneLigne(texte: string): string {
@@ -115,27 +114,20 @@ export function recommandationAffichee(
   return recommandationParDefaut(version, qualite, durete, fiches)
 }
 
-// ——— Le résumé d'une séance : une seule façon de la lire, quel que soit son niveau (docs/specs/design/refonte-semaine.md § 1) ———
+// ——— Le résumé d'une séance : une seule façon de la lire, quel que soit son niveau (H21), un carré par exercice (H42) ———
 
-export interface ExerciceResume { titre: string; detail?: string; dureeMin?: number; ficheId?: string }
-export interface PartieResumee {
+/** Un exercice de la séance, avec tout ce que son carré et sa ligne disent. */
+export interface CaseSeance {
   titre: string
-  famille: FamillePartie
   dureeMin: number
-  /** Hauteur du profil : 1 à 4. */
-  intensite: 1 | 2 | 3 | 4
-  exercices: ExerciceResume[]
-  /** Seulement pour une partie écrite à la main. */
-  consigne?: string
+  /** Donne sa couleur au carré, comme sur la page Exercices. */
+  qualite: Qualite
+  /** L'effort principal de la séance : dit en toutes lettres, la couleur ne le montre pas. */
+  principal: boolean
+  detail?: string
+  ficheId?: string
 }
-export interface ResumeSeance { dureeMin: number; nbExercices: number; parties: PartieResumee[] }
-
-/** Hauteur d'une partie dans le profil : l'effort principal monte à 4 si la séance est dure, à 3 si elle est légère. */
-function intensiteDe(famille: Famille, durete: 'dure' | 'legere'): 1 | 2 | 3 | 4 {
-  if (famille === 'Échauffement' || famille === 'Retour au calme') return 1
-  if (famille === 'Effort principal') return durete === 'dure' ? 4 : 3
-  return 2
-}
+export interface ResumeSeance { dureeMin: number; nbExercices: number; cases: CaseSeance[] }
 
 const nombresDe = (texte: string) => texte.match(/\d+/g) ?? []
 
@@ -153,44 +145,45 @@ function detailDeEtape(etape: EtapeSeance): string | undefined {
   return dejaDansLeTitre ? undefined : resume
 }
 
-/** Les parties d'une séance écrite à la main : famille de l'exercice principal, sinon du titre, sinon « Complément ». */
-function partiesEcrites(parties: PartieSeance[], qualite: Qualite, durete: 'dure' | 'legere', fiches: Fiches): PartieResumee[] {
+/** Un carré par étape. Une étape sans fiche connue prend la couleur de la séance. */
+export function casesDepuisEtapes(etapes: EtapeSeance[], qualiteSeance: Qualite, fiches: Fiches): CaseSeance[] {
+  return etapes.map((e) => {
+    const detail = detailDeEtape(e)
+    return {
+      titre: e.titre, dureeMin: e.dureeMin, qualite: (e.origine && fiches[e.origine.refId]?.qualite) ?? qualiteSeance,
+      principal: familleDe(e, qualiteSeance, fiches) === 'Effort principal',
+      ...(detail !== undefined ? { detail } : {}),
+      ...(e.origine ? { ficheId: e.origine.refId } : {}),
+    }
+  })
+}
+
+// Une partie écrite à la main sans exercice : son titre donne sa couleur, sinon elle prend celle de la séance.
+const QUALITE_PAR_TITRE: Record<string, Qualite> = {
+  'Échauffement': 'echauffement', 'Technique': 'technique', 'Antagonistes': 'antagonistes', 'Retour au calme': 'mobilite',
+}
+
+/** Une séance écrite en grandes lignes : un carré par partie. Le titre écrit passe devant, l'exercice et la consigne dessous. */
+function casesDepuisParties(parties: PartieSeance[], qualite: Qualite, fiches: Fiches): CaseSeance[] {
   return parties.map((p) => {
     const fiche = p.principal ? fiches[p.principal.refId] : undefined
-    const famille: Famille = fiche
-      ? familleDeFiche(fiche, qualite)
-      : FAMILLES.find((f) => f === p.titre) ?? 'Complément'
-    const exercices: ExerciceResume[] = p.principal && fiche ? [{ titre: fiche.nom, ficheId: p.principal.refId }] : []
+    const detail = [fiche && fiche.nom !== p.titre ? fiche.nom : '', p.consigne?.trim() ?? ''].filter((x) => x !== '').join(' · ')
     return {
-      titre: p.titre, famille, dureeMin: p.dureeMin, intensite: intensiteDe(famille, durete), exercices,
-      ...(p.consigne !== undefined && p.consigne.trim() !== '' ? { consigne: p.consigne } : {}),
+      titre: p.titre, dureeMin: p.dureeMin, qualite: fiche?.qualite ?? QUALITE_PAR_TITRE[p.titre] ?? qualite,
+      principal: fiche ? familleDeFiche(fiche, qualite) === 'Effort principal' : p.titre === 'Effort principal',
+      ...(detail !== '' ? { detail } : {}),
+      ...(p.principal && fiche ? { ficheId: p.principal.refId } : {}),
     }
   })
 }
 
 /**
- * Ce qu'on lit d'une séance, calculé et jamais stocké (R-8) : durée, nombre d'exercices et parties.
- * Avec des étapes, les parties viennent d'elles ; sans, ce sont les parties écrites ; sans rien, aucune partie.
+ * Ce qu'on lit d'une séance, calculé et jamais stocké (R-8) : durée, nombre d'exercices et un carré par exercice.
+ * Avec des étapes, les carrés viennent d'elles ; sans, ce sont les parties écrites ; sans rien, aucun carré.
  */
-export function resumeDeSeance(seance: Pick<SeancePlanifiee, 'qualite' | 'solo'>, fiches: Fiches): ResumeSeance {
-  const { solo, qualite } = seance
+export function resumeDeSeance({ solo, qualite }: Pick<SeancePlanifiee, 'qualite' | 'solo'>, fiches: Fiches): ResumeSeance {
   const dureeMin = dureeVersionSolo(solo)
-  if (solo.etapes.length > 0) {
-    const parties = groupesDepuisEtapes(solo.etapes, qualite, fiches).map((g): PartieResumee => ({
-      titre: g.famille, famille: g.famille, dureeMin: dureeEtapes(g.etapes), intensite: intensiteDe(g.famille, solo.durete),
-      exercices: g.etapes.map((e) => {
-        const detail = detailDeEtape(e)
-        return {
-          titre: e.titre,
-          ...(detail !== undefined ? { detail } : {}),
-          // Une partie à un seul exercice a déjà sa durée.
-          ...(g.etapes.length > 1 ? { dureeMin: e.dureeMin } : {}),
-          ...(e.origine ? { ficheId: e.origine.refId } : {}),
-        }
-      }),
-    }))
-    return { dureeMin, nbExercices: solo.etapes.length, parties }
-  }
-  const parties = partiesEcrites(solo.parties ?? [], qualite, solo.durete, fiches)
-  return { dureeMin, nbExercices: (solo.parties ?? []).filter((p) => p.principal).length, parties }
+  if (solo.etapes.length > 0) return { dureeMin, nbExercices: solo.etapes.length, cases: casesDepuisEtapes(solo.etapes, qualite, fiches) }
+  const parties = solo.parties ?? []
+  return { dureeMin, nbExercices: parties.filter((p) => p.principal).length, cases: casesDepuisParties(parties, qualite, fiches) }
 }

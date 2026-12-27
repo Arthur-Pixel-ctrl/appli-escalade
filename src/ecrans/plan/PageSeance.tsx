@@ -5,9 +5,7 @@ import '../../styles/plan-seance.css'
 import { ChoixGuidage } from '../../composants/ChoixGuidage.tsx'
 import { changerNiveau } from '../../composants/EditeurResume.outils.ts'
 import { EtiquettesSeance } from '../../composants/EtiquettesSeance.tsx'
-import { ProfilSeance } from '../../composants/ProfilSeance.tsx'
-import { teinteDeFamille } from '../../composants/ProfilSeance.outils.ts'
-import { classeSeance } from '../../composants/couleursSeance.ts'
+import { PastilleCase, RangeeSeance } from '../../composants/RangeeSeance.tsx'
 import { EnTetePage } from '../../composants/EnTetePage.tsx'
 import { Icone } from '../../composants/Icone.tsx'
 import { Repli } from '../../composants/Repli.tsx'
@@ -78,6 +76,7 @@ export function PageSeance({
   useEffect(() => { document.querySelector('.zone-contenu')?.scrollTo(0, 0) }, [])
 
   const resume = resumeDeSeance(seance, fiches)
+  const aUneFiche = (i: number) => { const id = resume.cases[i].ficheId; return id !== undefined && fiches[id] !== undefined }
   const effort = seance.solo.effortPrevu ?? effortParDefaut(seance.solo.durete)
   const [guidageOuvert, setGuidageOuvert] = useState(false)
   // La fenêtre d'une fiche d'exercice : même chemin que l'éditeur de séance (`FicheDetail`, `lireContexte`).
@@ -134,52 +133,44 @@ export function PageSeance({
 
       <p><EtiquettesSeance seance={seance} /></p>
 
-      <section className={`pile seance-resume ${classeSeance(seance.qualite)}`} aria-label="Résumé de la séance">
+      <section className="pile seance-resume" aria-label="Résumé de la séance">
         <ChiffresEncadres chiffres={[
           { valeur: formaterDuree(resume.dureeMin), libelle: 'durée' },
           ...(resume.nbExercices > 0 ? [{ valeur: String(resume.nbExercices), libelle: resume.nbExercices > 1 ? 'exercices' : 'exercice' }] : []),
           { valeur: `${effort}/10`, libelle: 'effort prévu' },
         ]} />
-        <ProfilSeance parties={resume.parties} />
+        <RangeeSeance cases={resume.cases} etatDe={() => (statut === 'faite' ? 'faite' : 'a_venir')}
+          onCase={(i) => { if (aUneFiche(i)) setFicheOuverte(resume.cases[i].ficheId) }} />
       </section>
 
       <section className="pile-large" aria-labelledby="titre-au-programme">
         <h2 className="titre moyen" id="titre-au-programme">Au programme</h2>
-        {resume.parties.length === 0 && <p className="texte-2">Cette séance n’a pas encore d’exercices.</p>}
-        {resume.parties.map((p, i) => (
-          <div key={i} className={`partie-seance ${classeSeance(seance.qualite)}`}>
-            <div className="partie-seance-tete">
-              <span className={`pastille-profil ${teinteDeFamille(p.famille)}`} aria-hidden="true" />
-              <span className="partie-seance-numero">{i + 1}</span>
-              <h3 className="partie-seance-titre">{p.titre}</h3>
-              <span className="donnee">{formaterDuree(p.dureeMin)}</span>
-            </div>
-            {p.consigne !== undefined && <p className="texte-2">{p.consigne}</p>}
-            {p.exercices.length > 0 && (
-              <ul className={`exercices-seance${p.famille === 'Effort principal' ? ' effort' : ''}`}>
-                {p.exercices.map((e, j) => {
-                  const contenu = (
-                    <>
-                      <span className="exercice-texte">
-                        <strong>{e.titre}</strong>
-                        {e.detail !== undefined && <span className="texte-3">{e.detail}</span>}
-                      </span>
-                      {e.dureeMin !== undefined && <span className="donnee">{formaterDuree(e.dureeMin)}</span>}
-                    </>
-                  )
-                  // Une fiche connue : le bouton ouvre sa fiche ; sinon une ligne simple.
-                  return (
-                    <li key={j}>
-                      {e.ficheId !== undefined && fiches[e.ficheId] !== undefined
-                        ? <button type="button" className="exercice-ligne" aria-haspopup="dialog" onClick={() => setFicheOuverte(e.ficheId)}>{contenu}<Icone nom="suivant" taille={20} /></button>
-                        : <div className="exercice-ligne">{contenu}</div>}
-                    </li>
-                  )
-                })}
-              </ul>
-            )}
-          </div>
-        ))}
+        {resume.cases.length === 0 && <p className="texte-2">Cette séance n’a pas encore d’exercices.</p>}
+        {resume.cases.length > 0 && (
+          <ol className="exercices-seance">
+            {resume.cases.map((c, i) => {
+              const detail = [c.principal ? 'Effort principal' : '', c.detail ?? ''].filter((x) => x !== '').join(' · ')
+              const contenu = (
+                <>
+                  <PastilleCase c={c} />
+                  <span className="exercice-texte">
+                    <strong>{c.titre}</strong>
+                    {detail !== '' && <span className="texte-3">{detail}</span>}
+                  </span>
+                  {c.dureeMin > 0 && <span className="donnee">{formaterDuree(c.dureeMin)}</span>}
+                </>
+              )
+              // Une fiche connue : le bouton ouvre sa fiche ; sinon une ligne simple.
+              return (
+                <li key={i}>
+                  {aUneFiche(i)
+                    ? <button type="button" className="exercice-ligne" aria-haspopup="dialog" onClick={() => setFicheOuverte(c.ficheId)}>{contenu}<Icone nom="suivant" taille={20} /></button>
+                    : <div className="exercice-ligne">{contenu}</div>}
+                </li>
+              )
+            })}
+          </ol>
+        )}
       </section>
 
       {seance.groupe && (
