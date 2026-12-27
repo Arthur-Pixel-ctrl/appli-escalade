@@ -74,7 +74,7 @@ export function ApercuSeance({
       ) : aCommencer && (
         <button type="button" className="bouton principal centre" onClick={lancer}>
           <strong>Commencer la séance</strong>
-          <span>{sousTitreSolo(niveau)}</span>
+          <span>{sousTitreSolo(niveau, seance)}</span>
         </button>
       )}
       {brouillon && <p className="texte-3">{PHRASE_SEANCE_BROUILLON}</p>}

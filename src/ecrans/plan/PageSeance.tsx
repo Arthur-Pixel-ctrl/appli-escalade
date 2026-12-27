@@ -15,6 +15,7 @@ import { BIBLIOTHEQUE } from '../../donnees/bibliotheque/index.ts'
 import { entreesDepuis, etatDe } from '../../donnees/bibliotheque/filtres.ts'
 import type { Cycle, DateISO, NiveauDetail, PhaseCycle, SeancePlanifiee } from '../../donnees/modele.ts'
 import { ETIQUETTES_GUIDAGE, guidageChoisi } from '../../donnees/niveaux.ts'
+import { estSeanceDeTests } from '../../donnees/seanceTests.ts'
 import { surDonneesChangees } from '../../donnees/stockage.ts'
 import type { StatutSeance } from '../../donnees/plan.ts'
 import { resumeDeSeance, type FicheVerif } from '../../regles/index.ts'
@@ -111,6 +112,7 @@ export function PageSeance({
   const peutDecaler = decalerAuLendemain(seance, cycle, phases) !== null
 
   const objectifs = seance.groupe?.objectifs ?? []
+  const deTests = estSeanceDeTests(seance)
   return (
     <div className="page-seance">
       <EnTetePage
@@ -188,13 +190,14 @@ export function PageSeance({
         </Repli>
       )}
 
-      <section className="seance-guidage pile">
+      {/* Une séance de tests se fait dans « Mes tests » : rien à guider ni à modifier. */}
+      {!deTests && <section className="seance-guidage pile">
         <div className="seance-guidage-ligne">
           <p>{phraseGuidage}</p>
           <button type="button" className="bouton-texte" aria-expanded={guidageOuvert} onClick={() => setGuidageOuvert(!guidageOuvert)}>Changer</button>
         </div>
         {guidageOuvert && <ChoixGuidage choisi={guidage} onChoisir={(g) => onChangerSeance(changerNiveau(seance, g))} />}
-      </section>
+      </section>}
 
       {aSavoir.length > 0 && (
         <Repli titre="À savoir" pliablePartout>
@@ -227,7 +230,7 @@ export function PageSeance({
         />
         {/* Pour une séance faite, sa phrase (« La modifier ne change pas la séance enregistrée. ») est déjà en tête de page.
             Toujours second (RU-01) ; l'id sert à lui rendre le focus quand l'éditeur se ferme (RU-14). */}
-        <button type="button" id="seance-modifier" className="bouton-second" onClick={onModifier}>Modifier la séance</button>
+        {!deTests && <button type="button" id="seance-modifier" className="bouton-second" onClick={onModifier}>Modifier la séance</button>}
         {onCopier && <button type="button" className="bouton-second" onClick={onCopier}>Copier</button>}
       </div>
 

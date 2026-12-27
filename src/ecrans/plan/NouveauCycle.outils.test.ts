@@ -37,7 +37,7 @@ describe('l’organisation du cycle dans le parcours (H15)', () => {
 
 describe('la poutre dans le parcours (H11)', () => {
   it('la question vient avant les phases, après l’organisation du cycle (H15)', () => {
-    expect(ETAPES_CYCLE).toEqual(['debut', 'jours', 'philosophie', 'poutre', 'phases', 'recap'])
+    expect(ETAPES_CYCLE).toEqual(['debut', 'jours', 'tests', 'philosophie', 'poutre', 'phases', 'recap'])
   })
   it('les phases proposées suivent le choix', () => {
     const bloc = { anneesPratique: 3, disciplinePrincipale: 'bloc' as const }
@@ -93,7 +93,7 @@ describe('phraseBandeauPlanPropose', () => {
 
 describe('saisieModifiee', () => {
   const depart: SaisieCycle = {
-    nom: '', debut: '2026-12-14', jours: ['lundi', 'mercredi', 'vendredi'], accents: ['doigts', 'endurance', 'puissance'], niveauChoisi: null, poutre: false, philosophie: 'lineaire',
+    nom: '', debut: '2026-12-14', jours: ['lundi', 'mercredi', 'vendredi'], tests: true, accents: ['doigts', 'endurance', 'puissance'], niveauChoisi: null, poutre: false, philosophie: 'lineaire',
   }
   const avec = (changement: Partial<SaisieCycle>): SaisieCycle => ({ ...depart, accents: [...depart.accents], ...changement })
 
@@ -110,6 +110,7 @@ describe('saisieModifiee', () => {
     expect(saisieModifiee(depart, avec({ debut: '2026-12-21' }))).toBe(true)
     expect(saisieModifiee(depart, avec({ jours: ['lundi', 'mercredi', 'samedi'] }))).toBe(true)
     expect(saisieModifiee(depart, avec({ poutre: true }))).toBe(true)
+    expect(saisieModifiee(depart, avec({ tests: false }))).toBe(true)
     expect(saisieModifiee(depart, avec({ philosophie: 'accent_tournant' }))).toBe(true)
     expect(saisieModifiee(depart, avec({ accents: ['doigts', 'endurance', 'resistance'] }))).toBe(true)
     expect(saisieModifiee(depart, avec({ niveauChoisi: 'detaille' }))).toBe(true)

@@ -16,6 +16,9 @@ import {
   premiereSeance, rappelLieux, saisieModifiee,
   type EtapeCycle, type SaisieCycle,
 } from './NouveauCycle.outils.ts'
+import { majuscule } from '../Aujourdhui.outils.ts'
+import { FENETRE_REPRISE_JOURS, dateDesTests } from '../Bilan.outils.ts'
+import { jourEnLettres } from './frise.outils.ts'
 import { POURQUOI_POUTRE, POURQUOI_POUTRE_LINEAIRE } from '../poutreChoix.ts'
 import {
   ETIQUETTES_PHILOSOPHIE, EXEMPLES_PHILOSOPHIE, PHILOSOPHIES, QUESTION_PHILOSOPHIE, pourquoiPhilosophie,
@@ -25,13 +28,14 @@ import '../../styles/nouveau-cycle.css'
 // Parcours O-13 « Nouveau cycle » en écrans successifs (UX-01, retour d'Arthur du 13/12) : une question par écran,
 // tout est déjà proposé, on n'a qu'à confirmer. Puis un récapitulatif où chaque choix se relit en une ligne avec
 // « Changer ». Le nom est proposé et se change au récapitulatif ; le niveau ne se choisit plus ici (H21).
-// Au récapitulatif, « Proposer un plan » est l'action principale, « Commencer vide » la seconde. Sous 600 px, la fenêtre
+// Au récapitulatif, « Proposer un plan » est l'action principale, « Choisir mes séances moi-même » la seconde. Sous 600 px, la fenêtre
 // occupe tout l'écran (RU-10).
-export function NouveauCycle({ profil, premierCycle = true, onProposer, onCommencerVide, onAnnuler, onOuvrirProfil }: {
+export function NouveauCycle({ profil, premierCycle = true, dernierBilan, onProposer, onSeanceParSeance, onAnnuler, onOuvrirProfil }: {
   profil: Profil | null
   premierCycle?: boolean // aucun cycle validé avant : le linéaire est présélectionné (A1b-2)
+  dernierBilan?: DateISO // le jour du dernier bilan terminé : récent, il sert aussi de départ à ce cycle
   onProposer: (demande: DemandeCycle) => Promise<void>
-  onCommencerVide: (demande: DemandeCycle) => Promise<void>
+  onSeanceParSeance: (demande: DemandeCycle) => Promise<void> // un cycle vide, à remplir à la main (H38)
   onAnnuler: () => void
   onOuvrirProfil?: () => void // absent : le récapitulatif ne montre pas le lien
 }) {
@@ -50,6 +54,12 @@ export function NouveauCycle({ profil, premierCycle = true, onProposer, onCommen
   // (H36) Les jours habituels ; leur nombre est le nombre de séances par semaine.
   const [jours, setJours] = useState<JourSemaine[]>(() => joursPreselectionnes(profil))
   const [erreurChoixJours, setErreurChoixJours] = useState('')
+  // (H39) Les tests physiques de départ : proposés, sauf si un bilan récent compte déjà ou si la semaine 1 est passée.
+  const [aujourdhui] = useState(() => jourLocal())
+  const bilanRecent = dernierBilan !== undefined && dernierBilan >= ajouterJours(debut, -FENETRE_REPRISE_JOURS) ? dernierBilan : undefined
+  const jourDesTests = dateDesTests(debut, jours, aujourdhui)
+  const [testsChoisis, setTestsChoisis] = useState<boolean | null>(null)
+  const tests = jourDesTests !== null && (testsChoisis ?? bilanRecent === undefined)
   // (H11) La poutre est un choix : la réponse du profil (ou sa valeur par défaut) est présélectionnée.
   const [poutre, setPoutre] = useState(() => (profil ? poutreEffective(profil) : false))
   // (H15) L'organisation du cycle : présélectionnée selon qu'il y a déjà eu un cycle, jamais imposée.
@@ -70,8 +80,8 @@ export function NouveauCycle({ profil, premierCycle = true, onProposer, onCommen
   // et ça se choisit séance par séance. Le cycle prend celui que proposent ses accents (F6).
   const niveauAffiche = niveauPropose(accents).niveau
   // La saisie à l'ouverture : on ne demande confirmation que si l'utilisateur a changé quelque chose.
-  const [depart] = useState<SaisieCycle>(() => ({ nom: '', debut, jours, accents, niveauChoisi: null, poutre, philosophie }))
-  const actuelle: SaisieCycle = { nom: nomEcrit ?? '', debut, jours, accents, niveauChoisi: null, poutre, philosophie }
+  const [depart] = useState<SaisieCycle>(() => ({ nom: '', debut, jours, tests, accents, niveauChoisi: null, poutre, philosophie }))
+  const actuelle: SaisieCycle = { nom: nomEcrit ?? '', debut, jours, tests, accents, niveauChoisi: null, poutre, philosophie }
 
   const rang = ETAPES_CYCLE.indexOf(etape)
 
@@ -129,7 +139,7 @@ export function NouveauCycle({ profil, premierCycle = true, onProposer, onCommen
     setEnCours(true)
     setEchec(false)
     try {
-      await action({ nom: nomPropre, debut, seancesParSemaine: jours.length, jours, accents, niveauDetail: niveauAffiche, poutreChoisie: poutre, philosophie })
+      await action({ nom: nomPropre, debut, seancesParSemaine: jours.length, jours, testsPhysiques: tests, accents, niveauDetail: niveauAffiche, poutreChoisie: poutre, philosophie })
     } catch {
       setEchec(true)
       setEnCours(false)
@@ -139,6 +149,7 @@ export function NouveauCycle({ profil, premierCycle = true, onProposer, onCommen
   const titreEtape: Record<EtapeCycle, string> = {
     debut: 'Quand commences-tu ?',
     jours: 'Quels jours fais-tu tes séances, en général ?',
+    tests: 'Commencer par tes tests physiques ?',
     philosophie: QUESTION_PHILOSOPHIE,
     poutre: 'De la poutre dans ton cycle ?',
     phases: 'Tes trois phases',
@@ -208,6 +219,30 @@ export function NouveauCycle({ profil, premierCycle = true, onProposer, onCommen
               <p className="texte-3">Deux séances se suivent : l’app évite d’y mettre deux efforts maximaux quand c’est possible.</p>
             )}
             <p className="texte-3">Rien n’est figé : tu pourras déplacer tes séances semaine par semaine, sur ton plan. Ces jours se retrouvent dans ton profil.</p>
+          </>
+        )}
+
+        {etape === 'tests' && (
+          <>
+            <p className="texte-2">Refais les mêmes tests à la fin du cycle : tu verras tes progrès.</p>
+            {jourDesTests === null ? (
+              <p className="libelle">La première semaine de ce cycle est passée. Tu peux faire tes tests quand tu veux dans « Mes tests ».</p>
+            ) : (
+              <div className="choix-colonne" role="group" aria-label="Tests physiques">
+                <button type="button" aria-pressed={tests} onClick={() => setTestsChoisis(true)}>
+                  <strong>Oui, à ma première séance</strong>
+                  <span>{majuscule(jourEnLettres(jourDesTests))}, environ 1 h 30. Les tests prennent la place de cette séance.</span>
+                </button>
+                <button type="button" aria-pressed={!tests} onClick={() => setTestsChoisis(false)}>
+                  <strong>Non, pas maintenant</strong>
+                  <span>Tu pourras les faire quand tu veux, dans « Mes tests ».</span>
+                </button>
+              </div>
+            )}
+            {bilanRecent !== undefined && (
+              <p className="texte-3">Tes tests du {jourEnLettres(bilanRecent)} sont récents : ils comptent aussi comme départ de ce cycle.</p>
+            )}
+            {jourDesTests !== null && <p className="texte-3">Tu pourras déplacer cette séance sur ton plan.</p>}
           </>
         )}
 
@@ -285,6 +320,9 @@ export function NouveauCycle({ profil, premierCycle = true, onProposer, onCommen
                 {jours.length} par semaine : {jours.join(', ')}
                 <span className="recap-precision">La première : {phrasePremiereSeance(debut, jours)}</span>
               </LigneRecap>
+              <LigneRecap terme="Tests physiques" onChanger={() => allerA('tests')} libelleChanger="Changer le choix des tests physiques">
+                {tests && jourDesTests !== null ? `À ta première séance, ${jourEnLettres(jourDesTests)}` : bilanRecent !== undefined ? 'Déjà faits' : 'Plus tard, dans « Mes tests »'}
+              </LigneRecap>
               <LigneRecap terme="Organisation" onChanger={() => allerA('philosophie')} libelleChanger="Changer l’organisation du cycle">
                 {ETIQUETTES_PHILOSOPHIE[philosophie]}
               </LigneRecap>
@@ -311,9 +349,6 @@ export function NouveauCycle({ profil, premierCycle = true, onProposer, onCommen
               {onOuvrirProfil && <> <button type="button" className="bouton-texte bouton-en-ligne" onClick={onOuvrirProfil} disabled={enCours}>Modifier dans ton profil</button></>}
             </p>
 
-            {/* Bilan de départ (H14) : hors plan, il se fait avant la première séance, depuis la page Plan. */}
-            <p className="annotation">Avant ta première séance, l’app te proposera ton bilan de départ sur ton plan.</p>
-
             {echec && <p className="message-erreur" role="alert">Le plan n’a pas pu être enregistré. Réessaie.</p>}
           </>
         )}
@@ -322,7 +357,7 @@ export function NouveauCycle({ profil, premierCycle = true, onProposer, onCommen
           {etape === 'recap' ? (
             <>
               <button type="submit" className="bouton principal centre" disabled={enCours}><strong>{enCours ? 'Un instant…' : 'Proposer un plan'}</strong></button>
-              <button type="button" className="bouton-second" onClick={() => void lancer(onCommencerVide)} disabled={enCours}>Commencer vide</button>
+              <button type="button" className="bouton-second" onClick={() => void lancer(onSeanceParSeance)} disabled={enCours}>Choisir mes séances moi-même</button>
             </>
           ) : (
             <button type="submit" className="bouton principal centre"><strong>{depuisRecap ? 'Revenir au récapitulatif' : 'Continuer'}</strong></button>

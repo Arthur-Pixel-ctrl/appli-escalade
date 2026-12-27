@@ -70,6 +70,7 @@ export interface DemandeCycle {
   debut: DateISO
   seancesParSemaine: number
   jours?: JourSemaine[] // (H36) les jours de séance choisis ; absents = ceux du profil décident
+  testsPhysiques?: boolean // (H39) les tests de départ prennent la place de la première séance
   accents: (AccentPhase | null)[] // 3 accents, null = pas encore choisi
   niveauDetail: NiveauDetail // toujours écrit : c'est celui que la fenêtre a affiché
   poutreChoisie?: boolean // (H11) la réponse de la fenêtre ; absente = rien à changer dans le profil

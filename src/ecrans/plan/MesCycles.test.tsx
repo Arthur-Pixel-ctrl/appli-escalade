@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { renderToStaticMarkup } from 'react-dom/server'
 import type { Cycle } from '../../donnees/modele.ts'
 import { LigneAutreCycle, ListeDesCycles } from './MesCycles.tsx'
-import { groupesDeCycles } from './MesCycles.outils.ts'
+import { confirmationSuppression, groupesDeCycles } from './MesCycles.outils.ts'
 import { cycleDuPlan } from './Plan.outils.ts'
 
 const AUJOURDHUI = '2026-12-14'
@@ -37,26 +37,27 @@ describe('Mes cycles, avec trois cycles', () => {
     expect(ouvert).toBe('A')
     expect(cycleDuPlan(trois, AUJOURDHUI, ouvert).montre?.id).toBe('A')
   })
-  it('les trois cycles sont là, « Affiché » sur le cycle montré, « Supprimer » sur les seuls brouillons', () => {
+  it('les trois cycles sont là, « Affiché » sur le cycle montré, une croix de suppression sur chacun (H37)', () => {
     const html = renderToStaticMarkup(<ListeDesCycles groupes={groupesDeCycles(trois, AUJOURDHUI, 'C')} idBase="x" onOuvrir={() => {}} onSupprimer={() => {}} />)
     expect((html.match(/>Ouvrir<\/button>/g) ?? [])).toHaveLength(3)
-    expect((html.match(/>Supprimer<\/button>/g) ?? [])).toHaveLength(2)
+    expect((html.match(/class="croix-supprimer"/g) ?? [])).toHaveLength(3)
     expect(html).toContain('aria-label="Supprimer « A »"')
     expect(html).toContain('aria-label="Supprimer « B »"')
-    expect(html).not.toContain('aria-label="Supprimer « C »"')
+    expect(html).toContain('aria-label="Supprimer « C »"')
     expect((html.match(/Affiché/g) ?? [])).toHaveLength(1)
     expect(html.indexOf('En cours')).toBeLessThan(html.indexOf('Brouillons'))
   })
-  it('un cycle validé n’a jamais « Supprimer », qu’il soit en cours, à venir ou terminé', () => {
-    const valides = [
-      cycle('en-cours', { etat: 'valide', debut: '2026-11-30' }),
-      cycle('a-venir', { etat: 'valide', debut: '2027-06-07' }),
-      cycle('fini', { etat: 'valide', debut: '2026-01-05' }),
-      cycle('arrete', { etat: 'valide', debut: '2026-10-05', abandonneLe: '2026-11-03' }),
-    ]
-    const html = renderToStaticMarkup(<ListeDesCycles groupes={groupesDeCycles(valides, AUJOURDHUI)} idBase="x" onOuvrir={() => {}} onSupprimer={() => {}} />)
-    expect(html).not.toContain('Supprimer')
-    expect((html.match(/>Ouvrir<\/button>/g) ?? [])).toHaveLength(4)
+  it('la question nomme le cycle, et dit quand c’est celui qu’on suit', () => {
+    expect(confirmationSuppression(A, AUJOURDHUI)).toEqual({
+      titre: 'Supprimer ce brouillon ?',
+      texte: '« A » et toutes ses séances prévues disparaîtront. Les séances que tu as déjà faites restent dans ton historique.',
+    })
+    expect(confirmationSuppression(C, AUJOURDHUI).titre).toBe('Supprimer ton cycle en cours ?')
+    expect(confirmationSuppression(cycle('fini', { etat: 'valide', debut: '2026-01-05' }), AUJOURDHUI).titre).toBe('Supprimer ce cycle ?')
+  })
+  it('un cycle arrêté dit quand', () => {
+    const arrete = [cycle('arrete', { etat: 'valide', debut: '2026-10-05', abandonneLe: '2026-11-03' })]
+    const html = renderToStaticMarkup(<ListeDesCycles groupes={groupesDeCycles(arrete, AUJOURDHUI)} idBase="x" onOuvrir={() => {}} onSupprimer={() => {}} />)
     expect(html).toContain('arrêté le 3 nov.')
   })
 })

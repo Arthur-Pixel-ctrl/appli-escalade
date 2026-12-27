@@ -154,12 +154,11 @@ interface Props {
   entrees: Map<string, EntreeBibliotheque>
   contexte: ContexteFiltre
   onChanger: (solo: VersionSolo) => void
-  onVoirEtapes: () => void
 }
 
 // Éditeur des niveaux « simple » et « grandes lignes » de la version solo (O-05).
 // Il n'écrit que `recommandation` et `parties` ; les étapes restent intactes (R-9).
-export function EditeurResume({ seance, niveau, fiches, entrees, contexte, onChanger, onVoirEtapes }: Props) {
+export function EditeurResume({ seance, niveau, fiches, entrees, contexte, onChanger }: Props) {
   const solo = seance.solo
   const aDesEtapes = solo.etapes.length > 0
   // Partie dont on choisit l'exercice principal (0 en simple) ; `null` = liste fermée.
@@ -175,13 +174,6 @@ export function EditeurResume({ seance, niveau, fiches, entrees, contexte, onCha
     onChanger(poserPrincipal(solo, choixPour, { source: entree.origine, refId: entree.id }))
     fermerChoix()
   }
-
-  const lignesEtapes = aDesEtapes && (
-    <p className="texte-3">
-      {solo.etapes.length} étape{solo.etapes.length > 1 ? 's' : ''} enregistrée{solo.etapes.length > 1 ? 's' : ''}, cachée{solo.etapes.length > 1 ? 's' : ''} à ce niveau.{' '}
-      <button type="button" className="bouton-texte bouton-en-ligne" onClick={onVoirEtapes}>Voir les étapes</button>
-    </p>
-  )
 
   const selecteur = choixPour !== null && (
     <ChoixExercice titre="Choisir l’exercice principal" entrees={listeEntrees} contexte={contexte} onChoisir={choisir} onFermer={fermerChoix} />
@@ -223,7 +215,6 @@ export function EditeurResume({ seance, niveau, fiches, entrees, contexte, onCha
             {selecteur}
           </>
         )}
-        {lignesEtapes}
       </section>
     )
   }
@@ -245,7 +236,6 @@ export function EditeurResume({ seance, niveau, fiches, entrees, contexte, onCha
           ))}
         </ol>
         <button type="button" className="bouton-texte" onClick={() => onChanger(figerParties(solo, calculees))}>Modifier le texte</button>
-        {lignesEtapes}
       </section>
     )
   }
@@ -287,7 +277,6 @@ export function EditeurResume({ seance, niveau, fiches, entrees, contexte, onCha
             onAction={() => { setRecalculer(false); onChanger(recalculerGrandesLignes(solo)) }} />
         </>
       )}
-      {lignesEtapes}
     </section>
   )
 }

@@ -1,13 +1,15 @@
 // Bilan de départ et bilan de fin d'un cycle (décision H14, regles-planification.md A.5).
-// Le bilan se fait HORS plan : aucune séance n'est placée, l'app le rappelle et ne bloque jamais.
+// L'app le rappelle et ne bloque jamais. Il peut avoir sa séance dans le plan (H39), ou se faire hors plan.
 // Rien n'est stocké ici : tout se calcule à partir des résultats enregistrés (`resultatsTests`) et des dates du cycle.
 import { manquesPrerequis } from '../regles/verifSeanceProfil.ts'
 import { profilVersVerif } from '../regles/passerelles.ts'
 import { protocoleParId } from '../donnees/bibliotheque/index.ts'
 import type { Qualite } from '../donnees/bibliotheque/types.ts'
-import type { Cycle, DateISO, ResultatTest, SeanceRealisee } from '../donnees/modele.ts'
-import { ajouterJours, finCycle } from '../donnees/plan.ts'
-import { poutreEffective, type Profil } from '../donnees/profil.ts'
+import type { Cycle, DateISO, PhaseCycle, ResultatTest, SeancePlanifiee, SeanceRealisee } from '../donnees/modele.ts'
+import { ORDRE_JOURS, trierJours } from '../donnees/joursSeance.ts'
+import { ajouterJours, finCycle, statutSeance } from '../donnees/plan.ts'
+import { poutreEffective, type JourSemaine, type Profil } from '../donnees/profil.ts'
+import { estSeanceDeTests, seanceDeTests } from '../donnees/seanceTests.ts'
 
 /** Un résultat compte pour le bilan s'il a moins de 28 jours : le bilan de fin d'un cycle sert de départ au suivant. */
 export const FENETRE_REPRISE_JOURS = 28
@@ -177,6 +179,45 @@ export function bilanDuMoment(cycle: Cycle, aujourdhui: DateISO): TypeBilan | nu
   const fin = fenetreDuBilan(cycle, 'fin')
   if (aujourdhui >= fin.du && aujourdhui <= fin.au) return 'fin'
   return null
+}
+
+// ——— Une séance pour les tests, dans le plan (H39) ———
+
+const aFaire = (s: SeancePlanifiee, seances: SeancePlanifiee[], realisees: SeanceRealisee[], aujourdhui: DateISO) =>
+  ['aujourdhui', 'a_venir'].includes(statutSeance(s, realisees, aujourdhui, seances))
+
+/** La séance de tests qui attend ce bilan : posée dans ses dates, et encore à faire. */
+export function testsPrevus(
+  cycle: Cycle, type: TypeBilan, seances: SeancePlanifiee[], realisees: SeanceRealisee[], aujourdhui: DateISO,
+): SeancePlanifiee | undefined {
+  const { du, au } = fenetreDuBilan(cycle, type)
+  return seances.find((s) => s.cycleId === cycle.id && estSeanceDeTests(s) && s.date >= du && s.date <= au && aFaire(s, seances, realisees, aujourdhui))
+}
+
+/** Le premier jour de séance de la semaine 1 qui n'est pas passé ; `null` quand cette semaine est derrière nous. */
+export function dateDesTests(debut: DateISO, jours: JourSemaine[], aujourdhui: DateISO): DateISO | null {
+  return trierJours(jours).map((j) => ajouterJours(debut, ORDRE_JOURS.indexOf(j))).find((date) => date >= aujourdhui) ?? null
+}
+
+export interface PlacementTests { tests: SeancePlanifiee; remplacee?: SeancePlanifiee }
+
+/**
+ * Où poser les tests de départ : à la place de la première séance à venir de la semaine 1, sinon le premier jour habituel.
+ * En semaine 1 seulement : plus tard, les résultats ne compteraient plus comme un départ. `null` : trop tard, ou déjà posés.
+ */
+export function placerTests(
+  { cycle, phases, seances }: { cycle: Cycle; phases: PhaseCycle[]; seances: SeancePlanifiee[] },
+  { realisees, jours, aujourdhui, maintenant, id }: {
+    realisees: SeanceRealisee[]; jours: JourSemaine[]; aujourdhui: DateISO; maintenant: string; id: string
+  },
+): PlacementTests | null {
+  const phase = phases.find((p) => p.ordre === 1)
+  const semaine1 = seances.filter((s) => s.date >= cycle.debut && s.date <= ajouterJours(cycle.debut, 6))
+  if (!phase || semaine1.some(estSeanceDeTests)) return null
+  const remplacee = semaine1.filter((s) => aFaire(s, seances, realisees, aujourdhui)).sort((a, b) => a.date.localeCompare(b.date))[0]
+  const date = remplacee?.date ?? dateDesTests(cycle.debut, jours, aujourdhui)
+  if (date === null) return null
+  return { tests: seanceDeTests({ cycle, phase, semaine: 1, date, maintenant, id }), ...(remplacee ? { remplacee } : {}) }
 }
 
 /** Un nombre à la française : « 12 », « 7,5 ». */

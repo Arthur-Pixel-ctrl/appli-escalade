@@ -69,7 +69,7 @@ export function ActionsSeance({
             className={lancerPrincipal ? 'bouton principal centre' : 'bouton-second'}
             onClick={() => onLancer({ type: 'plan', seance, mode: 'solo' })}
           >
-            {lancerPrincipal ? <><strong>{libelleLancer}</strong><span>{sousTitreSolo(niveau)}</span></> : libelleLancer}
+            {lancerPrincipal ? <><strong>{libelleLancer}</strong><span>{sousTitreSolo(niveau, seance)}</span></> : libelleLancer}
           </button>
           {statut === 'aujourdhui' && <button type="button" className="bouton-second" onClick={onSeanceLibre}>Remplacer par une séance libre</button>}
         </div>

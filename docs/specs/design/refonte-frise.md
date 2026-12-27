@@ -59,7 +59,7 @@ Une fenêtre à la fois (RU-10). Même contenu à toutes les largeurs : feuille 
 | Faite | Séance faite | Revoir le débrief | |
 | Remplacée aujourd’hui | Séance libre faite | Revoir le débrief | Faire quand même la séance prévue |
 | Repos, ou sautée | Repos | aucun ; la prochaine séance en ligne-bouton | Faire une séance libre |
-| Brouillon | Ton cycle est en brouillon | Finir mon cycle (ouvre la fenêtre du cycle) | Faire une séance libre |
+| Brouillon | Ton cycle est en brouillon | Valider le cycle, en tête de page (H37) | Séance par séance · Faire une séance libre |
 | Pas encore commencé | Ton cycle commence le… | Faire mon bilan, sinon Faire une séance libre | |
 | Fini | Ton cycle est fini | Préparer le cycle suivant | Faire une séance libre |
 | Aucun | Pas encore de plan | Préparer mon cycle | Faire une séance libre |
@@ -154,7 +154,7 @@ Deux relectures (données ; UX et cohérence), 36 points corrigés. Les plus imp
 - « Renseigner une séance » se rouvrait tout seul après le débrief.
 - Mêmes fenêtres, mêmes mots et mêmes numéros de semaine partout ; « Mes cycles » et « Points à travailler » compris.
 
-Ce qui n’existe plus, volontairement : le glisser-déposer, « Je garde ce choix » et les corrections en un clic des avertissements, « La faire en groupe » pour une séance à venir, les avertissements de semaine, de phase et de cycle. Ce qui reste à faire : `docs/backlog-v2.md`, « Suites de la refonte ».
+Ce qui n’existe plus, volontairement : le glisser-déposer sur la frise (il est revenu dans l’éditeur de séance, H40), « Je garde ce choix » et les corrections en un clic des avertissements, « La faire en groupe » pour une séance à venir, les avertissements de semaine, de phase et de cycle. Ce qui reste à faire : `docs/backlog-v2.md`, « Suites de la refonte ».
 
 ## 9. Vérification avant livraison
 

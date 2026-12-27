@@ -86,6 +86,7 @@ export interface SaisieCycle {
   nom: string
   debut: DateISO
   jours: JourSemaine[]
+  tests: boolean
   accents: AccentPhase[]
   niveauChoisi: NiveauDetail | null
   poutre: boolean
@@ -97,6 +98,7 @@ export function saisieModifiee(depart: SaisieCycle, actuelle: SaisieCycle): bool
   return depart.nom.trim() !== actuelle.nom.trim()
     || depart.debut !== actuelle.debut
     || trierJours(depart.jours).join() !== trierJours(actuelle.jours).join()
+    || depart.tests !== actuelle.tests
     || depart.niveauChoisi !== actuelle.niveauChoisi
     || depart.poutre !== actuelle.poutre
     || depart.philosophie !== actuelle.philosophie
@@ -110,7 +112,7 @@ export function saisieModifiee(depart: SaisieCycle, actuelle: SaisieCycle): bool
  * Les étapes du parcours « Nouveau cycle », une question par écran, puis le récapitulatif. L'organisation (H15) vient
  * d'abord, puis la poutre (H11) : toutes deux décident des phases qu'on propose, et la poutre se dit autrement en linéaire.
  */
-export const ETAPES_CYCLE = ['debut', 'jours', 'philosophie', 'poutre', 'phases', 'recap'] as const
+export const ETAPES_CYCLE = ['debut', 'jours', 'tests', 'philosophie', 'poutre', 'phases', 'recap'] as const
 export type EtapeCycle = typeof ETAPES_CYCLE[number]
 
 /**

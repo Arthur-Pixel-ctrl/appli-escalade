@@ -64,6 +64,15 @@ export function phraseDatesCycle(c: Cycle): string {
   return c.abandonneLe ? `${dates} · arrêté le ${dateCourte(c.abandonneLe)}` : dates
 }
 
+/** Ce qu'on dit avant de supprimer un cycle (H37) : le cycle en cours se nomme, on ne le supprime pas par mégarde. */
+export function confirmationSuppression(c: Cycle, aujourdhui: DateISO): { titre: string; texte: string } {
+  const groupe = groupeDe(c, aujourdhui)
+  return {
+    titre: groupe === 'brouillons' ? 'Supprimer ce brouillon ?' : groupe === 'en_cours' ? 'Supprimer ton cycle en cours ?' : 'Supprimer ce cycle ?',
+    texte: `« ${c.nom} » et toutes ses séances prévues disparaîtront. Les séances que tu as déjà faites restent dans ton historique.`,
+  }
+}
+
 /** « 3 cycles » (ligne de « Réglages du cycle » et en-tête de la fenêtre). */
 export function phraseNombreDeCycles(n: number): string {
   return `${n} cycle${n > 1 ? 's' : ''}`

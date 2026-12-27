@@ -9,7 +9,7 @@ import {
   ajouterJours, annulerSaut, avecDate, avecSaut, sansSaut, cycleEnCours, deplacerSeance, joursPossibles, sauterSeance, cycleTermine, debutPhase, debutSemaine, dureeEtapes, enregistrerCycle,
   enregistrerExercicePerso, enregistrerPhase, enregistrerSallePerso, enregistrerSeancePlanifiee, finCycle,
   lireCycles, lireExercicesPerso, lirePlanDuCycle, lirePlanEnCours, lireSeancePlanifiee, lireSallesPerso, lireSeancesEntre, salleEffective,
-  remplacements, statutSeance, supprimerBrouillon, supprimerCycle,
+  remplacements, statutSeance, supprimerCycle,
 } from './plan.ts'
 import { ARKOSE, MROC } from './salles.ts'
 
@@ -232,7 +232,7 @@ describe('lecture et écriture dans la base', () => {
     expect(objectif?.aEnvoyer).toBe(1) // la suppression doit partir au serveur
   })
 
-  describe('supprimerBrouillon (M-3)', () => {
+  describe('supprimer un cycle depuis « Mes cycles » (M-3, H37)', () => {
     const brouillon: Cycle = { ...cycle, etat: 'brouillon' }
 
     it('masque le brouillon, ses phases, ses objectifs et ses séances, sans toucher aux autres ni aux séances réalisées', async () => {
@@ -244,7 +244,7 @@ describe('lecture et écriture dans la base', () => {
       await enregistrerSeancePlanifiee({ ...seance, id: 'autre', cycleId: 'garde' })
       await base.seancesRealisees.put({ ...realisee({ id: 'fait', seancePlanifieeId: seance.id }), aEnvoyer: 0 })
 
-      await supprimerBrouillon(cycle.id)
+      await supprimerCycle(cycle.id)
 
       expect((await lireCycles()).map((c) => c.id)).toEqual(['garde'])
       expect(await lirePlanDuCycle(cycle.id)).toEqual({ phases: [], seances: [] })
@@ -257,17 +257,13 @@ describe('lecture et écriture dans la base', () => {
       expect(faite?.seancePlanifieeId).toBe(seance.id)
     })
 
-    it('refuse un cycle validé : rien n’est supprimé', async () => {
+    it('supprime aussi un cycle validé (H37)', async () => {
       await enregistrerCycle({ ...cycle, etat: 'valide' })
       await enregistrerPhase(phase1)
       await enregistrerSeancePlanifiee(seance)
-      await expect(supprimerBrouillon(cycle.id)).rejects.toThrow()
-      expect((await lireCycles()).map((c) => c.id)).toEqual([cycle.id])
-      expect((await lirePlanDuCycle(cycle.id)).seances).toHaveLength(1)
-    })
-
-    it('refuse un cycle inconnu', async () => {
-      await expect(supprimerBrouillon('inconnu')).rejects.toThrow()
+      await supprimerCycle(cycle.id)
+      expect(await lireCycles()).toEqual([])
+      expect((await lirePlanDuCycle(cycle.id)).seances).toEqual([])
     })
   })
 

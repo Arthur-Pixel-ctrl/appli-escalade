@@ -89,7 +89,7 @@ visible sans défiler, barre comprise.
 | **RU-03** | **Divulgation progressive** sous 1 024 px : au plus **5 blocs** dans le premier écran ; au plus **7 replis** par écran. Un bloc = un enfant direct du contenu : en-tête, fiche, groupe de boutons, ligne ; sur Plan, l’en-tête, la frise et sa légende forment **un seul bloc**, comme « ← {origine} », la mention et le titre d’une page. Un repli a un libellé qui dit ce qu’il montre (« Réglages du cycle », « Voir les 5 autres étapes »). **Un seul niveau** : pas de repli dans un repli ; le « Pourquoi ? » d’un avertissement est le seul second niveau admis. À 1 024 px et plus, les replis sont des sections ouvertes, sans bouton. **Formulaire** (U-02 temps 1, O-13, O-08, « Mon profil » ouvert) : la limite de 5 blocs ne s’applique pas ; les champs restent dans l’ordre, chacun avec son libellé, le facultatif replié (RU-11), l’action principale à la fin, sous le pli s’il le faut (RU-01) ; le premier écran montre le titre et le premier champ. Pourquoi : un formulaire coupé en écrans pour tenir la règle serait plus long à remplir, pas plus lisible. **Exception (H18, 13/12)** : « Nouveau cycle » (O-13) est un parcours en écrans successifs, une question par écran, parce que chaque réponse y est déjà proposée : on confirme plus qu'on ne remplit. **Un réglage déjà choisi** (fenêtre du cycle, récapitulatif de O-13) se lit comme une information, « Changer » à côté ; ses choix s'ouvrent dessous. Ce n'est pas un repli au sens de cette règle : il peut se trouver dans un repli. | À 390 : compter les blocs du premier écran ; protocole § 2.1, compte `replis`. | Apple, *Disclosure controls* (l’essentiel visible, libellé descriptif) ; Nielsen Norman Group, *Progressive disclosure* (deux niveaux au plus, déclencheur dont on devine l’effet) |
 | **RU-04** | **Jamais replié, jamais caché** : dans Profil, la liste des douleurs déclarées ouvertes ; le statut d’une séance (faite, sautée, pas faite, remplacée) ; « Brouillon » sur un cycle non validé ; les rappels de sécurité d’une séance (« À respecter », rappel du bloc) ; le coût estimé avant une demande à l’entraîneur avec une clé ; toute phrase qui dit qu’une donnée n’est pas enregistrée ou pas envoyée ; les questions de sécurité d’un exercice perso. **Les conseils du moteur, signaux d’arrêt compris, sont dans une seule ligne fermée, « À savoir · {n} points »**, sur la page d’une séance et chez l’entraîneur (H28) : signaux d’arrêt en premier, sans doublon, sans code interne. Aucun panneau, aucun compte, aucun repère rouge sur la frise ni avant de commencer. Les surfaces rouges ne restent que dans « Mises en garde », la déclaration d’une douleur et les erreurs. | À 390, avec une douleur déclarée : aucune surface rouge hors de ces endroits; aucun bouton « Stop, ça fait mal » (H35). | Arthur, 26/12 (H28) : ces panneaux « ne font que prendre de la place » |
 | **RU-05** | **Un repli ne cache pas de compte** : fermé, il montre les nombres utiles (« 3 avertissements », « 5 autres étapes · 45 min », « 2 objectifs »). Un avertissement résumé reste compté partout. | À 390 : chaque repli fermé a un résumé chiffré quand son contenu se compte. | `parcours-et-ecrans.md` § 4 |
-| **RU-06** | **Rien ne dépend du survol ni du glisser.** Le plan n’a plus de glisser-déposer (26/12) : « Déplacer » et « Copier » se font en touchant un jour de la frise, à toutes les largeurs ; dans une séance, « Monter », « Descendre ». Chaque infobulle a son équivalent visible au toucher. Sur large au doigt (iPad en paysage), la page défile même quand le doigt part d’une fiche ou d’une étiquette. | Chaque parcours du plan au toucher seul à 390, puis au clavier seul à 1280. | Vercel, *Touch & Interaction* (gestes doublés d’un toucher et du clavier) ; Apple, *Accessibility* |
+| **RU-06** | **Rien ne dépend du survol ni du glisser.** « Déplacer » et « Copier » se font en touchant un jour de la frise, à toutes les largeurs. Dans l’éditeur de séance, glisser est un raccourci (H40, § 7.11) : « Ajouter », « Monter », « Descendre » et les flèches du clavier font la même chose. Chaque infobulle a son équivalent visible au toucher. Sur large au doigt (iPad en paysage), la page défile même quand le doigt part d’une fiche ou d’une étiquette. | Chaque parcours du plan au toucher seul à 390, puis au clavier seul à 1280. | Vercel, *Touch & Interaction* (gestes doublés d’un toucher et du clavier) ; Apple, *Accessibility* |
 | **RU-07** | **Même app à toutes les largeurs** : mêmes fonctions, mêmes libellés, même ordre des blocs. Seuls changent la disposition, la densité et la forme d’un conteneur. Une seule exception admise : sur large, le sommaire du Profil. | Pour chaque écran : lister les actions à 390 et à 1280 ; les deux listes sont identiques, aux exceptions près. | H1 ; Android, *Window size classes* (choisir la mise en page par la largeur, jamais par le type d’appareil) ; Apple, *Tab bars* (mêmes onglets d’une taille à l’autre) |
 | **RU-08** | **Navigation** : 3 destinations (Plan, Progression, Profil), même ordre, mêmes noms, mêmes icônes. Barre en bas sous 600 px (icône au-dessus du nom), en haut à partir de 600 px (marque, destinations, état de synchronisation). La destination active porte `aria-current="page"`. La barre reste visible partout, sauf pendant le parcours d’une séance (séance, trois questions, mises en garde, débrief), sur les écrans du compte et sous une fenêtre ou un panneau modal. Aucune destination désactivée ni cachée : un espace vide dit pourquoi. | À 390, 768 et 1280 : mêmes 3 entrées, dans cet ordre. | Apple, *Tab bars* (barre visible, onglets jamais désactivés ni cachés, libellés d’un mot, barre en haut sur iPad) ; Android, *Layout and navigation patterns* (barre de 3 à 5 destinations ; en largeur moyenne, éléments de navigation horizontaux) |
 | **RU-09** | **Retour** : toute page ouverte depuis un écran a, en haut à gauche, « ← {lieu d’origine} » (48 px). Le retour du système (bouton Android, bouton « Précédent » du navigateur) ferme **tout ce qui s’ouvre par-dessus un écran** : page, feuille, panneau, mais aussi la Forme du jour, « Préciser la douleur », chaque fenêtre (une `Confirmation` : retour = « Rester ») et « Nouveau cycle » ; une saisie non enregistrée demande d’abord confirmation (§ 4.4). Pendant une séance, il ouvre « Quitter la séance ? » au lieu de quitter. Changer d’espace par la barre ne crée pas d’entrée d’historique. Après un rechargement, aucun « Précédent » n’est sans effet. | Navigateur à 1280 et émulation Android : « Précédent » sur une page de séance du plan, sur une feuille, sur la Forme du jour, sur « Préciser la douleur », sur une fenêtre de confirmation, sur « Nouveau cycle », puis pendant une séance ; après un rechargement avec une feuille ouverte. | Vercel, *Navigation & State* (l’adresse suit l’état) ; Android (le retour remonte d’un niveau) |
@@ -339,22 +339,26 @@ vers un plan (26/12).
 ### 7.2 Nouveau cycle (O-13)
 
 (H18, 13/12) **Un parcours en écrans successifs**, une question par écran, dans la même fenêtre (plein écran sous 600 px,
-560 px au-dessus). En tête : « Annuler » à la première étape, « ← Précédent » ensuite, et « Étape n sur 5 ». Le retour du
+560 px au-dessus). En tête : « Annuler » à la première étape, « ← Précédent » ensuite, et « Étape n sur 6 ». Le retour du
 système fait comme « Précédent ». Chaque étape finit par « Continuer » (action principale).
 1. **Quand commences-tu ?** « Lundi prochain » (présélectionné), « Le lundi suivant », « Une autre date » (champ date, un lundi).
-2. **Combien de séances par semaine ?** 2 à 5, celui du profil présélectionné.
-3. **Comment veux-tu organiser ton cycle ?** (H15, PHI-03) deux choix encre, « Linéaire, une qualité après l’autre » et
+2. **Quels jours fais-tu tes séances, en général ?** (H36) les sept jours à cocher, 2 à 5 ; présélection : les jours du
+   profil, sinon un jour sur deux. Dessous : le nombre de séances, le jour et la date de la première, et « Rien n’est figé :
+   tu pourras déplacer tes séances semaine par semaine ».
+3. **Commencer par tes tests physiques ?** (H39) « Oui, à ma première séance » (présélectionné, sauf si des tests de moins de
+   28 jours servent déjà de départ) ou « Non, pas maintenant ».
+4. **Comment veux-tu organiser ton cycle ?** (H15, PHI-03) deux choix encre, « Linéaire, une qualité après l’autre » et
    « Accent tournant », chacun avec sa ligne d’exemple ; le linéaire est présélectionné au premier cycle (aucun cycle
    validé avant), l’accent tournant ensuite, avec la ligne « pourquoi » de la présélection ; jamais imposé. Placée avant la
    poutre et les phases : elle décide des phases proposées et du texte de l’étape suivante.
-4. **De la poutre dans ton cycle ?** (H11) Oui ou non ; le texte dit pourquoi, autrement en linéaire (rien n’y est
+5. **De la poutre dans ton cycle ?** (H11) Oui ou non ; le texte dit pourquoi, autrement en linéaire (rien n’y est
    entretenu : sans poutre, la phase de force passe par la traction et le gainage).
-5. **Tes trois phases** : les accents proposés (F6, A.2, A.1 bis) se lisent en liste ; « Changer les phases » ouvre les trois menus.
-6. **Ton cycle** (récapitulatif) : Dates, Séances, Organisation, Poutre, Phases, Nom, chacun en une ligne avec « Changer ». Dates, Séances, Organisation, Poutre et
-   Phases ramènent à leur étape (« Revenir au récapitulatif ») ; Nom s'ouvre sur place, proposé d'après la saison du début
+6. **Tes trois phases** : les accents proposés (F6, A.2, A.1 bis) se lisent en liste ; « Changer les phases » ouvre les trois menus.
+7. **Ton cycle** (récapitulatif) : Dates, Séances (les jours et la première date), Tests physiques, Organisation, Poutre, Phases,
+   Nom, chacun en une ligne avec « Changer ». Tous sauf Nom ramènent à leur étape (« Revenir au récapitulatif ») ; Nom s'ouvre sur place, proposé d'après la saison du début
    (« Cycle d’hiver 2026 »). Le niveau ne se choisit plus ici (H21) : le cycle prend celui que proposent ses accents (F6),
-   et la fenêtre du cycle le montre comme « Pendant les séances : pas à pas, avec le chrono » ou « en bref, par parties ». Puis le rappel des jours et des lieux avec « Modifier dans ton profil », l'annotation du bilan
-   de départ, et les actions : « Proposer un plan » (principale), « Commencer vide » en second.
+   et la fenêtre du cycle le montre comme « Pendant les séances : pas à pas, avec le chrono » ou « en bref, par parties ». Puis le rappel des lieux avec « Modifier dans ton profil »,
+   et les actions : « Proposer un plan » (principale), « Choisir mes séances moi-même » en second (H38, § 7.12).
 
 ### 7.3 Le cycle montré
 
@@ -396,17 +400,22 @@ jour restant du cycle. Annuler rend le focus à la case de la séance.
 
 ### 7.8 Éditeur de séance (fiche de O-05) en page
 
-**Étroit** : « ← {jour} » ; l’en-tête de la fiche (nom modifiable, dureté, durée), la bascule SOLO | GROUPE ; le contenu au niveau choisi (étapes, chacune avec un bouton « … » qui ouvre une feuille :
-« Voir la fiche », « Remplacer », « Monter », « Descendre », « Retirer » ; ou l’éditeur des grandes lignes ou de la
-recommandation) ; action principale « Ajouter un exercice » (U-05). **Replié** : « Pendant la séance : {guidage} » ;
-« Réglages de la séance ». Sur GROUPE : échauffement commun, objectifs, « Ajouter un objectif ». Toute modification
-s’enregistre tout de suite, comme sur large ; pas de bouton « Enregistrer ».
-**Large** : la même page.
+(H40, 27/12) **Les exercices d’abord, les réglages après.** Dans l’ordre : dureté, durée, nom modifiable, bascule SOLO | GROUPE ;
+les étapes, chacune avec sa poignée, sa durée et un bouton « … » (« Voir la fiche », « Remplacer », « Monter », « Descendre »,
+« Retirer ») ; le dernier geste en une phrase, avec « Annuler » ; l’action principale ; puis, repliés, « Pendant la séance :
+{guidage} », « Réglages de la séance » et, pour une séance menée en bref, « Résumé de la séance ». Sur GROUPE : échauffement
+commun, objectifs, mini-bloc. Tout s’enregistre au fur et à mesure, et la page le dit.
+**Large** : le panneau « Exercices » est ouvert à droite de la séance ; il reste à l’écran et défile seul. Une fiche s’y glisse
+dans la séance, à la place voulue (§ 7.11), ou s’ajoute à la fin par « Ajouter ». « Remplacer » change le titre du panneau, et
+« Ajouter » devient « Choisir ». Une croix le ferme ; « Ajouter un exercice » le rouvre. Chaque étape a aussi sa croix.
+Action principale : « Terminé », panneau ouvert.
+**Étroit** : action principale « Ajouter un exercice » (U-05), en feuille ; la durée d’une étape passe sous son nom.
 
 ### 7.9 Ajouter un exercice (U-05) et Remplacer
 
 Feuille (fenêtre centrée à partir de 600 px) avec le contenu du rail : recherche, filtres rapides, « Seulement ceux qui me
-conviennent », compteur, fiches. « Ajouter » pose l’exercice à la fin de **cette** séance (version solo ; si la séance a un
+conviennent », compteur, fiches. La feuille reste ouverte pour en ajouter plusieurs et dit ce qui vient d’être ajouté ; « Terminé » la ferme (H40).
+« Ajouter » pose l’exercice à la fin de **cette** séance (version solo ; si la séance a un
 mini-bloc de groupe, une question « Dans la version seul / Dans le mini-bloc ») ; « Voir la fiche » ferme la feuille et
 ouvre la fiche O-07, dont « Ajouter au plan » fait la même chose. « Remplacer » ouvre la même feuille, titrée « Remplacer
 « {étape} » par… ». Une fiche dont les prérequis ne sont pas remplis reste ajoutable (avertir sans bloquer).
@@ -435,13 +444,23 @@ ouvre la fiche O-07, dont « Ajouter au plan » fait la même chose. « Remplace
 
 ### 7.11 Le glisser-déposer
 
-Il n’existe plus dans le plan depuis le 26/12, avec les tableaux de la phase et de la semaine qui le portaient. « Déplacer »
-et « Copier » font la même chose sur la frise, à toutes les largeurs (RU-06).
+Sur la frise, il n’existe plus depuis le 26/12 : « Déplacer » et « Copier » font la même chose, à toutes les largeurs (RU-06).
+Il existe **dans l’éditeur de séance** (H40, `src/composants/useGlisser.ts`) : une fiche du panneau « Exercices » vers la séance, ou
+une étape à une autre place. Une poignée visible (six points) ; l’étape prise passe à 40 %, son nom suit le pointeur, un trait
+résine de 4 px montre où elle se posera, une séance vide se teinte en `--accent-doux`. Une fois posée, l’étape se teinte un
+instant. Échap annule ; près des bords, la page défile. Au doigt, seule la poignée prend : ailleurs, la page défile.
 
 ### 7.12 Brouillon et validation
 
 Un cycle en brouillon se voit et se modifie dans Plan, sur tous les appareils ; ses séances ne sont jamais « la séance du
-jour » et ne se lancent pas. « Valider le cycle » est l’action principale de la fenêtre du cycle, où mène « Finir mon cycle ».
+jour » et ne se lancent pas. Tant qu’il n’est pas validé, « Valider le cycle » est en tête de la page Plan et de la fenêtre
+du cycle, à côté de « Séance par séance » (H37). S’il n’a encore aucune séance, « Séance par séance » passe en principal.
+
+**Séance par séance** (H38), en page : une semaine à la fois, les sept jours en liste ; les jours habituels encore libres
+disent « Choisir une séance ». Toucher un jour ouvre une feuille : les séances types, « Séance vide, à composer moi-même » ; sur une
+séance déjà posée, « Modifier ses exercices », « Choisir une autre séance », « Retirer la séance ». « Répéter sur les semaines
+2 à 4 » remplit la suite de la phase, sans toucher un jour pris ; la semaine allégée reçoit des séances allégées. Chaque geste
+s’annule. Action principale : « Semaine suivante », puis « Voir mon cycle ».
 
 ### 7.13 À l’ouverture
 
@@ -651,7 +670,7 @@ Lexique ; toute tâche reprend ces mots tels quels, à toutes les largeurs.
 | Reprendre | Séance pas terminée · Terminer et l’enregistrer · La reprendre · L’abandonner |
 | Statuts | Faite · Sautée · Pas faite · Remplacée · Aujourd’hui · À venir (`ETIQUETTES_STATUT`, une seule source ; « Pas faite » est le statut `manquee`, H13). Mots à ne pas employer pour une séance : « manquée », « ratée », « échec », « en retard » |
 | Organisation du cycle | Organisation · Linéaire, une qualité après l’autre · Accent tournant (réglage de la fenêtre du cycle, étape de « Nouveau cycle ») |
-| Préparer | Préparer mon cycle · Finir mon cycle · Proposer un plan · Commencer vide · Valider le cycle · Nouveau cycle · Ajouter une séance · Ajouter une séance type · Ajouter une séance vide · Ajouter un exercice · Créer un exercice |
+| Préparer | Préparer mon cycle · Proposer un plan · Choisir mes séances moi-même · Séance par séance · Valider le cycle · Nouveau cycle · Ajouter une séance · Ajouter une séance type · Ajouter une séance vide · Ajouter un exercice · Créer un exercice |
 | L’assistant | l’entraîneur ; « Entraîneur virtuel » (titre du panneau et section du Profil) |
 | Appareils | « cet appareil », « tes autres appareils », « tous tes appareils » ; jamais « sur ordinateur » ni « depuis ton téléphone » pour dire où faire quelque chose |
 

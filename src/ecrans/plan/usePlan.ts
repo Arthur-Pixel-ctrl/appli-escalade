@@ -8,10 +8,11 @@ import type {
 } from '../../donnees/modele.ts'
 import {
   cycleEnCours, enregistrerCycle, enregistrerPhase, enregistrerSeancePlanifiee, lireCycles, lireExercicesPerso, lirePlanDuCycle,
-  supprimerBrouillon, supprimerCycle,
+  supprimerCycle,
 } from '../../donnees/plan.ts'
 import { ecrire, lireTous, lireUn, supprimer, surDonneesChangees, surEcriture } from '../../donnees/stockage.ts'
 import { genererCycle } from '../../regles/index.ts'
+import { placerTests } from '../Bilan.outils.ts'
 import type { ObjectifChoisi } from './ChoisirObjectifs.tsx'
 import { creerFileEcritures } from './fileEcritures.ts'
 import { cyclesDeLaFrise, type PlanDeCycle } from './frise.outils.ts'
@@ -81,6 +82,14 @@ const avecSeances = (ecrites: SeancePlanifiee[], retirees: string[]): Changement
 })
 const avecObjectifs = (idsPhases: ReadonlySet<string>, objectifs: ObjectifSpecifique[]): Changement =>
   (d) => d && { ...d, objectifs: [...d.objectifs.filter((o) => !idsPhases.has(o.phaseId)), ...objectifs] }
+
+/** Les séances d'un cycle neuf, avec les tests physiques en tête s'ils sont demandés (H39). */
+function avecTestsDeDepart(plan: PlanDeCycle, demande: DemandeCycle): SeancePlanifiee[] {
+  const place = demande.testsPhysiques === true ? placerTests(plan, {
+    realisees: [], jours: demande.jours ?? [], aujourdhui: jourLocal(), maintenant: plan.cycle.creeLe, id: crypto.randomUUID(),
+  }) : null
+  return place ? [place.tests, ...plan.seances.filter((s) => s.id !== place.remplacee?.id)] : plan.seances
+}
 
 async function lireDonneesMoteur(): Promise<DonneesMoteur> {
   const [exercicesPerso, douleurs, formes, realisees, reglages] = await Promise.all([
@@ -194,13 +203,16 @@ export function usePlan(profil: Profil, onEnregistrerProfil: ((p: Profil) => Pro
     return change
   }
 
-  /** Un cycle vide ; il devient le cycle montré. */
+  /** Un cycle vide (sauf les tests de départ, s'ils sont demandés) ; il devient le cycle montré. Rend son identifiant. */
   const creer = async (demande: DemandeCycle) => {
     await profilApresChoix(demande)
     const { cycle, phases } = nouveauCycleVide(demande, new Date().toISOString(), () => crypto.randomUUID())
+    const seances = avecTestsDeDepart({ cycle, phases, seances: [] }, demande)
     await enregistrerCycle(cycle)
     for (const p of phases) await enregistrerPhase(p)
+    for (const s of seances) await enregistrerSeancePlanifiee(s)
     await montrer(cycle.id)
+    return cycle.id
   }
 
   // « Proposer un plan » : le générateur compose, puis on enregistre tout. Rien n'est écrit tant qu'il n'a pas fini.
@@ -220,10 +232,11 @@ export function usePlan(profil: Profil, onEnregistrerProfil: ((p: Profil) => Pro
       accents, niveauDetail: demande.niveauDetail, ...(demande.philosophie !== undefined ? { philosophie: demande.philosophie } : {}),
       aujourdhui: jourLocal(), maintenant, nouvelId: () => crypto.randomUUID(),
     })
+    const seances = avecTestsDeDepart(plan, demande)
     try {
       await enregistrerCycle(plan.cycle)
       for (const p of plan.phases) await enregistrerPhase(p)
-      for (const s of plan.seances) await enregistrerSeancePlanifiee(s)
+      for (const s of seances) await enregistrerSeancePlanifiee(s)
     } catch (erreur) {
       // Écriture interrompue : on retire tout le cycle (phases et séances comprises), sans rien laisser d'orphelin.
       await supprimerCycle(plan.cycle.id).catch(() => {})
@@ -233,19 +246,19 @@ export function usePlan(profil: Profil, onEnregistrerProfil: ((p: Profil) => Pro
     await montrer(plan.cycle.id)
   }
 
-  // « Supprimer » un brouillon : écrit tout de suite (pas de file), puis le plan se relit.
+  // « Supprimer » un cycle : écrit tout de suite (pas de file), puis le plan se relit.
   // Si c'était le cycle montré, `cycleDuPlan` reprend la main.
-  const supprimerUnBrouillon = async (cycleId: string) => {
+  const supprimerUnCycle = async (cycleId: string) => {
     // Ses changements en attente partent d’abord, pour que rien ne réécrive une phase ou une séance supprimée.
     file.retirerCycle(cycleId)
     await file.finDuVidage()
-    await supprimerBrouillon(cycleId)
+    await supprimerCycle(cycleId)
     if (choisiId.current === cycleId) choisiId.current = undefined
     return lire()
   }
 
   return {
     donnees, moteur, echecLecture, echecEcriture, planPropose, recharger, montrer, changerCycle, changerPhase, changerSeances,
-    changerNiveau, changerObjectifs, creer, proposer, supprimerUnBrouillon,
+    changerNiveau, changerObjectifs, creer, proposer, supprimerUnCycle,
   }
 }

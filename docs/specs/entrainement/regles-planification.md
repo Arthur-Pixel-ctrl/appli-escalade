@@ -178,6 +178,8 @@ Pour lire les semaines types, chaque séance a un rôle [CDC, d'après les semai
 
 Les séances types que le générateur place pour chaque accent (technique comprise) et chaque nombre de séances sont dans `niveaux-de-detail.md` § 2.4 ; les tableaux ci-dessous en donnent le contenu.
 
+> **Jours choisis (H36, 27/12)** : le générateur place les séances aux jours que la personne a choisis. Les jours écrits dans A.3.4 à A.3.7 sont ceux des sources : ils donnent l'ordre et l'espacement des séances, pas leur date. Sans choix, l'app propose un jour sur deux.
+
 ### A.3.4 Trois séances par semaine (référence)
 
 Jours conseillés : mardi, jeudi, samedi. [SYN] (semaine type à 3 séances, reprise telle quelle pour les accents doigts, puissance et résistance ; colonnes traction et endurance : [CDC] par analogie).
@@ -231,7 +233,7 @@ Avec deux séances, l'avertissement « qualité non entretenue » (W-14) est plu
 | Samedi | C | Selon l'accent |
 | Dimanche | — | Repos |
 
-Le générateur propose de 2 à 5 séances par semaine, aux jours conseillés ci-dessus quand le profil les laisse libres ; sinon il prend les premiers jours disponibles, et s'il y a moins de jours que de séances, il fait moins de séances et le dit.
+Le générateur propose de 2 à 5 séances par semaine, aux jours choisis (H36).
 
 ### A.3.8 Nombre de séances dures par semaine
 
@@ -281,6 +283,7 @@ Ce plafond s'ajoute à la règle des 48 h, qui ne vise que les séances maximale
 
 Chaque cycle s'ouvre par un **bilan de départ** : une série de tests faite avant le cycle, pour comparer le début et la fin [ARTHUR] (H14). Il est **hors plan** : aucune séance de test n'est placée dans le cycle, et la règle F2 (un test n'est jamais dans une séance générée) reste vraie.
 
+- **Séance de tests dans le plan** (H39, 27/12) : à la création du cycle, l'app propose de faire les tests à la place de la première séance ; elle se place aussi plus tard, depuis la page Plan. C'est une séance « Tests physiques », dure, 1 h 30, sans étapes : elle ouvre « Mes tests », et devient « Faite » quand le bilan est terminé. Le générateur, lui, ne place toujours aucun test dans une séance d'entraînement (F2). Sans cette séance, le bilan reste hors plan, comme ci-dessous.
 - **Rappel, sans blocage** : à la création du cycle (O-13), une annotation dit que l'app proposera le bilan sur Aujourd'hui (le cycle n'existe pas encore quand la fenêtre est ouverte). Sur Aujourd'hui : avant le début du cycle, la fiche « Fais ton bilan de départ » porte l'action principale « Faire mon bilan » ; pendant la semaine 1, une information avec le même bouton, sous la séance du jour. Même chose pour le bilan de fin, de la dernière semaine à 28 jours après la fin. « Plus tard » masque le rappel pour la journée. Le cycle démarre de toute façon [CDC].
 - **Reprise du bilan de fin** : pour chaque test, un résultat enregistré dans les **28 jours** avant le début du cycle compte comme résultat de départ ; l'app ne propose que les tests qui manquent. Si rien ne manque : « Ton bilan de fin de cycle du {date} sert de départ. » Aucun résultat n'est recopié : le départ se calcule à partir des dates [ARTHUR] (règle « fin d'un cycle = début du suivant »), 28 jours : [CDC].
 - **Repos avant la première séance** : si le bilan contient un test maximal (suspension maximale, traction lestée, powerslap), l'app conseille 48 h avant la première séance dure. « Terminer mon bilan » mène aux trois questions (effort, peau, douleur) et enregistre une séance renseignée hors plan, dure, avec les marqueurs des tests faits (H5) : la règle des 48 h et les quotas la voient [CDC, conséquence de A3-1].

@@ -125,6 +125,13 @@ export const TEXTES_ACCUEIL = {
     enDeuxFois: 'Il peut se faire en deux fois.',
     avantLeCycle: 'Fais ton bilan de départ avant ta première séance, pour voir tes progrès à la fin du cycle.',
     faire: 'Faire mon bilan',
+    placer: 'Placer une séance de tests',
+    prevus: (jour: string) => `Tes tests physiques sont prévus ${jour}.`,
+    confirmation: {
+      titre: 'Placer tes tests physiques ?',
+      texte: (jour: string, remplacee?: string) => `Ils se feront ${jour}${remplacee ? `, à la place de « ${remplacee} »` : ''}. Tu pourras déplacer cette séance.`,
+      action: 'Placer la séance',
+    },
     plusTard: 'Plus tard',
   },
   termine: {

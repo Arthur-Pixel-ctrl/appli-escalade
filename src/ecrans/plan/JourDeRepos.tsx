@@ -1,15 +1,12 @@
-import { useEffect, useMemo, useState } from 'react'
-import { BIBLIOTHEQUE } from '../../donnees/bibliotheque/index.ts'
-import { entreesDepuis } from '../../donnees/bibliotheque/filtres.ts'
+import { useState } from 'react'
 import type { Cycle, DateISO, PhaseCycle, SeancePlanifiee } from '../../donnees/modele.ts'
 import { finCycle } from '../../donnees/plan.ts'
-import { surDonneesChangees } from '../../donnees/stockage.ts'
 import { joursEntre } from '../../regles/base.ts'
 import { seanceDepuisType } from '../../regles/index.ts'
-import { ListeSeancesTypes } from './ListeSeancesTypes.tsx'
-import { lireContexte, peutAjouterCeJour, type ContexteSemaine } from './semaine.outils.ts'
+import { ChoisirSeanceType } from './ChoisirSeanceType.tsx'
+import { peutAjouterCeJour } from './semaine.outils.ts'
 import { nouvelleSeanceVide } from './VuePhase.outils.ts'
-import { choixSeancesTypes, positionDeLaSemaine, type ChoixSeanceType } from './VueSemaine.outils.ts'
+import { positionDeLaSemaine, type ChoixSeanceType } from './VueSemaine.outils.ts'
 import '../../styles/plan-fenetres.css'
 
 // Un jour sans séance, à poser dans la fenêtre du jour. La liste des séances types s'ouvre sur place :
@@ -46,7 +43,7 @@ export function JourDeRepos({ cycle, phases, date, aujourdhui, onAjouter, sansTi
     return (
       <div className="fenetre-plan pile-large">
         <button type="button" autoFocus className="bouton-texte bouton-aligne" onClick={() => { setListe(false); setRevenu(true) }}>← Retour</button>
-        <Choix onChoisir={ajouterType} />
+        <ChoisirSeanceType onChoisir={ajouterType} />
       </div>
     )
   }
@@ -61,22 +58,4 @@ export function JourDeRepos({ cycle, phases, date, aujourdhui, onAjouter, sansTi
       )}
     </div>
   )
-}
-
-// Ce que le moteur propose dépend du profil et des douleurs : on les lit ici, seulement quand la liste s'ouvre.
-function Choix({ onChoisir }: { onChoisir: (c: ChoixSeanceType) => void }) {
-  const [contexte, setContexte] = useState<ContexteSemaine | undefined>(undefined)
-  const [echec, setEchec] = useState(false)
-  useEffect(() => {
-    const lire = () => lireContexte().then((c) => { setContexte(c); setEchec(false) }).catch(() => setEchec(true))
-    void lire()
-    return surDonneesChangees(() => { void lire() })
-  }, [])
-  const choix = useMemo(
-    () => (contexte ? choixSeancesTypes(entreesDepuis(BIBLIOTHEQUE, contexte.persos).map((e) => e.fiche), contexte.filtre.profil, contexte.zones) : []),
-    [contexte],
-  )
-  if (echec) return <p role="alert">Les séances types ne se sont pas chargées. Réessaie.</p>
-  if (!contexte) return <p className="texte-3" role="status">Chargement…</p>
-  return <ListeSeancesTypes choix={choix} onChoisir={onChoisir} />
 }

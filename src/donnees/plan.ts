@@ -214,7 +214,10 @@ export function enregistrerSallePerso(s: SallePerso): Promise<void> {
   return ecrire('salles', s)
 }
 
-/** Supprime (doucement) le cycle, ses phases, leurs objectifs spécifiques et ses séances planifiées. */
+/**
+ * Supprime un cycle, brouillon ou validé (O-14, H37) : le cycle, ses phases, leurs objectifs et ses séances planifiées,
+ * en suppression douce synchronisée. Les séances réalisées ne sont jamais touchées : elles restent dans l'historique.
+ */
 export async function supprimerCycle(id: string): Promise<void> {
   // On lit directement la base pour trouver aussi les documents déjà masqués sans les re-supprimer.
   const { phases, seances } = await lirePlanDuCycle(id)
@@ -225,18 +228,6 @@ export async function supprimerCycle(id: string): Promise<void> {
   }
   for (const s of seances) await supprimer('seancesPlanifiees', s.id)
   await supprimer('cycles', id)
-}
-
-/**
- * Supprime un cycle brouillon (M-3, O-14) : le cycle, ses phases, leurs objectifs et ses séances planifiées, en suppression
- * douce synchronisée. Refuse un cycle validé (il fait partie de l'historique) ou inconnu. Les séances réalisées ne sont
- * jamais touchées : elles restent dans l'historique.
- */
-export async function supprimerBrouillon(cycleId: string): Promise<void> {
-  const cycle = (await lireCycles()).find((c) => c.id === cycleId && !c.supprimeLe)
-  if (!cycle) throw new Error('Ce cycle n’existe pas.')
-  if (cycle.etat !== 'brouillon') throw new Error('Un cycle validé ne se supprime pas.')
-  await supprimerCycle(cycleId)
 }
 
 // Déplacer, sauter, annuler le saut (C-05, organisation-par-usage.md § 7.14) : le document entier est réécrit ;

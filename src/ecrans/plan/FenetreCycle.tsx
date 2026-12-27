@@ -1,5 +1,4 @@
 import { useState } from 'react'
-import { Confirmation } from '../../composants/Confirmation.tsx'
 import { Feuille } from '../../composants/Feuille.tsx'
 import { Icone } from '../../composants/Icone.tsx'
 import { Repli } from '../../composants/Repli.tsx'
@@ -14,10 +13,11 @@ import { ETIQUETTES_ACCENT, dateCourte, dateLongue, seancesAvecNiveauPropre, sem
 import {
   DebutDuCycle, GuidageDuCycle, MesCyclesReglage, NomDuCycle, ObjectifDuCycle, ObjectifsDuCycle, OrganisationDuCycle, SeancesParSemaine,
 } from './ReglagesCycle.tsx'
+import { ValiderCycle } from './ValiderCycle.tsx'
 import '../../styles/plan-fenetres.css'
 
 // La fenêtre du cycle : d'un coup d'œil où l'on en est, les 3 phases, puis tous les réglages.
-export function FenetreCycle({ cycle, phases, seances, objectifs, aujourdhui, nombreDeCycles, champsNonRenseignes, onFermer, onChangerCycle, onNiveau, onPhaseOuverte, onObjectifs, onMesCycles, onNouveauCycle, onOuvrirProfil }: {
+export function FenetreCycle({ cycle, phases, seances, objectifs, aujourdhui, nombreDeCycles, champsNonRenseignes, onFermer, onChangerCycle, onNiveau, onPhaseOuverte, onSeanceParSeance, onObjectifs, onMesCycles, onNouveauCycle, onOuvrirProfil }: {
   cycle: Cycle
   phases: PhaseCycle[]
   seances: SeancePlanifiee[]
@@ -30,12 +30,13 @@ export function FenetreCycle({ cycle, phases, seances, objectifs, aujourdhui, no
   /** Change le niveau du cycle ; `effacer` remet aussi les séances au niveau du cycle. */
   onNiveau: (niveau: NiveauDetail, effacer: boolean) => void
   onPhaseOuverte: (ordre: 1 | 2 | 3) => void
+  /** Choisir ses séances à la main, semaine par semaine (H38). */
+  onSeanceParSeance: () => void
   onObjectifs: () => void
   onMesCycles: () => void
   onNouveauCycle: () => void
   onOuvrirProfil?: () => void
 }) {
-  const [validation, setValidation] = useState(false)
   const [niveauDemande, setNiveauDemande] = useState<NiveauDetail | null>(null)
   const position = semaineDuJour(cycle, aujourdhui)
   const guidage: Guidage = (cycle.niveauDetail ?? 'detaille') === 'detaille' ? 'detaille' : 'grandes_lignes'
@@ -58,9 +59,10 @@ export function FenetreCycle({ cycle, phases, seances, objectifs, aujourdhui, no
             </p>
           </div>
 
-          {cycle.etat === 'brouillon' && (
-            <button type="button" className="bouton principal centre" onClick={() => setValidation(true)}><strong>Valider le cycle</strong></button>
-          )}
+          <div className="pile">
+            {cycle.etat === 'brouillon' && <ValiderCycle cycle={cycle} onChangerCycle={onChangerCycle} />}
+            <button type="button" className="bouton-second" onClick={onSeanceParSeance}>Séance par séance</button>
+          </div>
 
           <ul className="lignes">
             {phases.map((phase) => {
@@ -111,15 +113,6 @@ export function FenetreCycle({ cycle, phases, seances, objectifs, aujourdhui, no
           </section>
         </div>
       </Feuille>
-
-      <Confirmation
-        ouverte={validation}
-        titre="Valider le cycle ?"
-        texte="Tes séances apparaîtront chaque jour sur ton plan. Tu pourras encore modifier le cycle."
-        libelleAction="Valider le cycle"
-        onRester={() => setValidation(false)}
-        onAction={() => { setValidation(false); onChangerCycle({ ...cycle, etat: 'valide' }) }}
-      />
 
       {niveauDemande && (
         <ChangerNiveau

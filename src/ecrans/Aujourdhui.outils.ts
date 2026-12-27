@@ -1,6 +1,7 @@
 // Ce qu’on dit de la séance du jour (T-06) : on lit le plan et les séances faites, on ne stocke rien (R-8).
 import type { Cycle, DateISO, Durete, NiveauDetail, SeancePlanifiee, SeanceRealisee } from '../donnees/modele.ts'
 import { ajouterJours, remplacements, statutSeance } from '../donnees/plan.ts'
+import { estSeanceDeTests } from '../donnees/seanceTests.ts'
 import { nomDuJour } from './plan/avertissementsPlan.ts'
 
 /** 1 h 45 à partir de 105 minutes. */
@@ -63,7 +64,8 @@ export function prochaineAVenir(seances: SeancePlanifiee[], realisees: SeanceRea
 
 // ——— Le bouton de lancement ———
 
-export function sousTitreSolo(niveau: NiveauDetail): string {
+export function sousTitreSolo(niveau: NiveauDetail, seance?: Pick<SeancePlanifiee, 'seanceTypeId'>): string {
+  if (seance && estSeanceDeTests(seance)) return 'Dans « Mes tests », à ton rythme'
   return { detaille: 'Séance guidée, chrono intégré', grandes_lignes: 'Grandes lignes, chrono libre', simple: 'Recommandation, chrono libre' }[niveau]
 }
 
