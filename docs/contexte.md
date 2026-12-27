@@ -65,7 +65,7 @@ Référence : `docs/architecture-v2.md` (section 3 pour le modèle de données).
 
 ## 5. Le design
 
-Identité **« Topo »** : un carnet de salle. Fond magnésie à grain, encre presque noire, une seule couleur d'action (la résine, vert pétrole), titres gras et étroits, chiffres en chasse fixe, annotations sépia ; étiquette de voie, pastille de prise (seul endroit où les couleurs de blocs apparaissent), rubalise pour les rappels de sécurité et les erreurs. Fond clair ; thème sombre reporté. Variables de `src/index.css` seulement ; boutons de 48 px au moins ; un écran = une action principale ; chrono plein écran à fort contraste.
+Identité **« Topo »** : un carnet de salle. Fond magnésie à grain, encre presque noire, une seule couleur d'action (la résine, vert pétrole), titres gras et étroits, chiffres en chasse fixe, annotations sépia ; étiquette de voie, pastille de prise (le plan reprend les mêmes couleurs pour les types de séance et les cycles, H33), rubalise pour les rappels de sécurité et les erreurs. Fond clair ; thème sombre reporté. Variables de `src/index.css` seulement ; boutons de 48 px au moins ; un écran = une action principale ; chrono plein écran à fort contraste.
 
 Référence : `docs/specs/design/DESIGN.md`.
 

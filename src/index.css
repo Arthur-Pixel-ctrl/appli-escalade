@@ -28,17 +28,23 @@
   --chrono-preparation-fond: #1D1C19;  --chrono-preparation-texte: #F6F4EE;
   --chrono-effort-fond: #F6F4EE;       --chrono-effort-texte: #1D1C19;
   --chrono-repos-fond: #0F5A54;        --chrono-repos-texte: #FBFAF7;
-  /* Type de séance : une couleur sourde par famille, la même partout (cases du plan, étiquettes, listes).
-     Résistance et endurance sont deux nuances d'une même famille. Le nom de la séance est toujours écrit à côté. */
-  --seance-technique: #3F6F94;
-  --seance-doigts: #C4713A;
-  --seance-traction: #6E9365;
-  --seance-puissance: #94476A;
-  --seance-resistance: #D0A53C;
-  --seance-endurance: #8C7423;
+  /* Couleurs des blocs, les mêmes que dans `src/donnees/salles.ts` (un test le vérifie). Le plan les reprend :
+     une seule palette pour les prises, les types de séance et les cycles. */
+  --bloc-jaune: #E8D44A; --bloc-vert: #5FA052; --bloc-bleu: #4A7BD0; --bloc-violet: #8E5CC2; --bloc-rouge: #C8443C;
+  /* Type de séance : une couleur par famille, la même partout (cases du plan, étiquettes, listes).
+     Résistance et endurance sont deux nuances de jaune : celui des blocs, et un jaune foncé. Le nom de la séance est toujours écrit à côté. */
+  --seance-technique: var(--bloc-bleu);
+  --seance-doigts: var(--bloc-rouge);
+  --seance-traction: var(--bloc-vert);
+  --seance-puissance: var(--bloc-violet);
+  --seance-resistance: var(--bloc-jaune);
+  --seance-endurance: #857508;
   --seance-mobilite: #7E8A8C;
-  /* Cycles : une couleur chacun, à tour de rôle dans la frise du plan. */
-  --cycle-1: #7A4420; --cycle-2: #0F5A54; --cycle-3: #5B6B25; --cycle-4: #5A4A73;
+  /* Cycles : une couleur chacun, à tour de rôle dans la frise du plan. Foncées à l'encre, car elles portent du texte. */
+  --cycle-1: color-mix(in oklab, var(--bloc-rouge) 65%, var(--texte));
+  --cycle-2: color-mix(in oklab, var(--bloc-bleu) 65%, var(--texte));
+  --cycle-3: color-mix(in oklab, var(--bloc-vert) 65%, var(--texte));
+  --cycle-4: color-mix(in oklab, var(--bloc-violet) 65%, var(--texte));
   /* Ancien nom, gardé le temps que les écrans soient repris (D-02 à D-09). */
   --surface-haute: var(--surface-creuse);
   /* Formes */
@@ -407,9 +413,11 @@ form.pile-large { gap: 24px; }
 .avec-case { position: relative; padding-left: 26px; }
 .avec-case .pastille-seance { position: absolute; left: 0; top: 0.2em; }
 .pastille-seance, .frise-case { --seance-claire: color-mix(in oklab, var(--seance) 38%, var(--surface)); }
+/* Un trait fin est un peu foncé à l'encre : le jaune des blocs, seul sur le fond, ne se verrait pas. */
+.pastille-seance, .frise-case, .frise-phase { --seance-trait: color-mix(in oklab, var(--seance, var(--filet-fort)) 75%, var(--texte)); }
 .pastille-seance.case-faite, .frise-case.case-faite::before { background: var(--seance); }
 .pastille-seance.case-aujourdhui, .pastille-seance.case-a_venir, .frise-case.case-aujourdhui::before, .frise-case.case-a_venir::before { background: var(--seance-claire); }
-.pastille-seance.case-manquee, .pastille-seance.case-sautee, .frise-case.case-manquee::before, .frise-case.case-sautee::before { background: var(--surface); box-shadow: inset 0 0 0 2px var(--seance); }
+.pastille-seance.case-manquee, .pastille-seance.case-sautee, .frise-case.case-manquee::before, .frise-case.case-sautee::before { background: var(--surface); box-shadow: inset 0 0 0 2px var(--seance-trait); }
 .pastille-seance.case-remplacee, .frise-case.case-remplacee::before { background: linear-gradient(135deg, var(--seance) 50%, var(--seance-claire) 50.5%); }
 
 .phase-colonne { min-width: 0; }

@@ -78,6 +78,7 @@ Phases 0 à 4 faites (fondations, construire son plan, suivre le plan). Phase **
 | FRISE-MARGE | Avec un seul cycle, la frise garde la marge de la page à droite (retour d’Arthur) : collée au bord, elle semblait coupée | Fait |
 | CARTE-EXERCICES | Les exercices en carte, sur le modèle de la frise (décision H31, `docs/specs/design/organisation-par-usage.md` § 7.10) : une ligne par type, une colonne par durée, une case par exercice (pleine = déjà fait, claire = à essayer, contour = pas pour toi en ce moment, cerclée = prévu) ; filtres d’un toucher, recherche, et « Ajouter à une séance » depuis la fiche. Code : `src/ecrans/exercices/` | Fait |
 | SEANCE-LIBRE | Séance libre seul et en groupe sur le même écran (décision H32, `docs/specs/design/refonte-frise.md` § 3) : carte des blocs (`CarteBlocs`, `SaisieBlocs`), une ligne par couleur, une case par bloc, « + » et cases ouvrent la fenêtre d’un bloc ; seul garde son échauffement et note enfin ses blocs ; même carte pour les objectifs de groupe, « Renseigner une séance » et le débrief ; effort de 7 ou plus = séance dure ; relevé à 360, 390, 768 et 1280 px | Fait |
+| COULEURS | Une seule palette (décision H33) : les types de séance et les cycles prennent les couleurs des blocs (`--bloc-*` dans `src/index.css`), traits fins foncés pour que le jaune se voie ; un test garde le thème et `src/donnees/salles.ts` d’accord ; relevé à 390, 768 et 1280 px | Fait |
 
 ## Ouvrir l'app
 
