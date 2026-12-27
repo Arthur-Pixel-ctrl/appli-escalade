@@ -529,7 +529,7 @@ compte dans ton plan et ta charge comme les autres. »)
 | Seul ou en groupe | choix encre | le mode habituel du profil ; « Seul » si la séance n’a pas de version groupe | Hors plan : les deux. |
 | Durée | minutes, champ numérique (`inputmode="numeric"`) | la durée prévue de la version choisie ; hors plan : vide | 5 à 300 min ; sinon « Entre 5 et 300 minutes. » sous le champ, focus dessus. |
 | Nom (hors plan seulement) | texte court, facultatif | « Séance libre » | 60 caractères au plus. |
-| Blocs (hors plan seulement) | la carte des blocs (H32), facultative | vide | Seul comme en groupe ; mêmes gestes que pendant une séance. |
+| Blocs | la carte des blocs (H32), facultative | vide | Ouverte pour une séance libre ; repliée pour une séance du plan, avec leur nombre (H50). Mêmes gestes que pendant une séance. |
 
 Action principale « Continuer ».
 
@@ -538,7 +538,7 @@ la douleur propose « Préciser la douleur (facultatif) », datée du **jour de 
 voir le débrief ».
 
 **Ce qui est enregistré** : une `SeanceRealisee` ordinaire, **aucun champ propre** à U-02 : `date` choisie, `mode`, `nom`
-(celui de la version choisie, ou celui saisi), `dureeMin`, les trois réponses, `etapes: []`, `objectifs: []`, `blocs` (ceux de la carte hors plan, sinon `[]`),
+(celui de la version choisie, ou celui saisi), `dureeMin`, les trois réponses, `etapes: []`, `objectifs: []`, `blocs` (ceux de la carte),
 `salleId` du profil. Pour une séance du plan : `seancePlanifieeId`, `qualite` et les **marqueurs** de la version choisie,
 calculés comme au lancement (`marqueursVersionPlanifiee`) : la séance compte dans les quotas et la règle des 48 h, par
 prudence comme si elle avait été faite en entier (H5) ; `durete` de la version. Hors plan : `mode: 'libre'` seul,
@@ -550,7 +550,7 @@ garde si douleur, puis débrief. La séance prévue devient « Faite » partout 
 par le moteur comme fin de séance) ; pour une séance renseignée le lendemain, elle peut avertir un jour de trop, jamais un
 jour trop tôt.
 
-**Quitter** : « ← Progression » pendant une saisie ouvre « Abandonner cette saisie ? · Rien ne sera enregistré. ·
+**Quitter** : « ← Plan » pendant une saisie ouvre « Abandonner cette saisie ? · Rien ne sera enregistré. ·
 Abandonner · Rester ».
 
 ### 8.3 Entrées vers U-02

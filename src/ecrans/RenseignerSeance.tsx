@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Confirmation } from '../composants/Confirmation.tsx'
 import { EnTetePage } from '../composants/EnTetePage.tsx'
+import { Repli } from '../composants/Repli.tsx'
 import { enregistrerSeance } from '../donnees/base.ts'
 import type { DateISO, SeancePlanifiee } from '../donnees/modele.ts'
 import type { Profil } from '../donnees/profil.ts'
@@ -56,7 +57,7 @@ export function RenseignerSeance({ profil, candidates, statuts, demandeeId, date
   const [modeLibre, setModeLibre] = useState<Mode>(() => modeParDefaut(null, profil.grimpeSouventEnGroupe))
   const [duree, setDuree] = useState(depart.duree === null ? '' : String(depart.duree))
   const [nom, setNom] = useState('')
-  // Séance libre : les blocs grimpés, seul ou en groupe. Facultatif.
+  // Les blocs grimpés, facultatifs : ils font l'essentiel du débrief.
   const [suivi, setSuivi] = useState<SuiviBlocs>({ blocs: [], position: 0 })
   const [erreurDuree, setErreurDuree] = useState(false)
   // La durée saisie à la main n'est plus écrasée par la durée par défaut d'une autre séance.
@@ -162,6 +163,15 @@ export function RenseignerSeance({ profil, candidates, statuts, demandeeId, date
     i === 0 ? 'Aujourd’hui' : i === 1 ? 'Hier' : (i < recents.length ? jourCourt : jourMois).format(enDate(j))
   )
 
+  const carteDesBlocs = (
+    <SaisieBlocs
+      salle={salleParId(profil.salleHabituelleId)} suivi={suivi}
+      onChanger={(changer) => { setSuivi(changer); setModifie(true) }}
+    />
+  )
+  const nbBlocs = suivi.blocs.length
+  const resumeBlocs = nbBlocs === 0 ? 'Aucun noté' : `${nbBlocs} noté${nbBlocs > 1 ? 's' : ''}`
+
   return (
     <main className="ecran serre renseigner">
       <EnTetePage origine="Plan" titre="Renseigner une séance" onRetour={() => (modifie ? setConfirmerAbandon(true) : onAnnuler())} />
@@ -216,15 +226,10 @@ export function RenseignerSeance({ profil, candidates, statuts, demandeeId, date
         </label>
       )}
 
-      {seance === null && (
-        <fieldset className="question">
-          <legend>Tes blocs (facultatif)</legend>
-          <SaisieBlocs
-            salle={salleParId(profil.salleHabituelleId)} suivi={suivi}
-            onChanger={(changer) => { setSuivi(changer); setModifie(true) }}
-          />
-        </fieldset>
-      )}
+      {/* Une séance du plan n'a pas toujours de blocs (doigts, mobilité) : la carte reste repliée, un toucher l'ouvre (H50). */}
+      {seance === null
+        ? <fieldset className="question"><legend>Tes blocs (facultatif)</legend>{carteDesBlocs}</fieldset>
+        : <Repli pliablePartout titre="Tes blocs (facultatif)" resume={resumeBlocs}>{carteDesBlocs}</Repli>}
 
       <button className="bouton principal centre" onClick={continuer}><strong>Continuer</strong></button>
 

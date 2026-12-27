@@ -92,6 +92,7 @@ Phases 0 à 4 faites (fondations, construire son plan, suivre le plan). Phase **
 | SEANCES-REPLIEES | Progression : « Tes séances » repliée en bas de page, tests et blocs côte à côte sur grand écran, page qui ne glisse plus de côté sur petit écran (H47) | Fait |
 | UN-SEUL-TRAJET | Renseigner une séance se fait seulement dans Plan et y revient ; Progression n’est plus qu’à regarder, sans « Cette semaine » ni bouton (H48) | Fait |
 | DEBRIEF-UTILE | Débrief : ce qui ressort de la séance, l’effort face au prévu, un seul conseil, un mot à relire la prochaine fois et la suite, sans les charges (H49) | Fait, validé par Arthur |
+| BLOCS-APRES-COUP | Renseigner après coup une séance du plan : ses blocs peuvent être notés, dans un repli facultatif, et nourrissent le débrief et « Tes blocs » (H50) | Fait, à valider par Arthur |
 
 ## Ouvrir l'app
 

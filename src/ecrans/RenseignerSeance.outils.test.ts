@@ -161,12 +161,12 @@ describe('brouillonRenseigne', () => {
     expect(b).not.toHaveProperty('marqueurs')
     expect(b).not.toHaveProperty('qualite')
   })
-  it('hors plan : les blocs notés sont gardés, seul comme en groupe ; jamais sur une séance du plan', () => {
+  it('les blocs notés sont gardés, pour une séance libre comme pour une séance du plan', () => {
     const blocs = [{ couleur: 'Bleu', essais: 2, resultat: 'enchaine' as const, objectif: 0 }]
     for (const mode of ['solo', 'groupe'] as const) {
       expect(brouillonRenseigne({ seance: null, mode, dureeMin: 60, blocs }, {}, 5).blocs).toEqual(blocs)
     }
-    expect(brouillonRenseigne({ seance: EXEMPLE_SEANCE_PLANIFIEE, mode: 'solo', dureeMin: 60, blocs }, {}, 5).blocs).toEqual([])
+    expect(brouillonRenseigne({ seance: EXEMPLE_SEANCE_PLANIFIEE, mode: 'solo', dureeMin: 60, blocs }, {}, 5).blocs).toEqual(blocs)
   })
   it('hors plan, effort 6 : légère ; en groupe : mode groupe', () => {
     expect(brouillonRenseigne({ seance: null, mode: 'solo', dureeMin: 60 }, fiches, 6).durete).toBe('legere')

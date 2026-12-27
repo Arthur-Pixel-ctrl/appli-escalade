@@ -97,7 +97,8 @@ export function lireDuree(texte: string): number | 'vide' | 'hors_bornes' {
  * Ce qu'on sait de la séance avant les trois questions.
  * Séance du plan : version, marqueurs, qualité et lien, calculés comme au lancement : elle compte dans les quotas
  * et la règle des 48 h comme si elle avait été faite en entier (H5, par prudence).
- * Hors plan : les blocs notés, s'il y en a, ni marqueurs ni lien ; l'effort de 7 ou plus en fait une séance dure (B17).
+ * Les blocs notés sont gardés dans les deux cas : le débrief et « Tes blocs » en vivent (H50).
+ * Hors plan : ni marqueurs ni lien ; l'effort de 7 ou plus en fait une séance dure (B17).
  */
 export function brouillonRenseigne(
   choix: { seance: SeancePlanifiee | null; mode: 'solo' | 'groupe'; dureeMin: number; nom?: string; blocs?: BlocGrimpe[] },
@@ -105,7 +106,7 @@ export function brouillonRenseigne(
 ): Brouillon {
   const { seance, dureeMin } = choix
   // Rien n'a été fait pas à pas : ni étapes, ni objectifs.
-  const vide = { etapes: [], objectifs: [], blocs: [], dureeMin, ...(salleId !== undefined ? { salleId } : {}) }
+  const commun = { etapes: [], objectifs: [], blocs: choix.blocs ?? [], dureeMin, ...(salleId !== undefined ? { salleId } : {}) }
   if (seance) {
     // Une version groupe absente retombe sur le solo : on n'invente pas de séance de groupe.
     const groupe = choix.mode === 'groupe' ? seance.groupe : null
@@ -113,14 +114,13 @@ export function brouillonRenseigne(
     return {
       mode: groupe ? 'groupe' : 'solo', nom: version.nom, durete: version.durete,
       seancePlanifieeId: seance.id, qualite: seance.qualite, marqueurs: marqueursVersionPlanifiee(version, fiches),
-      ...vide,
+      ...commun,
     }
   }
   return {
     mode: choix.mode === 'groupe' ? 'groupe' : 'libre',
     nom: choix.nom?.trim().slice(0, NOM_MAX) || 'Séance libre',
     durete: effort >= EFFORT_SEANCE_DURE ? 'dure' : 'legere',
-    ...vide,
-    blocs: choix.blocs ?? [],
+    ...commun,
   }
 }
