@@ -25,35 +25,3 @@ export function chiffresBlocs(s: Pick<SeanceRealisee, 'blocs'>) {
     essais: s.blocs.reduce((total, b) => total + b.essais, 0),
   }
 }
-
-/** Les séances de la même semaine (du lundi au dimanche) que la séance donnée. */
-export function seancesDeLaSemaine(s: SeanceRealisee, toutes: SeanceRealisee[]): SeanceRealisee[] {
-  const lundi = lundiDe(s.date)
-  return toutes.filter((x) => lundiDe(x.date) === lundi)
-}
-
-/** La séance précédente du même mode, pour comparer. */
-export function precedente(s: SeanceRealisee, toutes: SeanceRealisee[]): SeanceRealisee | undefined {
-  return toutes
-    .filter((x) => x.id !== s.id && x.mode === s.mode && x.creeLe < s.creeLe)
-    .sort((x, y) => y.creeLe.localeCompare(x.creeLe))[0]
-}
-
-/** Phrase de résumé en tête du débrief. */
-export function resume(s: SeanceRealisee): string {
-  if (s.mode === 'solo') {
-    const faites = s.etapes.filter((e) => e.statut === 'faite').length
-    return faites === s.etapes.length
-      ? 'Séance complète : toutes les étapes sont faites.'
-      : `${faites} étape${faites > 1 ? 's' : ''} faite${faites > 1 ? 's' : ''} sur ${s.etapes.length}.`
-  }
-  const atteints = s.objectifs.filter((o) => o.fait >= o.cible).length
-  if (s.objectifs.length === 0) return 'Séance libre notée.'
-  if (atteints === s.objectifs.length) return atteints === 1 ? 'Ton objectif est atteint.' : `Tes ${atteints} objectifs sont atteints.`
-  return `${atteints} objectif${atteints > 1 ? 's' : ''} atteint${atteints > 1 ? 's' : ''} sur ${s.objectifs.length}.`
-}
-
-/** Premier jour où une nouvelle séance dure respecte les 48 h de récupération. */
-export function prochaineSeanceDurePossible(s: SeanceRealisee): Date {
-  return new Date(new Date(s.creeLe).getTime() + 48 * 3600 * 1000)
-}

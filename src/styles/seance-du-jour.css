@@ -11,6 +11,9 @@
 .fiche-du-jour .noms-seance li { min-height: 32px; }
 .fiche-du-jour .recommandation { margin: 0; }
 .fiche-du-jour .bouton { min-height: 56px; }
+/* Le mot écrit au débrief (H49), relu avant de commencer. */
+.mot-a-relire { padding-top: var(--espace-1); font-size: 16px; overflow-wrap: anywhere; }
+.mot-a-relire .mention { display: block; }
 
 .cette-semaine { display: flex; flex-direction: column; gap: var(--espace-3); min-width: 0; }
 .cette-semaine-tete { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: var(--espace-3); }

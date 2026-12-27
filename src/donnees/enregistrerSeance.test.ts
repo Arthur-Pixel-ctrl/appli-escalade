@@ -1,6 +1,6 @@
 import 'fake-indexeddb/auto'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { base, enregistrerSeance, jourLocal, type Brouillon } from './base.ts'
+import { base, enregistrerSeance, jourLocal, noterARetenir, type Brouillon } from './base.ts'
 
 const brouillon: Brouillon = { mode: 'libre', nom: 'Séance libre', durete: 'legere', dureeMin: 60, etapes: [], objectifs: [], blocs: [] }
 const reponses = { effortPercu: 5, peau: 3, douleur: false } as const
@@ -31,5 +31,22 @@ describe('enregistrerSeance', () => {
     expect(s?.modifieLe).toBe(s?.creeLe)
     // Elle part au serveur comme toute séance.
     expect(s?.aEnvoyer).toBe(1)
+  })
+})
+
+describe('noterARetenir', () => {
+  it('garde le mot sans toucher au reste, et le retire quand il est vidé', async () => {
+    const id = await enregistrerSeance(brouillon, reponses)
+    await noterARetenir(id, '  Pousser sur les pieds ')
+    expect(await base.seancesRealisees.get(id)).toMatchObject({ ...brouillon, ...reponses, aRetenir: 'Pousser sur les pieds', aEnvoyer: 1 })
+    await noterARetenir(id, ' ')
+    expect(await base.seancesRealisees.get(id)).not.toHaveProperty('aRetenir')
+  })
+
+  it('n’écrit rien si le mot n’a pas changé', async () => {
+    const id = await enregistrerSeance(brouillon, reponses)
+    const avant = await base.seancesRealisees.get(id)
+    await noterARetenir(id, '')
+    expect(await base.seancesRealisees.get(id)).toEqual(avant)
   })
 })

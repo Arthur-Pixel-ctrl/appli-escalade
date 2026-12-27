@@ -47,6 +47,9 @@ function blocsDeLaSeance(mois: number, decalage = 0): BlocGrimpe[] {
   })
 }
 
+const blocsDe = (couleur: string, nombre: number, resultat: BlocGrimpe['resultat'], essais: number): BlocGrimpe[] =>
+  Array.from({ length: nombre }, () => ({ couleur, resultat, essais, objectif: 0 }))
+
 // Un résultat par bilan. `null` : pas fait ce jour-là.
 const TESTS: Record<string, (number | null)[]> = {
   'test-mobilite-montee-de-pied': [84, 87, 88, 91],
@@ -100,7 +103,25 @@ export async function remplirProfilDEssai(): Promise<void> {
     realisees.push(faite(s.date, {
       seancePlanifieeId: s.id, nom: s.solo.nom, mode: 'solo', durete: s.solo.durete, qualite: s.qualite,
       blocs: hasard() < 0.7 ? blocsDeLaSeance(moisDepuisLeDebut(s.date)) : [],
+      // Une séance sur trois finit sans son dernier exercice.
+      etapes: s.solo.etapes.map((e, i, liste) => ({ titre: e.titre, statut: i === liste.length - 1 && realisees.length % 3 === 0 ? 'passee' : 'faite' })),
     }))
+  }
+  // La dernière séance faite est toute fraîche : le débrief y montre la suite. Un rouge a résisté, un mot a été noté avant elle.
+  const derniere = realisees.at(-1)
+  if (derniere) {
+    Object.assign(derniere, { date: ajouterJours(aujourdhui, -1), effortPercu: derniere.durete === 'dure' ? 7 : 5, dureeMin: 95 })
+    derniere.creeLe = derniere.modifieLe = horodatage(derniere.date)
+    derniere.blocs = [
+      ...blocsDe('Bleu', 2, 'flash', 1), ...blocsDe('Violet', 2, 'flash', 1), ...blocsDe('Violet', 2, 'enchaine', 3),
+      ...blocsDe('Rouge', 4, 'enchaine', 3), ...blocsDe('Rouge', 1, 'non_enchaine', 6),
+    ]
+  }
+  const plusFaciles = realisees.filter((r) => r.durete === 'legere').slice(-3, -1)
+  for (const r of plusFaciles) r.effortPercu = 7 // une séance légère faite trop fort
+  for (const qualite of new Set(planifiees.map((s) => s.qualite))) {
+    const r = realisees.findLast((x) => x.qualite === qualite)
+    if (r && r !== derniere) r.aRetenir = 'Pousser plus sur les pieds avant de tirer'
   }
   // Avant le premier cycle : dix semaines de grimpe sans plan. Puis une sortie de temps en temps dans une autre salle.
   for (let semaine = -50; semaine < -40; semaine++) {

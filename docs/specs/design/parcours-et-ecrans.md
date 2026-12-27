@@ -279,13 +279,21 @@ après une action). Ce qui n’est décrit qu’ici (C-05) :
   sont gardées : réessaie. » avec « Réessayer ».
 - Réutilisé par U-02, temps 2 (`organisation-par-usage.md` § 8.2).
 
-### T-12 Débrief
-- **Contenu** : chiffres clés en `chiffre-cle` (le principal en résine) ; une séance sans étapes ni blocs n’affiche
-  jamais « 0/0 » ; carte des blocs en lecture (H32) ; ligne « Séance prévue : Doigts et bloc limite · faite »
-  qui relie à la séance du plan ; mention « Enregistrée sur cet appareil · envoyée » ou « Enregistrée sur cet appareil
-  · envoi au retour du réseau » ; « La suite » en lignes ; si une douleur est signalée, signal d’arrêt brique en haut,
-  avant les chiffres.
-- **Action principale** : « Terminer ».
+### T-12 Débrief (H49)
+Règle : ne dire que ce qui sert, et rien quand il n’y a rien à dire. Dans l’ordre :
+- **En tête** : jour, seul ou en groupe, durée ; le **nom de la séance** en titre ; « Enregistrée · envoi au retour du
+  réseau » seulement tant qu’elle n’est pas partie. Si une douleur est signalée, « Mises en garde » passe juste après.
+- **Ce qui ressort** (`faitsMarquants`) : deux phrases au plus, sur les blocs de la même salle. Une première couleur
+  enchaînée ou flashée, un record en une séance, plus que d’habitude (six dernières séances, à partir de trois). Jamais
+  « moins que d’habitude ». Les exercices tiennent en une phrase : seuls ceux qui n’ont pas été faits sont nommés.
+- **Objectifs** (en groupe), puis **Tes blocs** : la carte en lecture (H32), aux couleurs de la salle de la séance.
+- **Effort** : dix cases, un repère « prévu » pour une séance du plan ; un écart de deux points se dit en mots.
+- **Pour la prochaine fois** : un seul conseil (`conseilPourLaSuite`), le premier qui s’applique : peau abîmée, séance bien
+  plus dure que prévu, bloc qui résiste à cinq essais, bloc le plus dur à retenter, tout enchaîné. Aucun après une douleur.
+  Dessous, « À retenir » : un mot facultatif, gardé tout seul, relu sur la fiche de la séance du jour.
+- **La suite** : la prochaine séance ; le repos s’il change quelque chose ; le repas, le jour même d’une séance dure.
+  Seulement pour la dernière séance faite, pendant deux jours.
+- **Action principale** : « Terminer », ou « Fermer » pour un débrief rouvert.
 
 ### T-13 Bilans
 Remplacé, avec O-11, par l’espace **Progression** (`organisation-par-usage.md` § 8.1 : séances rangées par

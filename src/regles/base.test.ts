@@ -130,9 +130,9 @@ describe('durée et charge', () => {
     expect(dureeVersion(v, fiches)).toBe(2 * f.dureeMin)
   })
   it('effortPrevu : 7 pour dure, 4 pour légère, sinon la valeur donnée', () => {
-    expect(effortPrevu({ durete: 'dure', etapes: [] })).toBe(7)
-    expect(effortPrevu({ durete: 'legere', etapes: [] })).toBe(4)
-    expect(effortPrevu({ durete: 'legere', etapes: [], effortPrevu: 9 })).toBe(9)
+    expect(effortPrevu({ durete: 'dure' })).toBe(7)
+    expect(effortPrevu({ durete: 'legere' })).toBe(4)
+    expect(effortPrevu({ durete: 'legere', effortPrevu: 9 })).toBe(9)
   })
   it('chargePrevue : solo de 110 min dure = 770 ; la version groupe plus légère ne change rien', () => {
     const solo = seanceSolo('s', '2026-11-23', [], { durete: 'dure', dureeMin: 110 })

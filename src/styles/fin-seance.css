@@ -4,6 +4,21 @@
    Les colonnes du débrief sont des piles : sous 1 024 px, elles s'empilent avec l'espacement de l'écran. */
 
 .debrief-seance, .debrief-suite { display: flex; flex-direction: column; gap: 28px; min-width: 0; }
+.debrief .titre { overflow-wrap: anywhere; }
+.debrief p { margin: 0; }
+.debrief-tete { display: flex; justify-content: space-between; align-items: baseline; gap: var(--espace-3); }
+/* Ce qui ressort de la séance : la première chose qu'on lit après son nom. */
+.debrief-fait { font-size: 20px; font-weight: 700; line-height: 1.3; text-wrap: balance; }
+.debrief-conseil { font-size: 16px; line-height: 1.45; text-wrap: pretty; }
+.debrief-conseil + .debrief-mot { margin-top: var(--espace-2); }
+.debrief-mot textarea { min-height: 72px; padding: var(--espace-3); resize: vertical; }
+
+/* L'effort : dix cases, et le repère du prévu sous la sienne. */
+.jauge-effort { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 3px; }
+.jauge-effort > span { grid-row: 1; height: 20px; border: 1.5px solid var(--filet-fort); border-radius: var(--rayon-etiquette); }
+.jauge-effort > span.remplie { background: var(--texte); border-color: var(--texte); }
+.jauge-effort > small { grid-row: 2; justify-self: center; display: flex; flex-direction: column; align-items: center; font-family: var(--police-fixe); font-size: 13px; line-height: 1.2; color: var(--texte-2); }
+.jauge-effort > small::before { content: ''; width: 2px; height: 8px; margin-bottom: 2px; background: var(--texte); }
 
 @media (min-width: 600px) {
   .app.fin-seance { max-width: 720px; }
@@ -26,7 +41,7 @@
   .ecran.questions > .bas { grid-column: 1 / -1; }
   .ecran.questions > .bas { width: 100%; max-width: 480px; justify-self: center; margin-top: var(--espace-5); }
 
-  /* Débrief : la séance à gauche (chiffres, objectifs, étapes, blocs), la semaine et la suite à droite. */
+  /* Débrief : la séance à gauche (ce qui ressort, objectifs, blocs), l'effort, le conseil et la suite à droite. */
   .ecran.debrief {
     display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); column-gap: var(--espace-7);
     align-items: start; align-content: start;

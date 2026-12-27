@@ -171,6 +171,7 @@ export interface SeanceRealisee extends Document {
   salleId?: string
   qualite?: Qualite
   marqueurs?: Marqueur[] // instantané des marqueurs de la version exécutée : servent aux quotas et aux 48 h
+  aRetenir?: string // un mot à soi-même, écrit au débrief et relu avant la prochaine séance (H49)
 }
 
 // ——— Bibliothèque personnelle ———
