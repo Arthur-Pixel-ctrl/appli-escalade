@@ -44,7 +44,7 @@
     padding: env(safe-area-inset-top) max(20px, env(safe-area-inset-right)) 0 max(20px, env(safe-area-inset-left));
     background: var(--fond); border-top: 0; border-bottom: 2px solid var(--texte);
   }
-  .barre-marque { display: flex; align-items: center; gap: var(--espace-2); font-family: var(--police-titre); font-size: 26px; font-weight: 900; line-height: 1; white-space: nowrap; }
+  .barre-marque { flex: none; display: flex; align-items: center; justify-content: center; gap: var(--espace-2); min-width: 48px; min-height: 48px; font-family: var(--police-titre); font-size: 26px; font-weight: 900; line-height: 1; white-space: nowrap; }
   .barre-entrees { gap: var(--espace-2); align-items: center; }
   .barre-entree { flex: none; flex-direction: row; gap: var(--espace-2); min-height: 48px; padding: 0 var(--espace-3); font-size: 16px; font-weight: 700; }
   .barre-entree[aria-current='page']::before { content: none; }

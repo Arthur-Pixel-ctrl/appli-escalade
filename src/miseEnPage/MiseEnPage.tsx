@@ -44,6 +44,8 @@ export interface ActionsEcrans {
 interface Props extends ActionsEcrans {
   espace: Espace
   onChoisirEspace: (espace: Espace) => void
+  /** Augmente à chaque retour à l'accueil (logo ou « Plan ») : la page Plan referme alors ce qu'elle avait ouvert (H45). */
+  retoursAccueil: number
   demande: Demande | null
   avecCompte: boolean
 }
@@ -51,14 +53,14 @@ interface Props extends ActionsEcrans {
 // Une seule mise en page à toutes les largeurs : la barre (en bas ou en haut selon la largeur, voir le CSS),
 // les bandeaux, puis l'espace ouvert. La largeur ne décide que de la disposition (H1).
 export function MiseEnPage({
-  espace, onChoisirEspace, demande, onDemandeConsommee, avecCompte, profil, majPrete,
+  espace, onChoisirEspace, retoursAccueil, demande, onDemandeConsommee, avecCompte, profil, majPrete,
   onLancer, onAller, onOuvrirSeance, onEnregistrerProfil, onMisesEnGarde, onOuvrirTests, onCompte, onDonneesImportees,
   seanceGardee, onTerminerSeanceGardee, onReprendreSeanceGardee, onAbandonnerSeanceGardee, reprisePerdue,
 }: Props) {
   const enLigne = useEnLigne()
-  // La zone de contenu est la même d'un espace à l'autre : on la remonte en haut quand l'espace change.
+  // La zone de contenu est la même d'un espace à l'autre : on la remonte en haut quand l'espace change, ou au retour à l'accueil.
   const zone = useRef<HTMLDivElement>(null)
-  useEffect(() => { zone.current?.scrollTo(0, 0) }, [espace])
+  useEffect(() => { zone.current?.scrollTo(0, 0) }, [espace, retoursAccueil])
   return (
     <div className="mise-en-page">
       <BarreNavigation espace={espace} onChoisir={onChoisirEspace} avecCompte={avecCompte} idContenu={ID_CONTENU} />
@@ -75,6 +77,7 @@ export function MiseEnPage({
           {espace === 'Plan' && (
             <div className="espace espace-plan">
               <Plan
+                retoursAccueil={retoursAccueil}
                 profil={profil}
                 onOuvrirProfil={() => onAller({ espace: 'Profil' })}
                 onEnregistrerProfil={onEnregistrerProfil}

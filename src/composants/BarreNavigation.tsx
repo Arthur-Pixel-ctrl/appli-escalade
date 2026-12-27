@@ -56,7 +56,10 @@ export function BarreNavigation({ espace, onChoisir, avecCompte, idContenu }: Pr
       </a>
       <header className="barre">
         {/* Sous 600 px, la marque et la mention n'ont pas de place : la mention est dans la ligne de date du Plan. */}
-        <p className="barre-marque sauf-etroit"><Icone nom="prise" taille={28} /><span className="barre-marque-nom">Get me to 9a</span></p>
+        {/* Le logo ramène à l'accueil, la page Plan, comme l'entrée « Plan » (H45). */}
+        <button type="button" className="barre-marque sauf-etroit" aria-label="Get me to 9a, revenir à l’accueil" onClick={() => onChoisir('Plan')}>
+          <Icone nom="prise" taille={28} /><span className="barre-marque-nom">Get me to 9a</span>
+        </button>
         <nav className="barre-entrees" aria-label="Navigation principale">
           {ESPACES.map(({ nom, icone }) => (
             <button key={nom} className="barre-entree" aria-current={nom === espace ? 'page' : undefined} onClick={() => onChoisir(nom)}>

@@ -41,6 +41,7 @@ import { MiseEnPage } from './miseEnPage/MiseEnPage.tsx'
 import type { Demande, Espace } from './miseEnPage/navigation.ts'
 import { espaceDepuisAdresse, hashAvecEspace } from './miseEnPage/espaceAdresse.ts'
 import { useRetourSysteme } from './miseEnPage/retour.ts'
+import { saisieEnCours } from './miseEnPage/saisieEnCours.ts'
 
 // Ce qui occupe l'écran. Une séance suit toujours le même chemin :
 // séance → trois questions → (mises en garde si douleur) → débrief.
@@ -103,7 +104,12 @@ export default function App() {
     window.history.replaceState(window.history.state, '', url)
   }, [espace])
   const aller = (d: Demande) => { setEspace(d.espace); setDemande(d) }
-  const choisirEspace = (e: Espace) => { setEspace(e); setDemande(null) }
+  // Choisir « Plan », par la barre ou par le logo, ramène toujours à l'accueil, même depuis une page ouverte dans le Plan (H45).
+  const [retoursAccueil, setRetoursAccueil] = useState(0)
+  const ouvrirEspace = (e: Espace) => { setEspace(e); setDemande(null); if (e === 'Plan') setRetoursAccueil((n) => n + 1) }
+  // Une saisie non enregistrée : on demande avant de quitter la page (RU-09).
+  const [espaceEnAttente, setEspaceEnAttente] = useState<Espace | null>(null)
+  const choisirEspace = (e: Espace) => { if (saisieEnCours()) setEspaceEnAttente(e); else ouvrirEspace(e) }
   // « Renseigner cette séance » ne sert qu’une fois : sinon le formulaire se rouvrirait au retour du débrief.
   const oublierDemande = useCallback(() => setDemande(null), [])
   const [vue, setVue] = useState<Vue>({ nom: 'espaces' })
@@ -512,6 +518,7 @@ export default function App() {
     <MiseEnPage
       espace={espace}
       onChoisirEspace={choisirEspace}
+      retoursAccueil={retoursAccueil}
       demande={demande}
       avecCompte={session.userId !== null}
       profil={profil}
@@ -530,6 +537,14 @@ export default function App() {
       onReprendreSeanceGardee={reprendreSeanceGardee}
       onAbandonnerSeanceGardee={abandonnerSeanceGardee}
       reprisePerdue={reprisePerdue}
+    />
+    <Confirmation
+      ouverte={espaceEnAttente !== null}
+      titre="Abandonner cette saisie ?"
+      texte="Rien ne sera enregistré."
+      libelleAction="Abandonner"
+      onRester={() => setEspaceEnAttente(null)}
+      onAction={() => { setEspaceEnAttente(null); if (espaceEnAttente) ouvrirEspace(espaceEnAttente) }}
     />
     <Confirmation
       ouverte={demandeEnAttente !== null && resumeAProposer !== null}

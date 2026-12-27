@@ -16,6 +16,7 @@ import {
 } from './RenseignerSeance.outils.ts'
 import type { StatutSeance } from '../donnees/plan.ts'
 import { useRetourSysteme } from '../miseEnPage/retour.ts'
+import { useSaisieEnCours } from '../miseEnPage/saisieEnCours.ts'
 
 const jourLong = new Intl.DateTimeFormat('fr-FR', { weekday: 'long', day: 'numeric' })
 const jourCourt = new Intl.DateTimeFormat('fr-FR', { weekday: 'short', day: 'numeric' })
@@ -67,6 +68,7 @@ export function RenseignerSeance({ profil, candidates, statuts, demandeeId, date
   const [confirmerAbandon, setConfirmerAbandon] = useState(false)
   // Temps 2 : ce qui a été choisi au temps 1, gardé tel quel jusqu'à l'enregistrement.
   const [valide, setValide] = useState<Choix | null>(null)
+  useSaisieEnCours(modifie || valide !== null)
   const [erreurEnregistrement, setErreurEnregistrement] = useState<string | undefined>(undefined)
   const enCours = useRef(false)
   const champDuree = useRef<HTMLInputElement>(null)
