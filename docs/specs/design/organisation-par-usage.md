@@ -297,7 +297,7 @@ O-xx restent valables comme références de contenu (`parcours-et-ecrans.md`).
 | **U-02** Renseigner une séance | Progression | page en 2 temps (§ 8.2) | idem, colonne de 640 px | temps 1 : séance, date, mode, durée | — | — |
 | **U-03** Page de séance du plan | Plan | page (§ 7.7) | idem | statut, nom, résumé, « Au programme », actions | « À savoir » ; version en groupe | — |
 | **U-04** Comment préparer ton cycle | Plan | 2 fiches de choix (§ 7.1) | idem, côte à côte | les deux chemins | — | Tient lieu d’état vide du Plan |
-| **U-05** Ajouter un exercice | Plan | feuille (§ 7.9) | idem | recherche, filtres rapides, compteur, liste | — | Même contenu que le rail |
+| **U-05** Ajouter un exercice | Plan | feuille (§ 7.9) | idem | la page Exercices : carte, recherche, filtres, noms | — | = O-06, à droite de la séance sur large (H41) |
 | **O-01** Connexion | Compte | = T-01 à T-03 | fiche de 480 px | — | — | — |
 | **O-02** Tableau de bord | Plan | — | — | — | — | N’existe plus : c’est U-01 |
 | **O-03** Cycle | Plan | fenêtre du cycle | idem, accrochée à droite | dates, phases, réglages, « Valider le cycle » | — | `FenetreCycle` |
@@ -405,19 +405,20 @@ les étapes, chacune avec sa poignée, sa durée et un bouton « … » (« Voir
 « Retirer ») ; le dernier geste en une phrase, avec « Annuler » ; l’action principale ; puis, repliés, « Pendant la séance :
 {guidage} », « Réglages de la séance » et, pour une séance menée en bref, « Résumé de la séance ». Sur GROUPE : échauffement
 commun, objectifs, mini-bloc. Tout s’enregistre au fur et à mesure, et la page le dit.
-**Large** : le panneau « Exercices » est ouvert à droite de la séance ; il reste à l’écran et défile seul. Une fiche s’y glisse
-dans la séance, à la place voulue (§ 7.11), ou s’ajoute à la fin par « Ajouter ». « Remplacer » change le titre du panneau, et
+**Large** : la page Exercices (§ 7.10) est ouverte à droite de la séance (H41) : la même carte, la même recherche, les mêmes
+filtres, les mêmes listes ; elle reste à l’écran et défile seule. Une case de la carte ou un nom se glisse dans la séance, à la
+place voulue (§ 7.11) ; « + » l’ajoute à la fin ; toucher une case ou un nom ouvre la fiche, avec « Ajouter à ma séance ». Un type
+ou une durée s’ouvre dans la liste, pas dans une fenêtre qui couvrirait la séance. « Remplacer » change le titre du panneau, et
 « Ajouter » devient « Choisir ». Une croix le ferme ; « Ajouter un exercice » le rouvre. Chaque étape a aussi sa croix.
 Action principale : « Terminé », panneau ouvert.
 **Étroit** : action principale « Ajouter un exercice » (U-05), en feuille ; la durée d’une étape passe sous son nom.
 
 ### 7.9 Ajouter un exercice (U-05) et Remplacer
 
-Feuille (fenêtre centrée à partir de 600 px) avec le contenu du rail : recherche, filtres rapides, « Seulement ceux qui me
-conviennent », compteur, fiches. La feuille reste ouverte pour en ajouter plusieurs et dit ce qui vient d’être ajouté ; « Terminé » la ferme (H40).
+Sous 1 024 px, feuille (fenêtre centrée à partir de 600 px) avec la page Exercices (§ 7.10, H41) ; au-dessus, panneau de droite (§ 7.8). La feuille reste ouverte pour en ajouter plusieurs et dit ce qui vient d’être ajouté ; « Terminé » la ferme (H40).
 « Ajouter » pose l’exercice à la fin de **cette** séance (version solo ; si la séance a un
-mini-bloc de groupe, une question « Dans la version seul / Dans le mini-bloc ») ; « Voir la fiche » ferme la feuille et
-ouvre la fiche O-07, dont « Ajouter au plan » fait la même chose. « Remplacer » ouvre la même feuille, titrée « Remplacer
+mini-bloc de groupe, une question « Dans la version seul / Dans le mini-bloc ») ; toucher un exercice
+ouvre sa fiche O-07 par-dessus, dont « Ajouter à ma séance » fait la même chose et ramène à la feuille. « Remplacer » ouvre la même feuille, titrée « Remplacer
 « {étape} » par… ». Une fiche dont les prérequis ne sont pas remplis reste ajoutable (avertir sans bloquer).
 
 ### 7.10 Exercices, fiche, exercice perso (O-06, O-07, O-08)
@@ -445,7 +446,7 @@ ouvre la fiche O-07, dont « Ajouter au plan » fait la même chose. « Remplace
 ### 7.11 Le glisser-déposer
 
 Sur la frise, il n’existe plus depuis le 26/12 : « Déplacer » et « Copier » font la même chose, à toutes les largeurs (RU-06).
-Il existe **dans l’éditeur de séance** (H40, `src/composants/useGlisser.ts`) : une fiche du panneau « Exercices » vers la séance, ou
+Il existe **dans l’éditeur de séance** (H40, `src/composants/useGlisser.ts`) : une case ou un nom de la page Exercices vers la séance, ou
 une étape à une autre place. Une poignée visible (six points) ; l’étape prise passe à 40 %, son nom suit le pointeur, un trait
 résine de 4 px montre où elle se posera, une séance vide se teinte en `--accent-doux`. Une fois posée, l’étape se teinte un
 instant. Échap annule ; près des bords, la page défile. Au doigt, seule la poignée prend : ailleurs, la page défile.

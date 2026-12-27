@@ -5,11 +5,13 @@ import { useCallback, useEffect, useRef, useState, type PointerEvent as PointerR
 /** Où l'élément se poserait : la liste (`data-depot`) et la place parmi ses lignes (`data-ligne`), 0 = en tête. */
 export interface Depot { liste: string; position: number }
 
+export interface Prise { onPointerDown: (e: PointerReact<HTMLElement>) => void }
+
 export interface Glisser<T> {
   /** Ce qu'on tient, et où il se poserait ; `null` quand rien ne glisse. */
   enCours: { objet: T; nom: string; depot: Depot | null } | null
   /** À étaler sur l'élément à prendre. Au doigt, seule sa poignée (`data-poignee`) le prend : ailleurs, la page défile. */
-  prise: (objet: T, nom: string) => { onPointerDown: (e: PointerReact<HTMLElement>) => void }
+  prise: (objet: T, nom: string) => Prise
   /** Le petit rappel qui suit le pointeur : il bouge sans redessiner la page. */
   refApercu: (element: HTMLElement | null) => void
 }

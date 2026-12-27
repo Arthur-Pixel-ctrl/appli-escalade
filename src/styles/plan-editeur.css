@@ -4,15 +4,9 @@
 .actions-page { display: flex; flex-direction: column; gap: var(--espace-3); }
 .actions-page .bouton-second { min-height: 64px; }
 
-/* Dans la feuille, le rail perd son rôle de colonne collante : la feuille défile à sa place. */
-.rail.dans-feuille { position: static; max-height: none; overflow: visible; padding: 0; }
-/* Case « Seulement ceux qui me conviennent » : 16 px de police (le relevé de RU-11 la comptait à 13 px), une case de 24 px
-   dans une cible de 48 px (RU-02). */
-.rail .case { min-height: 48px; }
-.rail .case input { width: 24px; height: 24px; font-size: 16px; }
-
 /* Éditeur : les champs d'un objectif de groupe se rangent en une colonne sur un petit écran. */
-.editeur-seance { min-width: 0; }
+/* La colonne de la séance dit sa largeur à ses étapes : elle est étroite sur un petit écran, ou à côté des exercices. */
+.editeur-seance { container: seance / inline-size; }
 .editeur-seance .fiche-seance { min-width: 0; }
 /* Le nom prend sa propre ligne, entre la dureté et la bascule SOLO | GROUPE : il se lit en entier. */
 .editeur-seance .fiche-seance-nom { order: 3; flex: 1 1 100%; min-width: 0; }
@@ -26,17 +20,34 @@
 }
 
 /* ——— Sur large (H40) : la séance à gauche, les exercices à droite, qui restent à l'écran et défilent seuls ——— */
-.editeur-page.avec-exercices { max-width: 1180px; }
-.avec-exercices .editeur-colonnes { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: var(--espace-6); align-items: start; }
-.rail.en-panneau {
-  max-height: max(420px, calc(100dvh - 232px)); padding: var(--espace-4); overscroll-behavior: contain;
+.editeur-page.avec-exercices { max-width: none; }
+.avec-exercices .editeur-colonnes { display: grid; grid-template-columns: minmax(0, 1fr) minmax(480px, 46%); gap: var(--espace-6); align-items: start; }
+.exercices-panneau {
+  position: sticky; top: var(--espace-4); max-height: calc(100dvh - 112px); overflow-y: auto; overscroll-behavior: contain; padding: var(--espace-4) var(--espace-5) var(--espace-5);
   background: var(--surface); border: 2px solid var(--texte); border-radius: var(--rayon-carte); box-shadow: var(--ombre-carte);
 }
+/* La page Exercices tient dans une colonne : la carte resserrée, puis les filtres, puis les noms. */
+.dans-seance, .editeur-seance { display: flex; flex-direction: column; gap: var(--espace-4); min-width: 0; }
+.dans-seance .carte-corps, .dans-seance .carte-corps.en-recherche { display: flex; }
+.dans-seance .carte-filtres { margin: 0; padding: 3px 0; }
+.exercices-panneau .carte-exercices { --etiquette: 92px; --ecart: 10px; --nb: 4; --nb-longs: 3; --colonnes: minmax(0, 4fr) minmax(0, 4fr) minmax(0, 3fr) minmax(0, 3fr); }
+.exercices-panneau .carte-type { font-size: 15px; }
+.exercices-panneau .perso-corps { grid-template-columns: minmax(0, 1fr); }
+.exercices-panneau .perso-apercu { position: static; }
+.exercices-aide { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--espace-2) var(--espace-3); }
+.exercices-aide .carte-compte { flex: 1 1 200px; }
+.exercices-aide .carte-chercher { position: static; }
+.exercices-aide .carte-recherche { flex: 1 1 100%; max-width: none; }
+/* Un nom : la poignée, la ligne qui ouvre la fiche, puis « + ». */
+.ligne-a-ajouter { display: flex; align-items: center; }
+.ligne-a-ajouter .poignee { width: 36px; margin-left: calc(-1 * var(--espace-2)); }
+.ligne-a-ajouter .ligne-bouton { flex: 1; min-width: 0; }
+.ligne-ajouter { flex: none; width: 48px; height: 48px; margin-left: var(--espace-2); padding: 0; display: inline-flex; align-items: center; justify-content: center; border: 2px solid var(--texte); border-radius: var(--rayon-controle); background: var(--surface); color: var(--texte); }
+@media (hover: hover) { .ligne-ajouter:hover { background: var(--surface-creuse); } }
+
 .exercices-tete { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: var(--espace-3); }
 .exercices-tete h2 { margin: 0; overflow-wrap: anywhere; }
 .exercices-tete h2:focus { outline: none; }
-.exercices-tete p { grid-column: 1 / -1; margin: 0; }
-.exercices-tete .bouton-texte { width: auto; }
 .exercices-fermer, .etape-retirer {
   flex: none; width: 48px; height: 48px; padding: 0; display: inline-flex; align-items: center; justify-content: center;
   border: 0; border-radius: var(--rayon-controle); background: transparent; color: var(--texte-2);
@@ -44,7 +55,7 @@
 @media (hover: hover) { .exercices-fermer:hover, .etape-retirer:hover { background: var(--surface-creuse); color: var(--texte); } }
 .etape-actions { display: flex; align-items: center; }
 /* Sur petit écran, la durée passe sous le nom, qui garde la largeur. */
-@media (max-width: 599px) {
+@container seance (max-width: 599px) {
   .etape-retirer { display: none; }
   .editeur-seance .etape-ligne { grid-template-columns: auto minmax(0, 1fr) auto; row-gap: 0; }
   .etape-ligne > .donnee { grid-column: 2; grid-row: 2; }
@@ -68,24 +79,10 @@
   flex: none; width: 48px; height: 48px; padding: 0; display: inline-flex; align-items: center; justify-content: center;
   border: 0; background: transparent; color: var(--texte-3); cursor: grab; touch-action: none; user-select: none;
 }
-.etape-ligne, .rail-fiche.a-prendre { cursor: grab; }
+.etape-ligne, .glissable .ligne-a-ajouter, .glissable .ligne-bouton, .glissable .carte-case { cursor: grab; }
 .etape-ligne { position: relative; }
-/* Dans le panneau, une fiche tient sur peu de hauteur : sa poignée, son nom, « Ajouter » à droite. */
-.en-panneau .rail-liste { gap: var(--espace-2); padding-right: 0; }
-.en-panneau .rail-fiche { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 var(--espace-3); align-items: center; padding: var(--espace-2) var(--espace-3); }
-.en-panneau .rail-fiche.a-prendre { padding-left: 44px; }
-.en-panneau .rail-fiche > * { grid-column: 1; }
-.en-panneau .rail-fiche > .surtitre { grid-column: 1 / -1; }
-.en-panneau .rail-fiche > .poignee { grid-column: auto; }
-.en-panneau .rail-nom { font-size: 20px; }
-.en-panneau .fiche-grille-etiquettes:empty { display: none; }
-.en-panneau .rail-actions { display: contents; }
-.en-panneau .rail-actions .bouton-texte { grid-column: 1; justify-self: start; }
-.en-panneau .rail-actions .bouton-second { grid-column: 2; grid-row: 2 / span 2; }
-.rail-fiche .poignee { position: absolute; top: 50%; left: 0; width: 44px; margin-top: -24px; }
 @media (hover: hover) {
-  .rail-fiche.a-prendre:hover { background: var(--surface-creuse); }
-  .etape-ligne:hover .poignee, .a-prendre:hover .poignee { color: var(--texte); }
+  .etape-ligne:hover .poignee, .ligne-a-ajouter:hover .poignee { color: var(--texte); }
 }
 .glisser-en-cours, .glisser-en-cours * { cursor: grabbing !important; user-select: none; }
 .glisser-apercu {

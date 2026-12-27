@@ -83,7 +83,7 @@ Phases 0 à 4 faites (fondations, construire son plan, suivre le plan). Phase **
 | SANS-STOP | Bouton « Stop, ça fait mal » retiré du chrono et de toutes les séances (décision H35) : la douleur se déclare aux trois questions de fin, un « oui » ouvre les mises en garde avant le débrief ; une séance gardée par la version d’avant se reprend normalement | Fait |
 | CYCLE-JOURS | Nouveau cycle : on choisit ses jours de séance, un jour sur deux proposé ; la date de la première séance s’affiche (décision H36) | Fait |
 | CYCLE-GERER | « Valider le cycle » en tête de la page Plan, croix rouge pour supprimer tout cycle dans « Mes cycles » (H37) ; « Séance par séance » pour composer un cycle à la main (H38) ; séance de tests physiques proposée en début de cycle (H39) | Fait |
-| EDITEUR-GLISSER | « Modifier la séance » refaite : exercices ouverts à droite sur grand écran, à glisser dans la séance, « Annuler » après chaque geste, réglages repliés dessous (H40) | Fait |
+| EDITEUR-GLISSER | « Modifier la séance » refaite : la page Exercices (carte, recherche, filtres) ouverte à droite sur grand écran, une case ou un nom se glisse dans la séance (H41), « Annuler » après chaque geste, réglages repliés dessous (H40) | Fait |
 
 ## Ouvrir l'app
 

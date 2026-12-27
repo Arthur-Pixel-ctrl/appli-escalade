@@ -1,100 +1,12 @@
 import { describe, expect, it } from 'vitest'
-import { PROFIL_VIDE } from '../profil.ts'
 import type { ExercicePerso } from '../modele.ts'
-import { profilVersVerif } from '../../regles/passerelles.ts'
-import type { FicheVerif } from '../../regles/types.ts'
 import { BIBLIOTHEQUE } from './index.ts'
-import {
-  FILTRES_VIDES, convient, entreesDepuis, filtrer, normaliser, phraseCompteur, texteContreIndication, trier,
-  type ContexteFiltre, type EntreeBibliotheque, type Filtres,
-} from './filtres.ts'
-
-const PROFIL_COMPLET = profilVersVerif({
-  ...PROFIL_VIDE, niveauBloc: '7B', anneesPratique: 8, experiencePoutre: 'reguliere', tractionsStrictes: 20,
-  tient15sSur25mm: true, majeur: true, grimpeEnTete: true,
-})
-const sans: ContexteFiltre = { profil: PROFIL_COMPLET, douleurs: [], aujourdhui: '2026-11-24' }
-// Un débutant : les prérequis exigeants lui manquent.
-const debutant: ContexteFiltre = { ...sans, profil: profilVersVerif({ ...PROFIL_VIDE, anneesPratique: 0 }) }
-
-function entree(surcharge: Partial<EntreeBibliotheque> & { id: string }): EntreeBibliotheque {
-  const fiche: FicheVerif = {
-    id: surcharge.id, nom: 'x', origine: 'bibliotheque', qualite: 'doigts', dureeMin: 10, marqueurs: [], prerequis: {},
-    contreIndications: [], solliciteDoigts: true,
-  }
-  return {
-    nom: 'Suspension', qualite: 'doigts', resume: '', consigne: 'Suspends-toi', dureeMin: 10, origine: 'bibliotheque',
-    preuve: 'Étude', source: 'Un auteur', groupe: false, partenaire: false, fiche, ...surcharge,
-  }
-}
-const f = (surcharge: Partial<Filtres>): Filtres => ({ ...FILTRES_VIDES, ...surcharge })
-const ids = (liste: EntreeBibliotheque[]) => liste.map((e) => e.id)
-
-const A = entree({ id: 'a', nom: 'Échelle des doigts', qualite: 'doigts', dureeMin: 10, terrain: 'poutre', preuve: 'Étude', source: 'Bechtel' })
-const B = entree({ id: 'b', nom: 'Traction lestée', qualite: 'traction_gainage', dureeMin: 20, terrain: 'barre', preuve: 'Avis de coach', consigne: 'Tire fort',
-  fiche: { ...A.fiche, id: 'b', prerequis: { tractionsStrictesMin: 10 }, contreIndications: ['coude'] } })
-const C = entree({ id: 'c', nom: 'Jeu de groupe', qualite: 'technique', dureeMin: 45, terrain: 'bloc', preuve: 'Synthèse', groupe: true, partenaire: true })
-const D = entree({ id: 'd', nom: 'Mon exercice', qualite: 'mobilite', dureeMin: 40, origine: 'perso', preuve: 'Perso' })
-const TOUT = [A, B, C, D]
-
-describe('filtrer : un cas par filtre', () => {
-  it('sans filtre, tout reste visible', () => expect(ids(filtrer(TOUT, FILTRES_VIDES, sans))).toHaveLength(4))
-  it('texte : sans accents ni casse, sur nom, consigne et auteur', () => {
-    expect(ids(filtrer(TOUT, f({ texte: 'ECHELLE' }), sans))).toEqual(['a'])
-    expect(ids(filtrer(TOUT, f({ texte: 'tire' }), sans))).toEqual(['b'])
-    expect(ids(filtrer(TOUT, f({ texte: 'bechtel' }), sans))).toEqual(['a'])
-  })
-  it('qualité : choix multiple', () => expect(ids(filtrer(TOUT, f({ qualites: ['doigts', 'mobilite'] }), sans))).toEqual(['a', 'd']))
-  it('terrain : une fiche sans terrain ne répond à aucun terrain', () => {
-    expect(ids(filtrer(TOUT, f({ terrains: ['poutre', 'bloc'] }), sans))).toEqual(['a', 'c'])
-  })
-  it('durée : 10, 20, 40 max et plus', () => {
-    expect(ids(filtrer(TOUT, f({ duree: 10 }), sans))).toEqual(['a'])
-    expect(ids(filtrer(TOUT, f({ duree: 20 }), sans))).toEqual(['a', 'b'])
-    expect(ids(filtrer(TOUT, f({ duree: 40 }), sans))).toEqual(['a', 'b', 'd'])
-    expect(ids(filtrer(TOUT, f({ duree: 'plus' }), sans))).toEqual(['c'])
-  })
-  it('prérequis : « conviennent » cache les fiches aux prérequis non remplis', () => {
-    expect(ids(filtrer(TOUT, f({ prerequis: 'conviennent' }), debutant))).toEqual(['a', 'c', 'd'])
-    expect(ids(filtrer(TOUT, f({ prerequis: 'pas_encore' }), debutant))).toEqual(['b'])
-  })
-  it('une douleur déclarée écarte la fiche contre-indiquée, même sans prérequis manquant', () => {
-    const douleur = { ...sans, douleurs: [{ date: '2026-11-20', zone: 'coude' as const, niveau: 'reduction' as const, signes: [] }] }
-    expect(convient(B, sans)).toBe(true)
-    expect(convient(B, douleur)).toBe(false)
-    expect(ids(filtrer(TOUT, f({ prerequis: 'pas_encore' }), douleur))).toEqual(['b'])
-  })
-  it('preuve : étude, avis de coach, synthèse, perso', () => {
-    expect(ids(filtrer(TOUT, f({ preuves: ['Étude', 'Synthèse'] }), sans))).toEqual(['a', 'c'])
-    expect(ids(filtrer(TOUT, f({ preuves: ['Perso'] }), sans))).toEqual(['d'])
-  })
-  it('groupe et partenaire', () => {
-    expect(ids(filtrer(TOUT, f({ groupe: true }), sans))).toEqual(['c'])
-    expect(ids(filtrer(TOUT, f({ partenaire: true }), sans))).toEqual(['c'])
-  })
-  it('origine', () => {
-    expect(ids(filtrer(TOUT, f({ origine: 'perso' }), sans))).toEqual(['d'])
-    expect(ids(filtrer(TOUT, f({ origine: 'bibliotheque' }), sans))).toEqual(['a', 'b', 'c'])
-  })
-  it('combinaison : tous les filtres s’ajoutent', () => {
-    expect(ids(filtrer(TOUT, f({ qualites: ['doigts', 'technique'], duree: 20, prerequis: 'conviennent' }), debutant))).toEqual(['a'])
-    expect(filtrer(TOUT, f({ qualites: ['doigts'], origine: 'perso' }), sans)).toEqual([])
-  })
-})
-
-describe('tri', () => {
-  it('qualité (ordre de la bibliothèque), durée, nom sans accent', () => {
-    expect(ids(trier([D, C, B, A], 'qualite'))).toEqual(['a', 'b', 'c', 'd'])
-    expect(ids(trier([C, A, D, B], 'duree'))).toEqual(['a', 'b', 'd', 'c'])
-    expect(ids(trier([A, B, C, D], 'nom'))).toEqual(['a', 'c', 'd', 'b']) // Échelle, Jeu, Mon, Traction
-  })
-})
+import { entreesDepuis, normaliser, texteContreIndication } from './filtres.ts'
 
 describe('bibliothèque réelle', () => {
   const entrees = entreesDepuis(BIBLIOTHEQUE, [])
-  it('les 60 protocoles sont tous là, tous visibles sans filtre', () => {
+  it('les 60 protocoles sont tous là', () => {
     expect(entrees).toHaveLength(BIBLIOTHEQUE.length)
-    expect(filtrer(entrees, FILTRES_VIDES, sans)).toHaveLength(BIBLIOTHEQUE.length)
   })
   it('une fiche hors génération ou un test garde sa raison, jamais cachée', () => {
     const horsGeneration = BIBLIOTHEQUE.filter((p) => p.exclureDeLaGeneration !== undefined || p.estTest)
@@ -127,13 +39,7 @@ describe('exercices personnels', () => {
   })
 })
 
-describe('compteur et textes', () => {
-  it('phraseCompteur', () => {
-    expect(phraseCompteur(12, 9)).toBe('12 exercices · 9 te conviennent')
-    expect(phraseCompteur(1, 1)).toBe('1 exercice · 1 te convient')
-    expect(phraseCompteur(4, 0)).toBe('4 exercices · aucun ne te convient')
-    expect(phraseCompteur(0, 0)).toBe('0 exercice')
-  })
+describe('textes', () => {
   it('texteContreIndication nomme la zone', () => expect(texteContreIndication(['coude'])).toBe('Déconseillé : douleur déclarée (coude)'))
   it('normaliser', () => expect(normaliser('  Échelle Épaule ')).toBe('echelle epaule'))
 })

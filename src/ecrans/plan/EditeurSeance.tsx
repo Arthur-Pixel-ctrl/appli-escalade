@@ -4,8 +4,7 @@ import '../../styles/plan-editeur.css'
 import { Confirmation } from '../../composants/Confirmation.tsx'
 import { EnTetePage } from '../../composants/EnTetePage.tsx'
 import { FicheSeance, type AGlisser } from '../../composants/FicheSeance.tsx'
-import { Icone } from '../../composants/Icone.tsx'
-import { RailBibliotheque } from '../../composants/RailBibliotheque.tsx'
+import { Feuille } from '../../composants/Feuille.tsx'
 import { useEcranLarge } from '../../miseEnPage/useEcranLarge.ts'
 import { useGlisser, type Depot } from '../../composants/useGlisser.ts'
 import { BIBLIOTHEQUE } from '../../donnees/bibliotheque/index.ts'
@@ -15,13 +14,14 @@ import { salleEffective } from '../../donnees/plan.ts'
 import { surDonneesChangees } from '../../donnees/stockage.ts'
 import { toutesLesFiches } from '../../regles/index.ts'
 import { majuscule } from '../Aujourdhui.outils.ts'
+import { Bibliotheque } from '../exercices/Bibliotheque.tsx'
 import { FicheDetail, type DonneesFiche } from '../exercices/FicheDetail.tsx'
 import { nomDuJour } from './avertissementsPlan.ts'
 import { dateCourte } from './Plan.outils.ts'
 import { marqueDeSeance } from './seances.outils.ts'
 import type { ChangementSeances } from './usePlan.ts'
 import { ajouterEtape, deplacerEtape, etapeDepuisFiche, remplacerEtape } from './VueSemaine.outils.ts'
-import { AjouterExercice, OuAjouter } from './AjouterExercice.tsx'
+import { OuAjouter } from './OuAjouter.tsx'
 import { lireContexte, type ContexteSemaine } from './semaine.outils.ts'
 
 // Éditeur de séance en page (OU § 7.8, H40) : la séance (`FicheSeance`) et, sur large, les exercices ouverts à sa droite,
@@ -56,7 +56,7 @@ export function EditeurSeance({
   const [message, setMessage] = useState('')
   const [avant, setAvant] = useState<SeancePlanifiee | null>(null) // la séance d'avant le dernier geste, pour « Annuler »
   const [nouvelle, setNouvelle] = useState<string | undefined>(undefined) // l'étape qui vient d'être posée
-  const titrePanneau = useRef<HTMLHeadingElement>(null)
+  const page = useRef<HTMLDivElement>(null)
 
   // La page remplace la précédente dans la même zone défilante : on repart du haut.
   useEffect(() => { document.querySelector('.zone-contenu')?.scrollTo(0, 0) }, [])
@@ -91,7 +91,7 @@ export function EditeurSeance({
     const suite = ajouterEtape(seance, etape, ou, position)
     ecrire(suite)
     setNouvelle((ou === 'minibloc' ? suite.groupe?.miniBloc?.etapes : suite.solo.etapes)?.at(position ?? -1)?.id)
-    setMessage(ou === 'minibloc' ? `« ${entree.nom} » est dans le mini-bloc.` : `« ${entree.nom} » est dans ${seance.groupe ? 'la version solo' : 'ta séance'}.`)
+    setMessage(ou === 'minibloc' ? `« ${entree.nom} » est dans le mini-bloc.` : `« ${entree.nom} » est dans ta séance.`)
   }
   const deplacer = (index: number, depot: Depot) => {
     const mini = seance.groupe?.miniBloc
@@ -143,17 +143,23 @@ export function EditeurSeance({
 
   const enPanneau = large && panneau
   const nomARemplacer = indexARemplacer !== null ? etapes[indexARemplacer].titre : null
+  const fermerFeuille = () => { setFeuille(false); setRemplacer(null) }
+  // La page Exercices, ouverte pour cette séance (H41) : la même à droite sur large et dans la feuille sur étroit.
+  const pourLaSeance = {
+    remplacer: nomARemplacer, onAjouter: choisir,
+    onCree: () => { void lireContexte().then(setContexte).catch(() => {}) },
+  }
   const ouvrirExercices = (index: number | null) => {
     setRemplacer(index)
     setMessage('')
-    if (large) { setPanneau(true); window.setTimeout(() => titrePanneau.current?.focus(), 0) } else setFeuille(true)
+    if (large) { setPanneau(true); window.setTimeout(() => page.current?.querySelector<HTMLElement>('.exercices-tete h2')?.focus(), 0) } else setFeuille(true)
   }
 
   return (
-    <div className={`editeur-page${enPanneau ? ' avec-exercices' : ''}`}>
-      {entete}
+    <div className={`editeur-page${enPanneau ? ' avec-exercices' : ''}`} ref={page}>
       <div className="editeur-colonnes">
         <div className="editeur-seance">
+          {entete}
           <FicheSeance
             seance={seance} cycle={cycle} fiches={fiches} entrees={parId} contexte={contexte.filtre}
             couleurs={salleEffective(contexte.salleId, contexte.sallesPerso).couleurs}
@@ -183,32 +189,34 @@ export function EditeurSeance({
         </div>
 
         {enPanneau && (
-          <RailBibliotheque entrees={entrees} contexte={contexte.filtre} remplacementDe={nomARemplacer}
-            onVoir={setFicheOuverte} onAjouter={choisir}
-            {...(nomARemplacer === null ? { prise: (entree) => glisser.prise({ type: 'exercice', entree }, entree.nom) } : {})}
-            tete={(
-              <div className="exercices-tete">
-                <h2 className="titre moyen" ref={titrePanneau} tabIndex={-1}>{nomARemplacer === null ? 'Exercices' : `Remplacer « ${nomARemplacer} »`}</h2>
-                {nomARemplacer === null
-                  ? <button type="button" className="exercices-fermer" aria-label="Fermer les exercices" onClick={() => setPanneau(false)}><Icone nom="fermer" taille={24} /></button>
-                  : <button type="button" className="bouton-texte" onClick={() => setRemplacer(null)}>Annuler</button>}
-                <p className="texte-2">{nomARemplacer === null ? 'Glisse un exercice dans ta séance, ou touche Ajouter.' : 'Choisis celui qui prend sa place.'}</p>
-              </div>
-            )} />
+          <Bibliotheque
+            seances={seances} realisees={realisees} aujourdhui={aujourdhui} onChangerSeances={onChangerSeances}
+            onRetour={() => { if (nomARemplacer === null) setPanneau(false); else setRemplacer(null) }}
+            dansSeance={{
+              forme: 'panneau', ...pourLaSeance,
+              ...(nomARemplacer === null ? { prise: (entree) => glisser.prise({ type: 'exercice', entree }, entree.nom) } : {}),
+            }}
+          />
         )}
       </div>
 
       {glisser.enCours && <div ref={glisser.refApercu} className="glisser-apercu" aria-hidden="true">{glisser.enCours.nom}</div>}
 
       {feuille && !large && (
-        <AjouterExercice
-          entrees={entrees} contexte={contexte.filtre} message={message}
-          remplacerNom={nomARemplacer}
-          onChoisir={choisir}
-          // « Voir la fiche » ferme la feuille (une seule à la fois) ; « Ajouter au plan » de la fiche fait comme « Ajouter ».
-          onVoirFiche={(id) => { setFeuille(false); setFicheOuverte(id) }}
-          onFermer={() => { setFeuille(false); setRemplacer(null) }}
-        />
+        <Feuille titre={nomARemplacer === null ? 'Ajouter un exercice' : `Remplacer « ${nomARemplacer} » par…`} onFermer={fermerFeuille}
+          {...(nomARemplacer === null ? {
+            pied: (
+              <div className="ajout-pied">
+                <p role="status" aria-live="polite">{message}</p>
+                <button type="button" className="bouton principal centre" onClick={fermerFeuille}><strong>Terminé</strong></button>
+              </div>
+            ),
+          } : {})}>
+          <Bibliotheque
+            seances={seances} realisees={realisees} aujourdhui={aujourdhui} onChangerSeances={onChangerSeances}
+            onRetour={fermerFeuille} dansSeance={{ forme: 'feuille', ...pourLaSeance }}
+          />
+        </Feuille>
       )}
       {choixOu && (
         <OuAjouter nom={choixOu.nom} onFermer={() => setChoixOu(null)}

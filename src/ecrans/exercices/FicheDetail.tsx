@@ -73,9 +73,9 @@ export interface SurLaCarte {
 // Écran O-07 : tout savoir d'un protocole avant de le poser dans le plan. Rien n'est enregistré : ce n'est pas une séance.
 // Le panneau est plein écran sous 1 024 px (src/styles/exercices.css), ou une feuille du bas depuis la carte (`carte`).
 // `onAjouter` : posé par l’éditeur de séance (« Ajouter au plan ») ou par la carte (« Ajouter à une séance ») ;
-// sans lui, le bouton n'existe pas.
-export function FicheDetail({ donnees, onFermer, onAjouter, carte }: {
-  donnees: DonneesFiche; onFermer: () => void; onAjouter?: () => void; carte?: SurLaCarte
+// `libelleAjouter` : quand la séance est déjà choisie. Sans `onAjouter`, le bouton n'existe pas.
+export function FicheDetail({ donnees, onFermer, onAjouter, libelleAjouter, carte }: {
+  donnees: DonneesFiche; onFermer: () => void; onAjouter?: () => void; libelleAjouter?: string; carte?: SurLaCarte
 }) {
   const { entree, etat, forme, reference, contexte } = donnees
   const idTitre = useId()
@@ -105,7 +105,9 @@ export function FicheDetail({ donnees, onFermer, onAjouter, carte }: {
   const pied = onAjouter || config ? (
     <>
       {onAjouter && (
-        <button type="button" className="bouton principal" aria-haspopup="dialog" onClick={onAjouter}><strong>{carte ? 'Ajouter à une séance' : 'Ajouter au plan'}</strong></button>
+        <button type="button" className="bouton principal" {...(libelleAjouter === undefined ? { 'aria-haspopup': 'dialog' as const } : {})} onClick={onAjouter}>
+          <strong>{libelleAjouter ?? (carte ? 'Ajouter à une séance' : 'Ajouter au plan')}</strong>
+        </button>
       )}
       {config && (
         <button type="button" className="bouton-second" aria-haspopup="dialog" onClick={() => setApercu(true)}>Essayer le chrono</button>
