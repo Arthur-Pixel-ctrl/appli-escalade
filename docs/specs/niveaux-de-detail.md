@@ -6,7 +6,7 @@ Il applique les décisions **F3** (banque d'exercices), **F4** (trois niveaux, m
 
 ## 0. En bref
 
-- **Dans le plan, une séance se lit toujours de la même façon (H21)** : qualité, dureté, durée, nombre d'exercices, profil d'intensité, puis ses parties et leurs exercices (`docs/specs/design/refonte-semaine.md`). Le niveau dit comment elle est guidée quand on la fait.
+- **Dans le plan, une séance se lit toujours de la même façon (H21)** : qualité, dureté, durée, nombre d'exercices, un carré par exercice, puis leurs noms (H42). Le niveau dit comment elle est guidée quand on la fait.
 - **Le niveau est un choix de guidage, pas un autre modèle.** Même cycle, mêmes phases, mêmes séances (date, qualité, dureté, effort, durée). Le niveau dit seulement comment la version solo se montre et s'édite : une ligne, 3 ou 4 parties, ou toutes les étapes.
 - **Rien n'est effacé quand on change de niveau** (R-9). Les étapes restent enregistrées même quand la séance s'affiche « simple ». On monte ou on descend de niveau sans rien perdre.
 - **Le générateur et les séances types remplissent toujours tout** (étapes complètes et recommandation). Seules les séances écrites à la main en simple ou en grandes lignes n'ont pas d'étapes.

@@ -2,10 +2,10 @@ import { useId, useRef, useState, type ReactNode } from 'react'
 import { PastillePrise } from './PastillePrise.tsx'
 import { Icone } from './Icone.tsx'
 import { Confirmation } from './Confirmation.tsx'
-import { Feuille } from './Feuille.tsx'
 import { Repli } from './Repli.tsx'
 import { ChoixGuidage } from './ChoixGuidage.tsx'
 import { EditeurResume } from './EditeurResume.tsx'
+import { DansLaCase, PastilleCase, classeCase } from './RangeeSeance.tsx'
 import type { Glisser } from './useGlisser.ts'
 import {
   changerNiveau, etapesDepuisSeanceType, recalculerGrandesLignes,
@@ -16,7 +16,7 @@ import { ETIQUETTES_GUIDAGE, dureeVersionSolo, guidageChoisi, niveauAffiche, niv
 import { OBJECTIFS_GROUPE } from '../donnees/objectifsGroupe.ts'
 import type { CouleurSalle } from '../donnees/salles.ts'
 import type { EtapeSeance, ObjectifGroupe } from '../moteur/types.ts'
-import type { FicheVerif } from '../regles/index.ts'
+import { casesDepuisEtapes, type FicheVerif } from '../regles/index.ts'
 import { formatDuree } from '../ecrans/plan/VuePhase.outils.ts'
 import { ETIQUETTES_STATUT, type MarqueStatut } from '../ecrans/plan/seances.outils.ts'
 import {
@@ -39,114 +39,121 @@ interface Props {
   nouvelle?: string
   /** Le mot d'une séance sans étape. */
   phraseVide?: string
+  /** L'étape touchée : ses actions s'ouvrent sous la rangée. */
+  choisie: string | undefined
+  onChoisir: (id: string | undefined) => void
   /** Dit ce qui vient de changer (déplacer, retirer), dans la zone `aria-live` de l'écran. */
-  onAnnoncer?: (texte: string) => void
+  onAnnoncer: (texte: string) => void
+  /** La ligne qui dit le dernier geste, avec « Annuler » : juste sous la rangée, là où l'on regarde. */
+  message?: ReactNode
   onChanger: (s: SeancePlanifiee) => void
   onSupprimer: () => void
   onVoirFiche: (ficheId: string) => void
   onRemplacer: (index: number) => void
+  /** Ouvre les exercices, pour en ajouter un à la fin. */
+  onAjouter: () => void
   /** Actions de la séance, sous la fiche. */
   pied?: ReactNode
-}
-
-type ActionEtape = { libelle: string; action: () => void; inactif?: boolean }
-
-// Menu « … » d'une étape : le bouton ouvre une feuille avec les actions (§ 7.8).
-// On ne montre que les actions possibles : un bouton grisé ne dit pas pourquoi, au toucher.
-function MenuFeuille({ nom, actions }: { nom: string; actions: ActionEtape[] }) {
-  const [ouvert, setOuvert] = useState(false)
-  return (
-    <>
-      <button type="button" className="menu-case-bouton menu-etape-bouton" aria-haspopup="dialog" aria-label={`Actions pour « ${nom} »`}
-        onClick={() => setOuvert(true)}>…</button>
-      {ouvert && (
-        <Feuille titre={nom} onFermer={() => setOuvert(false)}>
-          <div className="pile" role="group" aria-label="Actions de l’étape">
-            {actions.filter((a) => !a.inactif).map((a) => (
-              <button key={a.libelle} type="button" className="bouton-second" onClick={() => { setOuvert(false); a.action() }}>{a.libelle}</button>
-            ))}
-          </div>
-        </Feuille>
-      )}
-    </>
-  )
 }
 
 /** Ce qui se glisse dans l'éditeur (H40) : un exercice de la bibliothèque, ou une étape de la séance. */
 export type AGlisser = { type: 'exercice'; entree: EntreeBibliotheque } | { type: 'etape'; liste: 'solo' | 'minibloc'; index: number }
 
-function ListeEtapes({ liste, etapes, entrees, contexte, glisser, nouvelle, onAnnoncer, onChanger, onVoirFiche, onRemplacer }: {
-  liste: 'solo' | 'minibloc'; etapes: EtapeSeance[]; entrees: Map<string, EntreeBibliotheque>; contexte: ContexteFiltre
-  glisser?: Glisser<AGlisser>; nouvelle?: string
-  onAnnoncer?: (texte: string) => void
-  onChanger: (e: EtapeSeance[]) => void; onVoirFiche: (id: string) => void; onRemplacer: (i: number) => void
-}) {
-  const listeOl = useRef<HTMLOListElement>(null)
-  // Après « Retirer », le bouton touché a disparu : le focus va au « … » de l'étape qui prend sa place, sinon à la zone des étapes (RU-14).
+// Les étapes en petits carrés (H42) : la rangée, les actions du carré touché, puis les noms. Un carré se glisse à une autre place ;
+// un exercice se pose sur un carré pour le remplacer, ou entre deux pour s'ajouter. Tout se fait aussi en touchant (RU-06).
+function ListeEtapes({ liste, etapes, qualite, fiches, entrees, contexte, choisie, glisser, nouvelle, message, onChoisir, onAnnoncer, onChanger, onVoirFiche, onRemplacer, onAjouter }: {
+  liste: 'solo' | 'minibloc'; etapes: EtapeSeance[]; qualite: SeancePlanifiee['qualite']; fiches: Record<string, FicheVerif>
+  entrees: Map<string, EntreeBibliotheque>; contexte: ContexteFiltre
+  /** Absents dans le mini-bloc : on n'y remplace pas, et « Ajouter » demande où. */
+  onRemplacer?: (i: number) => void; onAjouter?: () => void
+  message?: ReactNode
+  onChanger: (e: EtapeSeance[]) => void; onVoirFiche: (id: string) => void
+} & Pick<Props, 'choisie' | 'glisser' | 'nouvelle' | 'onChoisir' | 'onAnnoncer'>) {
+  const zone = useRef<HTMLDivElement>(null)
+  const cases = casesDepuisEtapes(etapes, qualite, fiches)
+  const index = etapes.findIndex((e) => e.id === choisie)
+  const etape = etapes[index]
+  // Le bouton touché a disparu ou s'est éteint : le focus va au carré de cette place, sinon à la zone (RU-14).
+  const viser = (i: number) => setTimeout(() => {
+    const carres = zone.current?.querySelectorAll<HTMLElement>('.rangee-case')
+    ;(carres?.[Math.min(i, carres.length - 1)] ?? zone.current)?.focus()
+  }, 0)
   const retirer = (i: number) => {
-    const zone = listeOl.current?.closest<HTMLElement>('section') ?? null
+    onChoisir(undefined) // d'abord : choisir efface le message, qui porte « Annuler »
     onChanger(retirerDe(etapes, i))
-    onAnnoncer?.(`« ${etapes[i].titre} » n’est plus dans ta séance.`)
-    setTimeout(() => {
-      const boutons = listeOl.current?.querySelectorAll<HTMLElement>('.menu-etape-bouton')
-      ;(boutons?.[Math.min(i, boutons.length - 1)] ?? zone)?.focus()
-    }, 0)
+    onAnnoncer(`« ${etapes[i].titre} » n’est plus dans ta séance.`)
+    viser(i)
   }
   const bouger = (i: number, sens: -1 | 1) => {
-    if (i + sens < 0 || i + sens >= etapes.length) return
     onChanger(monterOuDescendre(etapes, i, sens))
-    onAnnoncer?.(`« ${etapes[i].titre} » est maintenant en position ${i + sens + 1}.`)
+    onAnnoncer(`« ${etapes[i].titre} » est maintenant en position ${i + sens + 1}.`)
+    if (i + sens === 0 || i + sens === etapes.length - 1) viser(i + sens)
   }
   const tenue = glisser?.enCours?.objet
-  const depot = glisser?.enCours?.depot?.liste === liste ? glisser.enCours.depot.position : undefined
+  const depot = glisser?.enCours?.depot?.liste === liste ? glisser.enCours.depot : undefined
+  const etatsDe = (e: EtapeSeance, i: number) => [
+    tenue?.type === 'etape' && tenue.liste === liste && tenue.index === i ? 'tenue' : '',
+    depot?.sur && depot.position === i ? 'depot-sur' : '',
+    depot && !depot.sur && depot.position === i ? 'depot-avant' : '',
+    depot && !depot.sur && depot.position === etapes.length && i === etapes.length - 1 ? 'depot-apres' : '',
+    nouvelle === e.id ? 'nouvelle' : '',
+  ].filter(Boolean).join(' ')
+  const basculer = (e: EtapeSeance) => onChoisir(e.id === choisie ? undefined : e.id)
+
   return (
-    <ol className="etapes-liste" ref={listeOl}>
-      {etapes.map((e, i) => {
-        const entree = e.origine ? entrees.get(e.origine.refId) : undefined
-        const etat = entree ? etatDe(entree, contexte) : undefined
-        const etats = [
-          tenue?.type === 'etape' && tenue.liste === liste && tenue.index === i ? 'tenue' : '',
-          depot === i ? 'depot-avant' : '', depot === etapes.length && i === etapes.length - 1 ? 'depot-apres' : '',
-          nouvelle === e.id ? 'nouvelle' : '',
-        ].filter(Boolean).join(' ')
-        return (
-          <li key={e.id} className={`etape-ligne ${etats}`} data-ligne {...glisser?.prise({ type: 'etape', liste, index: i }, e.titre)}>
-            <span className="etape-tete">
-              {/* Au clavier, les flèches haut et bas font comme le glisser (RU-06). */}
-              <button type="button" className="poignee" data-poignee aria-label={`Déplacer « ${e.titre} », étape ${i + 1} sur ${etapes.length} : flèches haut et bas`}
-                onKeyDown={(ev) => {
-                  if (ev.key !== 'ArrowUp' && ev.key !== 'ArrowDown') return
-                  ev.preventDefault()
-                  bouger(i, ev.key === 'ArrowUp' ? -1 : 1)
-                }}><Icone nom="glisser" taille={24} /></button>
-              <span className="repere" aria-hidden="true">{i + 1}</span>
-            </span>
-            <div className="etape-corps">
-              <p className="etape-titre"><span className="cache">Étape {i + 1} : </span>{e.titre}</p>
-              <ul className="fiche-grille-etiquettes">
-                {etat && etat.manques.length > 0 && <li><span className="etiquette attente" title={etat.manques.join(' ; ')}>Prérequis</span></li>}
-                {entree?.aVerifier !== undefined && <li><span className="etiquette contour" title={entree.aVerifier}>Réglage estimé</span></li>}
-                {e.origine?.source === 'perso' && <li><span className="etiquette">Perso</span></li>}
-              </ul>
-              {etat && etat.contreIndications.length > 0 && <p className="texte-3 message-erreur">{texteContreIndication(etat.contreIndications)}</p>}
-            </div>
-            <span className="donnee">{formatDuree(e.dureeMin) ?? '—'}</span>
-            <span className="etape-actions">
-              <MenuFeuille nom={e.titre} actions={[
-                { libelle: 'Voir la fiche', action: () => e.origine && onVoirFiche(e.origine.refId), inactif: !e.origine },
-                // Le remplacement ne vaut que pour la version solo : dans le mini-bloc, rien ne se passerait (seul l'éditeur en page le cache).
-                ...(liste === 'minibloc' ? [] : [{ libelle: 'Remplacer', action: () => onRemplacer(i) }]),
-                { libelle: 'Monter', action: () => bouger(i, -1), inactif: i === 0 },
-                { libelle: 'Descendre', action: () => bouger(i, 1), inactif: i === etapes.length - 1 },
-                { libelle: 'Retirer', action: () => retirer(i) },
-              ]} />
-              {/* Sous 600 px, la place manque : « Retirer » reste dans « … ». */}
-              <button type="button" className="etape-retirer" aria-label={`Retirer « ${e.titre} »`} onClick={() => retirer(i)}><Icone nom="fermer" taille={20} /></button>
-            </span>
+    <div className="etapes-seance" ref={zone} tabIndex={-1}>
+      <ol className="rangee-seance" aria-label="Tes exercices, dans l’ordre" data-depot={liste} data-rangee>
+        {etapes.map((e, i) => (
+          <li key={e.id} className={etatsDe(e, i)} data-ligne>
+            <button type="button" className={classeCase(cases[i])} data-poignee aria-pressed={e.id === choisie}
+              aria-label={`Étape ${i + 1} sur ${etapes.length} : ${e.titre}, ${formatDuree(e.dureeMin) ?? 'durée non précisée'}`}
+              onClick={() => basculer(e)} {...glisser?.prise({ type: 'etape', liste, index: i }, e.titre)}><DansLaCase c={cases[i]} /></button>
           </li>
-        )
-      })}
-    </ol>
+        ))}
+        {onAjouter && <li><button type="button" className="rangee-plus" aria-label="Ajouter un exercice" onClick={onAjouter}><Icone nom="ajouter" taille={24} /></button></li>}
+      </ol>
+
+      {etape && (
+        <div className="etape-choisie" role="group" aria-label={`Actions pour « ${etape.titre} »`}>
+          <div className="etape-choisie-tete">
+            <p><strong>{etape.titre}</strong> <span className="texte-3">{[nomQualite(cases[index].qualite), formatDuree(etape.dureeMin)].filter(Boolean).join(' · ')}</span></p>
+            {etape.origine && <button type="button" className="bouton-discret" aria-haspopup="dialog" onClick={() => onVoirFiche(etape.origine!.refId)}>Voir la fiche</button>}
+          </div>
+          <div className="etape-boutons">
+            {onRemplacer && <button type="button" className="bouton-second" onClick={() => onRemplacer(index)}>Remplacer</button>}
+            <button type="button" className="bouton-second" disabled={index === 0} onClick={() => bouger(index, -1)}>Plus tôt</button>
+            <button type="button" className="bouton-second" disabled={index === etapes.length - 1} onClick={() => bouger(index, 1)}>Plus tard</button>
+            <button type="button" className="bouton-second etape-retirer" onClick={() => retirer(index)}>Retirer</button>
+          </div>
+        </div>
+      )}
+      {/* Sous les boutons : quand il arrive, aucun bouton ne bouge sous le doigt. */}
+      {message}
+
+      <ol className="etapes-liste" data-depot={liste}>
+        {etapes.map((e, i) => {
+          const entree = e.origine ? entrees.get(e.origine.refId) : undefined
+          const etat = entree ? etatDe(entree, contexte) : undefined
+          return (
+            <li key={e.id} className={etatsDe(e, i)} data-ligne {...glisser?.prise({ type: 'etape', liste, index: i }, e.titre)}>
+              <button type="button" className="etape-ligne" aria-pressed={e.id === choisie} onClick={() => basculer(e)}>
+                <PastilleCase c={cases[i]} />
+                <span className="etape-corps">
+                  <span className="etape-titre">{e.titre}</span>
+                  <span className="fiche-grille-etiquettes">
+                    {etat && etat.manques.length > 0 && <span className="etiquette attente" title={etat.manques.join(' ; ')}>Prérequis</span>}
+                    {entree?.aVerifier !== undefined && <span className="etiquette contour" title={entree.aVerifier}>Réglage estimé</span>}
+                    {e.origine?.source === 'perso' && <span className="etiquette">Perso</span>}
+                  </span>
+                  {etat && etat.contreIndications.length > 0 && <span className="texte-3 message-erreur">{texteContreIndication(etat.contreIndications)}</span>}
+                </span>
+                <span className="donnee">{formatDuree(e.dureeMin) ?? '—'}</span>
+              </button>
+            </li>
+          )
+        })}
+      </ol>
+    </div>
   )
 }
 
@@ -255,7 +262,7 @@ function NomEditable({ nom, onChanger }: { nom: string; onChanger: (nom: string)
 
 // La fiche d'une séance (O-05) : en-tête, réglages choisis, puis la version solo ou la version groupe.
 // Le niveau choisi décide de l'éditeur de la version solo ; changer de niveau n'efface rien (R-9).
-export function FicheSeance({ seance, cycle, fiches, entrees, contexte, couleurs, marque, glisser, nouvelle, phraseVide = 'Cette séance n’a pas encore d’exercices.', onAnnoncer, onChanger, onSupprimer, onVoirFiche, onRemplacer, pied }: Props) {
+export function FicheSeance({ seance, cycle, fiches, entrees, contexte, couleurs, marque, glisser, nouvelle, choisie, message, phraseVide = 'Cette séance n’a pas encore d’exercices.', onChoisir, onAnnoncer, onChanger, onSupprimer, onVoirFiche, onRemplacer, onAjouter, pied }: Props) {
   const [version, setVersion] = useState<'solo' | 'groupe'>('solo')
   const [recalculer, setRecalculer] = useState(false)
   const idQualite = useId()
@@ -291,7 +298,10 @@ export function FicheSeance({ seance, cycle, fiches, entrees, contexte, couleurs
     <EditeurResume seance={seance} niveau={choisi === 'simple' ? 'simple' : 'grandes_lignes'} fiches={fiches} entrees={entrees} contexte={contexte}
       onChanger={changerSoloEntier} />
   )
-  const deplacement = { ...(glisser ? { glisser } : {}), ...(nouvelle !== undefined ? { nouvelle } : {}), ...(onAnnoncer ? { onAnnoncer } : {}) }
+  const communs = {
+    qualite: seance.qualite, fiches, entrees, contexte, choisie, onChoisir, onAnnoncer, onVoirFiche,
+    ...(glisser ? { glisser } : {}), ...(nouvelle !== undefined ? { nouvelle } : {}),
+  }
   const depotVide = glisser?.enCours?.depot?.liste === (surGroupe ? 'minibloc' : 'solo')
 
   const guidage = guidageChoisi(seance, cycle)
@@ -351,9 +361,9 @@ export function FicheSeance({ seance, cycle, fiches, entrees, contexte, couleurs
       {resumeDAbord && editeurResume}
 
       {!surGroupe && (
-        <section tabIndex={-1} aria-label="Étapes de la version solo" className="pile" data-depot="solo">
+        <section tabIndex={-1} aria-label="Étapes de la version solo" className="pile">
           {etapes.length === 0 ? (
-            <div className={`depot-vide${depotVide ? ' vise' : ''}`}>
+            <div data-depot="solo" className={`depot-vide${depotVide ? ' vise' : ''}`}>
               <p>{phraseVide}</p>
               {etapesDepuisSeanceType(seance) !== undefined && (
                 <button type="button" className="bouton-second" onClick={() => changerSolo({ etapes: etapesDepuisSeanceType(seance) ?? [] })}>
@@ -361,8 +371,9 @@ export function FicheSeance({ seance, cycle, fiches, entrees, contexte, couleurs
                 </button>
               )}
             </div>
-          ) : <ListeEtapes liste="solo" etapes={etapes} entrees={entrees} contexte={contexte} {...deplacement}
-                onChanger={(suite) => changerSolo({ etapes: suite })} onVoirFiche={onVoirFiche} onRemplacer={onRemplacer} />}
+          ) : <ListeEtapes liste="solo" etapes={etapes} {...communs} message={message}
+                onChanger={(suite) => changerSolo({ etapes: suite })} onRemplacer={onRemplacer} onAjouter={onAjouter} />}
+          {etapes.length === 0 && message}
         </section>
       )}
 
@@ -394,14 +405,14 @@ export function FicheSeance({ seance, cycle, fiches, entrees, contexte, couleurs
               </div>
             </fieldset>
             {groupe.miniBloc && (
-              <div data-depot="minibloc">
+              <div>
                 {groupe.miniBloc.etapes.length === 0
-                  ? <p className={`depot-vide${depotVide ? ' vise' : ''}`}>Mini-bloc vide : « Ajouter un exercice » propose ensuite « Dans le mini-bloc ».</p>
-                  : <ListeEtapes liste="minibloc" etapes={groupe.miniBloc.etapes} entrees={entrees} contexte={contexte} {...deplacement}
-                      onChanger={(suite) => changerGroupe({ ...groupe, miniBloc: { moment: groupe.miniBloc!.moment, etapes: suite } })}
-                      onVoirFiche={onVoirFiche} onRemplacer={() => {}} />}
+                  ? <p data-depot="minibloc" className={`depot-vide${depotVide ? ' vise' : ''}`}>Mini-bloc vide : « Ajouter un exercice » propose ensuite « Dans le mini-bloc ».</p>
+                  : <ListeEtapes liste="minibloc" etapes={groupe.miniBloc.etapes} {...communs}
+                      onChanger={(suite) => changerGroupe({ ...groupe, miniBloc: { moment: groupe.miniBloc!.moment, etapes: suite } })} />}
               </div>
             )}
+            {message}
           </div>
           <div className="pile-large">
             {groupe.objectifs.map((o, i) => (

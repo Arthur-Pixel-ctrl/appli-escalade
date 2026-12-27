@@ -47,11 +47,12 @@ describe('PageSeance', () => {
     expect(html).toContain('>Dure<')
   })
 
-  it('le résumé : durée, exercices, effort prévu par défaut (7/10 si dure) et profil', () => {
+  it('le résumé : durée, exercices, effort prévu par défaut (7/10 si dure) et un carré par exercice', () => {
     expect(html).toMatch(/<b>1 h 50<\/b><span>durée<\/span>/)
     expect(html).toMatch(/<b>5<\/b><span>exercices<\/span>/)
     expect(html).toMatch(/<b>7\/10<\/b><span>effort prévu<\/span>/)
-    expect(html).toContain('class="profil-seance"')
+    expect(html.match(/class="rangee-case a_venir /g)).toHaveLength(5)
+    expect(rendre(type(), 'valide', { statut: 'faite' }).match(/class="rangee-case faite /g)).toHaveLength(5)
   })
 
   it('l’effort écrit l’emporte sur la valeur par défaut', () => {
@@ -59,26 +60,15 @@ describe('PageSeance', () => {
     expect(rendre({ ...s, solo: { ...s.solo, effortPrevu: 5 } })).toMatch(/<b>5\/10<\/b><span>effort prévu<\/span>/)
   })
 
-  it('« Au programme » : une ligne par partie, numérotée, avec sa durée', () => {
+  it('« Au programme » : une ligne par exercice, avec son détail utile et sa durée', () => {
     expect(html).toContain('>Au programme</h2>')
-    expect(html).toMatch(/partie-seance-numero">1<\/span><h3 class="partie-seance-titre">Échauffement<\/h3><span class="donnee">43 min</)
-    expect(html).toMatch(/partie-seance-numero">2<\/span><h3 class="partie-seance-titre">Effort principal<\/h3><span class="donnee">47 min</)
-    expect(html).toMatch(/partie-seance-numero">3<\/span><h3 class="partie-seance-titre">Antagonistes<\/h3><span class="donnee">20 min</)
-  })
-
-  it('les exercices : titre, détail utile, durée seulement quand la partie en a plusieurs', () => {
     expect(html.match(/class="exercice-ligne"/g)).toHaveLength(5)
-    expect(html).toContain('Échauffement complet')
-    expect(html).toMatch(/Échauffement des doigts<\/strong><span class="texte-3">3 à 8 suspensions<\/span>/)
-    const antagonistes = html.match(/Antagonistes, 3 séries[\s\S]*?<\/li>/)?.[0] ?? ''
-    expect(antagonistes).not.toContain('class="donnee"')
-    const bloc = html.match(/Bloc limite[\s\S]*?<\/li>/)?.[0] ?? ''
-    expect(bloc).toContain('class="donnee">40 min<')
+    expect(html).toMatch(/Échauffement des doigts<\/strong><span class="texte-3">3 à 8 suspensions<\/span><\/span><span class="donnee">8 min</)
+    expect(html).toMatch(/<strong>Bloc limite<\/strong><span class="texte-3">Effort principal<\/span><\/span><span class="donnee">40 min</)
   })
 
-  it('un exercice qui a une fiche est un bouton qui l’ouvre ; l’effort principal a le bord épais', () => {
+  it('un exercice qui a une fiche est un bouton qui l’ouvre', () => {
     expect(html.match(/<button[^>]*class="exercice-ligne"[^>]*aria-haspopup="dialog"/g)).toHaveLength(5)
-    expect(html).toContain('exercices-seance effort')
   })
 
   it('« Pendant la séance » : une ligne d’information et « Changer »', () => {

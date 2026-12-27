@@ -114,6 +114,17 @@ export function detailDe(c: CaseExercice): string {
   return c.entree.resume
 }
 
+const NB_PROCHES = 4
+/** Pour remplacer un exercice : ceux du même type qui te conviennent, la même qualité et la durée la plus proche d'abord. */
+export function exercicesProches(cases: CaseExercice[], cible: CaseExercice, dejaLa: string[]): CaseExercice[] {
+  const { qualite, dureeMin } = cible.entree
+  const ecart = (c: CaseExercice) => Math.abs(c.entree.dureeMin - dureeMin)
+  return cases
+    .filter((c) => c.convient && c.entree.id !== cible.entree.id && !dejaLa.includes(c.entree.id) && familleDe(c.entree.qualite) === familleDe(qualite))
+    .sort((a, b) => Number(b.entree.qualite === qualite) - Number(a.entree.qualite === qualite) || ecart(a) - ecart(b))
+    .slice(0, NB_PROCHES)
+}
+
 // ——— Filtres ———
 
 export type IdFiltre = 'pour_toi' | 'jamais_fait' | 'salle' | 'poutre' | 'voie' | 'pan' | 'barre' | 'sol' | 'groupe' | 'les_miens'

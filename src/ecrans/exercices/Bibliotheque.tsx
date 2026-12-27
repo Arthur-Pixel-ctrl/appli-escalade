@@ -19,7 +19,7 @@ import { libelleDuJourLoin } from '../plan/semaine.outils.ts'
 import type { ChangementSeances } from '../plan/usePlan.ts'
 import { etapeDepuisFiche } from '../plan/VueSemaine.outils.ts'
 import {
-  COLONNES, FILTRES, adresseDepuisVue, basculerFiltre, casesDepuis, chercher, colonneDe, compterAvec, exercicesDeLaCarte, exercicesFaits, exercicesPrevus,
+  COLONNES, FILTRES, adresseDepuisVue, basculerFiltre, casesDepuis, chercher, colonneDe, compterAvec, exercicesDeLaCarte, exercicesFaits, exercicesPrevus, exercicesProches,
   nombreExercices, parFamille, parQualite, passeFiltres, phraseCarte, poserExercice, retirerExercice, seancesAVenir, situationDe, vueDepuisAdresse,
   type CaseExercice, type IdFiltre,
 } from './carte.outils.ts'
@@ -58,8 +58,8 @@ interface Ajout { exerciceId: string; seanceId: string; etapeId: string; ou: 'so
 export interface DansUneSeance {
   /** `panneau` : à droite de la séance, avec son titre et sa croix. `feuille` : la feuille a déjà les siens. */
   forme: 'panneau' | 'feuille'
-  /** L'étape à remplacer : on choisit alors un seul exercice, sans le glisser. */
-  remplacer: string | null
+  /** L'étape à remplacer : les exercices proches d'elle passent devant (H42). `refId` absent : elle ne vient pas d'une fiche. */
+  remplacer: { nom: string; refId: string | undefined; dejaLa: string[] } | null
   prise?: (entree: EntreeBibliotheque) => Prise
   onAjouter: (entree: EntreeBibliotheque) => void
   /** Un exercice perso vient d'être créé : la séance doit le connaître pour pouvoir l'accueillir. */
@@ -222,6 +222,11 @@ export function Bibliotheque({ seances, realisees, aujourdhui, onChangerSeances,
     ...(dansSeance.prise ? { prise: dansSeance.prise } : {}),
   }
   const avecGestes = gestes ? { gestes } : {}
+  const cible = dansSeance?.remplacer?.refId !== undefined ? trouver(dansSeance.remplacer.refId) : undefined
+  const proches = cible && !enRecherche ? exercicesProches(carte, cible, dansSeance!.remplacer!.dejaLa) : []
+  // Pendant qu'on remplace, les autres types s'estompent, sans disparaître.
+  const surLaCarte = (c: CaseExercice) => visible(c)
+    && (cible === undefined || fenetre !== null || familleDe(c.entree.qualite) === familleDe(cible.entree.qualite))
   /** Un type, une durée ou les tests : une fenêtre sur la page ; à côté d'une séance, la liste, qu'un second toucher referme. */
   const ouvrirGroupe = (f: Extract<Fenetre, { type: 'famille' | 'duree' | 'tests' }>) => {
     if (enPage) { setFenetre(f); return }
@@ -361,7 +366,7 @@ export function Bibliotheque({ seances, realisees, aujourdhui, onChangerSeances,
         {!enRecherche && (
           <div className="carte-gauche">
             <CarteExercices
-              cases={carte} visible={visible} onExercice={depuisLaCarte}
+              cases={carte} visible={surLaCarte} onExercice={depuisLaCarte}
               {...(exerciceOuvert !== undefined ? { exerciceOuvert } : {})}
               {...(fenetre?.type === 'famille' ? { familleOuverte: fenetre.famille } : {})}
               {...(fenetre?.type === 'duree' ? { colonneOuverte: fenetre.colonne } : {})}
@@ -413,7 +418,7 @@ export function Bibliotheque({ seances, realisees, aujourdhui, onChangerSeances,
         <header className="carte-entete">
           {forme === 'panneau' && (
             <div className="exercices-tete">
-              <h2 className="titre moyen" tabIndex={-1}>{remplacer === null ? 'Les exercices' : `Remplacer « ${remplacer} »`}</h2>
+              <h2 className="titre moyen" tabIndex={-1}>{remplacer === null ? 'Les exercices' : `Remplacer « ${remplacer.nom} »`}</h2>
               {remplacer === null
                 ? <button type="button" className="exercices-fermer" aria-label="Fermer les exercices" onClick={onRetour}><Icone nom="fermer" taille={24} /></button>
                 : <button type="button" className="bouton-discret" onClick={onRetour}>Annuler</button>}
@@ -426,6 +431,12 @@ export function Bibliotheque({ seances, realisees, aujourdhui, onChangerSeances,
             {zoneRecherche}
           </div>
         </header>
+        {proches.length > 0 && (
+          <section aria-labelledby="titre-proches">
+            <h3 id="titre-proches" className="mention">Les plus proches</h3>
+            <ListeExercices cases={proches} {...avecGestes} onExercice={ouvrirDepuis(proches)} />
+          </section>
+        )}
         {contenu}
       </Cadre>
     )

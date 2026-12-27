@@ -1,9 +1,8 @@
 // Fonctions pures du plan, partagées par la page Plan et ses fenêtres.
 // Rien ici n'écrit ni ne lit la base : l'écran lit, ces fonctions calculent (R-8, rien de calculable n'est stocké).
-import type { Cycle, DateISO, NiveauDetail, PartieSeance, PhaseCycle, SeancePlanifiee, SeanceRealisee } from '../../donnees/modele.ts'
-import { niveauAffiche } from '../../donnees/niveaux.ts'
+import type { DateISO, PhaseCycle, SeancePlanifiee, SeanceRealisee } from '../../donnees/modele.ts'
 import { remplacements, statutSeance, type StatutSeance } from '../../donnees/plan.ts'
-import { partiesAffichees, recommandationAffichee, type FicheVerif, type ResumeSeance } from '../../regles/index.ts'
+import type { ResumeSeance } from '../../regles/index.ts'
 import { formaterDuree } from '../Aujourdhui.outils.ts'
 import { nomDuJour } from './avertissementsPlan.ts'
 import { positionDeLaSemaine } from './VueSemaine.outils.ts'
@@ -26,23 +25,6 @@ export function seancesDeLaSemaine(
     .filter((s) => phase !== undefined && s.phaseId === phase.id && s.semaine === semaine)
     .sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0))
     .map((seance) => ({ seance, statut: statutSeance(seance, realisees, aujourdhui, seances) }))
-}
-
-/** Ce que la fiche « Prochaine séance » montre, selon le niveau affiché (R-9) : on lit, on ne change rien. */
-export type ContenuSeance =
-  | { niveau: 'detaille'; lignes: { titre: string; dureeMin: number }[] }
-  | { niveau: 'grandes_lignes'; parties: PartieSeance[] }
-  | { niveau: 'simple'; recommandation: string }
-
-export function contenuDeLaSeance(
-  seance: SeancePlanifiee, cycle: Pick<Cycle, 'niveauDetail'>, fiches: Record<string, FicheVerif>,
-): ContenuSeance {
-  const niveau: NiveauDetail = niveauAffiche(seance, cycle)
-  if (niveau === 'detaille') {
-    return { niveau, lignes: seance.solo.etapes.map((e) => ({ titre: e.titre, dureeMin: e.dureeMin })) }
-  }
-  if (niveau === 'grandes_lignes') return { niveau, parties: partiesAffichees(seance.solo, seance.qualite, fiches) }
-  return { niveau, recommandation: recommandationAffichee(seance.solo, seance.qualite, seance.solo.durete, fiches) }
 }
 
 // Les mots d'un plan qui change sans échec (H13) : jamais « manquée », « ratée », « échec » ni « en retard ».

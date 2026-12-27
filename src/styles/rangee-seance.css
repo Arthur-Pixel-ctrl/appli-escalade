@@ -1,0 +1,23 @@
+/* Une séance en petits carrés (H42) : la rangée et la liste des noms (R-10). Variables de index.css uniquement. */
+
+/* Les carrés rétrécissent un peu avant de passer à la ligne ; la hauteur reste facile à toucher (RU-02). */
+.rangee-seance { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.rangee-seance li { position: relative; flex: 1 1 38px; min-width: 38px; max-width: 56px; }
+.rangee-case {
+  --seance-claire: color-mix(in oklab, var(--seance) 38%, var(--surface)); --seance-trait: color-mix(in oklab, var(--seance) 75%, var(--texte));
+  display: flex; align-items: center; justify-content: center; width: 100%; min-height: 48px; aspect-ratio: 1; padding: 0;
+  border-radius: 5px; background: var(--seance-claire); color: var(--texte); font-family: var(--police-fixe); font-size: 17px; font-weight: 700; font-variant-numeric: tabular-nums;
+}
+.rangee-case.faite { background: var(--seance); color: var(--surface); }
+.rangee-case.faite.seance-resistance { color: var(--texte); }
+.rangee-case.passee { background: var(--surface); box-shadow: inset 0 0 0 2px var(--seance-trait); }
+.rangee-case.encours { outline: 3px solid var(--accent); outline-offset: 1px; }
+.rangee-case[aria-pressed='true'] { outline: 3px solid var(--texte); outline-offset: 1px; }
+.rangee-case:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+@media (hover: hover) { button.rangee-case:hover { filter: brightness(0.94); } }
+@media (forced-colors: active) { .rangee-case { border: 1px solid; } }
+/* Pendant la séance : de la place pour le cercle de l'exercice en cours, sous le titre. */
+.rangee-en-seance { margin-top: var(--espace-2); }
+
+.noms-seance { margin: 0; padding: 0; list-style: none; }
+.noms-seance li { display: grid; grid-template-columns: 16px minmax(0, 1fr) auto; align-items: center; gap: var(--espace-3); min-height: 40px; border-top: 1px solid var(--filet); font-size: 15px; font-weight: 500; overflow-wrap: anywhere; }

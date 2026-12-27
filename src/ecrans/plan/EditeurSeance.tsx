@@ -56,6 +56,7 @@ export function EditeurSeance({
   const [message, setMessage] = useState('')
   const [avant, setAvant] = useState<SeancePlanifiee | null>(null) // la séance d'avant le dernier geste, pour « Annuler »
   const [nouvelle, setNouvelle] = useState<string | undefined>(undefined) // l'étape qui vient d'être posée
+  const [choisie, setChoisie] = useState<string | undefined>(undefined) // l'étape touchée, dont les actions sont ouvertes
   const page = useRef<HTMLDivElement>(null)
 
   // La page remplace la précédente dans la même zone défilante : on repart du haut.
@@ -76,6 +77,7 @@ export function EditeurSeance({
     setAvant(seance)
     setMessage('')
     setNouvelle(undefined)
+    setRemplacer(null)
     onChangerSeances({ ecrites: [s], retirees: [] })
   }
   const annuler = () => {
@@ -91,7 +93,7 @@ export function EditeurSeance({
     const suite = ajouterEtape(seance, etape, ou, position)
     ecrire(suite)
     setNouvelle((ou === 'minibloc' ? suite.groupe?.miniBloc?.etapes : suite.solo.etapes)?.at(position ?? -1)?.id)
-    setMessage(ou === 'minibloc' ? `« ${entree.nom} » est dans le mini-bloc.` : `« ${entree.nom} » est dans ta séance.`)
+    setMessage(ou === 'minibloc' ? `« ${entree.nom} » est dans le mini-bloc.` : `« ${entree.nom} » est dans ta séance.`)
   }
   const deplacer = (index: number, depot: Depot) => {
     const mini = seance.groupe?.miniBloc
@@ -100,12 +102,23 @@ export function EditeurSeance({
     ecrire(listeDe(depot) === 'solo' ? { ...seance, solo: { ...seance.solo, etapes: suite } }
       : { ...seance, groupe: { ...seance.groupe!, miniBloc: { ...mini!, etapes: suite } } })
     setNouvelle(liste[index].id)
-    setMessage(`« ${liste[index].titre} » est maintenant en position ${suite.indexOf(liste[index]) + 1}.`)
+    setMessage(`« ${liste[index].titre} » est maintenant en position ${suite.indexOf(liste[index]) + 1}.`)
+  }
+  /** « Choisir » dans la page Exercices, ou un exercice lâché sur un carré : il prend sa place (H42). */
+  const remplacerPar = (index: number, entree: EntreeBibliotheque) => {
+    const etape = etapeDepuisFiche(entree.id, persos ?? [], etapes)
+    if (!etape) { setAvant(null); setMessage('Cet exercice n’a pas pu être ajouté.'); return }
+    ecrire({ ...seance, solo: { ...seance.solo, etapes: remplacerEtape(etapes, index, etape) } })
+    setNouvelle(etape.id)
+    setChoisie(etape.id)
+    setMessage(`« ${entree.nom} » remplace « ${etapes[index].titre} ».`)
   }
   const glisser = useGlisser<AGlisser>(
-    (objet, depot) => (objet.type === 'exercice' ? poser(objet.entree, listeDe(depot), depot.position) : deplacer(objet.index, depot)),
+    (objet, depot) => (objet.type === 'etape' ? deplacer(objet.index, depot) : depot.sur ? remplacerPar(depot.position, objet.entree) : poser(objet.entree, listeDe(depot), depot.position)),
     (objet, depot) => objet.type === 'exercice'
       || (objet.liste === depot.liste && depot.position !== objet.index && depot.position !== objet.index + 1),
+    // Dans le mini-bloc, un exercice s'ajoute seulement.
+    (objet, liste) => objet.type === 'exercice' && liste === 'solo',
   )
 
   const origine = retourVers ?? `${majuscule(nomDuJour(seance.date))} ${dateCourte(seance.date)}`
@@ -119,17 +132,12 @@ export function EditeurSeance({
   const choisir = (entree: EntreeBibliotheque) => {
     setFicheOuverte(undefined)
     if (indexARemplacer !== null) {
-      const etape = etapeDepuisFiche(entree.id, contexte.persos, etapes)
-      if (etape) {
-        ecrire({ ...seance, solo: { ...seance.solo, etapes: remplacerEtape(etapes, indexARemplacer, etape) } })
-        setNouvelle(etape.id)
-        setMessage(`Remplacé par « ${entree.nom} ».`)
-        // L'étape a un nouvel identifiant : sa ligne est recréée, le focus va à son bouton « … » (RU-14).
-        const position = indexARemplacer
-        window.setTimeout(() => document.querySelectorAll<HTMLElement>('.editeur-seance .menu-etape-bouton')[position]?.focus(), 50)
-      }
+      remplacerPar(indexARemplacer, entree)
       setRemplacer(null)
       setFeuille(false)
+      // Le carré est recréé : le focus va au nouveau, à la même place (RU-14).
+      const position = indexARemplacer
+      window.setTimeout(() => document.querySelectorAll<HTMLElement>('.editeur-seance .rangee-case')[position]?.focus(), 50)
     } else if (seance.groupe?.miniBloc !== undefined) { setFeuille(false); setChoixOu(entree) }
     else poser(entree, 'solo')
   }
@@ -143,10 +151,13 @@ export function EditeurSeance({
 
   const enPanneau = large && panneau
   const nomARemplacer = indexARemplacer !== null ? etapes[indexARemplacer].titre : null
+  const aRemplacer = indexARemplacer === null ? null : {
+    nom: etapes[indexARemplacer].titre, refId: etapes[indexARemplacer].origine?.refId, dejaLa: etapes.flatMap((e) => e.origine?.refId ?? []),
+  }
   const fermerFeuille = () => { setFeuille(false); setRemplacer(null) }
   // La page Exercices, ouverte pour cette séance (H41) : la même à droite sur large et dans la feuille sur étroit.
   const pourLaSeance = {
-    remplacer: nomARemplacer, onAjouter: choisir,
+    remplacer: aRemplacer, onAjouter: choisir,
     onCree: () => { void lireContexte().then(setContexte).catch(() => {}) },
   }
   const ouvrirExercices = (index: number | null) => {
@@ -154,6 +165,21 @@ export function EditeurSeance({
     setMessage('')
     if (large) { setPanneau(true); window.setTimeout(() => page.current?.querySelector<HTMLElement>('.exercices-tete h2')?.focus(), 0) } else setFeuille(true)
   }
+
+  const choisirEtape = (id: string | undefined) => {
+    setChoisie(id)
+    setMessage('')
+    // Pendant qu'on remplace, toucher un autre carré change celui qu'on remplace ; le retoucher arrête.
+    if (remplacer !== null) setRemplacer(id === undefined ? null : etapes.findIndex((e) => e.id === id))
+  }
+  const consigne = choisie === undefined && etapes.length > 0 ? 'Touche un exercice pour le remplacer, le déplacer ou le retirer.' : ''
+  const ligneMessage = (
+    <div className={`editeur-message${message === '' && consigne === '' ? ' vide' : ''}`}>
+      <p role="status" aria-live="polite">{message}</p>
+      {message === '' && <p className="texte-3">{consigne}</p>}
+      {avant && message !== '' && <button type="button" className="bouton-texte" onClick={annuler}>Annuler</button>}
+    </div>
+  )
 
   return (
     <div className={`editeur-page${enPanneau ? ' avec-exercices' : ''}`} ref={page}>
@@ -163,7 +189,8 @@ export function EditeurSeance({
           <FicheSeance
             seance={seance} cycle={cycle} fiches={fiches} entrees={parId} contexte={contexte.filtre}
             couleurs={salleEffective(contexte.salleId, contexte.sallesPerso).couleurs}
-            marque={marqueDeSeance(seance, realisees, aujourdhui, seances)} onAnnoncer={setMessage}
+            marque={marqueDeSeance(seance, realisees, aujourdhui, seances)} onAnnoncer={setMessage} message={ligneMessage}
+            choisie={choisie} onChoisir={choisirEtape} onAjouter={() => ouvrirExercices(null)}
             glisser={glisser} {...(nouvelle !== undefined ? { nouvelle } : {})}
             phraseVide={enPanneau ? 'Glisse ici ton premier exercice, ou touche Ajouter, à droite.' : 'Ta séance est vide : ajoute ton premier exercice.'}
             onChanger={ecrire} onSupprimer={() => setARetirer(true)}
@@ -171,10 +198,6 @@ export function EditeurSeance({
             onRemplacer={ouvrirExercices}
             pied={(
               <div className="editeur-pied">
-                <div className="editeur-message">
-                  <p role="status" aria-live="polite">{message}</p>
-                  {avant && message !== '' && <button type="button" className="bouton-texte" onClick={annuler}>Annuler</button>}
-                </div>
                 {enPanneau
                   ? <button type="button" className="bouton principal centre" onClick={onRetour}><strong>Terminé</strong></button>
                   : (
@@ -193,8 +216,7 @@ export function EditeurSeance({
             seances={seances} realisees={realisees} aujourdhui={aujourdhui} onChangerSeances={onChangerSeances}
             onRetour={() => { if (nomARemplacer === null) setPanneau(false); else setRemplacer(null) }}
             dansSeance={{
-              forme: 'panneau', ...pourLaSeance,
-              ...(nomARemplacer === null ? { prise: (entree) => glisser.prise({ type: 'exercice', entree }, entree.nom) } : {}),
+              forme: 'panneau', ...pourLaSeance, prise: (entree) => glisser.prise({ type: 'exercice', entree }, entree.nom),
             }}
           />
         )}

@@ -4,6 +4,9 @@
 `maquette-semaine-390.png` et `maquette-seance-390.png` (dans ce dossier). Ce document précise ce qui change par rapport à
 `organisation-par-usage.md` § 7.6 et § 7.7 et à `niveaux-de-detail.md` ; ces deux documents sont mis à jour en même temps.
 
+> **Depuis le 27/12 (H42)**, le profil en barres (§ 2) et « Au programme » par parties (§ 4) sont remplacés par une rangée de carrés, un par
+> exercice, et leurs noms : `organisation-par-usage.md` § 7.7 et `DESIGN.md` § 5.
+
 ## 0. Pourquoi
 
 Retour d'Arthur : en niveau Simple, on ne comprend pas ce qui est proposé ; en Grandes lignes, on ne voit pas le nombre

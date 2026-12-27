@@ -1,8 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { EXEMPLE_PHASES, EXEMPLE_SEANCE_PLANIFIEE } from '../../donnees/exemplesV2.ts'
 import type { SeanceRealisee } from '../../donnees/modele.ts'
-import { fichesDeLaBibliotheque } from '../../regles/index.ts'
-import { ETIQUETTES_STATUT, PHRASES_STATUT_SEMAINE, contenuDeLaSeance, marqueDeSeance, phraseRemplacee, seancesDeLaSemaine } from './seances.outils.ts'
+import { ETIQUETTES_STATUT, PHRASES_STATUT_SEMAINE, marqueDeSeance, phraseRemplacee, seancesDeLaSemaine } from './seances.outils.ts'
 
 // Le cycle d'exemple commence le lundi 16/11/2026 et finit le dimanche 07/02/2027.
 const seance = EXEMPLE_SEANCE_PLANIFIEE // 17/11, phase 1, semaine 1
@@ -13,26 +12,6 @@ describe('seances et statuts', () => {
     expect(seancesDeLaSemaine(1, EXEMPLE_PHASES, [seance], [], '2026-11-25')[0]?.statut).toBe('manquee')
     expect(seancesDeLaSemaine(1, EXEMPLE_PHASES, [seance], [faite], '2026-11-25')[0]?.statut).toBe('faite')
     expect(seancesDeLaSemaine(2, EXEMPLE_PHASES, [seance], [], '2026-11-25')).toEqual([])
-  })
-})
-
-describe('contenuDeLaSeance (niveau affiché, R-9)', () => {
-  const fiches = fichesDeLaBibliotheque()
-  it('détaillé : les étapes', () => {
-    const c = contenuDeLaSeance(seance, { niveauDetail: 'detaille' }, fiches)
-    expect(c.niveau).toBe('detaille')
-    expect(c.niveau === 'detaille' && c.lignes.length).toBe(seance.solo.etapes.length)
-  })
-  it('grandes lignes : des parties calculées depuis les étapes', () => {
-    const c = contenuDeLaSeance(seance, { niveauDetail: 'grandes_lignes' }, fiches)
-    expect(c.niveau).toBe('grandes_lignes')
-    expect(c.niveau === 'grandes_lignes' && c.parties.length).toBeGreaterThan(0)
-  })
-  it('simple : une recommandation, sans toucher aux étapes', () => {
-    const c = contenuDeLaSeance(seance, { niveauDetail: 'simple' }, fiches)
-    expect(c.niveau).toBe('simple')
-    expect(c.niveau === 'simple' && c.recommandation.length).toBeGreaterThan(0)
-    expect(seance.solo.etapes.length).toBeGreaterThan(0)
   })
 })
 

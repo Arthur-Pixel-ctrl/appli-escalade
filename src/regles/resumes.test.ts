@@ -113,92 +113,65 @@ describe('resumeDeSeance', () => {
     return { ...s, solo: { ...s.solo, durete, etapes: [], parties } }
   }
 
-  it('séance type complète : durée, 5 exercices, 3 parties', () => {
+  it('séance type complète : durée, et un carré par exercice, dans l’ordre', () => {
     const r = resumeDeSeance(doigts(), fiches)
     expect(r.dureeMin).toBe(110)
     expect(r.nbExercices).toBe(5)
-    expect(r.parties.map((p) => [p.titre, p.dureeMin])).toEqual([['Échauffement', 43], ['Effort principal', 47], ['Antagonistes', 20]])
-    expect(r.parties.map((p) => p.exercices.length)).toEqual([2, 2, 1])
-    expect(r.parties.every((p) => p.consigne === undefined)).toBe(true)
+    expect(r.cases.map((c) => [c.dureeMin, c.qualite, c.principal])).toEqual([
+      [35, 'echauffement', false], [8, 'echauffement', false], [7, 'doigts', true], [40, 'puissance', true], [20, 'antagonistes', false],
+    ])
   })
 
   it('l’exercice garde sa fiche d’origine pour ouvrir sa fiche', () => {
-    const r = resumeDeSeance(doigts(), fiches)
-    expect(r.parties[0].exercices[0]).toMatchObject({ titre: 'Échauffement complet', ficheId: 'echauffement-general' })
+    expect(resumeDeSeance(doigts(), fiches).cases[0]).toMatchObject({ titre: 'Échauffement complet', ficheId: 'echauffement-general' })
   })
 
-  it('intensité : échauffement 1, antagonistes 2, effort principal 4 si dure', () => {
-    expect(resumeDeSeance(doigts(), fiches).parties.map((p) => p.intensite)).toEqual([1, 4, 2])
-  })
-
-  it('intensité : l’effort principal est à 3 si la séance est légère', () => {
+  it('une étape sans fiche connue prend la couleur de la séance', () => {
     const s = doigts()
-    const legere = { ...s, solo: { ...s.solo, durete: 'legere' as const } }
-    expect(resumeDeSeance(legere, fiches).parties.map((p) => p.intensite)).toEqual([1, 3, 2])
+    const inconnue = { ...s.solo.etapes[0], titre: 'À moi', origine: { source: 'perso' as const, refId: 'disparu' } }
+    expect(resumeDeSeance({ ...s, solo: { ...s.solo, etapes: [inconnue] } }, fiches).cases[0]).toMatchObject({ qualite: 'doigts', principal: false })
   })
 
-  it('la durée d’un exercice n’est donnée que si sa partie en a plusieurs', () => {
-    const [echauffement, effort, antagonistes] = resumeDeSeance(doigts(), fiches).parties
-    expect(echauffement.exercices.map((e) => e.dureeMin)).toEqual([35, 8])
-    expect(effort.exercices.map((e) => e.dureeMin)).toEqual([7, 40])
-    expect(antagonistes.exercices[0].dureeMin).toBeUndefined()
-  })
-
-  it('le détail est caché quand il n’est qu’une durée', () => {
-    const [echauffement, effort, antagonistes] = resumeDeSeance(doigts(), fiches).parties
-    expect(echauffement.exercices[0].detail).toBeUndefined() // « 35 min »
-    expect(effort.exercices[1].detail).toBeUndefined() // « 40 min »
-    expect(antagonistes.exercices[0].detail).toBeUndefined() // « 20 min »
-  })
-
-  it('le détail est montré quand il apprend quelque chose', () => {
-    const [echauffement] = resumeDeSeance(doigts(), fiches).parties
-    expect(echauffement.exercices[1].detail).toBe('3 à 8 suspensions')
+  it('le détail est caché quand il n’est qu’une durée, montré quand il apprend quelque chose', () => {
+    const { cases } = resumeDeSeance(doigts(), fiches)
+    expect(cases[0].detail).toBeUndefined() // « 35 min »
+    expect(cases[1].detail).toBe('3 à 8 suspensions')
+    expect(cases[3].detail).toBeUndefined() // « 40 min »
   })
 
   it('le détail est caché quand ses nombres sont déjà ceux du titre, ou quand c’est une durée en fourchette', () => {
     const s = doigts()
     const etape = (titre: string, resume: string) => ({ ...s.solo.etapes[3], titre, resume })
-    const avec = (...etapes: ReturnType<typeof etape>[]) => resumeDeSeance({ ...s, solo: { ...s.solo, etapes } }, fiches).parties.flatMap((p) => p.exercices.map((e) => e.detail))
-    expect(avec(etape('Volume de blocs 4 × 4', '4 blocs × 4'))).toEqual([undefined])
-    expect(avec(etape('Antagonistes, 3 séries', '20 min'))).toEqual([undefined])
-    expect(avec(etape('Marche', '15 à 20 min'))).toEqual([undefined])
-    expect(avec(etape('Échauffement des doigts', '3 à 8 suspensions'))).toEqual(['3 à 8 suspensions'])
-    expect(avec(etape('Bloc limite', ''))).toEqual([undefined])
+    const avec = (e: ReturnType<typeof etape>) => resumeDeSeance({ ...s, solo: { ...s.solo, etapes: [e] } }, fiches).cases[0].detail
+    expect(avec(etape('Volume de blocs 4 × 4', '4 blocs × 4'))).toBeUndefined()
+    expect(avec(etape('Antagonistes, 3 séries', '20 min'))).toBeUndefined()
+    expect(avec(etape('Marche', '15 à 20 min'))).toBeUndefined()
+    expect(avec(etape('Échauffement des doigts', '3 à 8 suspensions'))).toBe('3 à 8 suspensions')
+    expect(avec(etape('Bloc limite', ''))).toBeUndefined()
   })
 
-  it('grandes lignes écrites : la famille vient de l’exercice principal, le nom de sa fiche', () => {
-    const s = ecrite([
+  it('grandes lignes écrites : un carré par partie, son exercice et sa consigne dessous', () => {
+    const r = resumeDeSeance(ecrite([
       { titre: 'Mise en route', dureeMin: 30, principal: { source: 'bibliotheque', refId: 'echauffement-general' } },
       { titre: 'Bloc limite sur réglettes', dureeMin: 45, principal: { source: 'bibliotheque', refId: 'puissance-bloc-limite' }, consigne: '4 essais max' },
       { titre: 'À ton idée', dureeMin: 15 },
-    ])
-    const r = resumeDeSeance(s, fiches)
+    ]), fiches)
     expect(r.dureeMin).toBe(90)
     expect(r.nbExercices).toBe(2) // les parties sans exercice principal ne comptent pas
-    expect(r.parties.map((p) => p.titre)).toEqual(['Mise en route', 'Bloc limite sur réglettes', 'À ton idée'])
-    expect(r.parties.map((p) => p.famille)).toEqual(['Échauffement', 'Effort principal', 'Complément'])
-    expect(r.parties.map((p) => p.intensite)).toEqual([1, 4, 2])
-    expect(r.parties[0].exercices).toEqual([{ titre: fiches['echauffement-general'].nom, ficheId: 'echauffement-general' }])
-    expect(r.parties[1].consigne).toBe('4 essais max')
-    expect(r.parties[2].exercices).toEqual([])
+    expect(r.cases).toEqual([
+      { titre: 'Mise en route', dureeMin: 30, qualite: 'echauffement', principal: false, detail: 'Échauffement complet', ficheId: 'echauffement-general' },
+      { titre: 'Bloc limite sur réglettes', dureeMin: 45, qualite: 'puissance', principal: true, detail: 'Bloc limite · 4 essais max', ficheId: 'puissance-bloc-limite' },
+      { titre: 'À ton idée', dureeMin: 15, qualite: 'doigts', principal: false },
+    ])
   })
 
-  it('une partie écrite sans exercice principal prend la famille de son titre s’il en est une', () => {
+  it('une partie écrite sans exercice prend la couleur de son titre s’il en dit une', () => {
     const r = resumeDeSeance(ecrite([{ titre: 'Antagonistes', dureeMin: 20 }, { titre: 'Retour au calme', dureeMin: 10 }]), fiches)
-    expect(r.parties.map((p) => p.famille)).toEqual(['Antagonistes', 'Retour au calme'])
+    expect(r.cases.map((c) => c.qualite)).toEqual(['antagonistes', 'mobilite'])
     expect(r.nbExercices).toBe(0)
   })
 
-  it('séance simple écrite : une seule partie « Séance »', () => {
-    const r = resumeDeSeance(ecrite([{ titre: 'Séance', dureeMin: 90, principal: { source: 'bibliotheque', refId: 'puissance-bloc-limite' } }]), fiches)
-    expect(r.parties).toHaveLength(1)
-    expect(r.parties[0]).toMatchObject({ titre: 'Séance', famille: 'Effort principal', dureeMin: 90 })
-    expect(r.nbExercices).toBe(1)
-    expect(r.dureeMin).toBe(90)
-  })
-
   it('séance vide : rien, et pas de nombre d’exercices', () => {
-    expect(resumeDeSeance(ecrite([]), fiches)).toEqual({ dureeMin: 0, nbExercices: 0, parties: [] })
+    expect(resumeDeSeance(ecrite([]), fiches)).toEqual({ dureeMin: 0, nbExercices: 0, cases: [] })
   })
 })

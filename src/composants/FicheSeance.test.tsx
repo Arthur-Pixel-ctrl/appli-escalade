@@ -21,7 +21,8 @@ function rendre(statut?: StatutMarque | null): string {
     <FicheSeance seance={seance} cycle={EXEMPLE_CYCLE} fiches={toutesLesFiches([])} entrees={entrees}
       contexte={{ profil: profilVersVerif(PROFIL_VIDE), douleurs: [], aujourdhui: '2026-11-25' }}
       couleurs={salleEffective(undefined, []).couleurs} {...(marque !== undefined ? { marque } : {})}
-      onChanger={rien} onSupprimer={rien} onVoirFiche={rien} onRemplacer={rien} />,
+      onChanger={rien} onSupprimer={rien} onVoirFiche={rien} onRemplacer={rien}
+      choisie={undefined} onChoisir={rien} onAnnoncer={rien} onAjouter={rien} />,
   )
 }
 
@@ -60,23 +61,39 @@ describe('FicheSeance, marque de statut (O-05)', () => {
   })
 })
 
-// La fiche de l'éditeur : deux replis et un menu d'étape en feuille.
+// La fiche de l'éditeur : les étapes en petits carrés (H42), puis deux replis.
 describe('FicheSeance, étapes et replis', () => {
-  it('deux replis, un bouton « Actions pour » par étape', () => {
-    const rien = () => {}
-    const detaillee = { ...seance, niveauDetail: 'detaille' as const }
-    const html = renderToStaticMarkup(
-      <FicheSeance seance={detaillee} cycle={EXEMPLE_CYCLE} fiches={toutesLesFiches([])} entrees={entrees}
-        contexte={{ profil: profilVersVerif(PROFIL_VIDE), douleurs: [], aujourdhui: '2026-11-25' }}
-        couleurs={salleEffective(undefined, []).couleurs} onChanger={rien} onSupprimer={rien} onVoirFiche={rien} onRemplacer={rien} />,
-    )
+  const rien = () => {}
+  const avec = (choisie?: string) => renderToStaticMarkup(
+    <FicheSeance seance={{ ...seance, niveauDetail: 'detaille' }} cycle={EXEMPLE_CYCLE} fiches={toutesLesFiches([])} entrees={entrees}
+      contexte={{ profil: profilVersVerif(PROFIL_VIDE), douleurs: [], aujourdhui: '2026-11-25' }}
+      couleurs={salleEffective(undefined, []).couleurs} onChanger={rien} onSupprimer={rien} onVoirFiche={rien} onRemplacer={rien}
+      choisie={choisie} onChoisir={rien} onAnnoncer={rien} onAjouter={rien} />,
+  )
+  const { etapes } = seance.solo
+
+  it('deux replis, et le choix du guidage à deux boutons (H21)', () => {
+    const html = avec()
     expect(html.match(/aria-expanded/g)).toHaveLength(2)
     expect(html).toContain('Pendant la séance : ')
     expect(html).toContain('Réglages de la séance')
-    expect(html.match(/aria-label="Actions pour « /g)).toHaveLength(seance.solo.etapes.length)
-    // Le choix à deux boutons, plus de « Comme le cycle » ni de Simple (H21).
     expect(html).toContain('Pas à pas, avec le chrono')
     expect(html).toContain('En bref, par parties')
     expect(html).not.toContain('Comme le cycle')
+  })
+  it('un carré par étape, nommé pour un lecteur d’écran, puis « + », et tous les noms écrits dessous', () => {
+    const html = avec()
+    expect(html.match(/class="rangee-case /g)).toHaveLength(etapes.length)
+    expect(html).toContain(`aria-label="Étape 1 sur ${etapes.length} : ${etapes[0].titre}, `)
+    expect(html).toContain('aria-label="Ajouter un exercice"')
+    for (const e of etapes) expect(html).toContain(`<span class="etape-titre">${e.titre}</span>`)
+    expect(html).not.toContain('Actions pour')
+  })
+  it('un carré touché ouvre ses actions ; au début, « Plus tôt » est éteint', () => {
+    const html = avec(etapes[0].id)
+    expect(html).toContain(`aria-label="Actions pour « ${etapes[0].titre} »"`)
+    for (const action of ['Remplacer', 'Plus tard', 'Retirer']) expect(html).toMatch(new RegExp(`<button type="button" class="bouton-second[^>]*>${action}<`))
+    expect(html).toMatch(/disabled=""[^>]*>Plus tôt</)
+    expect(html).not.toContain('Voir la fiche') // les étapes de cet exemple n'ont pas de fiche
   })
 })

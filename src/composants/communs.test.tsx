@@ -3,12 +3,9 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { Repli } from './Repli.tsx'
 import { EnTetePage } from './EnTetePage.tsx'
 import { Feuille } from './Feuille.tsx'
-import { ContenuFiche } from '../ecrans/ElementsSeance.tsx'
-import type { ContenuSeance } from '../ecrans/plan/seances.outils.ts'
 
 // En environnement node, useEcranLarge vaut faux : ces tests voient la structure étroite.
 
-const compte = (html: string, motif: RegExp) => (html.match(motif) ?? []).length
 
 describe('Repli', () => {
   it('fermé : titre et résumé visibles, enfants cachés mais gardés (hidden)', () => {
@@ -57,32 +54,5 @@ describe('Feuille', () => {
   })
   it('sans pied, aucune zone de pied', () => {
     expect(renderToStaticMarkup(<Feuille titre="T" onFermer={() => {}}><p /></Feuille>)).not.toContain('feuille-pied')
-  })
-})
-
-describe('ContenuFiche avec limite', () => {
-  const lignes = Array.from({ length: 9 }, (_, i) => ({ titre: `Étape ${i + 1}`, dureeMin: 10 }))
-  const detaille = { niveau: 'detaille', lignes } as unknown as ContenuSeance
-
-  it('coupe après la limite et résume le reste dans un repli', () => {
-    const html = renderToStaticMarkup(<ContenuFiche contenu={detaille} limite={4} />)
-    expect(html).toContain('Voir les 5 autres étapes')
-    expect(html).toContain('50 min')
-    expect(html).toContain('aria-expanded="false"')
-    // Les 4 premières lignes sont visibles ; les 5 autres sont gardées dans la zone fermée du repli.
-    const [visible, replie] = html.split('class="repli-zone" hidden=""')
-    expect(compte(visible, /<li/g)).toBe(4)
-    expect(compte(replie, /<li/g)).toBe(5)
-  })
-  it('sans limite : tout est rendu, aucun repli', () => {
-    const html = renderToStaticMarkup(<ContenuFiche contenu={detaille} />)
-    expect(compte(html, /<li/g)).toBe(9)
-    expect(html).not.toContain('aria-expanded')
-  })
-  it('une recommandation n’est jamais coupée', () => {
-    const simple = { niveau: 'simple', recommandation: 'Grimpe facile, sans forcer.' } as unknown as ContenuSeance
-    const html = renderToStaticMarkup(<ContenuFiche contenu={simple} limite={1} />)
-    expect(html).toContain('Grimpe facile, sans forcer.')
-    expect(html).not.toContain('aria-expanded')
   })
 })

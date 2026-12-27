@@ -5,26 +5,24 @@ import { useEnLigne } from '../compte/useEnLigne.ts'
 import { Avertissement } from '../composants/Avertissement.tsx'
 import { Confirmation } from '../composants/Confirmation.tsx'
 import { PastilleSeance } from '../composants/PastilleSeance.tsx'
-import { ProfilSeance } from '../composants/ProfilSeance.tsx'
+import { NomsSeance, RangeeSeance } from '../composants/RangeeSeance.tsx'
 import { classeSeance } from '../composants/couleursSeance.ts'
 import { EtiquettesSeance } from '../composants/EtiquettesSeance.tsx'
 import { jourLocal } from '../donnees/base.ts'
 import { resumeForme } from '../donnees/formes.ts'
 import type { Cycle, SeancePlanifiee } from '../donnees/modele.ts'
-import { dureeVersionSolo } from '../donnees/niveaux.ts'
+import { niveauAffiche } from '../donnees/niveaux.ts'
 import type { Profil } from '../donnees/profil.ts'
 import { ecrireAppareil, lireAppareil } from '../donnees/stockage.ts'
-import { itemsRouges, resumeDeSeance, toutesLesFiches } from '../regles/index.ts'
+import { itemsRouges, recommandationAffichee, resumeDeSeance, toutesLesFiches } from '../regles/index.ts'
 import { bilanDuMoment, etatDuBilan, type PlacementTests, type TypeBilan } from './Bilan.outils.ts'
 import { etatAccueil, jourMois, TEXTES_ACCUEIL as T, type FicheSeanceGardee } from './accueil.outils.ts'
 import { dateDuPlanConnu, formaterDuree, majuscule, prochaineAVenir, seanceManquee } from './Aujourdhui.outils.ts'
 import { useAujourdhui } from '../miseEnPage/useAujourdhui.ts'
 import { useDonneesDuJour, useSynchroEnCours } from './donneesDuJour.ts'
-import { ContenuFiche } from './ElementsSeance.tsx'
 import { FormeDuJour } from './FormeDuJour.tsx'
 import type { DemandeLancement } from './lancement.ts'
 import { libelleDuJour } from './plan/semaine.outils.ts'
-import { contenuDeLaSeance } from './plan/seances.outils.ts'
 import '../styles/seance-du-jour.css'
 
 // Le bandeau « crée ton compte » masqué par le « × » le reste jusqu'à la fermeture de l'app.
@@ -198,7 +196,9 @@ export function SeanceDuJour({
         const { seance } = etat
         const { cycle } = plan!
         const fiches = toutesLesFiches(donnees.exercicesPerso)
-        const duree = dureeVersionSolo(seance.solo)
+        const { dureeMin: duree, cases } = resumeDeSeance(seance, fiches)
+        // Une séance « simple » tient dans sa phrase ; sans exercice, c'est aussi tout ce qu'il y a à lire.
+        const enUnePhrase = niveauAffiche(seance, cycle) === 'simple' || cases.length === 0
         return {
           titre: seance.solo.nom,
           corps: (
@@ -208,11 +208,12 @@ export function SeanceDuJour({
                   <EtiquettesSeance seance={seance} />
                   {duree > 0 && <span className="donnee">{formaterDuree(duree)}</span>}
                 </p>
-                <ProfilSeance parties={resumeDeSeance(seance, fiches).parties} compact />
+                <RangeeSeance cases={cases} onCase={() => onVoirSeance(seance)} />
                 {/* Avant le contenu : sous la frise, le bouton doit se voir sans faire défiler. */}
                 {principal(T.boutons.commencer, () => onLancer({ type: 'plan', seance, mode: 'solo' }))}
-                {/* 4 lignes au plus à toutes les largeurs : le bouton doit rester près de la frise. */}
-                <ContenuFiche contenu={contenuDeLaSeance(seance, cycle, fiches)} limite={4} pliablePartout />
+                {enUnePhrase
+                  ? <p className="recommandation">{recommandationAffichee(seance.solo, seance.qualite, seance.solo.durete, fiches)}</p>
+                  : <NomsSeance cases={cases} />}
               </div>
               <div className="pile">
                 {second(T.boutons.remplacer, () => onSeanceLibre(seance))}

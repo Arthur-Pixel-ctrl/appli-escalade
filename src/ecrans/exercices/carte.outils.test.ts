@@ -8,7 +8,7 @@ import { nouveauCycleVide } from '../plan/Plan.outils.ts'
 import { nouvelleSeanceVide } from '../plan/VuePhase.outils.ts'
 import { etapeDepuisFiche } from '../plan/VueSemaine.outils.ts'
 import {
-  COLONNES, FILTRES, adresseDepuisVue, basculerFiltre, casesDepuis, chercher, colonneDe, compterAvec, contientExercice, dessinDe, detailDe,
+  COLONNES, FILTRES, adresseDepuisVue, basculerFiltre, casesDepuis, chercher, colonneDe, compterAvec, contientExercice, dessinDe, detailDe, exercicesProches,
   exercicesDeLaCarte, exercicesFaits, exercicesPrevus, parFamille, parQualite, passeFiltres, phraseCarte, poserExercice, retirerExercice,
   seancesAVenir, situationDe, vueDepuisAdresse,
 } from './carte.outils.ts'
@@ -123,6 +123,18 @@ describe('filtres et recherche', () => {
     expect(adresseDepuisVue(['pour_toi', 'poutre'], 'échelle & co')).toMatch(/^\?montrer=pour_toi,poutre&q=/)
     expect(vueDepuisAdresse(adresseDepuisVue(['pour_toi', 'poutre'], 'échelle & co'))).toEqual({ actifs: ['pour_toi', 'poutre'], texte: 'échelle & co' })
     expect(vueDepuisAdresse('?montrer=lune,poutre,voie')).toEqual({ actifs: ['voie'], texte: '' })
+  })
+})
+
+describe('remplacer un exercice (H42)', () => {
+  it('propose les plus proches : même type, même qualité et durée voisine d’abord, jamais ceux déjà là ni ceux qui ne conviennent pas', () => {
+    const toutes = cases()
+    const cible = toutes.find((c) => c.entree.id === 'endurance-1-on-1-off')!
+    const proches = exercicesProches(toutes, cible, [cible.entree.id, 'endurance-arc'])
+    expect(proches).toHaveLength(4)
+    expect(proches[0].entree.id).toBe('endurance-regeneration-5x3') // 21 min, pour 19
+    expect(proches.every((c) => c.convient && ['endurance', 'resistance'].includes(c.entree.qualite))).toBe(true)
+    expect(proches.map((c) => c.entree.id)).not.toContain('endurance-arc')
   })
 })
 

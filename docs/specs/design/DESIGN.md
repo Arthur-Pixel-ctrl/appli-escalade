@@ -388,7 +388,7 @@ de prise).
 **Une seule palette pour les blocs et pour le plan** (H33) : les types de séance et les cycles reprennent les couleurs de
 prises de la salle (`--bloc-jaune`, `--bloc-vert`, `--bloc-bleu`, `--bloc-violet`, `--bloc-rouge`). Un test
 (`src/couleurs.test.ts`) vérifie qu'elles sont les mêmes que dans `src/donnees/salles.ts`. Le noir répond à l'encre
-d'une séance libre. Chaque type garde sa couleur **partout** : frise du plan, étiquettes, listes, profil, Progression.
+d'une séance libre. Chaque type garde sa couleur **partout** : frise du plan, étiquettes, listes, carrés d'une séance, Progression.
 
 | Famille (légende) | Variable | Valeur | Qualités |
 |---|---|---|---|
@@ -546,6 +546,13 @@ Une ligne cliquable affiche un chevron à droite et change de fond au survol (`-
 Carré encre de 28 px, chiffre craie en chasse fixe, rayon 2 px (`.repere`). Numérote les étapes d'une séance et les
 semaines d'une phase. L'étape en cours a son repère en résine. Pas de cercle : les numéros encerclés sont un signe de
 notre inspiration (§ 10).
+
+### Rangée de carrés d'une séance (H42)
+
+Un carré par exercice, dans l'ordre, tous égaux : 56 px au plus, 38 px au moins avant de passer à la ligne, 48 px de haut au moins, 6 px
+d'écart. La couleur dit le type, comme sur la carte des exercices ; les minutes sont écrites dedans, en chasse fixe. Clair = à faire, plein
+avec une coche = fait, contour = passé, cerclé de résine = en cours, cerclé d'encre = touché. Les noms sont toujours écrits dessous, avec
+la même petite case. Dans la frise un carré est un jour : les deux ne se mélangent jamais sur une même ligne.
 
 ### Champs
 Fond papier, bord `--filet-fort` 2 px, 52 px de haut, texte en 16 px au moins (RU-11), libellé au-dessus en
