@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { enregistrerProfil, enregistrerSeance, jourLocal, lireProfil, type Brouillon } from './donnees/base.ts'
 import type { Profil as TypeProfil } from './donnees/profil.ts'
-import type { Cycle, ExercicePerso } from './donnees/modele.ts'
+import type { ExercicePerso } from './donnees/modele.ts'
 import { salleParId } from './donnees/salles.ts'
 import { surMiseAJourDisponible } from './miseAJour.ts'
 import { lireCycles, lireExercicesPerso } from './donnees/plan.ts'
@@ -9,8 +9,8 @@ import { toutesLesFiches, type FicheVerif } from './regles/index.ts'
 import { Bienvenue } from './ecrans/Bienvenue.tsx'
 import { Compte } from './ecrans/Compte.tsx'
 import { Debrief } from './ecrans/Debrief.tsx'
-import { Bilan } from './ecrans/Bilan.tsx'
-import type { TypeBilan } from './ecrans/Bilan.outils.ts'
+import { MesTests } from './ecrans/bilan/MesTests.tsx'
+import type { BilanDeCycle } from './ecrans/bilan/tableau.outils.ts'
 import {
   avecDureteReelle, brouillonDeSeanceEnCours, brouillonEnBref, brouillonGroupe, brouillonLibre, brouillonSolo, lancementDepuisPlan, lancementLibre, rappelBlocPour,
   type DemandeLancement, type Lancement,
@@ -59,8 +59,8 @@ type Vue =
   | { nom: 'mises_en_garde'; puisDebrief?: string; premierLancement?: boolean }
   | { nom: 'debrief'; seanceId: string; relecture?: boolean }
   | { nom: 'compte' }
-  // Le bilan de départ ou de fin d'un cycle (H14) : hors plan, il finit par les trois questions comme une séance.
-  | { nom: 'bilan'; type: TypeBilan; cycle: Cycle }
+  // « Mes tests » (H14, H34) : hors plan ; un bilan finit par les trois questions, comme une séance. `demande` : le bilan du rappel.
+  | { nom: 'tests'; demande?: BilanDeCycle }
 
 // Ce que `garder` reçoit : la séance en cours sans ses champs communs (posés par `garder`).
 type CorpsSeance = SeanceEnCours extends infer S
@@ -478,16 +478,15 @@ export default function App() {
     return <div className="app"><Compte onRetour={accueil} /></div>
   }
 
-  if (vue.nom === 'bilan') {
-    const { type, cycle } = vue
+  if (vue.nom === 'tests') {
     // Le bilan ne se garde pas comme une séance (H10) : chaque résultat est déjà enregistré au fur et à mesure.
     const versQuestions = (brouillon: Brouillon, douleur: boolean) => {
       commencee.current = null
       setVue({ nom: 'questions', brouillon, ...(douleur ? { douleurInitiale: true } : {}) })
     }
     return (
-      <Bilan
-        profil={profil} cycle={cycle} type={type}
+      <MesTests
+        profil={profil} {...(vue.demande ? { demande: vue.demande } : {})}
         onQuitter={accueil}
         onStop={(b) => versQuestions(b, true)}
         onTerminer={(b) => versQuestions(b, false)}
@@ -534,7 +533,7 @@ export default function App() {
       onOuvrirSeance={(seanceId) => setVue({ nom: 'debrief', seanceId, relecture: true })}
       onEnregistrerProfil={async (p) => { await enregistrerProfil(p); setProfil(p) }}
       onMisesEnGarde={() => setVue({ nom: 'mises_en_garde' })}
-      onOuvrirBilan={(type, cycle) => setVue({ nom: 'bilan', type, cycle })}
+      onOuvrirTests={(demande) => setVue({ nom: 'tests', ...(demande ? { demande } : {}) })}
       onCompte={() => setVue({ nom: 'compte' })}
       onDonneesImportees={() => void lireProfil().then((p) => p && setProfil(p)).catch(() => {})}
       {...(seanceAProposer ? { seanceGardee: ficheSeanceGardee(seanceAProposer, ouvertLeMs) } : {})}

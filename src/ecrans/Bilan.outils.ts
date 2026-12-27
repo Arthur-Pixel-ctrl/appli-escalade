@@ -25,22 +25,24 @@ export interface TestRepere {
   ficheId: string // la fiche de test de la bibliothèque (consigne, source, prérequis)
   chrono?: true // se mesure au chronomètre, en secondes
   decimales?: true // accepte une virgule (kilos, centimètres)
+  pas?: number // ce qu'ajoute un appui sur « + » (1 par défaut)
+  court?: string // le nom dans le tableau, quand le nom entier prendrait deux lignes sur téléphone
 }
 
 /** Les mesures connues, dans l'ordre où le bilan les fait passer. */
 export const TESTS_REPERES: TestRepere[] = [
-  { id: 'test-mobilite-montee-de-pied', nom: 'Montée de pied', unite: 'cm', sensProgres: 'hausse', qualite: 'mobilite', ficheId: 'test-mobilite-montee-de-pied', decimales: true },
-  { id: 'test-mobilite-ecart-debout', nom: 'Écart debout', unite: 'cm', sensProgres: 'baisse', qualite: 'mobilite', ficheId: 'test-mobilite-ecart-debout', decimales: true },
-  { id: 'test-suspension-max-7s-20mm', nom: 'Suspension maximale', unite: 'kg', sensProgres: 'hausse', qualite: 'doigts', ficheId: 'test-suspension-max-7s-20mm', decimales: true },
+  { id: 'test-mobilite-montee-de-pied', nom: 'Montée de pied', unite: 'cm', sensProgres: 'hausse', qualite: 'mobilite', ficheId: 'test-mobilite-montee-de-pied', decimales: true, pas: 0.5 },
+  { id: 'test-mobilite-ecart-debout', nom: 'Écart debout', unite: 'cm', sensProgres: 'baisse', qualite: 'mobilite', ficheId: 'test-mobilite-ecart-debout', decimales: true, pas: 0.5 },
+  { id: 'test-suspension-max-7s-20mm', nom: 'Suspension maximale', court: 'Suspension max', unite: 'kg', sensProgres: 'hausse', qualite: 'doigts', ficheId: 'test-suspension-max-7s-20mm', decimales: true, pas: 2.5 },
   { id: 'bloc-repere-1', nom: 'Bloc repère 1', unite: 'mouvements', sensProgres: 'hausse', qualite: 'puissance', ficheId: 'test-blocs-reperes' },
   { id: 'bloc-repere-2', nom: 'Bloc repère 2', unite: 'mouvements', sensProgres: 'hausse', qualite: 'puissance', ficheId: 'test-blocs-reperes' },
   { id: 'test-powerslap', nom: 'Powerslap', unite: 'cm', sensProgres: 'hausse', qualite: 'puissance', ficheId: 'test-powerslap' },
-  { id: 'test-traction-lestee-2rm', nom: 'Traction lestée sur 2 répétitions', unite: 'kg', sensProgres: 'hausse', qualite: 'traction_gainage', ficheId: 'test-traction-lestee-2rm', decimales: true },
   { id: 'test-tractions-strictes-max', nom: 'Tractions propres', unite: 'tractions', sensProgres: 'hausse', qualite: 'traction_gainage', ficheId: 'test-tractions-strictes-max' },
+  { id: 'test-traction-lestee-2rm', nom: 'Traction lestée sur 2 répétitions', court: 'Traction lestée', unite: 'kg', sensProgres: 'hausse', qualite: 'traction_gainage', ficheId: 'test-traction-lestee-2rm', decimales: true, pas: 2.5 },
   // H24 (13/12) : le temps au poids du corps se prend sur 20 mm. Le 30 mm reste pour comparer un départ fait dessus.
-  { id: 'test-suspension-poids-du-corps-20mm', nom: 'Suspension sur 20 mm', unite: 's', sensProgres: 'hausse', qualite: 'doigts', ficheId: 'test-suspension-poids-du-corps-20mm', chrono: true },
-  { id: 'test-suspension-poids-du-corps-30mm', nom: 'Suspension sur 30 mm', unite: 's', sensProgres: 'hausse', qualite: 'doigts', ficheId: 'test-suspension-poids-du-corps-30mm', chrono: true },
-  { id: 'test-suspension-bras-flechis', nom: 'Suspension bras fléchis', unite: 's', sensProgres: 'hausse', qualite: 'traction_gainage', ficheId: 'test-suspension-bras-flechis', chrono: true },
+  { id: 'test-suspension-poids-du-corps-20mm', nom: 'Suspension sur 20 mm', court: 'Suspension 20 mm', unite: 's', sensProgres: 'hausse', qualite: 'doigts', ficheId: 'test-suspension-poids-du-corps-20mm', chrono: true },
+  { id: 'test-suspension-poids-du-corps-30mm', nom: 'Suspension sur 30 mm', court: 'Suspension 30 mm', unite: 's', sensProgres: 'hausse', qualite: 'doigts', ficheId: 'test-suspension-poids-du-corps-30mm', chrono: true },
+  { id: 'test-suspension-bras-flechis', nom: 'Suspension bras fléchis', court: 'Bras fléchis', unite: 's', sensProgres: 'hausse', qualite: 'traction_gainage', ficheId: 'test-suspension-bras-flechis', chrono: true },
   { id: 'test-tractions-cadencees-15-par-min', nom: 'Tractions cadencées', unite: 'tractions', sensProgres: 'hausse', qualite: 'traction_gainage', ficheId: 'test-tractions-cadencees-15-par-min' },
   // H12 : le progrès technique doit se voir. Toujours en dernier, pour tous.
   { id: 'test-grille-technique', nom: 'Grille technique', unite: 'points', sensProgres: 'hausse', qualite: 'technique', ficheId: 'test-grille-technique' },
@@ -56,7 +58,7 @@ export interface EtapeBilan {
 }
 
 /** Une étape écartée, et pourquoi : l'écran le dit en une ligne. */
-export interface EtapeNonProposee { titre: string; raison: string }
+export interface EtapeNonProposee { titre: string; raison: string; mesures: TestRepere[] }
 
 function etape(ficheId: string, titre: string, ...ids: string[]): EtapeBilan {
   return { ficheId, titre, mesures: ids.map((id) => testRepere(id)!) }
@@ -98,13 +100,13 @@ export function etapesDuBilan(
   const proposer = (e: EtapeBilan) => {
     const m = manques(e.ficheId)
     if (m.length === 0) etapes.push(e)
-    else nonProposees.push({ titre: e.titre, raison: `il faut ${m.join(', ')}` })
+    else nonProposees.push({ titre: e.titre, raison: `il faut ${m.join(', ')}`, mesures: e.mesures })
   }
 
   proposer(etape('test-mobilite-montee-de-pied', 'Mobilité', 'test-mobilite-montee-de-pied', 'test-mobilite-ecart-debout'))
   const suspensionMax = etape('test-suspension-max-7s-20mm', 'Suspension maximale lestée', 'test-suspension-max-7s-20mm')
   if (poutreEffective(profil)) proposer(suspensionMax)
-  else nonProposees.push({ titre: suspensionMax.titre, raison: 'la poutre ne fait pas partie de tes objectifs' })
+  else nonProposees.push({ titre: suspensionMax.titre, raison: 'la poutre ne fait pas partie de tes objectifs', mesures: suspensionMax.mesures })
   proposer(etape('test-blocs-reperes', 'Blocs repères', 'bloc-repere-1', 'bloc-repere-2'))
   proposer(etape('test-powerslap', 'Powerslap', 'test-powerslap'))
 
@@ -163,12 +165,15 @@ export function resultatsDeDepart(cycle: Cycle, resultats: ResultatTest[]): Resu
 }
 
 /**
- * Quel bilan proposer aujourd'hui pour ce cycle : le départ jusqu'à la fin de la semaine 1,
+ * Quel bilan proposer aujourd'hui pour ce cycle : le départ, de 28 jours avant le début à la fin de la semaine 1 ;
  * la fin à partir de la dernière semaine et jusqu'à 28 jours après ; sinon aucun.
  */
 export function bilanDuMoment(cycle: Cycle, aujourdhui: DateISO): TypeBilan | null {
   if (cycle.etat !== 'valide' || cycle.abandonneLe) return null
-  if (aujourdhui <= ajouterJours(cycle.debut, 6)) return 'depart'
+  // Plus de 28 jours avant le début, un résultat ne compterait pas encore : rien à proposer.
+  const depart = fenetreDuBilan(cycle, 'depart')
+  if (aujourdhui < depart.du) return null
+  if (aujourdhui <= depart.au) return 'depart'
   const fin = fenetreDuBilan(cycle, 'fin')
   if (aujourdhui >= fin.du && aujourdhui <= fin.au) return 'fin'
   return null
@@ -178,6 +183,13 @@ export function bilanDuMoment(cycle: Cycle, aujourdhui: DateISO): TypeBilan | nu
 export function formaterValeur(valeur: number): string {
   return Number.isInteger(valeur) ? String(valeur) : valeur.toLocaleString('fr-FR', { maximumFractionDigits: 1 })
 }
+
+/** « 12 tractions », « 1 traction », « 41 s ». */
+export function avecUnite(valeur: number, { unite }: Pick<TestRepere, 'unite'>): string {
+  return `${formaterValeur(valeur)} ${accorder(valeur, unite)}`
+}
+/** L'unité au singulier sous 2 ; « s » et « cm » ne changent pas. */
+export const accorder = (valeur: number, unite: string) => (valeur < 2 && unite.length > 2 ? unite.replace(/s$/, '') : unite)
 
 /** Départ → fin d'une mesure, en mots, avec le sens du progrès. Un résultat qui ne bouge pas n'est jamais un échec (H13). */
 export function comparer(test: TestRepere, depart: number, fin: number): { texte: string; ecart: string; progres: boolean } {

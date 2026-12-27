@@ -176,7 +176,7 @@ Décisions liées :
   calendrier. Proposé par Claude, confirmé par Arthur le 26/12.
 - **Faire** n’est pas une destination : une séance prend tout l’écran (pas de barre) et se quitte par « Quitter »
   (fenêtre de confirmation) ou par « Terminer la séance ».
-- **Exercices** et **Entraîneur** s’ouvrent depuis Plan, sous la semaine. La banque sert à construire le plan (H4).
+- **Exercices**, **Mes tests** (H34) et **Entraîneur** s’ouvrent depuis Plan, sous la semaine. La banque sert à construire le plan (H4).
 
 ### 4.2 La barre
 
@@ -222,6 +222,7 @@ haut du contenu sous 600 px, à toutes les largeurs ; jamais pendant une séance
   | « Nouveau cycle » (O-13) | comme « Annuler » ; si un champ a changé, d’abord « Abandonner les changements ? · Ce que tu as saisi ici ne sera pas enregistré. · Abandonner · Rester » (mots de `Feuille`) ; rien pendant l’enregistrement |
   | « Séance libre » | la ferme : rien n’est lancé |
   | « Bloc {couleur} » (H32) | la ferme : rien n’est noté ni modifié |
+  | Fenêtre d’un test (H34) | la ferme ; ce qui était tapé est gardé tant que la page est ouverte. Pendant le chrono : l’arrête, la fenêtre reste |
   | Séance (solo, en groupe, en bref, mini-bloc), lancée ou rouverte (§ 9.1) | « Quitter la séance ? » ; un second retour, fenêtre ouverte, vaut « Rester » ; la séance reste intacte derrière |
   | Trois questions | rien : seul « Enregistrer et voir le débrief » les quitte, sinon les réponses seraient perdues |
 
@@ -417,6 +418,12 @@ ouvre la fiche O-07, dont « Ajouter au plan » fait la même chose. « Remplace
   seul lieu ou matériel à la fois, En groupe, Les miens) ; puis des noms : les exercices des prochaines séances, ou ceux du
   filtre, ou tous. En bas, trois boutons seconds : « Voir les {n} par leur nom », « Tests ({n}) », « Créer un exercice ».
   À partir de 1 024 px, les noms sont à droite de la carte. Filtres et recherche restent dans l’adresse.
+- **Mes tests** (H34) : « ← Plan », titre, « Légende » ; où en est le bilan (« Bilan en cours · 2 faits sur 9 ») ; le tableau,
+  trois bilans au plus (celui d’avant, celui en cours, le prochain) ; action principale « Continuer : {test} », puis
+  « Terminer mon bilan » quand tout est fait ou passé. Une case ouvre la fenêtre du test, un mois ouvre le résumé du bilan,
+  d’où l’on termine. Le résultat d’avant est proposé, jamais écrit d’office ; un résultat noté se corrige ou s’efface
+  (« Annuler » le remet). « Stop, ça fait mal » reste au pied de la fenêtre et du chrono. Ensuite, « Tests hors bilan » :
+  jamais un test d’effort maximal, qui compte comme une séance dure. À partir de 1 024 px, cette liste passe à droite.
 - **Toucher la carte** ouvre une fenêtre : un type (sa phrase, ses exercices), une durée, ou un exercice.
 - **Fiche d’exercice** : le panneau O-07, plein écran sous 1 024 px depuis une séance. Depuis la carte, une feuille du bas (la
   case ouverte reste visible au-dessus), avec « 15 sur 80 », ‹ ›, et « Ajouter à une séance » : on choisit une séance à venir,
@@ -635,7 +642,7 @@ Lexique ; toute tâche reprend ces mots tels quels, à toutes les largeurs.
 | Objet | Mot à l’écran |
 |---|---|
 | Destinations | Plan · Progression · Profil |
-| Page Plan | Séance du jour · Cette semaine · Exercices · Entraîneur · Réglages du cycle |
+| Page Plan | Séance du jour · Cette semaine · Exercices · Mes tests · Entraîneur · Réglages du cycle |
 | Chemins de préparation | Sur mesure · Avec l’entraîneur · (phase 5) Importer un plan |
 | Lancer | Commencer la séance (du jour) · Remplacer par une séance libre · Faire quand même la séance prévue · Faire cette séance maintenant (un autre jour) · Faire une séance libre |
 | Conseils | À savoir (une seule ligne, fermée). Mots à ne pas employer à l’écran : « signal d’arrêt », « avertissement » |

@@ -31,7 +31,7 @@ De haut en bas :
 2. **La frise** et sa légende de couleurs.
 3. **La séance du jour** (`SeanceDuJour`) : une fiche, un bouton principal.
 4. **Cette semaine** (`CetteSemaine`) : une ligne par séance de la semaine, qui ouvre sa fenêtre. Les couleurs de la frise y trouvent leur nom.
-5. **Outils** : Exercices, Entraîneur, Réglages du cycle.
+5. **Outils** : Exercices, Mes tests (H34), Entraîneur, Réglages du cycle.
 
 À partir de 1 024 px : la frise sur toute la largeur, puis la séance du jour à gauche (7 colonnes) et « Cette semaine » avec les outils à droite (5 colonnes). Sans aucun cycle : pas de frise, la fiche dit « Pas encore de plan ».
 
