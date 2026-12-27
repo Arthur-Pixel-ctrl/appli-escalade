@@ -88,7 +88,7 @@ Phases 0 à 4 faites (fondations, construire son plan, suivre le plan). Phase **
 | APPUI-LONG | Dans « Modifier la séance », garder l’appui sur un carré ou un nom prend l’exercice pour le déplacer, sans gêner le défilement (H43) | Fait |
 | SANS-PLUS-TOT | « Plus tôt » et « Plus tard » retirés de « Modifier la séance » ; au clavier, les flèches déplacent un carré (H44) | Fait |
 | LOGO-ACCUEIL | Le logo et l’entrée « Plan » ramènent à l’accueil depuis toutes les pages ; une saisie non enregistrée demande d’abord confirmation (H45) | Fait |
-| PROGRESSION-GRAPHIQUES | Progression : la frise remonte tout l’historique et montre la suite ; « Tes tests », avant et après sur un même graphique ; « Tes blocs », par couleur et dans le temps ; un profil d’essai pour montrer les écrans (H46) | Fait, à valider par Arthur |
+| PROGRESSION-GRAPHIQUES | Progression : la frise remonte tout l’historique et montre la suite ; « Tes tests », avant et après sur un même graphique ; « Tes blocs », par couleur et dans le temps ; un profil d’essai pour montrer les écrans (H46) | Fait, validé par Arthur |
 
 ## Ouvrir l'app
 
