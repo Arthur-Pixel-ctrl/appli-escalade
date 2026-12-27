@@ -29,6 +29,9 @@ describe('BarreNavigation', () => {
     expect(html).not.toContain('Assistant')
     expect(html).not.toContain('Bibliothèque')
   })
+  it('fait du logo un bouton qui ramène à l’accueil', () => {
+    expect(rendu('Profil')).toMatch(/<button[^>]*class="barre-marque[^>]*aria-label="Get me to 9a, revenir à l’accueil"/)
+  })
   it('dit « PAS DE COMPTE » sans compte', () => {
     expect(rendu('Plan')).toContain('PAS DE COMPTE')
   })

@@ -186,6 +186,10 @@ Un seul composant (`BarreNavigation`) à toutes les largeurs :
   synchronisation est dans la ligne de date de Plan ;
 - à partir de 600 px : barre **en haut** de 64 px : marque « Get me to 9a », les 3 entrées (icône à côté du nom, 48 px),
   l’état de synchronisation à droite (mention, ou « PAS DE COMPTE ») ;
+- la marque (dès 740 px, 48 px au moins) et l’entrée « Plan » ramènent à l’accueil (H45) : la page Plan sur le cycle du jour,
+  sans rien d’ouvert dessus, en haut ;
+- quitter par la barre une page avec une saisie non enregistrée demande d’abord « Abandonner cette saisie ? »
+  (`saisieEnCours.ts`) ;
 - l’entrée active : nom en gras et trait résine (en haut de l’entrée en bas d’écran, souligné en haut d’écran),
   `aria-current="page"`.
 

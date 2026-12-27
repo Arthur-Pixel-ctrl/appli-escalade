@@ -5,6 +5,7 @@ import { CONDUITE_REDUCTION, SIGNES_ARRET, declarerDouleur } from '../donnees/do
 import type { DateISO } from '../donnees/modele.ts'
 import { ZONES, type ZoneDouleur } from '../donnees/profil.ts'
 import { useRetourSysteme } from '../miseEnPage/retour.ts'
+import { useSaisieEnCours } from '../miseEnPage/saisieEnCours.ts'
 
 // Préciser une douleur : une zone, puis des signes à cocher. Aucun champ de texte, aucun diagnostic.
 // Après l'enregistrement : soit « arrête et consulte » (au moins un signe), soit « allège » (aucun).
@@ -21,6 +22,7 @@ export function DeclarerDouleur({ date, onFini }: { date: DateISO; onFini: () =>
 
   // « Annuler » et le retour du système : une saisie non enregistrée demande d'abord confirmation (RU-09).
   const modifiee = zone !== null || signes.length > 0
+  useSaisieEnCours(modifiee && !enregistree)
   const annuler = () => (modifiee ? setConfirmer(true) : onFini())
   // Une fois la douleur enregistrée, le retour vaut « Continuer », sans confirmation.
   // Rendre `false` : si l'écran se ferme, son démontage défait l'entrée (comme EnTetePage).

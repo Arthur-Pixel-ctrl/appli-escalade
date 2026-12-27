@@ -61,6 +61,8 @@ export type DemandePlan = Extract<Demande, { espace: 'Plan' }>
 
 interface Props {
   profil: Profil
+  /** Augmente à chaque retour à l'accueil (logo ou « Plan ») : tout ce qui est ouvert ici se referme (H45). */
+  retoursAccueil?: number
   onEnregistrerProfil?: (p: Profil) => Promise<void>
   onOuvrirProfil?: () => void
   onCompte: () => void
@@ -82,7 +84,7 @@ const caseDuJour = (date: DateISO) => document.querySelector<HTMLElement>(`[data
 // La page Plan (refonte-frise.md § 3) : la frise, la séance du jour, cette semaine, les outils.
 // Toucher la frise ouvre une fenêtre ; une seule à la fois.
 export function Plan({
-  profil, onEnregistrerProfil, onOuvrirProfil, onCompte, onLancer, onOuvrirDebrief, onOuvrirTests, onAller, demande,
+  profil, retoursAccueil = 0, onEnregistrerProfil, onOuvrirProfil, onCompte, onLancer, onOuvrirDebrief, onOuvrirTests, onAller, demande,
   seanceGardee, onTerminerSeanceGardee, onReprendreSeanceGardee, onAbandonnerSeanceGardee, reprisePerdue,
 }: Props) {
   const large = useEcranLarge()
@@ -402,6 +404,20 @@ export function Plan({
     else if (cible.ordrePhase !== undefined) setAOuvrir({ date: vu.cycle.debut, fenetre: { type: 'phase', ordre: cible.ordrePhase } })
     else setAOuvrir({ date: vu.cycle.debut, fenetre: { type: 'cycle' } })
   }
+  // Retour à l'accueil (H45) : la page Plan telle qu'on l'ouvre, sur le cycle du jour. Rien n'est perdu : les séances
+  // s'enregistrent à chaque geste, et la conversation avec l'entraîneur reste gardée.
+  const retoursVus = useRef(retoursAccueil)
+  useEffect(() => {
+    if (retoursVus.current === retoursAccueil) return
+    retoursVus.current = retoursAccueil
+    // Le focus reste sur la barre : on ne le rend pas au bouton d'où l'on était parti, en bas de la page.
+    retourFocus.current = undefined
+    voirDemande.current = entraineurOuvert
+    setPage('plan'); setNouveauCycle(false); setPageSeance(null); setComposition(null); setDeplacement(null)
+    setFenetre(null); setSeanceLibre(null); setRetour(null); setAnnonce(''); setFicheOuverteId(undefined)
+    setEntraineurOuvert(false); setVisee(null)
+    void montrer('')
+  }, [retoursAccueil, entraineurOuvert, montrer])
   const panneauEntraineur = entraineurOuvert && (
     <Assistant
       etat={conversation} envoyer={envoyerAssistant} large={large}

@@ -87,6 +87,7 @@ Phases 0 à 4 faites (fondations, construire son plan, suivre le plan). Phase **
 | SEANCE-CARRES | Une séance se lit en petits carrés, un par exercice, avec les noms dessous : séance du jour, fenêtre du jour, page de la séance, et pendant la séance où ils se remplissent ; dans l’éditeur, on touche un carré pour le remplacer, le déplacer ou le retirer, ou on glisse un exercice dessus (H42) | Fait |
 | APPUI-LONG | Dans « Modifier la séance », garder l’appui sur un carré ou un nom prend l’exercice pour le déplacer, sans gêner le défilement (H43) | Fait |
 | SANS-PLUS-TOT | « Plus tôt » et « Plus tard » retirés de « Modifier la séance » ; au clavier, les flèches déplacent un carré (H44) | Fait |
+| LOGO-ACCUEIL | Le logo et l’entrée « Plan » ramènent à l’accueil depuis toutes les pages ; une saisie non enregistrée demande d’abord confirmation (H45) | Fait |
 
 ## Ouvrir l'app
 

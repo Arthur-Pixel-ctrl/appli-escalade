@@ -3,6 +3,7 @@ import { Avertissement } from '../../composants/Avertissement.tsx'
 import { Confirmation } from '../../composants/Confirmation.tsx'
 import { EnTetePage } from '../../composants/EnTetePage.tsx'
 import { Repli } from '../../composants/Repli.tsx'
+import { useSaisieEnCours } from '../../miseEnPage/saisieEnCours.ts'
 import { useEcranLarge } from '../../miseEnPage/useEcranLarge.ts'
 import { ApercuChrono } from './FicheDetail.tsx'
 import { FicheProtocole } from '../../composants/FicheProtocole.tsx'
@@ -127,6 +128,7 @@ export function ExercicePerso({ contexte, onCree, onQuitter }: {
     if (entree && exercice.forme === 'chrono') setEssai({ entree, forme: exercice })
   }
 
+  useSaisieEnCours(brouillonModifie(b))
   const retour = () => { if (brouillonModifie(b)) setConfirmerSortie(true); else onQuitter() }
 
   const envoyer = async (evenement: FormEvent) => {
