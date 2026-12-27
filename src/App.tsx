@@ -45,7 +45,7 @@ import { useRetourSysteme } from './miseEnPage/retour.ts'
 // Ce qui occupe l'écran. Une séance suit toujours le même chemin :
 // séance → trois questions → (mises en garde si douleur) → débrief.
 // `reprise` : présent seulement quand la séance est rouverte après une fermeture de l'app (H10).
-type Reprise<E> = { etatInitial: E; douleurInitiale: boolean; repriseAnnoncee: boolean }
+type Reprise<E> = { etatInitial: E; repriseAnnoncee: boolean }
 type Vue =
   | { nom: 'espaces' }
   | { nom: 'seance_solo'; lancement: Extract<Lancement, { mode: 'solo' }>; reprise?: Reprise<EtatSeanceSolo> }
@@ -55,7 +55,7 @@ type Vue =
   // Le mini-bloc d'une séance en groupe. Après le groupe, on garde les blocs notés et les minutes du groupe.
   | { nom: 'mini_bloc'; lancement: Extract<Lancement, { mode: 'groupe' }>; temps: 'avant' | 'apres'; blocs?: BlocGrimpe[]; minutesGroupe?: number; reprise?: Reprise<EtatSeanceSolo> }
   | { nom: 'seance_en_bref'; lancement: Extract<Lancement, { mode: 'en_bref' }>; fiches: Record<string, FicheVerif>; exercicesPerso: ExercicePerso[]; reprise?: Reprise<EtatSeanceEnBref> }
-  | { nom: 'questions'; brouillon: Brouillon; douleurInitiale?: boolean }
+  | { nom: 'questions'; brouillon: Brouillon }
   | { nom: 'mises_en_garde'; puisDebrief?: string; premierLancement?: boolean }
   | { nom: 'debrief'; seanceId: string; relecture?: boolean }
   | { nom: 'compte' }
@@ -64,12 +64,12 @@ type Vue =
 
 // Ce que `garder` reçoit : la séance en cours sans ses champs communs (posés par `garder`).
 type CorpsSeance = SeanceEnCours extends infer S
-  ? S extends SeanceEnCours ? Omit<S, 'versionFormat' | 'commenceeLeMs' | 'dernierGesteLeMs' | 'douleurSignalee'> : never
+  ? S extends SeanceEnCours ? Omit<S, 'versionFormat' | 'commenceeLeMs' | 'dernierGesteLeMs'> : never
   : never
 
 // La vue d'une séance gardée. Les fiches et exercices perso d'une séance en bref sont relus, comme au lancement.
 async function vueDepuisSeanceGardee(s: SeanceEnCours): Promise<Vue> {
-  const base = { douleurInitiale: s.douleurSignalee, repriseAnnoncee: true }
+  const base = { repriseAnnoncee: true }
   switch (s.vue) {
     case 'seance_solo': return { nom: 'seance_solo', lancement: s.lancement, reprise: { ...base, etatInitial: s.etat } }
     case 'seance_libre': return { nom: 'seance_libre', lancement: s.lancement, reprise: { ...base, etatInitial: s.etat } }
@@ -87,7 +87,7 @@ async function vueDepuisSeanceGardee(s: SeanceEnCours): Promise<Vue> {
         reprise: { ...base, etatInitial: s.etat },
       }
     }
-    case 'questions': return { nom: 'questions', brouillon: s.brouillon, ...(s.douleurInitiale !== undefined ? { douleurInitiale: s.douleurInitiale } : {}) }
+    case 'questions': return { nom: 'questions', brouillon: s.brouillon }
   }
 }
 
@@ -128,10 +128,10 @@ export default function App() {
   // Lancer une séance alors qu'une autre n'est pas terminée demande confirmation (R-5).
   const [demandeEnAttente, setDemandeEnAttente] = useState<DemandeLancement | null>(null)
   // Une écriture qui échoue ne dérange jamais la séance : le prochain changement réessaie.
-  const garder = useCallback((douleurSignalee: boolean, corps: CorpsSeance) => {
+  const garder = useCallback((corps: CorpsSeance) => {
     const maintenant = Date.now()
     commencee.current ??= maintenant
-    const s = { versionFormat: 1, commenceeLeMs: commencee.current, dernierGesteLeMs: maintenant, douleurSignalee, ...corps } as SeanceEnCours
+    const s = { versionFormat: 1, commenceeLeMs: commencee.current, dernierGesteLeMs: maintenant, ...corps } as SeanceEnCours
     dernier.current = s
     void garderSeanceEnCours(s).catch(() => {})
   }, [])
@@ -250,7 +250,7 @@ export default function App() {
   )
   // Les trois questions : la séance finie est gardée aussi (les réponses, non).
   useEffect(() => {
-    if (vue.nom === 'questions') garder(vue.douleurInitiale ?? false, { vue: 'questions', brouillon: vue.brouillon, ...(vue.douleurInitiale !== undefined ? { douleurInitiale: vue.douleurInitiale } : {}) })
+    if (vue.nom === 'questions') garder({ vue: 'questions', brouillon: vue.brouillon })
   }, [vue, garder])
 
   // Le retour du système ne quitte jamais une séance sans confirmation (RU-09).
@@ -303,12 +303,11 @@ export default function App() {
           seance={lancement.seance}
           rappelBloc={rappelBlocPour(lancement)}
           {...vue.reprise}
-          onChangement={(etat, douleurSignalee) => garder(douleurSignalee, { vue: 'seance_solo', lancement, etat })}
+          onChangement={(etat) => garder({ vue: 'seance_solo', lancement, etat })}
           onQuitter={quitter}
-          onTerminer={(statuts, dureeMin, douleur) =>
+          onTerminer={(statuts, dureeMin) =>
             setVue({
               nom: 'questions',
-              douleurInitiale: douleur,
               brouillon: brouillonSolo(lancement, statuts, dureeMin, profil.salleHabituelleId),
             })
           }
@@ -328,12 +327,11 @@ export default function App() {
           seul
           echauffement={lancement.echauffement}
           {...vue.reprise}
-          onChangement={(etat, douleurSignalee) => garder(douleurSignalee, { vue: 'seance_libre', lancement, etat })}
+          onChangement={(etat) => garder({ vue: 'seance_libre', lancement, etat })}
           onQuitter={quitter}
-          onTerminer={(blocs, dureeMin, douleur, echauffement = 'a_faire') =>
+          onTerminer={(blocs, dureeMin, echauffement = 'a_faire') =>
             setVue({
               nom: 'questions',
-              douleurInitiale: douleur,
               brouillon: brouillonLibre(lancement, blocs, echauffement, dureeMin, profil.salleHabituelleId),
             })
           }
@@ -354,12 +352,11 @@ export default function App() {
           exercicesPerso={exercicesPerso}
           rappelBloc={rappelBlocPour(lancement)}
           {...vue.reprise}
-          onChangement={(etat, douleurSignalee) => garder(douleurSignalee, { vue: 'seance_en_bref', lancement, etat })}
+          onChangement={(etat) => garder({ vue: 'seance_en_bref', lancement, etat })}
           onQuitter={quitter}
-          onTerminer={(etapes, dureeMin, douleur) =>
+          onTerminer={(etapes, dureeMin) =>
             setVue({
               nom: 'questions',
-              douleurInitiale: douleur,
               brouillon: brouillonEnBref(lancement, etapes, dureeMin, profil.salleHabituelleId),
             })
           }
@@ -379,20 +376,19 @@ export default function App() {
           rappelBloc={mini.rappelBloc}
           libelleTerminer={temps === 'avant' ? 'Passer au groupe' : 'Terminer la séance'}
           {...vue.reprise}
-          onChangement={(etat, douleurSignalee) => garder(douleurSignalee, {
+          onChangement={(etat) => garder({
             vue: 'mini_bloc', lancement, temps, etat,
             ...(blocs ? { blocs } : {}), ...(minutesGroupe !== undefined ? { minutesGroupe } : {}),
           })}
           onQuitter={quitter}
-          onTerminer={(statuts, minutes, douleur) => {
-            if (temps === 'avant' && !douleur) {
+          onTerminer={(statuts, minutes) => {
+            if (temps === 'avant') {
               setVue({ nom: 'seance_groupe', lancement, miniAvant: { statuts, minutes } })
               return
             }
-            // Après le groupe, ou « Stop » avant : on passe aux trois questions avec ce qui a été fait.
+            // Après le groupe : on passe aux trois questions avec ce qui a été fait.
             setVue({
               nom: 'questions',
-              douleurInitiale: douleur,
               brouillon: brouillonGroupe(lancement, blocs ?? [], minutes + (minutesGroupe ?? 0), profil.salleHabituelleId, statuts),
             })
           }}
@@ -411,19 +407,18 @@ export default function App() {
           salle={salle}
           rappelBloc={rappelBlocPour(lancement)}
           {...vue.reprise}
-          onChangement={(etat, douleurSignalee) => garder(douleurSignalee, {
+          onChangement={(etat) => garder({
             vue: 'seance_groupe', lancement, etat, ...(miniAvant ? { miniAvant } : {}),
           })}
           onQuitter={quitter}
-          onTerminer={(blocs, dureeMin, douleur) => {
-            // Mini-bloc après le groupe : il suit, sauf si « Stop » (étapes non jouées : à faire).
-            if (lancement.miniBloc?.moment === 'apres' && !douleur) {
+          onTerminer={(blocs, dureeMin) => {
+            // Mini-bloc après le groupe : il suit.
+            if (lancement.miniBloc?.moment === 'apres') {
               setVue({ nom: 'mini_bloc', lancement, temps: 'apres', blocs, minutesGroupe: dureeMin })
               return
             }
             setVue({
               nom: 'questions',
-              douleurInitiale: douleur,
               brouillon: brouillonGroupe(
                 lancement, blocs, dureeMin + (miniAvant?.minutes ?? 0), profil.salleHabituelleId, miniAvant?.statuts,
               ),
@@ -442,7 +437,6 @@ export default function App() {
         <Questions
           contexte={`${brouillon.nom} · ${brouillon.mode === 'groupe' ? 'en groupe' : 'seul'}`}
           erreur={erreurEnregistrement}
-          douleurInitiale={vue.douleurInitiale}
           onValider={async (reponses) => {
             let seanceId: string
             try {
@@ -500,7 +494,7 @@ export default function App() {
   const terminerSeanceGardee = () => {
     if (!seanceAProposer) return
     commencee.current = seanceAProposer.commenceeLeMs
-    setVue({ nom: 'questions', douleurInitiale: seanceAProposer.douleurSignalee, brouillon: brouillonDeSeanceEnCours(seanceAProposer, profil.salleHabituelleId) })
+    setVue({ nom: 'questions', brouillon: brouillonDeSeanceEnCours(seanceAProposer, profil.salleHabituelleId) })
     setSeanceAProposer(null)
   }
   const reprendreSeanceGardee = () => {

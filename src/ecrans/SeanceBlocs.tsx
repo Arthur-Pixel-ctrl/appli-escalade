@@ -2,7 +2,6 @@ import { useEffect, useState } from 'react'
 import { useRepos } from '../chrono/useRepos.ts'
 import { RappelSecuriteBloc } from '../composants/RappelSecuriteBloc.tsx'
 import { Confirmation } from '../composants/Confirmation.tsx'
-import { MisesEnGarde } from './MisesEnGarde.tsx'
 import { SaisieBlocs } from './SaisieBlocs.tsx'
 import { AnnonceReprise } from './SeanceSolo.tsx'
 import { useSignalerChangement } from './useSignalerChangement.ts'
@@ -20,29 +19,26 @@ interface Props {
   seul?: boolean
   /** Séance libre seul : l'échauffement à faire d'abord. */
   echauffement?: Extract<EtapeSeance, { forme: 'liste' }>
-  // douleur = true quand la séance se termine après « Stop, ça fait mal ».
-  onTerminer: (blocs: BlocGrimpe[], dureeMin: number, douleur?: boolean, echauffement?: StatutEtape) => void
+  onTerminer: (blocs: BlocGrimpe[], dureeMin: number, echauffement?: StatutEtape) => void
   onQuitter: () => void
   // Séance de bloc limite : le rappel de sécurité du bloc s'affiche avant l'objectif (absent = rien).
   rappelBloc?: boolean
   // Reprise d'une séance gardée (H10) : voir SeanceSolo.
   etatInitial?: EtatSeanceGroupe
-  onChangement?: (etat: EtatSeanceGroupe, douleurSignalee: boolean) => void
-  douleurInitiale?: boolean
+  onChangement?: (etat: EtatSeanceGroupe) => void
   repriseAnnoncee?: boolean
 }
 
 // Une séance où l'on note ses blocs : libre, seul ou en groupe, ou en groupe avec les objectifs du plan (un à la fois).
 // On peut noter au fil de l'eau ou tout à la fin.
 export function SeanceBlocs({
-  seance, salle, seul = false, echauffement, onTerminer, onQuitter, rappelBloc, etatInitial, onChangement, douleurInitiale = false, repriseAnnoncee,
+  seance, salle, seul = false, echauffement, onTerminer, onQuitter, rappelBloc, etatInitial, onChangement, repriseAnnoncee,
 }: Props) {
   const [etat, setEtat] = useState(() => etatInitial ?? demarrerSeanceGroupe(Date.now()))
   const { blocs, position } = etat // position = objectif affiché
   const [maintenant, setMaintenant] = useState(() => Date.now())
   const repos = useRepos(seance.reposConseilleS)
-  const [gardeOuverte, setGardeOuverte] = useState(douleurInitiale)
-  useSignalerChangement(onChangement, etat, gardeOuverte)
+  useSignalerChangement(onChangement, etat)
   const [confirmeVide, setConfirmeVide] = useState(false)
 
   useEffect(() => {
@@ -63,13 +59,8 @@ export function SeanceBlocs({
   }
 
   // Terminer sans aucun bloc noté : on demande confirmation (spécification T-09).
-  const finir = (douleur?: boolean) => onTerminer(blocs, minutes, douleur, echauffement && (etat.echauffement ?? 'a_faire'))
+  const finir = () => onTerminer(blocs, minutes, echauffement && (etat.echauffement ?? 'a_faire'))
   const terminer = () => (blocs.length === 0 ? setConfirmeVide(true) : finir())
-
-  // Les mises en garde passent par-dessus : tout l'état de la séance est ici, rien n'est perdu.
-  if (gardeOuverte) {
-    return <MisesEnGarde apresDouleur onFermer={() => setGardeOuverte(false)} onTerminer={() => finir(true)} />
-  }
 
   return (
     <main className="ecran serre">
@@ -150,10 +141,6 @@ export function SeanceBlocs({
           {echauffementAFaire ? 'Terminer la séance' : <strong>Terminer la séance</strong>}
         </button>
       </div>
-      {/* (H22, H29) « Stop » discret, au pied de l'écran, pendant l'effort : pas pendant l'échauffement (H19), sauf si on grimpe déjà. */}
-      {(!echauffementAFaire || blocs.length > 0) && (
-        <button className="bouton-second stop-discret" onClick={() => setGardeOuverte(true)}>Stop, ça fait mal</button>
-      )}
 
       <Confirmation
         ouverte={confirmeVide}

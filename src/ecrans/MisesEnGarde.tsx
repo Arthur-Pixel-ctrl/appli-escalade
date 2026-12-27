@@ -3,16 +3,12 @@ import { Avertissement } from '../composants/Avertissement.tsx'
 import { CONDUITE_REDUCTION, SIGNES_ARRET, SIGNES_REDUCTION } from '../donnees/douleurs.ts'
 
 // Mises en garde : les douleurs à repérer. Page de référence, consultable à tout moment
-// depuis le profil, et affichée quand on appuie sur « Stop, ça fait mal ».
+// depuis le profil, et affichée à la fin d'une séance quand on répond « oui » à la question de la douleur.
 // Les listes de signes sont dans `donnees/douleurs.ts` (une seule source). Ce n'est pas un avis médical.
 
-// `onTerminer` (facultatif) ajoute « Terminer et enregistrer » : utilisé quand les mises en garde
-// s'ouvrent par-dessus une séance en cours, pour finir la séance avec la douleur déjà signalée.
-export function MisesEnGarde({ onFermer, apresDouleur = false, libelleFermer, onTerminer }: {
+export function MisesEnGarde({ onFermer, libelleFermer = 'Fermer' }: {
   onFermer: () => void
-  apresDouleur?: boolean
   libelleFermer?: string
-  onTerminer?: () => void
 }) {
   // Le titre prend le focus à l'ouverture : le lecteur d'écran annonce le nouvel écran.
   const titre = useRef<HTMLHeadingElement>(null)
@@ -21,7 +17,7 @@ export function MisesEnGarde({ onFermer, apresDouleur = false, libelleFermer, on
     <main className="ecran">
       <div className="pile">
         <p className="surtitre">Les douleurs à repérer</p>
-        <h1 ref={titre} tabIndex={-1} className="titre moyen">{apresDouleur ? 'Tu as bien fait d’arrêter' : 'Mises en garde'}</h1>
+        <h1 ref={titre} tabIndex={-1} className="titre moyen">Mises en garde</h1>
         <p className="texte-2">Ces repères aident à décider quoi faire. Ils ne remplacent pas l’avis d’un professionnel de santé.</p>
       </div>
 
@@ -41,11 +37,7 @@ export function MisesEnGarde({ onFermer, apresDouleur = false, libelleFermer, on
         <p className="texte-3">{CONDUITE_REDUCTION}</p>
       </section>
 
-      {/* Pendant une séance, le conseil est d'arrêter : terminer passe avant revenir. */}
-      {onTerminer && <button className="bouton principal centre" onClick={onTerminer}><strong>Terminer et enregistrer</strong></button>}
-      <button className={onTerminer ? 'bouton-second' : 'bouton principal centre'} onClick={onFermer}>
-        {libelleFermer ?? (apresDouleur ? 'Revenir à la séance' : 'Fermer')}
-      </button>
+      <button className="bouton principal centre" onClick={onFermer}>{libelleFermer}</button>
     </main>
   )
 }

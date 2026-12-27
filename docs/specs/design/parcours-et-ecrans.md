@@ -109,9 +109,9 @@ reste dans « Sur mesure ». Le parcours :
 1. **U-01 Aujourd’hui** affiche la séance du jour, sa fiche et les deux boutons « Je grimpe seul » et « Je grimpe en
    groupe » (le mode habituel est l’action principale). Depuis le Plan, « Faire cette séance maintenant » passe par
    « Avant de commencer » quand un contrôle du jour est à lire (`organisation-par-usage.md` § 7.7).
-2. **T-08 Séance solo**, **T-09 Séance en groupe** ou **T-16 Séance en bref** ; **T-10 Chrono** au besoin ; « Stop, ça
-   fait mal » mène aux mises en garde (T-15).
-3. **T-11 Trois questions** puis **T-12 Débrief**. La séance réalisée est rattachée à la séance prévue ; elle part au
+2. **T-08 Séance solo**, **T-09 Séance en groupe** ou **T-16 Séance en bref** ; **T-10 Chrono** au besoin. Aucun bouton de
+   douleur pendant la séance (H35).
+3. **T-11 Trois questions** (la douleur se déclare ici ; « oui » ouvre les mises en garde, T-15) puis **T-12 Débrief**. La séance réalisée est rattachée à la séance prévue ; elle part au
    compte au retour du réseau.
 4. Si l’app se ferme pendant la séance, elle se reprend (`organisation-par-usage.md` § 9.1).
 
@@ -229,7 +229,7 @@ après une action). Ce qui n’est décrit qu’ici (C-05) :
 - **But** : dérouler les étapes, une à la fois.
 - **Contenu** : séance prise dans le plan ; fiche ouverte pour l’étape en cours avec bord résine, repères carrés, jauge
   d’étapes encre, résine et hachures ; lien « Voir la fiche » sur chaque étape (ouvre la fiche de l’exercice en
-  lecture) ; référence « livre, page » pour un exercice personnel ; « Stop, ça fait mal » collé en haut (64 px) ; avant
+  lecture) ; référence « livre, page » pour un exercice personnel ; avant
   une séance de bloc limite, le rappel de sécurité du bloc en tête (fiche `technique-rappel-securite-bloc`, décision F2,
   point 11).
 - **Actions** : « Passer l’étape » et « Terminer la séance » en boutons seconds ; « Terminer la séance » devient
@@ -245,7 +245,7 @@ après une action). Ce qui n’est décrit qu’ici (C-05) :
 - **But** : noter les blocs et suivre les objectifs du jour.
 - **Contenu** : objectifs pris dans la version groupe de la séance prévue ; « Tes blocs » : la carte des blocs et sa
   fenêtre, comme en séance libre (`refonte-frise.md` § 3, « L’écran d’une séance libre ») ; « Terminer la séance », puis
-  confirmation si aucun bloc n’est noté. « Stop, ça fait mal » au pied de l’écran ; avant une séance de bloc limite, le
+  confirmation si aucun bloc n’est noté. Avant une séance de bloc limite, le
   rappel de sécurité du bloc en tête, comme en solo.
 - **Mini-bloc** : quand la version groupe en a un, il se joue comme une séance guidée (T-08) avant le groupe (« Passer
   au groupe ») ou après ; on peut le passer ; ses étapes apparaissent dans le débrief.
@@ -255,7 +255,7 @@ après une action). Ce qui n’est décrit qu’ici (C-05) :
 - **But** : suivre l’effort sans lire, à deux mètres.
 - **Contenu** : trois fonds (préparation encre, effort craie, repos résine) ; `theme-color` de la barre du navigateur à
   la couleur du moment (préparation, effort, repos) ; chiffres posés dans des cases de largeur fixe ; jauge des séries
-  en haut ; « Stop, ça fait mal » en bouton d’arrêt brique (76 px), toujours au même endroit ; pause : rubalise ambre en
+  en haut ; pause : rubalise ambre en
   haut, mot « En pause », « Reprendre » principal, « Quitter l’exercice » discret.
 - **Écran « prêt »** (avant démarrage) : fond magnésie, titre de l’exercice, détail, réglages en chasse fixe
   (« 9 échelles · 3-6-9 s · créneau 45 s »), action principale « Démarrer » (72 px).
@@ -310,7 +310,7 @@ replis, textes de l’entraîneur virtuel et du compte). Contenu des sections : 
 
 ### T-15 Mises en garde
 - Deux listes : signaux d’arrêt (rubalise brique, « Arrête la séance et consulte ») et avertissements (rubalise ambre,
-  « Allège pendant 1 à 2 semaines »). Ouvertes par « Stop, ça fait mal », par « Voir les mises en garde » et depuis
+  « Allège pendant 1 à 2 semaines »). Ouvertes après un « oui » à la question de la douleur (T-11), par « Voir les mises en garde » et depuis
   Profil.
 
 ### T-16 Séance en bref (niveaux simple et grandes lignes)
@@ -324,8 +324,7 @@ replis, textes de l’entraîneur virtuel et du compte). Contenu des sections : 
   de plus en plus dur, avant tout effort maximal. » ; « Entre deux efforts maximaux : 3 à 5 min de repos. » ; « Arrête
   l’effort maximal quand deux essais de suite sont nettement moins bons que le meilleur. » ; avant une séance de bloc
   limite, le rappel de sécurité du bloc, comme en T-08 et T-09.
-- **Arrêt** : « Stop, ça fait mal » collé en haut (64 px), au même endroit que dans T-08 et T-09, vers les mises en
-  garde (T-15). Le signal d’arrêt d’une douleur déclarée se lit en haut d’Aujourd’hui, avant de lancer.
+- **Douleur** : elle se déclare aux trois questions de fin (H35). Le signal d’arrêt d’une douleur déclarée se lit en haut d’Aujourd’hui, avant de lancer.
 - **Action principale** : « Terminer la séance » (la seule en résine) → T-11 Trois questions → T-12 Débrief.
 - **Autres actions** : « Quitter » (fenêtre de confirmation, comme T-08).
 - **Durée enregistrée** : le temps du chrono libre ; s’il n’a jamais été démarré, le temps depuis l’ouverture de
@@ -747,7 +746,7 @@ L’affichage est commun :
 |---|---|---|---|
 | **Information** | Ligne avec icône « i » encre | Fiche, séance | « La version groupe n’est pas encore remplie. » |
 | **Avertissement** | Rubalise ambre, `role="status"` | Semaine, séance, étape, élément de l’entraîneur | Titre : « Deux séances dures à moins de 48 h. » Phrase. « Pourquoi ? ». Correction en un clic. « Je garde ce choix ». |
-| **Arrêt** | Rubalise brique, `role="alert"` | Aujourd’hui, « Avant de commencer », semaine, page et fiche de séance, débrief, chrono (après « Stop »), fiche d’exercice | « Douleur déclarée : coude. » Phrase. « Voir les mises en garde ». |
+| **Arrêt** | Rubalise brique, `role="alert"` | Aujourd’hui, « Avant de commencer », semaine, page et fiche de séance, débrief, fiche d’exercice | « Douleur déclarée : coude. » Phrase. « Voir les mises en garde ». |
 
 Règles d’affichage :
 - jamais de case à cocher « J’accepte », jamais de bouton désactivé à cause d’un avertissement ;

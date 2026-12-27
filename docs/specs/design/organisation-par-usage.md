@@ -17,7 +17,7 @@ document précise ; la page Plan, sa frise et ses fenêtres sont décrites dans 
 - **La largeur ne décide que de la mise en page** : sous 1 024 px, une colonne, des replis, des pages et des feuilles ;
   au-dessus, plusieurs colonnes, des fiches éditables et des panneaux. La barre est en bas sous 600 px, en haut au-dessus.
 - **Moins à la fois sur téléphone** (H2) : l’essentiel et l’action principale d’abord ; le reste replié, avec ses
-  nombres. Les conseils du moteur tiennent dans une ligne « À savoir » ; « Stop, ça fait mal » n’est jamais replié (RU-04).
+  nombres. Les conseils du moteur tiennent dans une ligne « À savoir » (RU-04).
 - **Écrans propres à cette organisation** : U-01 page Plan, U-02 renseigner une séance, U-03 page de séance du
   plan, U-04 deux chemins pour préparer un cycle, U-05 ajouter un exercice.
 - **Une séance interrompue se reprend** là où elle en était si l’app se ferme (H10, § 9.1).
@@ -35,7 +35,7 @@ l’iPad et l’ordinateur.
 
 | Intention | La question qu’on se pose | Ce qu’on y fait | Écrans |
 |---|---|---|---|
-| **Faire** | « Qu’est-ce que je fais maintenant ? » | Suivre sa séance : chrono, repos, étapes, blocs notés, « Stop, ça fait mal », trois questions, débrief | T-08, T-09, T-10, T-16, T-11, T-12 |
+| **Faire** | « Qu’est-ce que je fais maintenant ? » | Suivre sa séance : chrono, repos, étapes, blocs notés, trois questions, débrief | T-08, T-09, T-10, T-16, T-11, T-12 |
 | **Suivre** | « Où j’en suis ? » | Renseigner ses séances : pendant (c’est Faire), après coup ou chez soi (U-02) ; voir sa progression | U-02, Progression (§ 8.1), T-12 |
 | **Préparer** | « Qu’est-ce que je vais faire ? » | Construire son plan **avec l’entraîneur** (« Proposer un plan » ; l’entraîneur virtuel en phase 5) ou **sur mesure** (banque, exercices perso, phases) ; importer un plan en fichier (prévu, phase 5) | U-04, O-13, O-03, O-04, O-05, U-03, U-05, O-06, O-07, O-08, O-09, O-10 (phase 5) |
 
@@ -87,7 +87,7 @@ visible sans défiler, barre comprise.
 | **RU-01** | **Une action principale** (résine) par écran, au plus. Elle est dans le flux, juste après ce qu’elle concerne (la fiche de la séance du jour, le résumé de la semaine, le titre d’une liste longue), **à la même place relative à toutes les largeurs**. Sur un écran de séance ou un formulaire, elle est à la fin. Jamais dans la barre, jamais collée en bas de l’écran par-dessus le contenu. | Protocole § 2.1, compte `principales` : 0 ou 1, à 390 et à 1280. | `DESIGN.md` § 9 ; `parcours-et-ecrans.md` principe 2 |
 | **RU-02** | **Cibles de 48 × 48 px** au moins, **64 px** pour les actions de séance, **8 px** au moins entre deux cibles voisines. Deux exceptions : la frise du plan (H25 : cases, numéros de semaine et phases, 22 px de large au moins), parce que des boutons de 48 px font la même chose : la carte de la prochaine séance, « Séance précédente » et « Séance suivante » dans la fenêtre, les flèches des fenêtres de semaine et de phase, les phases dans la fenêtre du cycle, les jours de « Déplacer » ; un bouton en ligne dans une phrase (`bouton-en-ligne`, par exemple « Compléter mon profil »), 24 px de haut au moins. | Protocole § 2.1, liste `ciblesTropPetites` vide à 390. | Google : 48 × 48 dp et 8 dp d’écart ; Apple : 44 × 44 pt ; WCAG 2.2, critère 2.5.8 (24 px ; exceptions d’un contrôle équivalent et d’une cible dans une phrase) |
 | **RU-03** | **Divulgation progressive** sous 1 024 px : au plus **5 blocs** dans le premier écran ; au plus **7 replis** par écran. Un bloc = un enfant direct du contenu : en-tête, fiche, groupe de boutons, ligne ; sur Plan, l’en-tête, la frise et sa légende forment **un seul bloc**, comme « ← {origine} », la mention et le titre d’une page. Un repli a un libellé qui dit ce qu’il montre (« Réglages du cycle », « Voir les 5 autres étapes »). **Un seul niveau** : pas de repli dans un repli ; le « Pourquoi ? » d’un avertissement est le seul second niveau admis. À 1 024 px et plus, les replis sont des sections ouvertes, sans bouton. **Formulaire** (U-02 temps 1, O-13, O-08, « Mon profil » ouvert) : la limite de 5 blocs ne s’applique pas ; les champs restent dans l’ordre, chacun avec son libellé, le facultatif replié (RU-11), l’action principale à la fin, sous le pli s’il le faut (RU-01) ; le premier écran montre le titre et le premier champ. Pourquoi : un formulaire coupé en écrans pour tenir la règle serait plus long à remplir, pas plus lisible. **Exception (H18, 13/12)** : « Nouveau cycle » (O-13) est un parcours en écrans successifs, une question par écran, parce que chaque réponse y est déjà proposée : on confirme plus qu'on ne remplit. **Un réglage déjà choisi** (fenêtre du cycle, récapitulatif de O-13) se lit comme une information, « Changer » à côté ; ses choix s'ouvrent dessous. Ce n'est pas un repli au sens de cette règle : il peut se trouver dans un repli. | À 390 : compter les blocs du premier écran ; protocole § 2.1, compte `replis`. | Apple, *Disclosure controls* (l’essentiel visible, libellé descriptif) ; Nielsen Norman Group, *Progressive disclosure* (deux niveaux au plus, déclencheur dont on devine l’effet) |
-| **RU-04** | **Jamais replié, jamais caché** : « Stop, ça fait mal » **pendant l’effort** (H19, H22, H29 : sur le chrono, les étapes d’essais ou de chrono, une séance en bref démarrée, la séance libre, la séance en groupe ; pas dans « Mes tests », H34 ; un bouton second brique de 64 px, collé au pied de l’écran, le même partout ; pas pendant une étape en liste comme l’échauffement, où la douleur se signale aux trois questions) ; dans Profil, la liste des douleurs déclarées ouvertes ; le statut d’une séance (faite, sautée, pas faite, remplacée) ; « Brouillon » sur un cycle non validé ; les rappels de sécurité d’une séance (« À respecter », rappel du bloc) ; le coût estimé avant une demande à l’entraîneur avec une clé ; toute phrase qui dit qu’une donnée n’est pas enregistrée ou pas envoyée ; les questions de sécurité d’un exercice perso. **Les conseils du moteur, signaux d’arrêt compris, sont dans une seule ligne fermée, « À savoir · {n} points »**, sur la page d’une séance et chez l’entraîneur (H28) : signaux d’arrêt en premier, sans doublon, sans code interne. Aucun panneau, aucun compte, aucun repère rouge sur la frise ni avant de commencer. Les surfaces rouges ne restent que dans « Mises en garde », la déclaration d’une douleur et les erreurs. | À 390, avec une douleur déclarée : aucune surface rouge hors de ces endroits ; « Stop » visible sans défiler pendant l’effort. | Arthur, 26/12 (H28) : ces panneaux « ne font que prendre de la place » |
+| **RU-04** | **Jamais replié, jamais caché** : dans Profil, la liste des douleurs déclarées ouvertes ; le statut d’une séance (faite, sautée, pas faite, remplacée) ; « Brouillon » sur un cycle non validé ; les rappels de sécurité d’une séance (« À respecter », rappel du bloc) ; le coût estimé avant une demande à l’entraîneur avec une clé ; toute phrase qui dit qu’une donnée n’est pas enregistrée ou pas envoyée ; les questions de sécurité d’un exercice perso. **Les conseils du moteur, signaux d’arrêt compris, sont dans une seule ligne fermée, « À savoir · {n} points »**, sur la page d’une séance et chez l’entraîneur (H28) : signaux d’arrêt en premier, sans doublon, sans code interne. Aucun panneau, aucun compte, aucun repère rouge sur la frise ni avant de commencer. Les surfaces rouges ne restent que dans « Mises en garde », la déclaration d’une douleur et les erreurs. | À 390, avec une douleur déclarée : aucune surface rouge hors de ces endroits; aucun bouton « Stop, ça fait mal » (H35). | Arthur, 26/12 (H28) : ces panneaux « ne font que prendre de la place » |
 | **RU-05** | **Un repli ne cache pas de compte** : fermé, il montre les nombres utiles (« 3 avertissements », « 5 autres étapes · 45 min », « 2 objectifs »). Un avertissement résumé reste compté partout. | À 390 : chaque repli fermé a un résumé chiffré quand son contenu se compte. | `parcours-et-ecrans.md` § 4 |
 | **RU-06** | **Rien ne dépend du survol ni du glisser.** Le plan n’a plus de glisser-déposer (26/12) : « Déplacer » et « Copier » se font en touchant un jour de la frise, à toutes les largeurs ; dans une séance, « Monter », « Descendre ». Chaque infobulle a son équivalent visible au toucher. Sur large au doigt (iPad en paysage), la page défile même quand le doigt part d’une fiche ou d’une étiquette. | Chaque parcours du plan au toucher seul à 390, puis au clavier seul à 1280. | Vercel, *Touch & Interaction* (gestes doublés d’un toucher et du clavier) ; Apple, *Accessibility* |
 | **RU-07** | **Même app à toutes les largeurs** : mêmes fonctions, mêmes libellés, même ordre des blocs. Seuls changent la disposition, la densité et la forme d’un conteneur. Une seule exception admise : sur large, le sommaire du Profil. | Pour chaque écran : lister les actions à 390 et à 1280 ; les deux listes sont identiques, aux exceptions près. | H1 ; Android, *Window size classes* (choisir la mise en page par la largeur, jamais par le type d’appareil) ; Apple, *Tab bars* (mêmes onglets d’une taille à l’autre) |
@@ -287,7 +287,7 @@ O-xx restent valables comme références de contenu (`parcours-et-ecrans.md`).
 | **T-05** Profil au premier lancement | avant Plan | 3 pages courtes | idem | une page | — | Aucun champ de plus (H2) |
 | **T-06** Aujourd’hui | Plan | — | — | — | — | N’existe plus : la séance du jour est sur la page Plan (U-01) |
 | **T-07** Programme | Plan | — | — | — | — | N’existe plus : c’est U-01 et la page de séance U-03 |
-| **T-08, T-09, T-10, T-16** Séances | Faire | colonne de 480 px | colonne de 480 px centrée | tout ; « Stop, ça fait mal » au pied de l’écran pendant l’effort | — | Reprise après fermeture : § 9.1 |
+| **T-08, T-09, T-10, T-16** Séances | Faire | colonne de 480 px | colonne de 480 px centrée | tout | — | Reprise après fermeture : § 9.1 |
 | **T-11** Trois questions | Faire (fin) ; U-02 | prend la date de la séance pour une douleur précisée ; à partir de 600 px, colonne de 720 px et effort sur une ligne de 10 | titre et effort sur toute la largeur, peau et douleur côte à côte, « Enregistrer et voir le débrief » centré dessous (13/12) | les 3 questions | — | Réutilisé par U-02 |
 | **T-12** Débrief | Faire ; Progression | une séance sans étapes ni blocs n’affiche jamais « 0/0 » ; « Enregistrée sur cet appareil » ; à partir de 600 px, colonne de 720 px | deux colonnes (13/12) : la séance à gauche (chiffres clés, objectifs, étapes, blocs), « Ta semaine », « La suite » et « Terminer » à droite, qui reste à l’écran | chiffres clés, signal de douleur | — | — |
 | **T-13** Bilans | Progression | § 8.1 | § 8.1 | titre, résumé de la semaine, « Renseigner une séance », 4 dernières semaines | semaines plus anciennes (« Voir les {n} semaines précédentes ») | = Progression, avec O-11 |
@@ -422,7 +422,7 @@ ouvre la fiche O-07, dont « Ajouter au plan » fait la même chose. « Remplace
   trois bilans au plus (celui d’avant, celui en cours, le prochain) ; action principale « Continuer : {test} », puis
   « Terminer mon bilan » quand tout est fait ou passé. Une case ouvre la fenêtre du test, un mois ouvre le résumé du bilan,
   d’où l’on termine. Le résultat d’avant est proposé, jamais écrit d’office ; un résultat noté se corrige ou s’efface
-  (« Annuler » le remet). Pas de « Stop, ça fait mal » ici (H34). Ensuite, « Tests hors bilan » :
+  (« Annuler » le remet). Pas de « Stop, ça fait mal » (H34, H35). Ensuite, « Tests hors bilan » :
   jamais un test d’effort maximal, qui compte comme une séance dure. À partir de 1 024 px, cette liste passe à droite.
 - **Toucher la carte** ouvre une fenêtre : un type (sa phrase, ses exercices), une durée, ou un exercice.
 - **Fiche d’exercice** : le panneau O-07, plein écran sous 1 024 px depuis une séance. Depuis la carte, une feuille du bas (la
@@ -545,15 +545,15 @@ Prévu, phase 6 : les courbes, les tests repères et la comparaison des phases (
 ## 9. Faire
 
 Le déroulé est celui de `parcours-et-ecrans.md` (T-08 à T-12, T-16 : moteur, chrono, séance solo, en groupe, en bref,
-mini-bloc, trois questions, débrief, « Stop, ça fait mal », rappel du bloc). La séance **se lance à toutes les
+mini-bloc, trois questions, débrief, rappel du bloc). La séance **se lance à toutes les
 largeurs**, depuis Plan (séance du jour, séance libre, « Faire cette séance maintenant »).
 Depuis le Plan, elle passe par « Avant de commencer » quand un contrôle du jour est à lire (§ 7.7) : les contrôles du
 jour sont vus avant l’effort, quel que soit le chemin, sans jamais empêcher de lancer.
 
 Sur large, l’écran de séance garde sa colonne de 480 px, son fond de phase couvre toute la fenêtre, et la barre du haut
 disparaît pendant la séance, comme la barre du bas sur téléphone. Le retour du système pendant une séance ouvre « Quitter
-la séance ? » (RU-09). « Stop, ça fait mal » fait **64 px** de haut, aussi quand il est collé en haut des séances solo, en
-groupe et en bref (RU-02 : 64 px pour les actions de séance) ; dans le chrono, 76 px.
+la séance ? » (RU-09). Aucun bouton de douleur pendant la séance : elle se
+déclare aux trois questions de fin, et « oui » ouvre « Mises en garde » avant le débrief (H35).
 
 ### 9.1 Reprendre une séance interrompue (H10)
 
@@ -576,8 +576,7 @@ reprendre » rouvre la séance comme en R-1 ; « L’abandonner » demande confi
 rouvre les trois questions (réponses à redonner : elles ne sont pas gardées) ; R-2 propose « Terminer et l’enregistrer »
 (mêmes trois questions) et « L’abandonner », pas « La reprendre ».
 
-**R-4. « Stop, ça fait mal » avait été touché** (mises en garde ouvertes par-dessus la séance) : la reprise rouvre **les
-mises en garde après douleur**, pas la séance. Un signal de douleur n’est jamais perdu par une fermeture.
+**R-4.** Retirée avec le bouton « Stop, ça fait mal » (H35).
 
 **R-5. Lancer une autre séance alors qu’une séance n’est pas terminée** (cas R-2), depuis Plan :
 confirmation « Une séance n’est pas terminée » · « {nom}, commencée {quand}. La lancer quand même ? L’autre sera
@@ -726,7 +725,7 @@ H1 le prévoit avec la phase 5. Ce qui est fixé :
 vérification (règles S, W, J, P ; aucun texte ne nomme un appareil) ; le générateur et la banque d’exercices ; les
 catalogues ; le **modèle de données** (`architecture-v2.md` § 3 : aucun champ propre à la mise en page, rien de
 calculable stocké) ; la synchronisation (« la dernière modification gagne », document par document) et les comptes ; la
-sécurité (avertir sans bloquer, « Stop, ça fait mal » toujours visible pendant l’effort, valeurs prudentes, aucun diagnostic) ; les niveaux de détail
+sécurité (avertir sans bloquer, la douleur demandée à la fin de chaque séance, valeurs prudentes, aucun diagnostic) ; les niveaux de détail
 (R-9) ; la règle « pas de rattrapage » (A3-6) et celle de « Déplacer » dans la phase (C-05) ; l’identité Topo ; la mise
 en page des écrans de séance ; le premier lancement.
 

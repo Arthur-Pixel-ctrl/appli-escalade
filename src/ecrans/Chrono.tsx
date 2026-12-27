@@ -7,7 +7,7 @@ interface Props {
   detail: string // "Semi-arqué 20 mm · poids du corps"
   mot: string // consigne affichée pendant l'effort : "SUSPENDS-TOI", "GRIMPE"
   config: ConfigChrono
-  onQuitter: (raison: 'termine' | 'abandon' | 'douleur') => void
+  onQuitter: (raison: 'termine' | 'abandon') => void
 }
 
 
@@ -139,7 +139,6 @@ export function Chrono({ titre, detail, mot, config, onQuitter }: Props) {
       {enPause && (
         <button className="bouton-texte" onClick={() => onQuitter('abandon')}>Quitter l’exercice</button>
       )}
-      <button className="bouton-second stop-discret" onClick={() => onQuitter('douleur')}>Stop, ça fait mal</button>
     </main>
   )
 }

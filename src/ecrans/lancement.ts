@@ -44,7 +44,7 @@ export type DemandeLancement =
 
 // ——— Séances libres (pas de plan : on grimpe, on note) ———
 
-/** Seul, l'échauffement est proposé d'abord, avec des valeurs prudentes. En groupe, on grimpe du début à la fin (H22). */
+/** Seul, l'échauffement est proposé d'abord, avec des valeurs prudentes. En groupe, on grimpe du début à la fin. */
 const ECHAUFFEMENT_LIBRE: EtapeListe = {
   id: 'echauffement', dureeMin: 20, forme: 'liste', titre: 'Échauffement', resume: '20 min',
   consigne: 'Monte en intensité petit à petit. Tu dois finir chaud, pas fatigué.',
@@ -175,7 +175,7 @@ export function brouillonEnBref(
 
 /**
  * « Terminer et l'enregistrer » une séance gardée (R-2) : ce qui a été fait, durée arrêtée au dernier geste.
- * Même règle qu'à la fin d'une séance : « Stop » touché garde les statuts tels quels ; une séance simple finie est « faite ».
+ * Même règle qu'à la fin d'une séance : une séance simple finie est « faite ».
  */
 export function brouillonDeSeanceEnCours(s: SeanceEnCours, salleId?: string): Brouillon {
   const duree = dureeArreteeAuDernierGeste(s)
@@ -184,7 +184,7 @@ export function brouillonDeSeanceEnCours(s: SeanceEnCours, salleId?: string): Br
     case 'seance_libre': return brouillonLibre(s.lancement, s.etat.blocs, s.etat.echauffement ?? 'a_faire', duree, salleId)
     case 'seance_solo': return brouillonSolo(s.lancement, s.etat.statuts, duree, salleId)
     case 'seance_en_bref': {
-      const final = s.lancement.niveau === 'simple' && !s.douleurSignalee ? marquerPartie(s.etat, 0, 'faite') : s.etat
+      const final = s.lancement.niveau === 'simple' ? marquerPartie(s.etat, 0, 'faite') : s.etat
       return brouillonEnBref(s.lancement, etapesRealisees(final), duree, salleId)
     }
     case 'mini_bloc': return brouillonGroupe(s.lancement, s.blocs ?? [], duree, salleId, s.etat.statuts)

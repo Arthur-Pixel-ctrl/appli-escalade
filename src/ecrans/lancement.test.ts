@@ -146,7 +146,7 @@ describe('mini-bloc d\'une séance en groupe', () => {
 
 describe('terminer une séance gardée (H10, R-2)', () => {
   const MIN = 60_000
-  const commun = { versionFormat: 1 as const, commenceeLeMs: 0, dernierGesteLeMs: 40 * MIN, douleurSignalee: false }
+  const commun = { versionFormat: 1 as const, commenceeLeMs: 0, dernierGesteLeMs: 40 * MIN }
 
   it('libre seul : la durée s’arrête au dernier geste, les blocs et l’échauffement sont gardés', () => {
     const lancement = lancementLibre('solo') as Extract<ReturnType<typeof lancementLibre>, { mode: 'libre' }>

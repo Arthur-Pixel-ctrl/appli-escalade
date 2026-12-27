@@ -224,7 +224,7 @@ button.ligne::after { content: ''; position: absolute; right: 6px; top: 50%; wid
 .chrono-sous { font-size: 20px; font-weight: 700; }
 .chrono-suite { text-align: center; font-family: var(--police-fixe); font-size: 16px; font-weight: 600; }
 .chrono-actions { display: grid; gap: 10px; padding-bottom: 4px; }
-/* Pause / Reprendre : couleurs de la phase inversées. « Stop » est le bouton .stop-discret, identique dans les trois phases. */
+/* Pause / Reprendre : couleurs de la phase inversées. */
 .bouton-chrono { min-height: 76px; border-radius: var(--rayon-bouton); font-size: 22px; font-weight: 700; text-align: center; border: 2px solid var(--phase-texte, var(--texte)); background: var(--phase-texte, var(--texte)); color: var(--phase-fond, var(--fond)); }
 /* Pause : rubalise de 14 px en haut de l'écran, le décor ne porte pas le sens (le mot « En pause » est écrit). */
 .chrono-rubalise { position: absolute; top: 0; left: 0; right: 0; height: 14px; background: repeating-linear-gradient(-45deg, var(--rubalise-avertissement) 0 12px, var(--texte) 12px 24px); }
@@ -259,9 +259,6 @@ button.ligne::after { content: ''; position: absolute; right: 6px; top: 50%; wid
 .deux-boutons.egaux .bouton { padding: 10px 8px; }
 .ecran .bas { margin-top: auto; }
 [hidden] { display: none !important; }
-/* « Stop, ça fait mal » : bouton second brique au pied de l'écran, collé en bas pour rester visible sans défiler.
-   64 px : action de séance, doigts magnésiés (RU-02). Fond plein : rien ne se lit au travers, même sur le chrono. */
-.bouton-second.stop-discret { position: sticky; bottom: calc(8px + env(safe-area-inset-bottom)); z-index: 2; flex: none; min-height: 64px; color: var(--arret); border-color: var(--arret); background: var(--surface); }
 .essais { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .essais .bouton-second { grid-column: 1 / -1; }
 .grand-chiffre { font-family: var(--police-fixe); font-size: 30px; font-weight: 700; line-height: 1.1; }

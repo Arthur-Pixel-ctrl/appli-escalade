@@ -14,7 +14,7 @@ Les spécifications (`docs/specs/`, `docs/architecture-v2.md`) ont été réécr
 
 | Intention | Ce qu'on y fait |
 |---|---|
-| **Faire** | Suivre sa séance : chrono, repos, étapes, blocs notés par couleur, « Stop, ça fait mal », trois questions (effort, peau, douleur), débrief |
+| **Faire** | Suivre sa séance : chrono, repos, étapes, blocs notés par couleur, trois questions (effort, peau, douleur), débrief |
 | **Suivre** | Renseigner ses séances, pendant ou après coup ; voir sa progression |
 | **Préparer** | Construire son cycle avec l'entraîneur (« Proposer un plan », ou l'entraîneur virtuel : panneau « Entraîneur », copier-coller avec son compte Claude ou clé API en option, D-23) ou sur mesure (banque d'exercices, exercices perso, phases) |
 
@@ -22,7 +22,7 @@ Les spécifications (`docs/specs/`, `docs/architecture-v2.md`) ont été réécr
 
 **Trois destinations, les mêmes partout** : **Plan** (l’app s’ouvre ici : la frise, la séance du jour, la semaine, Exercices, Entraîneur) · **Progression** (la même frise avec la charge de chaque semaine, les séances faites, « Renseigner une séance ») · **Profil** (toi, douleurs déclarées, règles, entraîneur, compte, données). Une séance prend tout l’écran, sans barre.
 
-**Mise en page** : sous 1 024 px, une colonne, des replis, des pages et des feuilles ; au-dessus, plusieurs colonnes, des fiches et des panneaux. Barre en bas sous 600 px, en haut au-dessus. Sur téléphone, moins d'informations à la fois, le reste replié avec ses nombres ; **« Stop, ça fait mal » n’est jamais replié pendant l’effort**.
+**Mise en page** : sous 1 024 px, une colonne, des replis, des pages et des feuilles ; au-dessus, plusieurs colonnes, des fiches et des panneaux. Barre en bas sous 600 px, en haut au-dessus. Sur téléphone, moins d'informations à la fois, le reste replié avec ses nombres.
 
 Référence : `docs/specs/design/organisation-par-usage.md` (navigation, largeurs, règles d'UX RU-01 à RU-18, mots de l’écran § 11.1) ; `docs/specs/design/refonte-frise.md` pour la page Plan, ses fenêtres et la séance libre.
 
@@ -45,7 +45,7 @@ Références : `docs/theorie-entrainement.md`, `docs/specs/entrainement/` (règl
 - **Avertir, jamais bloquer.** Aucun bouton n'est désactivé par un avertissement.
 - Règles du moteur de vérification (S, W, J, P) : 48 h entre deux séances maximales ; 2 séances de poutre intensives et 2 de bloc limite par semaine au plus ; 3 à 5 min entre efforts maximaux ; 1 séance de résistance en voie par semaine en profil bloc.
 - **Douleurs déclarées et datées** : seule source des règles de douleur (S-04 à S-06, J-03, J-05). Depuis le 26/12 (H28), les conseils du moteur, signaux d’arrêt compris, tiennent dans une ligne fermée, « À savoir », sur la page d’une séance ; aucun panneau rouge ni rappel avant de commencer.
-- « Stop, ça fait mal » toujours visible pendant l’effort d’une séance (64 px, au pied de l’écran, H29), pas dans « Mes tests » (H34). Les contrôles du jour (forme, 48 h, douleurs) sont dans « À savoir » de la séance du jour.
+- Pas de bouton « Stop, ça fait mal » pendant une séance ni un test (H35) : la douleur se déclare aux trois questions de fin, ou dans le Profil. Les contrôles du jour (forme, 48 h, douleurs) sont dans « À savoir » de la séance du jour.
 - Les règles s'appliquent aussi à tout ce que propose l'assistant : il ne peut pas les contourner.
 
 ## 4. La technique
@@ -73,7 +73,7 @@ Référence : `docs/specs/design/DESIGN.md`.
 ## 6. Où on en est
 
 - Phases 0 à 4 faites. **Phase 4 bis** (organisation par usage) codée et auditée ; corrections de l'audit (vague 4b.7) et reprise d'une séance interrompue (vague 4b.8) en ligne.
-- **Refonte autour de la frise (26/12)** : codée, auditée et mise en ligne ; reste à confirmer par Arthur « Stop » discret (H29).
+- **Refonte autour de la frise (26/12)** : codée, auditée et mise en ligne.
 - Les mots d'un plan qui change sans sentiment d'échec (MOT-01, H13) sont en ligne depuis le 08/12.
 - **À faire, dans l'ordre** : la semaine réelle d'Arthur sur le téléphone seul (H9) ; la poutre au choix, la technique en phase 1 et la philosophie du cycle (PHI-01 à PHI-03, faites) ; puis la fin de la **phase 5** (l'entraîneur virtuel, D-23, est en ligne ; reste l'import d'un plan et la mise à jour des outils de développement ; audit de fin de phase).
 - Ensuite : phase 6 (bilans en courbes), phase 7 (mobilité et nutrition), phase 8 (Apple Watch, en option, décision séparée).

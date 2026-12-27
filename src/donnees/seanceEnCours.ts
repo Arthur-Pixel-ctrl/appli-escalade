@@ -30,8 +30,6 @@ interface Commun {
   commenceeLeMs: number
   /** Le dernier changement dans la séance : sert au seuil de 3 h et à la durée d'une séance terminée après coup. */
   dernierGesteLeMs: number
-  /** « Stop, ça fait mal » touché : la reprise rouvre les mises en garde (R-4). */
-  douleurSignalee: boolean
 }
 
 export type SeanceEnCours = Commun & (
@@ -41,7 +39,7 @@ export type SeanceEnCours = Commun & (
   | { vue: 'seance_groupe'; lancement: LancementGroupe; miniAvant?: { statuts: StatutEtape[]; minutes: number }; etat: EtatSeanceGroupe }
   | { vue: 'seance_libre'; lancement: LancementLibre; etat: EtatSeanceGroupe }
   // Séance finie, trois questions pas encore répondues : les réponses ne sont pas gardées.
-  | { vue: 'questions'; brouillon: Brouillon; douleurInitiale?: boolean }
+  | { vue: 'questions'; brouillon: Brouillon }
 )
 
 // ——— Lecture et écriture ———
@@ -65,7 +63,7 @@ function blocsValides(l: Record<string, unknown>, etat: unknown): etat is Record
 /** Vrai si le document est une séance en cours que cette version de l'app sait reprendre (D-5). */
 function estValide(d: unknown): d is SeanceEnCours {
   if (!estObjet(d)) return false
-  if (d.versionFormat !== 1 || !estNombre(d.commenceeLeMs) || !estNombre(d.dernierGesteLeMs) || typeof d.douleurSignalee !== 'boolean') return false
+  if (d.versionFormat !== 1 || !estNombre(d.commenceeLeMs) || !estNombre(d.dernierGesteLeMs)) return false
   const { lancement: l, etat } = d
   switch (d.vue) {
     case 'seance_solo':
