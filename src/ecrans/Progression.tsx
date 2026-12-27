@@ -3,6 +3,7 @@ import { lireSeances, type SeanceRealisee } from '../donnees/base.ts'
 import type { FamilleSeance } from '../composants/couleursSeance.ts'
 import { Frise } from '../composants/Frise.tsx'
 import { chargeSeance } from '../donnees/debrief.ts'
+import { Repli } from '../composants/Repli.tsx'
 import { PastilleSeance } from '../composants/PastilleSeance.tsx'
 import type { Cycle, DateISO, ExercicePerso, ResultatTest, SallePerso, SeancePlanifiee } from '../donnees/modele.ts'
 import { lireCycles, lireExercicesPerso, lirePlanEnCours, lireSallesPerso, lireSeancePlanifiee } from '../donnees/plan.ts'
@@ -43,7 +44,7 @@ interface Donnees {
 }
 
 // Espace Progression (H46) : la frise de tout l'historique et de la suite, avec la charge de chaque semaine ; le résumé et
-// « Renseigner une séance » (U-02) ; les graphiques des tests et des blocs ; puis les séances rangées par date. Toucher une séance, ou sa case sur la frise, rouvre son débrief.
+// « Renseigner une séance » (U-02) ; les graphiques des tests et des blocs ; puis les séances rangées par date, repliées (H47). Toucher une séance, ou sa case sur la frise, rouvre son débrief.
 // `renseigner` : une demande venue d'un autre écran ouvre U-02 déjà préremplie.
 export function Progression({ profil, onOuvrir, renseigner, onDemandeConsommee, onOuvrirTests }: {
   profil: Profil
@@ -146,6 +147,7 @@ export function Progression({ profil, onOuvrir, renseigner, onDemandeConsommee, 
   }
 
   const groupes = donnees ? groupesParSemaine(donnees.seances) : []
+  const nombreDeSeances = groupes.reduce((total, g) => total + g.seances.length, 0)
   const visibles = groupes.slice(0, semainesAffichees)
   const restantes = groupes.length - visibles.length
   // Avec ou sans plan, le même résumé (H13) : le nombre de séances, la charge, puis la régularité.
@@ -194,7 +196,7 @@ export function Progression({ profil, onOuvrir, renseigner, onDemandeConsommee, 
                 <p className="texte-2">{resume && phraseResume(resume)}</p>
                 {regularite && <p className="texte-3">{regularite}</p>}
               </div>
-              {/* L'action vient juste après le résumé : la liste dessous peut être longue (RU-01). */}
+              {/* L'action vient juste après le résumé, avant tout ce qui se consulte (RU-01). */}
               <button ref={boutonRenseigner} className="bouton principal centre" onClick={() => setSaisie({})}>
                 <strong>Renseigner une séance</strong>
               </button>
@@ -206,27 +208,29 @@ export function Progression({ profil, onOuvrir, renseigner, onDemandeConsommee, 
                 <GraphiqueBlocs seances={donnees.seances} sallesPerso={donnees.sallesPerso} salleHabituelleId={profil.salleHabituelleId} aujourdhui={aujourdhui} />
               </div>
             )}
-            <div className="progression-liste">
-              {!vide && <h2 className="sous-titre">Tes séances</h2>}
-              {visibles.map((groupe) => (
-                <section key={groupe.lundi} className="pile">
-                  <h3 className="mention">Semaine du {en1er(jourMois.format(enDate(groupe.lundi)))} · charge{'\u00a0'}{nombre.format(groupe.charge)}</h3>
-                  <div>
-                    {groupe.seances.map((s) => (
-                      <button key={s.id} className="ligne haute" onClick={() => onOuvrir(s.id)}>
-                        <span className="avec-case">{s.qualite && <PastilleSeance qualite={s.qualite} />}{s.nom}<small>{en1er(dateCourte.format(enDate(s.date)))} · {libelleMode(s)}</small></span>
-                        <span className="chiffres">charge{'\u00a0'}{nombre.format(chargeSeance(s))}</span>
-                      </button>
-                    ))}
-                  </div>
-                </section>
-              ))}
-              {restantes > 0 && (
-                <button className="bouton-second" onClick={() => setSemainesAffichees(groupes.length)}>
-                  {restantes > 1 ? `Voir les ${restantes} semaines précédentes` : 'Voir la semaine précédente'}
-                </button>
-              )}
-            </div>
+            {/* Repliée à toutes les largeurs (H47) : une séance se retrouve d'abord sur la frise, la liste sert rarement. */}
+            {!vide && <Repli pliablePartout titre="Tes séances" resume={nombre.format(nombreDeSeances)}>
+              <div className="progression-liste">
+                {visibles.map((groupe) => (
+                  <section key={groupe.lundi} className="pile">
+                    <h3 className="mention">Semaine du {en1er(jourMois.format(enDate(groupe.lundi)))} · charge{'\u00a0'}{nombre.format(groupe.charge)}</h3>
+                    <div>
+                      {groupe.seances.map((s) => (
+                        <button key={s.id} className="ligne haute" onClick={() => onOuvrir(s.id)}>
+                          <span className="avec-case">{s.qualite && <PastilleSeance qualite={s.qualite} />}{s.nom}<small>{en1er(dateCourte.format(enDate(s.date)))} · {libelleMode(s)}</small></span>
+                          <span className="chiffres">charge{'\u00a0'}{nombre.format(chargeSeance(s))}</span>
+                        </button>
+                      ))}
+                    </div>
+                  </section>
+                ))}
+                {restantes > 0 && (
+                  <button className="bouton-second" onClick={() => setSemainesAffichees(groupes.length)}>
+                    {restantes > 1 ? `Voir les ${restantes} semaines précédentes` : 'Voir la semaine précédente'}
+                  </button>
+                )}
+              </div>
+            </Repli>}
           </div>
         </>
       )}

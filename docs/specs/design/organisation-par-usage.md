@@ -294,7 +294,7 @@ O-xx restent valables comme références de contenu (`parcours-et-ecrans.md`).
 | **T-08, T-09, T-10, T-16** Séances | Faire | colonne de 480 px | colonne de 480 px centrée | tout | — | Reprise après fermeture : § 9.1 |
 | **T-11** Trois questions | Faire (fin) ; U-02 | prend la date de la séance pour une douleur précisée ; à partir de 600 px, colonne de 720 px et effort sur une ligne de 10 | titre et effort sur toute la largeur, peau et douleur côte à côte, « Enregistrer et voir le débrief » centré dessous (13/12) | les 3 questions | — | Réutilisé par U-02 |
 | **T-12** Débrief | Faire ; Progression | une séance sans étapes ni blocs n’affiche jamais « 0/0 » ; « Enregistrée sur cet appareil » ; à partir de 600 px, colonne de 720 px | deux colonnes (13/12) : la séance à gauche (chiffres clés, objectifs, étapes, blocs), « Ta semaine », « La suite » et « Terminer » à droite, qui reste à l’écran | chiffres clés, signal de douleur | — | — |
-| **T-13** Bilans | Progression | § 8.1 | § 8.1 | titre, résumé de la semaine, « Renseigner une séance », 4 dernières semaines | semaines plus anciennes (« Voir les {n} semaines précédentes ») | = Progression, avec O-11 |
+| **T-13** Bilans | Progression | § 8.1 | § 8.1 | titre, résumé de la semaine, « Renseigner une séance », tests, blocs | séances faites (repliées, H47), puis semaines plus anciennes (« Voir les {n} semaines précédentes ») | = Progression, avec O-11 |
 | **T-14** Profil | Profil | § 10 | sommaire à gauche, sections à droite | titre, résumé du profil, douleurs déclarées | Mon profil, Règles, Entraîneur virtuel, Compte, À savoir et données | = Profil, avec O-12 |
 | **T-15** Mises en garde | transverse | page | idem | tout | — | — |
 | **U-01** Page Plan | Plan | une colonne | la frise sur toute la largeur, puis 7 et 5 colonnes | `refonte-frise.md` § 3 | étapes au-delà de 4 | Tient lieu de T-06, T-07, O-02 à O-05 |
@@ -498,11 +498,13 @@ Les jours possibles et l’absence de rattrapage (C-05, A3-6) sont des fonctions
 Visible d’emblée : titre « Progression » ; la frise avec une barre de charge par semaine et ce que « charge » veut dire
 (`refonte-frise.md` § 4) ; résumé « Cette semaine : {f} séances · charge {c} », avec ou sans plan en
 cours, et dessous, si {r} vaut 2 ou plus, « {r} semaines d’affilée avec au moins une séance » (H13) ; action principale **« Renseigner une séance »**
-(sous le résumé : liste longue, RU-01) ; les séances des 4 dernières semaines, groupées par semaine avec la charge en tête
+(sous le résumé, RU-01) ; les graphiques « Tes tests » et « Tes blocs » (H46) ; puis « Tes séances », **repliée à toutes les
+largeurs** avec leur nombre (H47). Ouverte : les séances des 4 dernières semaines, groupées par semaine avec la charge en tête
 de groupe. Plus bas, s’il y en a : « Voir les {n} semaines précédentes » (« Voir la semaine précédente » s’il n’en reste
 qu’une ; bouton second, qui les ajoute à la suite). Les séances sont rangées **par date de séance**, puis par heure
 d’enregistrement ; chaque ligne montre la date de la séance (pas celle de l’enregistrement) et « seul » ou
-« en groupe ». Toucher une ligne ouvre le débrief. Large : même écran, colonne de 640 px.
+« en groupe ». Toucher une ligne ouvre le débrief. À partir de 1 024 px : la frise sur toute la largeur, puis
+deux colonnes égales, les tests à droite, le résumé, les blocs et la liste repliée à gauche.
 
 Comptes : « faites » = séances réalisées non supprimées dont la date est dans la semaine en cours (lundi à dimanche),
 avec ou sans plan ; « charge » = somme des charges des séances faites (`chargeSeance`) ; {r} = nombre de semaines
