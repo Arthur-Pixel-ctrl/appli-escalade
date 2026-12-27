@@ -6,7 +6,7 @@ description: |
   une seule couleur d'action, la « résine » (vert pétrole sombre), qui ne ressemble à aucune couleur de prise.
   Titres très gras et étroits comme les panneaux d'une salle, chiffres et cotations en chasse fixe,
   annotations au feutre sépia. Quatre signes tirés de la salle font l'identité : l'étiquette de voie
-  (les fiches), la pastille de prise (seul endroit où les couleurs de blocs apparaissent), la rubalise
+  (les fiches), la pastille de prise (la forme qui désigne un bloc ; le plan reprend les mêmes couleurs en cases), la rubalise
   (les avertissements) et le trait de topo (les annotations). Le relief vient d'une ombre dure verticale,
   comme une prise vissée qui dépasse du mur.
 
@@ -343,7 +343,7 @@ barrées de rubalise comme un secteur fermé pendant l'ouverture des voies.
 | Signe | Origine en salle | Où il apparaît | Règle |
 |---|---|---|---|
 | **L'étiquette de voie** | La plaquette vissée au pied d'une voie : couleur, cotation, nom de l'ouvreur | Séance du jour, fiches d'exercice, fiches de séance du plan | Bord encre 2 px, ombre dure, en haut une **étiquette** noire en chasse fixe (« DOIGTS · 7 MIN »), deux **vis** dessinées dans les coins hauts (cercle 8 px, bord encre, fente). Réservée aux objets « posés » : on ne visse pas une simple ligne de liste. |
-| **La pastille de prise** | Une prise de couleur | Partout où une couleur de bloc est montrée (séance libre ou en groupe, débrief, salle) | Forme irrégulière (pas un rond, pas un carré), bord encre 1,5 px, toujours suivie du **nom** de la couleur. C'est le seul endroit où les couleurs de prises existent dans l'app. |
+| **La pastille de prise** | Une prise de couleur | Partout où une couleur de bloc est montrée (séance libre ou en groupe, débrief, salle) | Forme irrégulière (pas un rond, pas un carré), bord encre 1,5 px, toujours suivie du **nom** de la couleur. La forme dit « un bloc » ; une case carrée de la même couleur dit un type de séance (§ 2). |
 | **La rubalise** | Le ruban rayé qui ferme un secteur pendant l'ouverture | Avertissements (ambre) et signaux d'arrêt (brique) | Bande de 12 px à gauche, rayures à −45° : ambre et encre pour avertir, brique et papier pour arrêter ; icône et titre en gras. Elle avertit, elle ne bloque jamais. |
 | **Le trait de topo** | La ligne pointillée qui dessine une voie sur un topo, avec ses relais | Annotations manuscrites, aide au premier usage, conseils de l'entraîneur virtuel (prévu, phase 5) | Feutre sépia (`--annotation`), police Gochi Hand, trait pointillé qui se termine par un **petit cercle** (le relais), jamais par une flèche. Une annotation par écran au plus. |
 
@@ -383,30 +383,38 @@ de sa séance (ci-dessous) ; une chose **en cours** prend la résine ; une chose
 sur `--surface-creuse`. Un vert « succès » se confondrait avec les prises vertes (un vert lichen mesuré à ΔE 21 du vert
 de prise).
 
-### Couleurs de séance et de cycle (H25, 26/12)
+### Couleurs de séance et de cycle (H25, H33)
 
-Chaque type de séance a une couleur sourde, **la même partout** : frise du plan, étiquettes, listes, profil, Progression.
+**Une seule palette pour les blocs et pour le plan** (H33) : les types de séance et les cycles reprennent les couleurs de
+prises de la salle (`--bloc-jaune`, `--bloc-vert`, `--bloc-bleu`, `--bloc-violet`, `--bloc-rouge`). Un test
+(`src/couleurs.test.ts`) vérifie qu'elles sont les mêmes que dans `src/donnees/salles.ts`. Le noir répond à l'encre
+d'une séance libre. Chaque type garde sa couleur **partout** : frise du plan, étiquettes, listes, profil, Progression.
 
 | Famille (légende) | Variable | Valeur | Qualités |
 |---|---|---|---|
-| Technique | `--seance-technique` | `#3F6F94` | technique, mental |
-| Doigts | `--seance-doigts` | `#C4713A` | doigts |
-| Traction | `--seance-traction` | `#6E9365` | traction et gainage, antagonistes |
-| Puissance | `--seance-puissance` | `#94476A` | puissance |
-| Résistance et endurance | `--seance-resistance`, `--seance-endurance` | `#D0A53C`, `#8C7423` | une famille, deux nuances d'ocre : claire pour la résistance, foncée pour l'endurance |
+| Technique | `--seance-technique` | `--bloc-bleu` `#4A7BD0` | technique, mental |
+| Doigts | `--seance-doigts` | `--bloc-rouge` `#C8443C` | doigts |
+| Traction | `--seance-traction` | `--bloc-vert` `#5FA052` | traction et gainage, antagonistes |
+| Puissance | `--seance-puissance` | `--bloc-violet` `#8E5CC2` | puissance |
+| Résistance et endurance | `--seance-resistance`, `--seance-endurance` | `--bloc-jaune` `#E8D44A`, `#857508` | une famille, deux nuances de jaune : celui des blocs pour la résistance, un jaune foncé pour l'endurance |
 | Mobilité | `--seance-mobilite` | `#7E8A8C` | mobilité, échauffement |
 
 - `classeSeance(qualite)` (`src/composants/couleursSeance.ts`) pose la variable `--seance` ; le CSS de l'élément l'emploie.
 - **Le dessin dit le statut**, sans autre couleur : pleine = faite, claire (38 %) = à venir, contour = pas faite ou sautée,
   moitié = remplacée. Hors d'un calendrier, une case pleine sans statut dit seulement le type de séance.
 - **Jamais la couleur seule** : le nom de la séance ou de la qualité est écrit à côté, et chaque case de la frise a un nom
-  accessible complet (« jeudi 24 décembre, Suspensions, faite »). L'ocre clair n'a que 2:1 sur le fond : il ne porte pas de texte.
-- **Cycles** : quatre couleurs à tour de rôle (`--cycle-1` à `--cycle-4`), choisies d'après la date du cycle
+  accessible complet (« jeudi 24 décembre, Suspensions, faite »). Le jaune n'a que 1,3:1 sur le fond : il ne porte pas de texte.
+  Pour qui distingue mal les couleurs, le bleu et le violet se ressemblent plus qu'avant : ces noms restent indispensables.
+- **Les traits fins** (contour d'une case, trait d'une phase) prennent `--seance-trait`, la couleur foncée d'un quart d'encre :
+  le jaune seul ne s'y verrait pas.
+- **Cycles** : rouge, bleu, vert et violet des blocs à tour de rôle (`--cycle-1` à `--cycle-4`), foncés à l'encre parce qu'ils portent
+  du texte (5,1:1 au moins sur le fond), choisis d'après la date du cycle
   (`couleurDuCycle`) : un cycle garde sa couleur d'un écran à l'autre, et ses voisins en ont une autre.
 
-### Les couleurs de prises ne sont pas des couleurs d'interface
+### Les couleurs de prises ne sont pas des couleurs d'action
 
-Les couleurs de blocs viennent de la salle (`src/donnees/salles.ts`). Elles ne servent **que** dans une pastille de prise.
+Les couleurs de blocs viennent de la salle (`src/donnees/salles.ts`). Elles désignent un bloc (pastille de prise) ou, dans le
+plan, un type de séance ou un cycle (H33). Jamais un bouton, un état ni un avertissement.
 
 - Distance de l'action (résine) à la couleur de prise la plus proche : ΔE 41 (noir) et 47 (vert). Un accent jaune se
   confondrait avec la prise jaune (`#E9F55B` : ΔE 17).
@@ -722,7 +730,7 @@ respecté en haut et en bas. Le zoom n'est jamais bloqué.
 - Vérifier chaque nouveau couple de couleurs à 4,5:1 (texte) ou 3:1 (bords, icônes, grands titres).
 
 **À éviter**
-- Une deuxième couleur vive. Les couleurs de séance sont sourdes et ne servent qu'à dire un type de séance, jamais une action. Le jaune, le vert vif, le bleu, le violet, le rouge vif, l'orange et le rose appartiennent aux prises.
+- Une deuxième couleur vive. Les couleurs de séance sont celles des blocs (H33) et ne servent qu'à dire un type de séance, jamais une action. Le jaune, le vert vif, le bleu, le violet, le rouge vif, l'orange et le rose appartiennent aux prises.
 - Des cartes qui penchent, du ruban adhésif, des numéros dans des cercles, des flèches manuscrites bleues, un bouton vert
   à bord orange : ce sont les signes de notre inspiration, pas les nôtres.
 - Des ombres floues ou diagonales, des dégradés.
