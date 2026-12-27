@@ -1,4 +1,4 @@
-import { useId, useRef, useState, type ReactNode } from 'react'
+import { useId, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
 import { PastillePrise } from './PastillePrise.tsx'
 import { Icone } from './Icone.tsx'
 import { Confirmation } from './Confirmation.tsx'
@@ -60,7 +60,7 @@ interface Props {
 export type AGlisser = { type: 'exercice'; entree: EntreeBibliotheque } | { type: 'etape'; liste: 'solo' | 'minibloc'; index: number }
 
 // Les étapes en petits carrés (H42) : la rangée, les actions du carré touché, puis les noms. Un carré ou un nom se glisse à une autre place ;
-// un exercice se pose sur un carré pour le remplacer, ou entre deux pour s'ajouter. Tout se fait aussi en touchant (RU-06).
+// un exercice se pose sur un carré pour le remplacer, ou entre deux pour s'ajouter. Au clavier, les flèches déplacent (RU-06).
 function ListeEtapes({ liste, etapes, qualite, fiches, entrees, contexte, choisie, glisser, nouvelle, message, onChoisir, onAnnoncer, onChanger, onVoirFiche, onRemplacer, onAjouter }: {
   liste: 'solo' | 'minibloc'; etapes: EtapeSeance[]; qualite: SeancePlanifiee['qualite']; fiches: Record<string, FicheVerif>
   entrees: Map<string, EntreeBibliotheque>; contexte: ContexteFiltre
@@ -84,10 +84,15 @@ function ListeEtapes({ liste, etapes, qualite, fiches, entrees, contexte, choisi
     onAnnoncer(`« ${etapes[i].titre} » n’est plus dans ta séance.`)
     viser(i)
   }
-  const bouger = (i: number, sens: -1 | 1) => {
+  // Au clavier, les flèches déplacent le carré qui a le focus : c'est l'équivalent du glisser (RU-06, H44).
+  const deplacerAuClavier = (e: KeyboardEvent, i: number) => {
+    if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight')) return
+    e.preventDefault()
+    const sens = e.key === 'ArrowLeft' ? -1 : 1
+    if (etapes[i + sens] === undefined) return
     onChanger(monterOuDescendre(etapes, i, sens))
     onAnnoncer(`« ${etapes[i].titre} » est maintenant en position ${i + sens + 1}.`)
-    if (i + sens === 0 || i + sens === etapes.length - 1) viser(i + sens)
+    viser(i + sens)
   }
   const tenue = glisser?.enCours?.objet
   const depot = glisser?.enCours?.depot?.liste === liste ? glisser.enCours.depot : undefined
@@ -107,6 +112,7 @@ function ListeEtapes({ liste, etapes, qualite, fiches, entrees, contexte, choisi
           <li key={e.id} className={etatsDe(e, i)} data-ligne>
             <button type="button" className={classeCase(cases[i])} data-poignee="cote" aria-pressed={e.id === choisie}
               aria-label={`Étape ${i + 1} sur ${etapes.length} : ${e.titre}, ${formatDuree(e.dureeMin) ?? 'durée non précisée'}`}
+              aria-keyshortcuts="ArrowLeft ArrowRight" onKeyDown={(ev) => deplacerAuClavier(ev, i)}
               onClick={() => basculer(e)} {...glisser?.prise({ type: 'etape', liste, index: i }, e.titre)}><DansLaCase c={cases[i]} /></button>
           </li>
         ))}
@@ -121,8 +127,6 @@ function ListeEtapes({ liste, etapes, qualite, fiches, entrees, contexte, choisi
           </div>
           <div className="etape-boutons">
             {onRemplacer && <button type="button" className="bouton-second" onClick={() => onRemplacer(index)}>Remplacer</button>}
-            <button type="button" className="bouton-second" disabled={index === 0} onClick={() => bouger(index, -1)}>Plus tôt</button>
-            <button type="button" className="bouton-second" disabled={index === etapes.length - 1} onClick={() => bouger(index, 1)}>Plus tard</button>
             <button type="button" className="bouton-second etape-retirer" onClick={() => retirer(index)}>Retirer</button>
           </div>
         </div>
