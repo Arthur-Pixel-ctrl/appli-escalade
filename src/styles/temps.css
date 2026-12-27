@@ -4,6 +4,8 @@
 .tete-temps h2 { min-width: 0; }
 /* La dernière flèche s'aligne sur le bord de la page par son dessin, pas par sa zone tactile. */
 .fleches-temps { margin-right: -14px; display: flex; flex: none; align-items: center; }
+/* Sous 1 024 px, la frise va déjà jusqu'au bord de l'écran (20 px de plus) : même alignement, sans faire déborder la page. */
+@media (max-width: 1023px) { .frise .fleches-temps { margin-right: 6px; } }
 .fleches-temps button { min-width: 48px; min-height: 48px; display: inline-flex; align-items: center; justify-content: center; }
 .fleches-temps .aujourdhui { padding: 0 var(--espace-1); font-size: 14px; font-weight: 600; text-decoration: underline; text-underline-offset: 4px; }
 .fleches-temps [aria-disabled='true'] { color: var(--filet); cursor: default; }
