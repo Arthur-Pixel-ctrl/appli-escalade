@@ -14,18 +14,16 @@ const PEAU: { valeur: 1 | 2 | 3; nom: string }[] = [
 ]
 
 // Fin de séance, premier temps : trois questions, une touche chacune.
-// `douleurInitiale` : la douleur est déjà signalée (arrivée par « Stop, ça fait mal »), la question est pré-remplie.
 // `date` : le jour de la séance quand elle est renseignée après coup ; absent = aujourd'hui.
-export function Questions({ contexte, onValider, erreur, douleurInitiale, date }: {
+export function Questions({ contexte, onValider, erreur, date }: {
   contexte: string
   onValider: (r: Reponses) => void
   erreur?: string
-  douleurInitiale?: boolean
   date?: DateISO
 }) {
   const [effort, setEffort] = useState<number | null>(null)
   const [peau, setPeau] = useState<1 | 2 | 3 | null>(null)
-  const [douleur, setDouleur] = useState<boolean | null>(douleurInitiale ?? null)
+  const [douleur, setDouleur] = useState<boolean | null>(null)
   // La précision de la douleur remplace l'écran sur place : les trois réponses restent dans l'état.
   const [precision, setPrecision] = useState(false)
   // Au retour, le focus revient au bouton qui a ouvert la précision (RU-14).

@@ -47,11 +47,10 @@ Ouvre l'app installée sur l'écran d'accueil. Les onglets du bas sont **Aujourd
 2. Touche **Lancer le chrono** sur une étape de chrono.
 3. Touche **Démarrer**. Le compte à rebours commence.
 4. Touche **Pause**, puis **Reprendre**. Le chrono repart là où il s'était arrêté.
-5. Touche **Stop, ça fait mal**. L'écran **Tu as bien fait d’arrêter** s'affiche, puis **Revenir à la séance**.
-6. Termine les étapes. Touche **Terminer la séance**.
+5. Termine les étapes. Touche **Terminer la séance**.
 
-- [ ] Les étapes 1 à 6 se font sans bug ni blocage.
-- [ ] **Stop, ça fait mal hors chrono** : sur une étape sans chrono (liste ou essais), le bouton rouge est aussi en haut de l'écran. Touche-le : les mises en garde s'ouvrent. **Revenir à la séance** te ramène à la même étape, avec le nombre d'essais gardé. Touche-le encore, puis **Terminer et enregistrer** : les trois questions s'ouvrent avec **Oui** déjà choisi à la douleur.
+- [ ] Les étapes 1 à 5 se font sans bug ni blocage.
+- [ ] **Douleur** : aucun bouton de douleur pendant la séance (H35). Aux trois questions de fin, réponds **Oui** à la douleur : les mises en garde s'ouvrent, puis le débrief.
 
 ### A3. Chrono : bips, écran, couleurs, chiffres
 
@@ -78,7 +77,6 @@ Fais un tour de chrono complet.
 - [ ] Même avec l'avertissement, tu peux continuer d'ajouter des essais. Rien n'est bloqué.
 - [ ] Le bloc noté apparaît bien, et **Annuler le dernier bloc** le retire.
 - [ ] Le changement d'objectif fonctionne, et l'objectif quitté garde son avancement.
-- [ ] **Stop, ça fait mal** : le bouton rouge est toujours en haut de l'écran. Touche-le : les mises en garde s'ouvrent. Touche **Revenir à la séance** : tes blocs notés sont toujours là. Touche-le encore, puis **Terminer et enregistrer** : les trois questions s'ouvrent avec **Oui** déjà choisi à la douleur.
 - [ ] **Terminer sans bloc** : sur une séance neuve, touche **Terminer la séance** sans avoir noté de bloc. La fenêtre « Aucun bloc noté. Terminer quand même ? » s'ouvre. **Revenir à la séance** te ramène à la séance ; **Terminer quand même** ouvre les trois questions.
 
 ### A5. Les trois questions

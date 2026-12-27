@@ -7,7 +7,6 @@ import { useRepos } from '../chrono/useRepos.ts'
 import { RappelSecuriteBloc } from '../composants/RappelSecuriteBloc.tsx'
 import { Chrono } from './Chrono.tsx'
 import { useSignalerChangement } from './useSignalerChangement.ts'
-import { MisesEnGarde } from './MisesEnGarde.tsx'
 
 export type { StatutEtape }
 
@@ -26,29 +25,26 @@ export function AnnonceReprise() {
 
 interface Props {
   seance: SeanceGuidee
-  // douleur = true quand la séance se termine après « Stop, ça fait mal ».
-  onTerminer: (statuts: StatutEtape[], dureeMin: number, douleur?: boolean) => void
+  onTerminer: (statuts: StatutEtape[], dureeMin: number) => void
   onQuitter: () => void
   // Séance de bloc limite : le rappel de sécurité du bloc s'affiche en tête (absent = rien).
   rappelBloc?: boolean
   // Texte du bouton de fin (par défaut « Terminer la séance ») : « Passer au groupe » pour un mini-bloc joué avant.
   libelleTerminer?: string
   // Reprise d'une séance gardée (H10) : l'état du moteur à reprendre (absent = on démarre), prévenir à chaque changement,
-  // rouvrir d'emblée les mises en garde (« Stop » avait été touché), annoncer la reprise.
+  // annoncer la reprise.
   etatInitial?: EtatSeanceSolo
-  onChangement?: (etat: EtatSeanceSolo, douleurSignalee: boolean) => void
-  douleurInitiale?: boolean
+  onChangement?: (etat: EtatSeanceSolo) => void
   repriseAnnoncee?: boolean
 }
 
 // Séance guidée : la liste des étapes, celle en cours ouverte avec son action principale.
 export function SeanceSolo({
-  seance, onTerminer, onQuitter, rappelBloc, libelleTerminer = 'Terminer la séance', etatInitial, onChangement, douleurInitiale = false, repriseAnnoncee,
+  seance, onTerminer, onQuitter, rappelBloc, libelleTerminer = 'Terminer la séance', etatInitial, onChangement, repriseAnnoncee,
 }: Props) {
   const [etat, setEtat] = useState(() => etatInitial ?? demarrerSeanceSolo(seance, Date.now()))
   const [chronoOuvert, setChronoOuvert] = useState(false)
-  const [gardeOuverte, setGardeOuverte] = useState(douleurInitiale)
-  useSignalerChangement(onChangement, etat, gardeOuverte)
+  useSignalerChangement(onChangement, etat)
   // L'heure est un état : elle se met à jour toutes les 30 s, donc la durée affichée aussi.
   const [maintenant, setMaintenant] = useState(() => Date.now())
   useEffect(() => {
@@ -60,11 +56,8 @@ export function SeanceSolo({
   const enCours = etapeEnCours(etat) // -1 si tout est fait
   const etape: EtapeSeance | undefined = seance.etapes[enCours]
   const minutes = minutesEcoulees(etat, maintenant)
-  // (H19, 13/12) « Stop, ça fait mal » seulement pendant l'effort : une étape d'essais ou de chrono.
-  // Pendant l'échauffement ou le retour au calme (étape en liste), la douleur se signale aux trois questions.
-  const pendantLEffort = etape !== undefined && etape.forme !== 'liste'
   const marquer = (statut: 'faite' | 'passee') => setEtat((avant) => marquerEtape(avant, statut))
-  const terminer = (douleur?: boolean) => onTerminer(bilanEtapes(seance, etat).map((e) => e.statut), minutes, douleur)
+  const terminer = () => onTerminer(bilanEtapes(seance, etat).map((e) => e.statut), minutes)
 
   if (chronoOuvert && etape?.forme === 'chrono') {
     return (
@@ -76,20 +69,13 @@ export function SeanceSolo({
         onQuitter={(raison) => {
           setChronoOuvert(false)
           if (raison === 'termine') marquer('faite')
-          if (raison === 'douleur') setGardeOuverte(true)
         }}
       />
     )
   }
 
-  // Les mises en garde passent par-dessus la séance : la liste reste montée mais cachée,
-  // donc l'étape en cours et le compteur d'essais sont gardés.
   return (
-    <>
-    {gardeOuverte && (
-      <MisesEnGarde apresDouleur onFermer={() => setGardeOuverte(false)} onTerminer={() => terminer(true)} />
-    )}
-    <main className="ecran serre" hidden={gardeOuverte}>
+    <main className="ecran serre">
       {repriseAnnoncee && <AnnonceReprise />}
       <div className="pile">
         <div className="entete">
@@ -143,13 +129,11 @@ export function SeanceSolo({
 
       <div className="deux-boutons bas">
         {enCours !== -1 && <button className="bouton-second" onClick={() => marquer('passee')}>Passer l’étape</button>}
-        <button className={enCours === -1 ? 'bouton principal centre' : 'bouton-second'} onClick={() => terminer()}>
+        <button className={enCours === -1 ? 'bouton principal centre' : 'bouton-second'} onClick={terminer}>
           {enCours === -1 ? <strong>{libelleTerminer}</strong> : libelleTerminer}
         </button>
       </div>
-      {pendantLEffort && <button className="bouton-second stop-discret" onClick={() => setGardeOuverte(true)}>Stop, ça fait mal</button>}
     </main>
-    </>
   )
 }
 

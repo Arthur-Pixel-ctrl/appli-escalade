@@ -36,11 +36,6 @@ describe('les écrans de séance reprennent un état', () => {
     expect(html).not.toContain('Séance reprise')
   })
 
-  it('solo : « Stop » touché avant la fermeture rouvre les mises en garde', () => {
-    const html = renderToStaticMarkup(<SeanceSolo seance={GUIDEE} douleurInitiale onTerminer={rien} onQuitter={rien} />)
-    expect(html).toContain('Tu as bien fait d’arrêter')
-  })
-
   it('groupe : les blocs notés sont repris', () => {
     const etat = noterBloc(noterBloc(demarrerSeanceGroupe(0), 'Bleu', 1, true), 'Rouge', 2, false)
     const html = renderToStaticMarkup(
@@ -62,11 +57,9 @@ describe('les écrans de séance reprennent un état', () => {
     const debut = ecran()
     expect(debut).toContain('Mobilité dynamique')
     for (const c of SALLES[0].couleurs) expect(debut).toContain(`Noter un bloc, ${c.nom.toLowerCase()}`)
-    expect(debut).not.toContain('Stop, ça fait mal') // pas pendant l'échauffement (H19)
-    expect(ecran(noterBloc(demarrerSeanceGroupe(0), 'Jaune', 1, true))).toContain('Stop, ça fait mal') // il grimpe déjà
     const ensuite = ecran({ ...demarrerSeanceGroupe(0), echauffement: 'faite' })
     expect(ensuite).not.toContain('Mobilité dynamique')
-    expect(ensuite).toContain('Stop, ça fait mal')
+    expect(ensuite).not.toContain('Stop, ça fait mal') // retiré partout (H35)
   })
 
   it('en bref : les parties cochées sont reprises', () => {

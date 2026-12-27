@@ -12,7 +12,6 @@ import {
 import type { StatutEtape } from '../moteur/seanceSolo.ts'
 import { marqueursVersionPlanifiee, partiesAffichees, recommandationAffichee, type FicheVerif } from '../regles/index.ts'
 import { formaterDuree } from './Aujourdhui.outils.ts'
-import { MisesEnGarde } from './MisesEnGarde.tsx'
 import { AnnonceReprise } from './SeanceSolo.tsx'
 import { useSignalerChangement } from './useSignalerChangement.ts'
 
@@ -22,13 +21,11 @@ interface Props {
   fiches: Record<string, FicheVerif>
   exercicesPerso: ExercicePerso[]
   rappelBloc: boolean
-  // douleur = true quand la séance se termine après « Stop, ça fait mal ».
-  onTerminer: (etapes: { titre: string; statut: StatutEtape; refId?: string }[], dureeMin: number, douleur?: boolean) => void
+  onTerminer: (etapes: { titre: string; statut: StatutEtape; refId?: string }[], dureeMin: number) => void
   onQuitter: () => void
   // Reprise d'une séance gardée (H10) : voir SeanceSolo.
   etatInitial?: EtatSeanceEnBref
-  onChangement?: (etat: EtatSeanceEnBref, douleurSignalee: boolean) => void
-  douleurInitiale?: boolean
+  onChangement?: (etat: EtatSeanceEnBref) => void
   repriseAnnoncee?: boolean
 }
 
@@ -46,7 +43,7 @@ const temps = (s: number) => {
 
 // Séance en bref (T-16) : un chrono libre, la recommandation (simple) ou les parties à cocher (grandes lignes).
 export function SeanceEnBref({
-  seance, niveau, fiches, exercicesPerso, rappelBloc, onTerminer, onQuitter, etatInitial, onChangement, douleurInitiale = false, repriseAnnoncee,
+  seance, niveau, fiches, exercicesPerso, rappelBloc, onTerminer, onQuitter, etatInitial, onChangement, repriseAnnoncee,
 }: Props) {
   const { solo } = seance
   const [etat, setEtat] = useState(() => {
@@ -73,8 +70,7 @@ export function SeanceEnBref({
 
   const [reposMin, setReposMin] = useState(3)
   const repos = useRepos(reposMin * 60)
-  const [gardeOuverte, setGardeOuverte] = useState(douleurInitiale)
-  useSignalerChangement(onChangement, etat, gardeOuverte)
+  useSignalerChangement(onChangement, etat)
   const [fichesOuvertes, setFichesOuvertes] = useState<number[]>([])
 
   const marqueurs = marqueursVersionPlanifiee(solo, fiches)
@@ -89,21 +85,17 @@ export function SeanceEnBref({
   const libelleChrono = etat.horloge.marche === 'en_cours' ? 'Pause' : etat.horloge.marche === 'en_pause' ? 'Reprendre' : 'Démarrer'
 
   // Simple : la séance a été faite, donc la partie unique passe à « faite ». Grandes lignes : les statuts tels quels.
-  const terminer = (douleur?: boolean, statutsTelsQuels = false) => {
+  const terminer = () => {
     const ms = Date.now()
-    const final = niveau === 'simple' && !statutsTelsQuels ? marquerPartie(etat, 0, 'faite') : etat
-    onTerminer(etapesRealisees(final), dureeMinutes(final, ms), douleur)
+    const final = niveau === 'simple' ? marquerPartie(etat, 0, 'faite') : etat
+    onTerminer(etapesRealisees(final), dureeMinutes(final, ms))
   }
 
   // Le contenu d'une fiche : la bibliothèque, sinon l'exercice personnel de même identifiant.
   const ficheDe = (refId: string) => protocoleParId(refId) ?? exercicesPerso.find((e) => e.id === refId)
 
   return (
-    <>
-    {gardeOuverte && (
-      <MisesEnGarde apresDouleur onFermer={() => setGardeOuverte(false)} onTerminer={() => terminer(true, true)} />
-    )}
-    <main className="ecran serre" hidden={gardeOuverte}>
+    <main className="ecran serre">
       {repriseAnnoncee && <AnnonceReprise />}
 
       <div className="pile">
@@ -187,10 +179,7 @@ export function SeanceEnBref({
         </button>
       </section>
 
-      <button className="bouton principal centre bas" onClick={() => terminer()}><strong>Terminer la séance</strong></button>
-      {/* (H19, 13/12) Seulement pendant l'effort : une fois la séance démarrée, pas avant. */}
-      {etat.horloge.marche !== 'pret' && <button className="bouton-second stop-discret" onClick={() => setGardeOuverte(true)}>Stop, ça fait mal</button>}
+      <button className="bouton principal centre bas" onClick={terminer}><strong>Terminer la séance</strong></button>
     </main>
-    </>
   )
 }

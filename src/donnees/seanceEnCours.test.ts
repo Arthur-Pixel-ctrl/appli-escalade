@@ -32,7 +32,7 @@ const lancementSeul = lancementLibre('solo') as Extract<Lancement, { mode: 'libr
 const lancementGroupe = lancementLibre('groupe') as Extract<ReturnType<typeof lancementLibre>, { mode: 'groupe' }>
 
 const commun = (commenceeLeMs: number, dernierGesteLeMs: number) =>
-  ({ versionFormat: 1 as const, commenceeLeMs, dernierGesteLeMs, douleurSignalee: false })
+  ({ versionFormat: 1 as const, commenceeLeMs, dernierGesteLeMs })
 
 const solo = (commence: number, geste: number): SeanceEnCours => ({
   ...commun(commence, geste), vue: 'seance_solo', lancement: lancementSolo, etat: demarrerSeanceSolo(lancementSolo.seance, commence),

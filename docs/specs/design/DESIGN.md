@@ -29,7 +29,7 @@ colors:
   avertissement: "#8A5200"   # ambre : avertissement non bloquant
   avertissement-fond: "#FBEFD5"
   rubalise-avertissement: "#E9A23B" # rayures de la rubalise ambre (décor, alterne avec l'encre)
-  arret: "#A32E1E"           # brique : signal d'arrêt, douleur, « Stop, ça fait mal »
+  arret: "#A32E1E"           # brique : signal d'arrêt, douleur, action destructrice
   arret-fond: "#F8E1DC"
   rubalise-arret: "#A32E1E"  # rayures de la rubalise d'arrêt (alterne avec le papier, comme la vraie rubalise rouge et blanche)
   chrono-preparation-fond: "#1D1C19"
@@ -369,7 +369,7 @@ Chaque couleur a **un seul rôle**. Une couleur n'est jamais le seul moyen de co
 | **Relief** | `--relief` | `#1D1C19` | Ombre dure des boutons et fiches | — |
 | **Annotation** | `--annotation` | `#7A4420` | Notes manuscrites, trait de topo, voix de l'entraîneur virtuel | 6,8:1 sur fond ; 7,5:1 sur surface |
 | **Avertissement** | `--avertissement` / `--avertissement-fond` | `#8A5200` / `#FBEFD5` | Avertissement de sécurité non bloquant | ambre sur son fond 5,6:1 ; texte sur ce fond 14,9:1 |
-| **Arrêt** | `--arret` / `--arret-fond` | `#A32E1E` / `#F8E1DC` | Signaux d'arrêt, douleur, bouton « Stop, ça fait mal » | brique sur fond 6,2:1 ; sur son fond 5,7:1 |
+| **Arrêt** | `--arret` / `--arret-fond` | `#A32E1E` / `#F8E1DC` | Signaux d'arrêt, douleur, action destructrice | brique sur fond 6,2:1 ; sur son fond 5,7:1 |
 | Focus sur sombre | `--focus-sur-sombre` | `#7FC4BA` | Anneau de focus sur fond encre ou résine (chrono, fiche encre) | 8,5:1 sur encre |
 | Rubalise ambre | `--rubalise-avertissement` | `#E9A23B` | Rayures des avertissements et de la pause du chrono (avec l'encre) | décor : le sens est porté par l'icône et le texte |
 | Rubalise d'arrêt | `--rubalise-arret` | `#A32E1E` | Rayures des signaux d'arrêt (avec le papier) | décor |
@@ -519,9 +519,9 @@ repos, survol (souris), appuyé, focus clavier, désactivé.
   Survol : fond `--accent-presse`. **Un seul par écran.**
 - **Second** (`.bouton-second`) : papier, texte encre, même bord et même ombre. 56 px de haut.
 - **Discret** (`.bouton-discret` ; `.bouton-texte`, centré sur toute la largeur) : texte souligné 2 px, 48 px de zone tactile.
-- **Arrêt** (`.bouton.arret`) : fond `--arret-fond`, texte et bord brique, ombre brique. Pour « Stop, ça fait mal »
-  seulement. 64 px de haut au moins, aussi quand il est collé en haut d'une séance solo, en groupe ou en bref
-  (`.stop-seance`) : c'est une action de séance (« Zones tactiles », § 8). 76 px dans le chrono.
+- **Arrêt** (`.bouton.arret`) : fond `--arret-fond`, texte et bord brique, ombre brique. Pour l'action d'une
+  confirmation destructrice seulement (« Supprimer définitivement », « Quitter la séance »). Le bouton « Stop, ça fait
+  mal » n'existe plus (H35).
 - **Désactivé** : fond creux, bord pointillé, pas d'ombre, texte `--texte-3`, avec en dessous une phrase qui dit ce qui manque.
 - Libellé = verbe + objet (« Lancer le chrono », « Garder cette séance »), jamais « OK » ni « Continuer » seul.
 
@@ -592,7 +592,7 @@ Une ligne de 56 px (filet en haut) : à gauche le libellé de ce qui est caché,
 chiffré en `donnee` (« Réglages du cycle · 4 séances par semaine ») ; à droite un chevron vers le bas qui se retourne
 quand c'est ouvert. Bouton `aria-expanded` (composant `Repli`). Un seul niveau (le « Pourquoi ? » d'un avertissement
 est le seul second niveau). En structure large, la ligne devient le titre d'une section ouverte, sauf `pliablePartout`
-(« À savoir »). Jamais pour « Stop, ça fait mal », un statut de séance ou « Brouillon » (RU-04).
+(« À savoir »). Jamais pour un statut de séance ou « Brouillon » (RU-04).
 
 ### Feuille
 Petite tâche liée à l'écran (choisir un jour, ajouter un exercice, filtres, menu « … »), composant `Feuille`. Moins de
@@ -799,15 +799,13 @@ La spécification est gardée ; le code diverge sans qu'une décision l'explique
 - Fiche de la page Exercices : sa vis unique est en haut à gauche, et qualité et durée sont en mention, pas en étiquette
   noire (`src/composants/FicheProtocole.tsx` l. 13-14).
 - Avertissement et signal d'arrêt : retrait gauche de 26 px (l. 307) au lieu de 22 px.
-- Le style du bouton Arrêt sert aussi à l'action des confirmations destructrices (`src/composants/Confirmation.tsx` l. 52,
-  prop `danger` : « Tout effacer », « Supprimer définitivement », « Quitter »…), alors qu'il est réservé à « Stop, ça fait mal ».
 - Onglet actif sous 600 px : l'icône reste au trait (`src/composants/BarreNavigation.tsx` l. 63) ; pas d'icône pleine.
 - Panneau latéral : ombre horizontale `-6px 0 0` (l. 511), alors que les ombres sont toujours verticales.
 - Charge de semaine : barre de 8 px, sans graduation, sans partie en rubalise ni texte « Au-dessus du repère… » ; son `aria-label` dit
   seulement la charge en minutes.
 - Échelle de profondeur (§ 4) non appliquée : fenêtres, feuilles et panneaux sont des `<dialog>` modaux (couche
-  supérieure du navigateur) ; les seuls `z-index` sont `.stop-seance` 2 (l. 253), le lien
-  d'évitement 10 (l. 385).
+  supérieure du navigateur) ; le seul `z-index` de `src/index.css` est celui du lien
+  d'évitement, 10.
 - Jeton `rond` (999 px) : ni variable ni emploi.
 - Espacements : 28 px entre les blocs d'un écran (`.ecran`, l. 87) au lieu de 24 ; 10 px dans `.pile` (l. 103) au lieu
   de 12.

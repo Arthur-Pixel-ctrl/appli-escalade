@@ -18,7 +18,7 @@ Demande d’Arthur du 26/12/2026 : refaire le reste de l’app dans l’esprit d
 | Plus de vues | Cycle, Phase et Semaine disparaissent. On touche la frise, une fenêtre s’ouvre. | Arthur |
 | Signaux d’arrêt | Plus de panneau, de compte, de numéro rouge ni de feuille avant la séance. Les conseils du moteur sont dans une seule ligne fermée, « À savoir », sur la page d’une séance. | Arthur |
 | Séance du jour | Un seul bouton principal, « Commencer la séance ». En second, « Remplacer par une séance libre » ouvre une fenêtre avec les options. | Arthur |
-| « Stop, ça fait mal » | Reste **pendant l’effort**, partout en version discrète, au pied de l’écran : il termine la séance et note la douleur. Ce n’est pas un avertissement. « Mises en garde » et les douleurs restent dans Profil. | Lecture de Claude, à confirmer |
+| « Stop, ça fait mal » | Retiré partout (H35) : la douleur se déclare aux trois questions de fin. « Mises en garde » et les douleurs restent dans Profil. | Arthur, 27/12 |
 | Glisser-déposer | Disparaît avec les vues larges. Déplacer et Copier se font sur la frise, à toutes les largeurs. | Conséquence |
 
 **Conséquence à connaître** : une douleur déclarée n’est plus rappelée au moment de commencer une séance. Elle compte toujours quand l’app propose un plan, et se lit dans « À savoir » et dans Profil. « À savoir » de la séance du jour contient aussi les contrôles du jour (forme, 48 h).
@@ -83,7 +83,7 @@ Le même seul et en groupe (`SeanceBlocs`), et pour les objectifs de groupe d’
 - **Échauffement** (seul) : ouvert au départ, « C’est fait » ou « Passer » ; ensuite une ligne, qui le rouvre au toucher.
 - **Tes blocs** (`SaisieBlocs`, `CarteBlocs`) : une ligne par couleur de la salle, une case par bloc. Case pleine = enchaîné, contour = pas encore ; le chiffre dit les essais, l’éclair le flash. Les cases sont en encre : la couleur de prise reste dans sa pastille.
 - **« + »** ouvre la fenêtre « Bloc bleu » : les essais, puis « Pas encore » ou « Flashé » / « Enchaîné ». **Toucher une case** rouvre la même fenêtre pour ajouter des essais, corriger, ou « Retirer ce bloc ».
-- **« Lancer un repos »** (3 min seul, 4 min en groupe), « Terminer la séance », « Stop, ça fait mal » (pas pendant l’échauffement, sauf si un bloc est déjà noté).
+- **« Lancer un repos »** (3 min seul, 4 min en groupe), « Terminer la séance ».
 - Avec un objectif, sa couleur conseillée porte le mot « Conseillée » ; au-delà de ses essais, la fenêtre prévient sans bloquer.
 
 « Renseigner une séance » montre la même carte pour une séance libre (facultatif), et le débrief la montre en lecture, avec « enchaînés / tentés » par couleur.

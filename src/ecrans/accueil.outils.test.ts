@@ -79,7 +79,7 @@ describe('ficheSeanceGardee (H10, R-2 et R-3)', () => {
   const heure = (jour: number, h: number) => new Date(2026, 11, jour, h, 40).getTime()
   const lancement = { mode: 'solo' as const, seance: { nom: 'Doigts', etapes: [{ id: 'a' }, { id: 'b' }, { id: 'c' }] }, durete: 'dure' as const }
   const solo = {
-    versionFormat: 1, commenceeLeMs: heure(6, 18), dernierGesteLeMs: heure(6, 19), douleurSignalee: false,
+    versionFormat: 1, commenceeLeMs: heure(6, 18), dernierGesteLeMs: heure(6, 19),
     vue: 'seance_solo', lancement, etat: { debutMs: heure(6, 18), statuts: ['faite', 'passee', 'a_faire'] },
   } as unknown as SeanceEnCours
 
