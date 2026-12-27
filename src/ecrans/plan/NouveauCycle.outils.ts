@@ -1,14 +1,13 @@
 // Fonctions pures de la fenêtre « Nouveau cycle » et du bandeau « Plan proposé » (D-25).
 // Rien ici ne lit ni n'écrit en base : Plan.tsx s'en charge.
 import type { AccentPhase, Cycle, DateISO, NiveauDetail, PhilosophieCycle, Profil } from '../../donnees/modele.ts'
-import type { JourSemaine, LieuEntrainement } from '../../donnees/profil.ts'
+import { ORDRE_JOURS, bornerSeances, joursProposes, trierJours } from '../../donnees/joursSeance.ts'
+import { ajouterJours } from '../../donnees/plan.ts'
+import { poutreEffective, type JourSemaine, type LieuEntrainement } from '../../donnees/profil.ts'
 import { accentsDeDepart } from '../../donnees/semainesTypes.ts'
 import type { PlanGenere } from '../../regles/generateur.ts'
+import type { DemandeCycle } from './Plan.outils.ts'
 
-const NOMS_JOURS: Record<JourSemaine, string> = {
-  lundi: 'lundi', mardi: 'mardi', mercredi: 'mercredi', jeudi: 'jeudi', vendredi: 'vendredi', samedi: 'samedi', dimanche: 'dimanche',
-}
-const ORDRE_JOURS: JourSemaine[] = ['lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi', 'dimanche']
 const NOMS_LIEUX: Record<LieuEntrainement, string> = {
   salle_bloc: 'salle de bloc', salle_voie: 'salle avec des voies', maison: 'maison',
 }
@@ -31,10 +30,42 @@ export function philosophiePreselectionnee(premierCycle: boolean): PhilosophieCy
   return premierCycle ? 'lineaire' : 'accent_tournant'
 }
 
-/** Rappel des jours du profil, dans l'ordre de la semaine. Vide = pas renseigné : le générateur les compte tous libres. */
-export function rappelJours(jours: JourSemaine[]): string {
-  if (jours.length === 0) return 'Jours disponibles : pas renseignés, tous les jours comptent comme libres.'
-  return `Jours disponibles : ${ORDRE_JOURS.filter((j) => jours.includes(j)).map((j) => NOMS_JOURS[j]).join(', ')}.`
+// ——— Les jours de séance (H36) ———
+
+/**
+ * Les jours présélectionnés : ceux du profil s'il en a, sinon un jour sur deux à partir du lundi. Le profil compte plus de
+ * jours que de séances : les mieux espacés. Un seul jour ne fait pas un cycle : on repart de la proposition.
+ */
+export function joursPreselectionnes(profil: Pick<Profil, 'seancesParSemaine' | 'joursDisponibles'> | null): JourSemaine[] {
+  const duProfil = profil?.joursDisponibles ?? []
+  return joursProposes(duProfil.length >= 2 ? duProfil : [], bornerSeances(profil?.seancesParSemaine ?? 3))
+}
+
+/** Ce qui empêche de continuer avec ces jours ; vide = rien. Le générateur compose de 2 à 5 séances. */
+export function erreurJours(jours: JourSemaine[]): string {
+  if (jours.length < 2) return 'Choisis au moins 2 jours.'
+  if (jours.length > 5) return 'Choisis 5 jours au plus, pour garder au moins 2 jours de repos.'
+  return ''
+}
+
+/** La date de la première séance : le premier jour choisi, la première semaine du cycle. */
+export function premiereSeance(debut: DateISO, jours: JourSemaine[]): { jour: JourSemaine; date: DateISO } {
+  const [jour] = trierJours(jours)
+  return { jour, date: ajouterJours(debut, ORDRE_JOURS.indexOf(jour)) }
+}
+
+/** Le profil avec les choix de la fenêtre qui lui appartiennent (poutre H11, jours H36) ; le même objet si rien ne change. */
+export function profilSelonDemande(profil: Profil, demande: Pick<DemandeCycle, 'poutreChoisie' | 'jours'>): Profil {
+  const { poutreChoisie, jours } = demande
+  const poutreChange = poutreChoisie !== undefined && poutreEffective(profil) !== poutreChoisie
+  const joursChangent = jours !== undefined
+    && (jours.length !== profil.seancesParSemaine || trierJours(jours).join() !== trierJours(profil.joursDisponibles).join())
+  if (!poutreChange && !joursChangent) return profil
+  return {
+    ...profil,
+    ...(poutreChange ? { poutreChoisie } : {}),
+    ...(joursChangent ? { joursDisponibles: jours, seancesParSemaine: jours.length } : {}),
+  }
 }
 
 /** Rappel des lieux du profil. Vide = pas renseigné : compte comme salle de bloc (même règle que le moteur). */
@@ -54,7 +85,7 @@ export function phraseBandeauPlanPropose(plan: Pick<PlanGenere, 'seances'>): str
 export interface SaisieCycle {
   nom: string
   debut: DateISO
-  seancesParSemaine: number
+  jours: JourSemaine[]
   accents: AccentPhase[]
   niveauChoisi: NiveauDetail | null
   poutre: boolean
@@ -65,7 +96,7 @@ export interface SaisieCycle {
 export function saisieModifiee(depart: SaisieCycle, actuelle: SaisieCycle): boolean {
   return depart.nom.trim() !== actuelle.nom.trim()
     || depart.debut !== actuelle.debut
-    || depart.seancesParSemaine !== actuelle.seancesParSemaine
+    || trierJours(depart.jours).join() !== trierJours(actuelle.jours).join()
     || depart.niveauChoisi !== actuelle.niveauChoisi
     || depart.poutre !== actuelle.poutre
     || depart.philosophie !== actuelle.philosophie
@@ -79,7 +110,7 @@ export function saisieModifiee(depart: SaisieCycle, actuelle: SaisieCycle): bool
  * Les étapes du parcours « Nouveau cycle », une question par écran, puis le récapitulatif. L'organisation (H15) vient
  * d'abord, puis la poutre (H11) : toutes deux décident des phases qu'on propose, et la poutre se dit autrement en linéaire.
  */
-export const ETAPES_CYCLE = ['debut', 'seances', 'philosophie', 'poutre', 'phases', 'recap'] as const
+export const ETAPES_CYCLE = ['debut', 'jours', 'philosophie', 'poutre', 'phases', 'recap'] as const
 export type EtapeCycle = typeof ETAPES_CYCLE[number]
 
 /**

@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react'
-import { COTATIONS_BLOC, COTATIONS_VOIE, ZONES, depuisReponse3, poutreEffective, versReponse3, type JourSemaine, type LieuEntrainement, type Profil, type Reponse3, type ZoneDouleur } from '../donnees/profil.ts'
+import { ChoixJours } from '../composants/ChoixJours.tsx'
+import { COTATIONS_BLOC, COTATIONS_VOIE, ZONES, depuisReponse3, poutreEffective, versReponse3, type LieuEntrainement, type Profil, type Reponse3, type ZoneDouleur } from '../donnees/profil.ts'
 import { SALLES } from '../donnees/salles.ts'
 import { POURQUOI_POUTRE } from './poutreChoix.ts'
 
@@ -15,13 +16,6 @@ interface Props {
   modifieLe?: string // date de modification du profil, affichée dans la fiche des prérequis
 }
 
-// Nom court à l'écran pour tenir sur un écran étroit ; le nom complet est lu par le lecteur d'écran.
-const JOURS: { valeur: JourSemaine; nom: string; complet: string }[] = [
-  { valeur: 'lundi', nom: 'Lun.', complet: 'Lundi' }, { valeur: 'mardi', nom: 'Mar.', complet: 'Mardi' },
-  { valeur: 'mercredi', nom: 'Mer.', complet: 'Mercredi' }, { valeur: 'jeudi', nom: 'Jeu.', complet: 'Jeudi' },
-  { valeur: 'vendredi', nom: 'Ven.', complet: 'Vendredi' }, { valeur: 'samedi', nom: 'Sam.', complet: 'Samedi' },
-  { valeur: 'dimanche', nom: 'Dim.', complet: 'Dimanche' },
-]
 const LIEUX: { valeur: LieuEntrainement; nom: string }[] = [
   { valeur: 'salle_bloc', nom: 'Salle de bloc' },
   { valeur: 'salle_voie', nom: 'Salle avec des voies (corde et assureur)' },
@@ -146,15 +140,9 @@ export function ProfilFormulaire({ initial, titre, libelleValider, onValider, pr
       {!premierLancement && (
         <>
           <fieldset className="question pleine">
-            <legend>Jours disponibles</legend>
-            <div className="choix sept">
-              {JOURS.map((j) => (
-                <button type="button" key={j.valeur} aria-pressed={p.joursDisponibles.includes(j.valeur)}
-                  aria-label={j.complet}
-                  onClick={() => modifier('joursDisponibles', basculer(p.joursDisponibles, j.valeur))}>{j.nom}</button>
-              ))}
-            </div>
-            <p className="texte-3">Rien de coché : tous les jours sont possibles.</p>
+            <legend>Tes jours de séance, en général</legend>
+            <ChoixJours jours={p.joursDisponibles} onChange={(jours) => modifier('joursDisponibles', jours)} />
+            <p className="texte-3">L’app les propose à ton prochain cycle. Rien de coché : elle propose un jour sur deux.</p>
           </fieldset>
 
           <fieldset className="question pleine">

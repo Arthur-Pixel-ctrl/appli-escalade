@@ -1,6 +1,7 @@
 // Fonctions pures de l'espace Plan (cycle montré, semaines et fenêtre « Nouveau cycle »).
 // Rien ici n'écrit dans la base : les écrans passent par `src/donnees/plan.ts`.
 // Rien de calculable n'est stocké (R-8) : nombre de séances, charge, semaine en cours se calculent à chaque affichage.
+import type { JourSemaine } from '../../donnees/profil.ts'
 import { lundiDe } from '../../donnees/debrief.ts'
 import type {
   AccentPhase, Cycle, DateISO, NiveauDetail, PhaseCycle, PhilosophieCycle, SemainePlan, SeancePlanifiee,
@@ -68,6 +69,7 @@ export interface DemandeCycle {
   nom: string
   debut: DateISO
   seancesParSemaine: number
+  jours?: JourSemaine[] // (H36) les jours de séance choisis ; absents = ceux du profil décident
   accents: (AccentPhase | null)[] // 3 accents, null = pas encore choisi
   niveauDetail: NiveauDetail // toujours écrit : c'est celui que la fenêtre a affiché
   poutreChoisie?: boolean // (H11) la réponse de la fenêtre ; absente = rien à changer dans le profil

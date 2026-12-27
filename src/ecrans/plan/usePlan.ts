@@ -10,13 +10,12 @@ import {
   cycleEnCours, enregistrerCycle, enregistrerPhase, enregistrerSeancePlanifiee, lireCycles, lireExercicesPerso, lirePlanDuCycle,
   supprimerBrouillon, supprimerCycle,
 } from '../../donnees/plan.ts'
-import { poutreEffective } from '../../donnees/profil.ts'
 import { ecrire, lireTous, lireUn, supprimer, surDonneesChangees, surEcriture } from '../../donnees/stockage.ts'
 import { genererCycle } from '../../regles/index.ts'
 import type { ObjectifChoisi } from './ChoisirObjectifs.tsx'
 import { creerFileEcritures } from './fileEcritures.ts'
 import { cyclesDeLaFrise, type PlanDeCycle } from './frise.outils.ts'
-import { phraseBandeauPlanPropose } from './NouveauCycle.outils.ts'
+import { phraseBandeauPlanPropose, profilSelonDemande } from './NouveauCycle.outils.ts'
 import { cycleDuPlan, nouveauCycleVide, type DemandeCycle } from './Plan.outils.ts'
 
 // Une écriture en fait souvent suivre d’autres : le moteur relit une fois pour tout le lot.
@@ -187,17 +186,17 @@ export function usePlan(profil: Profil, onEnregistrerProfil: ((p: Profil) => Pro
     }, avecObjectifs(idsPhases, voulus))
   }
 
-  // (H11) La poutre choisie dans « Nouveau cycle » est un choix du profil : on l'y écrit s'il a changé, puis on le rend.
-  const profilApresChoixPoutre = async (demande: DemandeCycle): Promise<Profil> => {
-    if (demande.poutreChoisie === undefined || poutreEffective(profil) === demande.poutreChoisie) return profil
-    const change: Profil = { ...profil, poutreChoisie: demande.poutreChoisie }
-    if (onEnregistrerProfil) await onEnregistrerProfil(change)
+  // La poutre (H11) et les jours de séance (H36) choisis dans « Nouveau cycle » sont des choix du profil : on les y écrit
+  // s'ils ont changé, puis on rend le profil à jour.
+  const profilApresChoix = async (demande: DemandeCycle): Promise<Profil> => {
+    const change = profilSelonDemande(profil, demande)
+    if (change !== profil && onEnregistrerProfil) await onEnregistrerProfil(change)
     return change
   }
 
   /** Un cycle vide ; il devient le cycle montré. */
   const creer = async (demande: DemandeCycle) => {
-    await profilApresChoixPoutre(demande)
+    await profilApresChoix(demande)
     const { cycle, phases } = nouveauCycleVide(demande, new Date().toISOString(), () => crypto.randomUUID())
     await enregistrerCycle(cycle)
     for (const p of phases) await enregistrerPhase(p)
@@ -214,9 +213,10 @@ export function usePlan(profil: Profil, onEnregistrerProfil: ((p: Profil) => Pro
     ])
     const maintenant = new Date().toISOString()
     const plan = genererCycle({
-      profil: await profilApresChoixPoutre(demande), douleurs, exercicesPerso,
+      profil: await profilApresChoix(demande), douleurs, exercicesPerso,
       ...(reglages ? { reglages: { reglesSecurite: reglages.reglesSecurite } } : {}),
       debut: demande.debut, nom: demande.nom.trim(), seancesParSemaine: demande.seancesParSemaine,
+      ...(demande.jours !== undefined ? { jours: demande.jours } : {}),
       accents, niveauDetail: demande.niveauDetail, ...(demande.philosophie !== undefined ? { philosophie: demande.philosophie } : {}),
       aujourdhui: jourLocal(), maintenant, nouvelId: () => crypto.randomUUID(),
     })

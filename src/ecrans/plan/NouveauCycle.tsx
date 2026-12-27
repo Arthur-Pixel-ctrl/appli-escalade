@@ -1,16 +1,19 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
+import { ChoixJours } from '../../composants/ChoixJours.tsx'
 import { Confirmation } from '../../composants/Confirmation.tsx'
 import { jourLocal } from '../../donnees/base.ts'
-import type { AccentPhase, PhilosophieCycle, Profil } from '../../donnees/modele.ts'
+import type { AccentPhase, DateISO, PhilosophieCycle, Profil } from '../../donnees/modele.ts'
 import { niveauPropose } from '../../donnees/niveaux.ts'
-import { poutreEffective } from '../../donnees/profil.ts'
+import { joursQuiSeSuivent } from '../../donnees/joursSeance.ts'
+import { poutreEffective, type JourSemaine } from '../../donnees/profil.ts'
 import { ajouterJours } from '../../donnees/plan.ts'
 import {
   ACCENTS, ETIQUETTES_ACCENT, dateLongue, estUnLundi, lundiSuivant, type DemandeCycle,
 } from './Plan.outils.ts'
 import { useRetourSysteme } from '../../miseEnPage/retour.ts'
 import {
-  ETAPES_CYCLE, accentsPreselectionnes, accentsSelonPoutre, nomPropose, philosophiePreselectionnee, rappelJours, rappelLieux, saisieModifiee,
+  ETAPES_CYCLE, accentsPreselectionnes, accentsSelonPoutre, erreurJours, joursPreselectionnes, nomPropose, philosophiePreselectionnee,
+  premiereSeance, rappelLieux, saisieModifiee,
   type EtapeCycle, type SaisieCycle,
 } from './NouveauCycle.outils.ts'
 import { POURQUOI_POUTRE, POURQUOI_POUTRE_LINEAIRE } from '../poutreChoix.ts'
@@ -32,7 +35,6 @@ export function NouveauCycle({ profil, premierCycle = true, onProposer, onCommen
   onAnnuler: () => void
   onOuvrirProfil?: () => void // absent : le récapitulatif ne montre pas le lien
 }) {
-  const seancesParSemaineProfil = profil?.seancesParSemaine ?? 3
   const dialogue = useRef<HTMLDialogElement>(null)
   const titre = useRef<HTMLHeadingElement>(null)
   const idTitre = useId()
@@ -45,7 +47,9 @@ export function NouveauCycle({ profil, premierCycle = true, onProposer, onCommen
   const [debut, setDebut] = useState(lundis[0])
   const [autreDate, setAutreDate] = useState(false)
   const [erreurDebut, setErreurDebut] = useState('')
-  const [seances, setSeances] = useState(() => Math.min(5, Math.max(2, seancesParSemaineProfil)))
+  // (H36) Les jours habituels ; leur nombre est le nombre de séances par semaine.
+  const [jours, setJours] = useState<JourSemaine[]>(() => joursPreselectionnes(profil))
+  const [erreurChoixJours, setErreurChoixJours] = useState('')
   // (H11) La poutre est un choix : la réponse du profil (ou sa valeur par défaut) est présélectionnée.
   const [poutre, setPoutre] = useState(() => (profil ? poutreEffective(profil) : false))
   // (H15) L'organisation du cycle : présélectionnée selon qu'il y a déjà eu un cycle, jamais imposée.
@@ -66,8 +70,8 @@ export function NouveauCycle({ profil, premierCycle = true, onProposer, onCommen
   // et ça se choisit séance par séance. Le cycle prend celui que proposent ses accents (F6).
   const niveauAffiche = niveauPropose(accents).niveau
   // La saisie à l'ouverture : on ne demande confirmation que si l'utilisateur a changé quelque chose.
-  const [depart] = useState<SaisieCycle>(() => ({ nom: '', debut, seancesParSemaine: seances, accents, niveauChoisi: null, poutre, philosophie }))
-  const actuelle: SaisieCycle = { nom: nomEcrit ?? '', debut, seancesParSemaine: seances, accents, niveauChoisi: null, poutre, philosophie }
+  const [depart] = useState<SaisieCycle>(() => ({ nom: '', debut, jours, accents, niveauChoisi: null, poutre, philosophie }))
+  const actuelle: SaisieCycle = { nom: nomEcrit ?? '', debut, jours, accents, niveauChoisi: null, poutre, philosophie }
 
   const rang = ETAPES_CYCLE.indexOf(etape)
 
@@ -80,7 +84,7 @@ export function NouveauCycle({ profil, premierCycle = true, onProposer, onCommen
   // « Précédent » remonte d'une étape ; à la première, il quitte (avec confirmation si besoin).
   const precedent = () => {
     if (enCours) return
-    if (depuisRecap) { setDepuisRecap(false); setEtape('recap'); return }
+    if (depuisRecap) { continuer(); return } // le récapitulatif ne montre jamais un choix impossible
     if (rang === 0) annuler()
     else setEtape(ETAPES_CYCLE[rang - 1])
   }
@@ -104,6 +108,7 @@ export function NouveauCycle({ profil, premierCycle = true, onProposer, onCommen
       setErreurDebut('Choisis un lundi : le cycle commence toujours en début de semaine.')
       return
     }
+    if (etape === 'jours' && erreurJours(jours) !== '') { setErreurChoixJours(erreurJours(jours)); return }
     if (depuisRecap || etape === 'phases') { setDepuisRecap(false); setEtape('recap'); return }
     setEtape(ETAPES_CYCLE[rang + 1])
   }
@@ -124,7 +129,7 @@ export function NouveauCycle({ profil, premierCycle = true, onProposer, onCommen
     setEnCours(true)
     setEchec(false)
     try {
-      await action({ nom: nomPropre, debut, seancesParSemaine: seances, accents, niveauDetail: niveauAffiche, poutreChoisie: poutre, philosophie })
+      await action({ nom: nomPropre, debut, seancesParSemaine: jours.length, jours, accents, niveauDetail: niveauAffiche, poutreChoisie: poutre, philosophie })
     } catch {
       setEchec(true)
       setEnCours(false)
@@ -133,7 +138,7 @@ export function NouveauCycle({ profil, premierCycle = true, onProposer, onCommen
 
   const titreEtape: Record<EtapeCycle, string> = {
     debut: 'Quand commences-tu ?',
-    seances: 'Combien de séances par semaine ?',
+    jours: 'Quels jours fais-tu tes séances, en général ?',
     philosophie: QUESTION_PHILOSOPHIE,
     poutre: 'De la poutre dans ton cycle ?',
     phases: 'Tes trois phases',
@@ -188,14 +193,21 @@ export function NouveauCycle({ profil, premierCycle = true, onProposer, onCommen
           </>
         )}
 
-        {etape === 'seances' && (
+        {etape === 'jours' && (
           <>
-            <p className="texte-2">Choisis ce que tu peux tenir chaque semaine, pas ton maximum.</p>
-            <div className="choix quatre choix-grand" role="group" aria-label="Séances par semaine">
-              {[2, 3, 4, 5].map((n) => (
-                <button key={n} type="button" aria-pressed={seances === n} onClick={() => setSeances(n)}>{n}</button>
-              ))}
+            <p className="texte-2">Un jour sur deux est un bon rythme pour récupérer. Choisis ce que tu peux tenir, pas ton maximum.</p>
+            <div role="group" aria-label="Jours de séance" aria-describedby={erreurChoixJours ? 'cycle-jours-erreur' : undefined}>
+              <ChoixJours jours={jours} onChange={(j) => { setJours(j); setErreurChoixJours('') }} />
             </div>
+            {erreurChoixJours && <p className="message-erreur" id="cycle-jours-erreur" role="alert">{erreurChoixJours}</p>}
+            {erreurJours(jours) === '' && (
+              <p className="libelle" aria-live="polite">{jours.length} séances par semaine. La première : {phrasePremiereSeance(debut, jours)}.</p>
+            )}
+            {/* À 4 ou 5 séances, deux jours de suite sont inévitables : rien à signaler. */}
+            {jours.length <= 3 && joursQuiSeSuivent(jours) && (
+              <p className="texte-3">Deux séances se suivent : l’app évite d’y mettre deux efforts maximaux quand c’est possible.</p>
+            )}
+            <p className="texte-3">Rien n’est figé : tu pourras déplacer tes séances semaine par semaine, sur ton plan. Ces jours se retrouvent dans ton profil.</p>
           </>
         )}
 
@@ -269,8 +281,9 @@ export function NouveauCycle({ profil, premierCycle = true, onProposer, onCommen
               <LigneRecap terme="Dates" onChanger={() => allerA('debut')} libelleChanger="Changer la date">
                 {dateLongue(debut)} → {dateLongue(ajouterJours(debut, 12 * 7 - 1))}
               </LigneRecap>
-              <LigneRecap terme="Séances" onChanger={() => allerA('seances')} libelleChanger="Changer le nombre de séances">
-                {seances} par semaine
+              <LigneRecap terme="Séances" onChanger={() => allerA('jours')} libelleChanger="Changer les jours de séance">
+                {jours.length} par semaine : {jours.join(', ')}
+                <span className="recap-precision">La première : {phrasePremiereSeance(debut, jours)}</span>
               </LigneRecap>
               <LigneRecap terme="Organisation" onChanger={() => allerA('philosophie')} libelleChanger="Changer l’organisation du cycle">
                 {ETIQUETTES_PHILOSOPHIE[philosophie]}
@@ -294,7 +307,7 @@ export function NouveauCycle({ profil, premierCycle = true, onProposer, onCommen
             </dl>
 
             <p className="texte-3">
-              {rappelJours(profil?.joursDisponibles ?? [])} {rappelLieux(profil?.lieux ?? [])}
+              {rappelLieux(profil?.lieux ?? [])}
               {onOuvrirProfil && <> <button type="button" className="bouton-texte bouton-en-ligne" onClick={onOuvrirProfil} disabled={enCours}>Modifier dans ton profil</button></>}
             </p>
 
@@ -327,6 +340,12 @@ export function NouveauCycle({ profil, premierCycle = true, onProposer, onCommen
     />
     </>
   )
+}
+
+// « lundi 28 décembre 2026 » : le jour choisi et sa date, pour que la première séance ne surprenne pas.
+function phrasePremiereSeance(debut: DateISO, jours: JourSemaine[]): string {
+  const { jour, date } = premiereSeance(debut, jours)
+  return `${jour} ${dateLongue(date)}`
 }
 
 // Une ligne du récapitulatif : ce qui est choisi se lit comme une information, « Changer » est à côté.
