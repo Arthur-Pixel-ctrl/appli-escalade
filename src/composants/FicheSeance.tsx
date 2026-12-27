@@ -59,7 +59,7 @@ interface Props {
 /** Ce qui se glisse dans l'éditeur (H40) : un exercice de la bibliothèque, ou une étape de la séance. */
 export type AGlisser = { type: 'exercice'; entree: EntreeBibliotheque } | { type: 'etape'; liste: 'solo' | 'minibloc'; index: number }
 
-// Les étapes en petits carrés (H42) : la rangée, les actions du carré touché, puis les noms. Un carré se glisse à une autre place ;
+// Les étapes en petits carrés (H42) : la rangée, les actions du carré touché, puis les noms. Un carré ou un nom se glisse à une autre place ;
 // un exercice se pose sur un carré pour le remplacer, ou entre deux pour s'ajouter. Tout se fait aussi en touchant (RU-06).
 function ListeEtapes({ liste, etapes, qualite, fiches, entrees, contexte, choisie, glisser, nouvelle, message, onChoisir, onAnnoncer, onChanger, onVoirFiche, onRemplacer, onAjouter }: {
   liste: 'solo' | 'minibloc'; etapes: EtapeSeance[]; qualite: SeancePlanifiee['qualite']; fiches: Record<string, FicheVerif>
@@ -105,7 +105,7 @@ function ListeEtapes({ liste, etapes, qualite, fiches, entrees, contexte, choisi
       <ol className="rangee-seance" aria-label="Tes exercices, dans l’ordre" data-depot={liste} data-rangee>
         {etapes.map((e, i) => (
           <li key={e.id} className={etatsDe(e, i)} data-ligne>
-            <button type="button" className={classeCase(cases[i])} data-poignee aria-pressed={e.id === choisie}
+            <button type="button" className={classeCase(cases[i])} data-poignee="cote" aria-pressed={e.id === choisie}
               aria-label={`Étape ${i + 1} sur ${etapes.length} : ${e.titre}, ${formatDuree(e.dureeMin) ?? 'durée non précisée'}`}
               onClick={() => basculer(e)} {...glisser?.prise({ type: 'etape', liste, index: i }, e.titre)}><DansLaCase c={cases[i]} /></button>
           </li>

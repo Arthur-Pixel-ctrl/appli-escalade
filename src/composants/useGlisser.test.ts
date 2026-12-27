@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { placeDansRangee, placeParmi } from './useGlisser.ts'
+import { gesteAuDoigt, placeDansRangee, placeParmi } from './useGlisser.ts'
 
 describe('la place où l’on lâche', () => {
   const milieux = [100, 160, 220]
@@ -31,4 +31,19 @@ describe('la place dans une rangée de carrés (H42)', () => {
     expect(placeDansRangee(carres, 200, 130, true)).toEqual({ position: 3 })
   })
   it('rangée vide : en tête', () => { expect(placeDansRangee([], 10, 10, true)).toEqual({ position: 0 }) })
+})
+
+describe('le doigt qui bouge avant la fin de l’appui long (H43)', () => {
+  it('ailleurs que sur une poignée, il fait défiler la page, sauf s’il tremble', () => {
+    expect(gesteAuDoigt(3, 8, undefined)).toBe('attendre')
+    expect(gesteAuDoigt(2, 20, undefined)).toBe('defiler')
+    expect(gesteAuDoigt(20, 2, undefined)).toBe('defiler')
+  })
+  it('un carré se prend de côté, une poignée dans tous les sens', () => {
+    expect(gesteAuDoigt(8, 2, 'cote')).toBe('prendre')
+    expect(gesteAuDoigt(-8, 2, 'cote')).toBe('prendre')
+    expect(gesteAuDoigt(2, 20, 'cote')).toBe('defiler')
+    expect(gesteAuDoigt(2, 8, 'true')).toBe('prendre')
+    expect(gesteAuDoigt(1, 2, 'true')).toBe('attendre')
+  })
 })

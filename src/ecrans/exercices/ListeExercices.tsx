@@ -23,7 +23,7 @@ export function ListeExercices({ cases, bout, gestes, onExercice }: {
       {cases.map((c) => (
         <li key={c.entree.id} className={gestes && 'ligne-a-ajouter'} {...gestes?.prise?.(c.entree)}>
           {/* Au doigt, on prend par la poignée. Au clavier, le bouton « + » fait la même chose (RU-06). */}
-          {gestes?.prise && <span className="poignee" data-poignee aria-hidden="true"><Icone nom="glisser" taille={24} /></span>}
+          {gestes?.prise && <span className="poignee" data-poignee="true" aria-hidden="true"><Icone nom="glisser" taille={24} /></span>}
           <button type="button" className="ligne-bouton" aria-haspopup="dialog" onClick={() => onExercice(c.entree.id)}>
             <PastilleExercice c={c} />
             <span className="ligne-texte">
