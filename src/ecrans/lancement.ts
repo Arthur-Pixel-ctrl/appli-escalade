@@ -4,7 +4,7 @@ import type { Brouillon } from '../donnees/base.ts'
 import type { Marqueur, Qualite } from '../donnees/bibliotheque/types.ts'
 import type { Cycle, Durete, SeancePlanifiee } from '../donnees/modele.ts'
 import { niveauAffiche } from '../donnees/niveaux.ts'
-import type { BlocGrimpe, SeanceGroupe, SeanceGuidee } from '../moteur/types.ts'
+import type { BlocGrimpe, EtapeSeance, SeanceGroupe, SeanceGuidee } from '../moteur/types.ts'
 import { dureeArreteeAuDernierGeste, type SeanceEnCours } from '../donnees/seanceEnCours.ts'
 import { etapesRealisees, marquerPartie } from '../moteur/seanceEnBref.ts'
 import { bilanObjectifs } from '../moteur/seanceGroupe.ts'
@@ -22,8 +22,12 @@ export interface LienPlan {
 export type Lancement =
   | { mode: 'solo'; seance: SeanceGuidee; durete: Durete; lien?: LienPlan }
   | { mode: 'groupe'; seance: SeanceGroupe; durete: Durete; lien?: LienPlan; miniBloc?: MiniBlocLance }
+  // Séance libre seul : un échauffement, puis les blocs notés comme en groupe. Jamais une séance du plan.
+  | { mode: 'libre'; seance: SeanceGroupe; echauffement: EtapeListe; durete: Durete; lien?: undefined }
   // Simple et grandes lignes : un chrono libre et des parties (SeanceEnBref). Toujours une séance du plan.
   | { mode: 'en_bref'; seance: SeancePlanifiee; niveau: 'simple' | 'grandes_lignes'; durete: Durete; lien: LienPlan }
+
+type EtapeListe = Extract<EtapeSeance, { forme: 'liste' }>
 
 /** Le mini-bloc d'une version groupe : une petite séance guidée jouée avant ou après les blocs. */
 export interface MiniBlocLance {
@@ -40,34 +44,33 @@ export type DemandeLancement =
 
 // ——— Séances libres (pas de plan : on grimpe, on note) ———
 
-/** Échauffement puis essais à ta limite : de quoi grimper sans plan, avec des valeurs prudentes. */
-export const SEANCE_LIBRE_SOLO: SeanceGuidee = {
-  nom: 'Séance libre',
-  etapes: [
-    {
-      id: 'echauffement', dureeMin: 20, forme: 'liste', titre: 'Échauffement', resume: '20 min',
-      consigne: 'Monte en intensité petit à petit. Tu dois finir chaud, pas fatigué.',
-      elements: [
-        '5 min pour faire monter le cardio',
-        'Mobilité dynamique : épaules, poignets, hanches',
-        '8 à 12 blocs, du plus facile au plus dur',
-      ],
-    },
-    {
-      id: 'essais', dureeMin: 40, forme: 'essais', titre: 'Essais', resume: '40 min',
-      consigne: 'Des blocs à ton rythme. Arrête quand la qualité baisse ou si quelque chose fait mal.',
-      reposS: 180,
-    },
+/** Seul, l'échauffement est proposé d'abord, avec des valeurs prudentes. En groupe, on grimpe du début à la fin (H22). */
+const ECHAUFFEMENT_LIBRE: EtapeListe = {
+  id: 'echauffement', dureeMin: 20, forme: 'liste', titre: 'Échauffement', resume: '20 min',
+  consigne: 'Monte en intensité petit à petit. Tu dois finir chaud, pas fatigué.',
+  elements: [
+    '5 min pour faire monter le cardio',
+    'Mobilité dynamique : épaules, poignets, hanches',
+    '8 à 12 blocs, du plus facile au plus dur',
   ],
 }
 
-/** Sans objectif : on note juste les blocs grimpés. */
-export const SEANCE_LIBRE_GROUPE: SeanceGroupe = { nom: 'Séance libre en groupe', reposConseilleS: 240, objectifs: [] }
+// Sans objectif : on note juste les blocs grimpés. Même nom : « seul » ou « en groupe » est écrit à côté, partout.
+const SEANCE_LIBRE_SOLO: SeanceGroupe = { nom: 'Séance libre', reposConseilleS: 180, objectifs: [] }
+export const SEANCE_LIBRE_GROUPE: SeanceGroupe = { nom: 'Séance libre', reposConseilleS: 240, objectifs: [] }
 
 export function lancementLibre(mode: 'solo' | 'groupe'): Lancement {
   return mode === 'solo'
-    ? { mode, seance: SEANCE_LIBRE_SOLO, durete: 'legere' }
+    ? { mode: 'libre', seance: SEANCE_LIBRE_SOLO, echauffement: ECHAUFFEMENT_LIBRE, durete: 'legere' }
     : { mode, seance: SEANCE_LIBRE_GROUPE, durete: 'legere' }
+}
+
+/** À partir de cet effort, une séance hors plan est une séance dure (B17) : elle compte pour la règle des 48 h. */
+export const EFFORT_SEANCE_DURE = 7
+
+/** Une séance libre ne dit pas d'avance si elle sera dure : c'est l'effort ressenti, donné à la fin, qui le décide. */
+export function avecDureteReelle(b: Brouillon, effort: number): Brouillon {
+  return b.seancePlanifieeId === undefined && effort >= EFFORT_SEANCE_DURE ? { ...b, durete: 'dure' } : b
 }
 
 // ——— Séances du plan ———
@@ -115,7 +118,18 @@ function champsDuLien(lien: LienPlan | undefined, salleId: string | undefined): 
   }
 }
 
-/** Séance solo terminée : une séance libre solo est de mode « libre » (elle se compte comme du solo). */
+/** Séance libre seul terminée : de mode « libre » (elle se compte comme du solo), avec ses blocs et son échauffement. */
+export function brouillonLibre(
+  l: Extract<Lancement, { mode: 'libre' }>, blocs: BlocGrimpe[], echauffement: StatutEtape, dureeMin: number, salleId?: string,
+): Brouillon {
+  return {
+    mode: 'libre', nom: l.seance.nom, durete: l.durete, dureeMin,
+    etapes: [{ titre: l.echauffement.titre, statut: echauffement }], blocs, objectifs: [],
+    ...champsDuLien(undefined, salleId),
+  }
+}
+
+/** Séance solo terminée. Sans lien : une séance libre commencée avant que « seul » note ses blocs, puis reprise. */
 export function brouillonSolo(
   l: Extract<Lancement, { mode: 'solo' }>, statuts: StatutEtape[], dureeMin: number, salleId?: string,
 ): Brouillon {
@@ -167,6 +181,7 @@ export function brouillonDeSeanceEnCours(s: SeanceEnCours, salleId?: string): Br
   const duree = dureeArreteeAuDernierGeste(s)
   switch (s.vue) {
     case 'questions': return s.brouillon
+    case 'seance_libre': return brouillonLibre(s.lancement, s.etat.blocs, s.etat.echauffement ?? 'a_faire', duree, salleId)
     case 'seance_solo': return brouillonSolo(s.lancement, s.etat.statuts, duree, salleId)
     case 'seance_en_bref': {
       const final = s.lancement.niveau === 'simple' && !s.douleurSignalee ? marquerPartie(s.etat, 0, 'faite') : s.etat

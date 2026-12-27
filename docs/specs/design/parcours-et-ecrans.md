@@ -243,10 +243,10 @@ après une action). Ce qui n’est décrit qu’ici (C-05) :
 
 ### T-09 Séance en groupe
 - **But** : noter les blocs et suivre les objectifs du jour.
-- **Contenu** : objectifs pris dans la version groupe de la séance prévue ; **pastilles de prise** ; boutons « Pas
-  encore » (second) et « Flashé » / « Enchaîné » (principal) côte à côte, 64 px ; « Annuler le dernier bloc » ;
-  « Terminer la séance » discret en bas, puis confirmation si aucun bloc n’est noté. « Stop, ça fait mal » collé en
-  haut ; avant une séance de bloc limite, le rappel de sécurité du bloc en tête, comme en solo.
+- **Contenu** : objectifs pris dans la version groupe de la séance prévue ; « Tes blocs » : la carte des blocs et sa
+  fenêtre, comme en séance libre (`refonte-frise.md` § 3, « L’écran d’une séance libre ») ; « Terminer la séance », puis
+  confirmation si aucun bloc n’est noté. « Stop, ça fait mal » au pied de l’écran ; avant une séance de bloc limite, le
+  rappel de sécurité du bloc en tête, comme en solo.
 - **Mini-bloc** : quand la version groupe en a un, il se joue comme une séance guidée (T-08) avant le groupe (« Passer
   au groupe ») ou après ; on peut le passer ; ses étapes apparaissent dans le débrief.
 - **États** : salle sans couleurs définies → choix de couleurs générique (les 6 habituelles) et lien vers Profil.
@@ -281,7 +281,7 @@ après une action). Ce qui n’est décrit qu’ici (C-05) :
 
 ### T-12 Débrief
 - **Contenu** : chiffres clés en `chiffre-cle` (le principal en résine) ; une séance sans étapes ni blocs n’affiche
-  jamais « 0/0 » ; tableau des blocs avec pastilles de prise ; ligne « Séance prévue : Doigts et bloc limite · faite »
+  jamais « 0/0 » ; carte des blocs en lecture (H32) ; ligne « Séance prévue : Doigts et bloc limite · faite »
   qui relie à la séance du plan ; mention « Enregistrée sur cet appareil · envoyée » ou « Enregistrée sur cet appareil
   · envoi au retour du réseau » ; « La suite » en lignes ; si une douleur est signalée, signal d’arrêt brique en haut,
   avant les chiffres.

@@ -4,7 +4,11 @@ import { EnTetePage } from '../composants/EnTetePage.tsx'
 import { enregistrerSeance } from '../donnees/base.ts'
 import type { DateISO, SeancePlanifiee } from '../donnees/modele.ts'
 import type { Profil } from '../donnees/profil.ts'
+import { salleParId } from '../donnees/salles.ts'
+import type { SuiviBlocs } from '../moteur/seanceGroupe.ts'
+import type { BlocGrimpe } from '../moteur/types.ts'
 import type { FicheVerif } from '../regles/index.ts'
+import { SaisieBlocs } from './SaisieBlocs.tsx'
 import { ETIQUETTES_STATUT } from './plan/seances.outils.ts'
 import { Questions } from './Questions.tsx'
 import {
@@ -22,7 +26,7 @@ const enDate = (jour: DateISO) => new Date(`${jour}T12:00:00`)
 const majuscule = (t: string) => t.charAt(0).toUpperCase() + t.slice(1)
 
 type Mode = 'solo' | 'groupe'
-interface Choix { seance: SeancePlanifiee | null; mode: Mode; dureeMin: number; nom: string; date: DateISO }
+interface Choix { seance: SeancePlanifiee | null; mode: Mode; dureeMin: number; nom: string; date: DateISO; blocs: BlocGrimpe[] }
 
 // U-02 : renseigner une séance faite sans l'app, en deux temps (quelle séance ? puis les trois questions).
 // Elle devient une séance réalisée ordinaire : elle compte comme faite dans le plan, la charge, les quotas et les 48 h.
@@ -51,6 +55,8 @@ export function RenseignerSeance({ profil, candidates, statuts, demandeeId, date
   const [modeLibre, setModeLibre] = useState<Mode>(() => modeParDefaut(null, profil.grimpeSouventEnGroupe))
   const [duree, setDuree] = useState(depart.duree === null ? '' : String(depart.duree))
   const [nom, setNom] = useState('')
+  // Séance libre : les blocs grimpés, seul ou en groupe. Facultatif.
+  const [suivi, setSuivi] = useState<SuiviBlocs>({ blocs: [], position: 0 })
   const [erreurDuree, setErreurDuree] = useState(false)
   // La durée saisie à la main n'est plus écrasée par la durée par défaut d'une autre séance.
   const [dureeTouchee, setDureeTouchee] = useState(false)
@@ -102,7 +108,7 @@ export function RenseignerSeance({ profil, candidates, statuts, demandeeId, date
       champDuree.current?.focus()
       return
     }
-    setValide({ seance, mode, dureeMin: lue, nom, date })
+    setValide({ seance, mode, dureeMin: lue, nom, date, blocs: suivi.blocs })
   }
 
   // Même fenêtre aux deux temps : bouton « ← Progression » ou retour du système.
@@ -206,6 +212,16 @@ export function RenseignerSeance({ profil, candidates, statuts, demandeeId, date
             onChange={(e) => { setNom(e.target.value); setModifie(true) }}
           />
         </label>
+      )}
+
+      {seance === null && (
+        <fieldset className="question">
+          <legend>Tes blocs (facultatif)</legend>
+          <SaisieBlocs
+            salle={salleParId(profil.salleHabituelleId)} suivi={suivi}
+            onChanger={(changer) => { setSuivi(changer); setModifie(true) }}
+          />
+        </fieldset>
       )}
 
       <button className="bouton principal centre" onClick={continuer}><strong>Continuer</strong></button>

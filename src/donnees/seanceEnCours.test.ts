@@ -1,8 +1,8 @@
 import 'fake-indexeddb/auto'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { base, exporterDonnees } from './base.ts'
-import { lancementLibre } from '../ecrans/lancement.ts'
-import { demarrerSeanceGroupe } from '../moteur/seanceGroupe.ts'
+import { lancementLibre, type Lancement } from '../ecrans/lancement.ts'
+import { demarrerSeanceGroupe, noterBloc } from '../moteur/seanceGroupe.ts'
 import { demarrerChrono, mettreEnPauseChrono, ouvrirSeanceEnBref } from '../moteur/seanceEnBref.ts'
 import { demarrerSeanceSolo } from '../moteur/seanceSolo.ts'
 import { ecrireAppareil, TABLES_SYNCHRONISEES } from './stockage.ts'
@@ -18,7 +18,17 @@ beforeEach(async () => { for (const t of base.tables) await t.clear() })
 const h = (jour: number, heure: number, minute = 0) => new Date(2026, 11, jour, heure, minute).getTime()
 const MIN = 60_000
 
-const lancementSolo = lancementLibre('solo') as Extract<ReturnType<typeof lancementLibre>, { mode: 'solo' }>
+const lancementSolo: Extract<Lancement, { mode: 'solo' }> = {
+  mode: 'solo', durete: 'legere',
+  seance: {
+    nom: 'Séance libre',
+    etapes: [
+      { id: 'echauffement', dureeMin: 20, forme: 'liste', titre: 'Échauffement', resume: '20 min', consigne: '', elements: [] },
+      { id: 'essais', dureeMin: 40, forme: 'essais', titre: 'Essais', resume: '40 min', consigne: '', reposS: 180 },
+    ],
+  },
+}
+const lancementSeul = lancementLibre('solo') as Extract<Lancement, { mode: 'libre' }>
 const lancementGroupe = lancementLibre('groupe') as Extract<ReturnType<typeof lancementLibre>, { mode: 'groupe' }>
 
 const commun = (commenceeLeMs: number, dernierGesteLeMs: number) =>
@@ -98,6 +108,18 @@ describe('garder, relire, effacer', () => {
     expect(await lireSeanceEnCours()).toEqual(s)
     await effacerSeanceEnCours()
     expect(await lireSeanceEnCours()).toBeUndefined()
+  })
+  it('séance libre seul : les blocs et l’échauffement reviennent, une forme abîmée est refusée', async () => {
+    const etat = { ...noterBloc(demarrerSeanceGroupe(h(7, 9)), 'Bleu', 2, false), echauffement: 'faite' as const }
+    const s: SeanceEnCours = { ...commun(h(7, 9), h(7, 10)), vue: 'seance_libre', lancement: lancementSeul, etat }
+    await garderSeanceEnCours(s)
+    expect(await lireSeanceEnCours()).toEqual(s)
+    expect(resumeSeanceEnCours(s, h(7, 14))).toMatchObject({ nom: 'Séance libre', avancement: '1 bloc noté' })
+    expect(dureeArreteeAuDernierGeste(s)).toBe(60)
+    const r = decalerApresInterruption(s, h(7, 12))
+    expect(r.vue === 'seance_libre' && r.etat.debutMs).toBe(h(7, 9) + 105 * MIN)
+    await ecrireAppareil('seanceEnCours', { ...s, etat: { ...etat, echauffement: 'autre' } })
+    expect(await lireSeanceEnCours()).toBe('illisible')
   })
   it('un document illisible est effacé et signalé (cinq formes)', async () => {
     const bon = solo(h(7, 9), h(7, 10))

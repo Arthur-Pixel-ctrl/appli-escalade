@@ -5,7 +5,7 @@ import {
   demarrerHorloge, HORLOGE_PRETE, mettreEnPause, reprendreHorloge, secondesEcoulees, terminerHorloge,
 } from './horloge.ts'
 import {
-  annulerDernierBloc, avancement, bilanObjectifs, changerObjectif, demarrerSeanceGroupe, noterBloc,
+  avancement, bilanObjectifs, changerObjectif, demarrerSeanceGroupe, modifierBloc, noterBloc, retirerBloc,
 } from './seanceGroupe.ts'
 import { bilanEtapes, demarrerSeanceSolo, etapeEnCours, marquerEtape, minutesEcoulees } from './seanceSolo.ts'
 import type { SeanceGuidee } from './types.ts'
@@ -80,8 +80,15 @@ describe('séance en groupe', () => {
   it('annule le dernier bloc, et ne plante pas s’il n’y en a pas', () => {
     let etat = noterBloc(demarrerSeanceGroupe(0), 'Rouge', 1, true)
     etat = noterBloc(etat, 'Bleu', 2, true)
-    expect(annulerDernierBloc(etat).blocs.map((b) => b.couleur)).toEqual(['Rouge'])
-    expect(annulerDernierBloc(demarrerSeanceGroupe(0)).blocs).toEqual([])
+    expect(retirerBloc(etat, 0).blocs.map((b) => b.couleur)).toEqual(['Bleu'])
+    expect(retirerBloc(etat, 1).blocs.map((b) => b.couleur)).toEqual(['Rouge'])
+  })
+
+  it('reprend un bloc avec plus d’essais : il garde sa couleur et son objectif', () => {
+    let etat = noterBloc(changerObjectif(demarrerSeanceGroupe(0), 1), 'Rouge', 3, false)
+    etat = modifierBloc(changerObjectif(etat, 0), 0, 5, true)
+    expect(etat.blocs).toEqual([{ couleur: 'Rouge', essais: 5, resultat: 'enchaine', objectif: 1 }])
+    expect(modifierBloc(etat, 0, 1, true).blocs[0].resultat).toBe('flash')
   })
 
   it('en mode « flashs », l’avancement ne compte que les flashs', () => {

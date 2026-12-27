@@ -221,6 +221,7 @@ haut du contenu sous 600 px, à toutes les largeurs ; jamais pendant une séance
   | « Préciser la douleur » | comme « Annuler » ; si un choix est fait, la même confirmation ; après l’enregistrement, comme « Continuer » |
   | « Nouveau cycle » (O-13) | comme « Annuler » ; si un champ a changé, d’abord « Abandonner les changements ? · Ce que tu as saisi ici ne sera pas enregistré. · Abandonner · Rester » (mots de `Feuille`) ; rien pendant l’enregistrement |
   | « Séance libre » | la ferme : rien n’est lancé |
+  | « Bloc {couleur} » (H32) | la ferme : rien n’est noté ni modifié |
   | Séance (solo, en groupe, en bref, mini-bloc), lancée ou rouverte (§ 9.1) | « Quitter la séance ? » ; un second retour, fenêtre ouverte, vaut « Rester » ; la séance reste intacte derrière |
   | Trois questions | rien : seul « Enregistrer et voir le débrief » les quitte, sinon les réponses seraient perdues |
 
@@ -463,8 +464,8 @@ cours, et dessous, si {r} vaut 2 ou plus, « {r} semaines d’affilée avec au m
 (sous le résumé : liste longue, RU-01) ; les séances des 4 dernières semaines, groupées par semaine avec la charge en tête
 de groupe. Plus bas, s’il y en a : « Voir les {n} semaines précédentes » (« Voir la semaine précédente » s’il n’en reste
 qu’une ; bouton second, qui les ajoute à la suite). Les séances sont rangées **par date de séance**, puis par heure
-d’enregistrement ; chaque ligne montre la date de la séance (pas celle de l’enregistrement) et « seul », « en groupe » ou
-« libre ». Toucher une ligne ouvre le débrief. Large : même écran, colonne de 640 px.
+d’enregistrement ; chaque ligne montre la date de la séance (pas celle de l’enregistrement) et « seul » ou
+« en groupe ». Toucher une ligne ouvre le débrief. Large : même écran, colonne de 640 px.
 
 Comptes : « faites » = séances réalisées non supprimées dont la date est dans la semaine en cours (lundi à dimanche),
 avec ou sans plan ; « charge » = somme des charges des séances faites (`chargeSeance`) ; {r} = nombre de semaines
@@ -496,6 +497,7 @@ compte dans ton plan et ta charge comme les autres. »)
 | Seul ou en groupe | choix encre | le mode habituel du profil ; « Seul » si la séance n’a pas de version groupe | Hors plan : les deux. |
 | Durée | minutes, champ numérique (`inputmode="numeric"`) | la durée prévue de la version choisie ; hors plan : vide | 5 à 300 min ; sinon « Entre 5 et 300 minutes. » sous le champ, focus dessus. |
 | Nom (hors plan seulement) | texte court, facultatif | « Séance libre » | 60 caractères au plus. |
+| Blocs (hors plan seulement) | la carte des blocs (H32), facultative | vide | Seul comme en groupe ; mêmes gestes que pendant une séance. |
 
 Action principale « Continuer ».
 
@@ -504,7 +506,7 @@ la douleur propose « Préciser la douleur (facultatif) », datée du **jour de 
 voir le débrief ».
 
 **Ce qui est enregistré** : une `SeanceRealisee` ordinaire, **aucun champ propre** à U-02 : `date` choisie, `mode`, `nom`
-(celui de la version choisie, ou celui saisi), `dureeMin`, les trois réponses, `etapes: []`, `objectifs: []`, `blocs: []`,
+(celui de la version choisie, ou celui saisi), `dureeMin`, les trois réponses, `etapes: []`, `objectifs: []`, `blocs` (ceux de la carte hors plan, sinon `[]`),
 `salleId` du profil. Pour une séance du plan : `seancePlanifieeId`, `qualite` et les **marqueurs** de la version choisie,
 calculés comme au lancement (`marqueursVersionPlanifiee`) : la séance compte dans les quotas et la règle des 48 h, par
 prudence comme si elle avait été faite en entier (H5) ; `durete` de la version. Hors plan : `mode: 'libre'` seul,

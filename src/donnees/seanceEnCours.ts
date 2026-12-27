@@ -20,6 +20,7 @@ export const TEMPS_FERME_COMPTE_MS = 15 * 60_000
 
 type LancementSolo = Extract<Lancement, { mode: 'solo' }>
 type LancementGroupe = Extract<Lancement, { mode: 'groupe' }>
+type LancementLibre = Extract<Lancement, { mode: 'libre' }>
 type LancementEnBref = Extract<Lancement, { mode: 'en_bref' }>
 
 /** Ce qui est commun à toutes les vues. */
@@ -38,6 +39,7 @@ export type SeanceEnCours = Commun & (
   | { vue: 'seance_en_bref'; lancement: LancementEnBref; etat: EtatSeanceEnBref }
   | { vue: 'mini_bloc'; lancement: LancementGroupe; temps: 'avant' | 'apres'; blocs?: BlocGrimpe[]; minutesGroupe?: number; etat: EtatSeanceSolo }
   | { vue: 'seance_groupe'; lancement: LancementGroupe; miniAvant?: { statuts: StatutEtape[]; minutes: number }; etat: EtatSeanceGroupe }
+  | { vue: 'seance_libre'; lancement: LancementLibre; etat: EtatSeanceGroupe }
   // Séance finie, trois questions pas encore répondues : les réponses ne sont pas gardées.
   | { vue: 'questions'; brouillon: Brouillon; douleurInitiale?: boolean }
 )
@@ -52,6 +54,12 @@ const etapesDe = (l: unknown): unknown => (estObjet(l) && estObjet(l.seance) ? l
 
 function etatSoloValide(etat: unknown, nbEtapes: unknown): boolean {
   return estObjet(etat) && estNombre(etat.debutMs) && Array.isArray(nbEtapes) && estStatuts(etat.statuts, nbEtapes.length)
+}
+
+/** Une séance où l'on note ses blocs : libre ou en groupe. */
+function blocsValides(l: Record<string, unknown>, etat: unknown): etat is Record<string, unknown> {
+  return estObjet(l.seance) && Array.isArray(l.seance.objectifs)
+    && estObjet(etat) && estNombre(etat.debutMs) && Array.isArray(etat.blocs) && estNombre(etat.position)
 }
 
 /** Vrai si le document est une séance en cours que cette version de l'app sait reprendre (D-5). */
@@ -69,9 +77,11 @@ function estValide(d: unknown): d is SeanceEnCours {
     case 'mini_bloc':
       return estObjet(l) && l.mode === 'groupe' && estObjet(l.miniBloc) && (d.temps === 'avant' || d.temps === 'apres')
         && etatSoloValide(etat, etapesDe(l.miniBloc)) && (d.blocs === undefined || Array.isArray(d.blocs))
+    case 'seance_libre':
+      return estObjet(l) && l.mode === 'libre' && estObjet(l.echauffement) && Array.isArray(l.echauffement.elements) && blocsValides(l, etat)
+        && (etat.echauffement === undefined || estStatuts([etat.echauffement]))
     case 'seance_groupe':
-      return estObjet(l) && l.mode === 'groupe' && estObjet(l.seance) && Array.isArray(l.seance.objectifs)
-        && estObjet(etat) && estNombre(etat.debutMs) && Array.isArray(etat.blocs) && estNombre(etat.position)
+      return estObjet(l) && l.mode === 'groupe' && blocsValides(l, etat)
         && (d.miniAvant === undefined || (estObjet(d.miniAvant) && estStatuts(d.miniAvant.statuts) && estNombre(d.miniAvant.minutes)))
     case 'questions':
       return estObjet(d.brouillon) && typeof d.brouillon.nom === 'string' && estNombre(d.brouillon.dureeMin)
@@ -128,6 +138,7 @@ export function decalerApresInterruption(s: SeanceEnCours, maintenantMs: number)
   switch (s.vue) {
     case 'seance_solo':
     case 'mini_bloc':
+    case 'seance_libre':
     case 'seance_groupe':
       return { ...s, etat: { ...s.etat, debutMs: s.etat.debutMs + retire } } as SeanceEnCours
     case 'seance_en_bref': {
@@ -150,7 +161,8 @@ export function decalerApresInterruption(s: SeanceEnCours, maintenantMs: number)
 export function dureeArreteeAuDernierGeste(s: SeanceEnCours): number {
   const ms = s.dernierGesteLeMs
   switch (s.vue) {
-    case 'seance_solo': return minutesEcoulees(s.etat, ms)
+    case 'seance_solo':
+    case 'seance_libre': return minutesEcoulees(s.etat, ms)
     case 'mini_bloc': return minutesEcoulees(s.etat, ms) + (s.minutesGroupe ?? 0)
     case 'seance_groupe': return minutesEcoulees(s.etat, ms) + (s.miniAvant?.minutes ?? 0)
     case 'seance_en_bref': return dureeMinutes(s.etat, ms)
@@ -198,6 +210,7 @@ export function resumeSeanceEnCours(s: SeanceEnCours, maintenantMs: number): { n
     case 'seance_en_bref':
       avancement = `${pluriel(faites(s.etat.parties), 'étape faite', 'étapes faites')} sur ${s.etat.parties.length}`
       break
+    case 'seance_libre':
     case 'seance_groupe':
       avancement = pluriel(s.etat.blocs.length, 'bloc noté', 'blocs notés')
       break

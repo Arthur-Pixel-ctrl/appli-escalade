@@ -1,6 +1,6 @@
 # Contexte de développement — Get me to 9a
 
-État au 26/12/2026. **Point d'entrée pour toute session de développement** : ce que l'app est aujourd'hui, comment elle est construite, où elle en est, et pourquoi elle est comme ça. Les détails font foi dans les documents cités ; ce fichier ne les remplace pas, il y mène.
+État au 27/12/2026. **Point d'entrée pour toute session de développement** : ce que l'app est aujourd'hui, comment elle est construite, où elle en est, et pourquoi elle est comme ça. Les détails font foi dans les documents cités ; ce fichier ne les remplace pas, il y mène.
 
 Les spécifications (`docs/specs/`, `docs/architecture-v2.md`) ont été réécrites à l'état actuel le 07/12 : elles décrivent l'app telle qu'elle est et ce qui est prévu, sans amendements ; la refonte autour de la frise (26/12) y est reportée. L'historique est dans Git et dans `docs/archives/`.
 
@@ -33,6 +33,7 @@ Référence : `docs/specs/design/organisation-par-usage.md` (navigation, largeur
 - **Le plan à l'écran** : une frise, un vrai calendrier sur une ligne, une case par jour, une couleur par type de séance et par cycle (H25, `docs/specs/design/DESIGN.md` § 5).
 - **Banque d'exercices** : le générateur de plan, puis l'assistant, y piochent selon les objectifs, les séances par semaine, les prérequis, les lieux et les douleurs. Chaque fiche porte un statut de preuve, ses prérequis, ses contre-indications et des valeurs par défaut prudentes. Exercices personnels possibles, avec une référence « livre, page ». À l'écran, une carte sur le modèle de la frise : un type par ligne, une durée par colonne, une case par exercice (H31).
 - **Trois niveaux de détail** d'une séance : Simple (type et une recommandation), Grandes lignes (3 ou 4 parties avec l'exercice principal), Détaillé (chaque étape avec chrono, séries, repos). Le niveau se choisit à la création du cycle, proposé selon les accents, et se change séance par séance. **Depuis le 13/12 (H21)**, dans le plan une séance se lit toujours de la même façon (qualité, dureté, durée, nombre d'exercices, profil d'intensité, puis ses parties et leurs exercices) ; sur la séance, le niveau devient « Pendant la séance : pas à pas, avec le chrono » ou « en bref, par parties ». Rien ne s'efface.
+- **Séance libre** : seul (échauffement, puis blocs) ou en groupe ; les blocs se notent sur une carte, une ligne par couleur, une case par bloc (H32).
 - **Séances en groupe** : 1 à 3 objectifs globaux cohérents avec l'accent de la phase ; saisie d'un bloc en trois gestes (couleur, essais, résultat) ; mini-bloc avant ou après.
 - **Objectifs spécifiques** (bidoigts, arqués, traction à un bras, front lever, hanches, peur de la chute, prévention) : deux au plus par phase, filtrés par le profil.
 

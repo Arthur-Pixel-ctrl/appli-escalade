@@ -1,21 +1,37 @@
+import type { StatutEtape } from './seanceSolo.ts'
 import type { BlocGrimpe, ObjectifGroupe, SeanceGroupe } from './types.ts'
 
-// Logique d'une séance en groupe. Fonctions pures : l'heure est toujours passée en paramètre.
+// Logique d'une séance où l'on note ses blocs : en groupe, ou libre. Fonctions pures : l'heure est toujours passée en paramètre.
 
-export interface EtatSeanceGroupe { debutMs: number; blocs: BlocGrimpe[]; position: number }
+/** Ce qu'il faut pour noter des blocs : ceux déjà notés, et l'objectif en cours (0 sans objectif). */
+export interface SuiviBlocs { blocs: BlocGrimpe[]; position: number }
+
+export interface EtatSeanceGroupe extends SuiviBlocs {
+  debutMs: number
+  /** Séance libre seul : où en est l'échauffement (absent = la séance n'en a pas, ou il reste à faire). */
+  echauffement?: StatutEtape
+}
 
 export function demarrerSeanceGroupe(maintenantMs: number): EtatSeanceGroupe {
   return { debutMs: maintenantMs, blocs: [], position: 0 }
 }
 
-/** Ajoute un bloc noté à l'objectif en cours. Enchaîné en 1 essai = flash. */
-export function noterBloc(etat: EtatSeanceGroupe, couleur: string, essais: number, enchaine: boolean): EtatSeanceGroupe {
-  const resultat = !enchaine ? 'non_enchaine' : essais === 1 ? 'flash' : 'enchaine'
-  return { ...etat, blocs: [...etat.blocs, { couleur, essais, resultat, objectif: etat.position }] }
+/** Enchaîné en 1 essai = flash. */
+export const resultatDe = (essais: number, enchaine: boolean): BlocGrimpe['resultat'] =>
+  !enchaine ? 'non_enchaine' : essais === 1 ? 'flash' : 'enchaine'
+
+/** Ajoute un bloc noté à l'objectif en cours. */
+export function noterBloc<E extends SuiviBlocs>(etat: E, couleur: string, essais: number, enchaine: boolean): E {
+  return { ...etat, blocs: [...etat.blocs, { couleur, essais, resultat: resultatDe(essais, enchaine), objectif: etat.position }] }
 }
 
-export function annulerDernierBloc(etat: EtatSeanceGroupe): EtatSeanceGroupe {
-  return { ...etat, blocs: etat.blocs.slice(0, -1) }
+/** Corrige un bloc déjà noté, ou le reprend plus tard avec plus d'essais. Il garde sa couleur et son objectif. */
+export function modifierBloc<E extends SuiviBlocs>(etat: E, index: number, essais: number, enchaine: boolean): E {
+  return { ...etat, blocs: etat.blocs.map((b, i) => (i === index ? { ...b, essais, resultat: resultatDe(essais, enchaine) } : b)) }
+}
+
+export function retirerBloc<E extends SuiviBlocs>(etat: E, index: number): E {
+  return { ...etat, blocs: etat.blocs.filter((_, i) => i !== index) }
 }
 
 export function changerObjectif(etat: EtatSeanceGroupe, position: number): EtatSeanceGroupe {

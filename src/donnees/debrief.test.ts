@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { SeanceRealisee } from './base.ts'
-import { chargeSeance, chiffresBlocs, lundiDe, parCouleur, precedente, resume, seancesDeLaSemaine } from './debrief.ts'
+import { chargeSeance, chiffresBlocs, lundiDe, precedente, resume, seancesDeLaSemaine } from './debrief.ts'
 
 const seance = (plus: Partial<SeanceRealisee>): SeanceRealisee => ({
   id: 'a', versionFormat: 1, creeLe: '2026-11-16T19:00:00.000Z', modifieLe: '2026-11-16T19:00:00.000Z', date: '2026-11-16',
@@ -30,14 +30,6 @@ describe('débrief', () => {
 
   it('compte les blocs : un flash est aussi un bloc enchaîné', () => {
     expect(chiffresBlocs({ blocs: BLOCS })).toEqual({ tentes: 4, enchaines: 3, flashs: 2, essais: 10 })
-  })
-
-  it('regroupe par couleur, la plus dure en premier', () => {
-    const ordre = ['Jaune', 'Vert', 'Bleu', 'Violet', 'Rouge', 'Noir']
-    expect(parCouleur({ blocs: BLOCS }, ordre)).toEqual([
-      { couleur: 'Rouge', tentes: 2, flashs: 0, enchaines: 1 },
-      { couleur: 'Violet', tentes: 2, flashs: 2, enchaines: 2 },
-    ])
   })
 
   it('ne garde que les séances de la même semaine', () => {

@@ -106,7 +106,7 @@ export function actionsDesJours(plans: PlanDeCycle[], realisees: SeanceRealisee[
   return actions
 }
 
-/** « seul », « en groupe » ou « libre ». */
+/** « seul » ou « en groupe ». Une séance libre faite seul se dit « seul », comme sur son débrief. */
 export function libelleMode(r: Pick<SeanceRealisee, 'mode'>): string {
-  return r.mode === 'solo' ? 'seul' : r.mode === 'groupe' ? 'en groupe' : 'libre'
+  return r.mode === 'groupe' ? 'en groupe' : 'seul'
 }

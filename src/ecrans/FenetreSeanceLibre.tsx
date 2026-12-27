@@ -4,7 +4,7 @@ import type { DemandeLancement } from './lancement.ts'
 import '../styles/seance-du-jour.css'
 
 const OPTIONS = {
-  solo: { titre: 'Seul', phrase: 'Échauffement, puis essais' },
+  solo: { titre: 'Seul', phrase: 'Un échauffement, puis tu notes tes blocs' },
   groupe: { titre: 'En groupe', phrase: 'Tu notes tes blocs' },
 } as const
 
