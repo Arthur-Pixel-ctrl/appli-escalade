@@ -89,11 +89,12 @@ describe('FicheSeance, étapes et replis', () => {
     for (const e of etapes) expect(html).toContain(`<span class="etape-titre">${e.titre}</span>`)
     expect(html).not.toContain('Actions pour')
   })
-  it('un carré touché ouvre ses actions ; au début, « Plus tôt » est éteint', () => {
+  it('un carré touché ouvre deux actions ; l’ordre se change en glissant ou aux flèches du clavier (H44)', () => {
     const html = avec(etapes[0].id)
     expect(html).toContain(`aria-label="Actions pour « ${etapes[0].titre} »"`)
-    for (const action of ['Remplacer', 'Plus tard', 'Retirer']) expect(html).toMatch(new RegExp(`<button type="button" class="bouton-second[^>]*>${action}<`))
-    expect(html).toMatch(/disabled=""[^>]*>Plus tôt</)
+    for (const action of ['Remplacer', 'Retirer']) expect(html).toMatch(new RegExp(`<button type="button" class="bouton-second[^>]*>${action}<`))
+    expect(html.match(/class="bouton-second[^>]*>(Plus tôt|Plus tard)</g)).toBeNull()
+    expect(html.match(/aria-keyshortcuts="ArrowLeft ArrowRight"/g)).toHaveLength(etapes.length)
     expect(html).not.toContain('Voir la fiche') // les étapes de cet exemple n'ont pas de fiche
   })
 })
